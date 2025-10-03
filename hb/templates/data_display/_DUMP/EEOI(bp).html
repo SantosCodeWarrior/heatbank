@@ -1,0 +1,322 @@
+{% extends "base.html" %}
+{% block content %}
+<style type="text/css">
+#dht_trans_data  thead th{
+    text-align: center;
+}
+
+#EEOITable td, th {
+  white-space: nowrap;
+  overflow: hidden; 
+  /*border:1px solid #666666;*/
+}
+
+
+</style>
+<script>
+$(document).ready(function(){
+$(".actual_bench").each(function(){
+    $(this).change(function(){
+        alert($(this).val());
+    });
+  });
+});
+</script>
+
+<script type="text/javascript">
+$(document).on('change','#ship_list',function(){
+    var id=$("#ship_list").val();
+    $.ajax({
+        url:'/hb/voyage_selecthandler/',
+        type:'GET',
+        dataType:'json',
+        data:{'id':id},
+        success:function(obj)
+        {
+            $("#voyage_list").empty();
+            $("#voyage_list").append('<option value=0>Select Voyage No.</option>');
+            for (var i=0;i<obj.length;i++)
+                {
+                    $("#voyage_list").append('<option value='+obj[i]['id']+'>'+obj[i]['voyage_no']+'</option>');
+                }
+        },
+        error:function(err)
+        {
+               
+        }
+    });
+});
+console.log("{{ir_details}}");
+</script>
+
+<script type="text/javascript">
+$(document).ready(function(){
+$("#find_eeoi").click(function(){
+    var v_id = $("#voyage_list").val();
+    if(v_id!=0)
+    {  
+        window.location.href="/hb/EEOI?voyage="+v_id;
+        return false;
+    }    
+    else
+    {
+        alert("please select voyage no.");
+    }
+});
+});
+</script>
+
+<div class = "box box-success">
+    <h3 class="box-title">&nbsp;&nbsp;&nbsp;Energy Efficiency Operational Indicator (EEOI)</h3>
+    <div class="box-header with-border">
+     <h3 class="box-title">&nbsp;&nbsp;&nbsp;Select Vessel</h3>
+      <div class = "box-body table-responsive">
+       <div class="col-md-4">
+            <select class="form-control" id="ship_list">
+              <option value=0>Select Ship Name</option>
+              {% for sh in ship_list %}
+                <option value="{{sh.id}}">{{sh.ship_name}}</option>
+              {% endfor %}
+            </select>
+        </div>
+
+        <div class="col-md-4">
+            <select class="form-control" id="voyage_list">
+              <option value=0>Select Voyage No.</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <button id="find_eeoi" class="btn btn-primary">Find EEOI</button>
+        </div>
+      </div>
+    </div>
+</div>
+<script src="http://code.highcharts.com/highcharts.js"></script>
+<script src="http://code.highcharts.com/modules/exporting.js"></script>
+<script src="/static/fixedTable/jquery.dataTables.js"></script>
+<script src="/static/fixedTable/dataTables.fixedColumns.js"></script>
+<script src="/static/fixedTable/dataTables.bootstrap.js"></script>
+<link href="/static/fixedTable/dataTables.bootstrap.css" rel="stylesheet"/>
+
+<div class = "box box-success">
+    <div class="box-header with-border">   
+     <div class = "box-body table-responsive">
+        <table border="1" class="table table-bordered" id = "EEOITable" width="206%">
+    <tr style="background-color:#3c8dbc">
+    <td width="141" rowspan="2"><b><center><font color="white">S.No</font></center></b></td>
+    <td width="143" rowspan="2"><b><center><font color="white">Vessel Name</font></center></b></td>
+    <td width="143" rowspan="2"><b><center><font color="white">Voy No</font></center></b></td>
+    <td colspan="2"><b><center><font color="white">Grade</font></center></b></td> 
+    <td colspan="2"><b><center><font color="white">Load</font></center></b></td> 
+    <td colspan="2"><b><center><font color="white">Discharge</font></center></b></td>
+    <td width="143" rowspan="2"><b><center><font color="white">Quantity</font></center></b></td>
+    <td colspan="3"><b><center><font color="white">Cargo Temp as per C/P</font></center></b></td>
+    <td width="143" rowspan="2"><b><center><font color="white">No. of Days<br> Cargo O/board</font></center></b></td>
+    <td width="143" rowspan="2"><b><center><font color="white">S.No</center></b></font></td>
+    <td width="143" rowspan="2"><b><center><font color="white">Vessel Name</center></b></font></td>
+    <td width="143" rowspan="2"><b><center><font color="white">Voy No</center></b></font></td> 
+    <td colspan="7"><b><center><font color="white">Total Fuel Oil Consumption</center></b></font></td>
+    <td colspan="3"><b><center><font color="white">MT/Day to Maintain</center></b></font></td>
+    <td colspan="3"><b><center><font color="white">Av. Weather & Temp.</center></b></font></td>
+    <td width="143" rowspan="2"><b><center><font color="white">Net <Br> Fuel<br> Saving</center></b></font></td> 
+    <td colspan="2"><b><center><font color="white">Prorated For 80000 MT</center></b></font></td>
+    <td width="143" rowspan="2"><b><center><font color="white">GMS/MT/Day</center></b></font></td> 
+    <td width="143" rowspan="2"><b><center><font color="white">Distance (NM)</center></b></font></td> 
+    <td width="143" rowspan="2"><b><center><font color="white">EEOI Factor</center></b></font></td>
+    <td width="143" rowspan="2"><b><center><font color="white">PI</center></b></font></td> 
+  </tr>
+  <tr style="background-color:#3c8dbc">
+    <td width="162"><b>
+      <center><font color="white">No</center></b></font></td>
+    <td width="162"  ><b>
+      <center><font color="white">Grade Name</center></b></font></td>
+    <td width="238"  ><b>
+      <center><font color="white">Port</center></b></font></td>   
+    <td width="238"  ><b>
+      <center><font color="white">Date</center></b></font></td>   
+    <td width="238"  ><b>
+      <center><font color="white">Port</center></b></font></td>
+    <td width="238"  ><b>
+      <center><font color="white">Date</center></b></font></td> 
+    <td width="238"  ><b>
+      <center><font color="white">Loaded</center></b></font></td>   
+    <td width="196"  ><b>
+      <center><font color="white">Tran.</center></b></font></td>  
+    <td width="185"  ><b>
+      <center><font color="white">Disch.</center></b></font></td> 
+       <td colspan="2"  ><b><center><font color="white">Actual</center></b></font></td> 
+    <td colspan="2"  ><b><center><font color="white">Projected</center></b></font></td> 
+    <td colspan="3"  ><b><center><font color="white">Benchmark</center></b></font></td>   
+    <td width="185"  ><b>
+      <center><font color="white">Actual</center></b></font></td>
+    <td width="185"  ><b>
+      <center><font color="white">Proj</center></b></font></td>
+    <td width="185"  ><b>
+      <center><font color="white">B'mark</center></b></font></td>
+    <td width="185"  ><b>
+      <center><font color="white">Amb.Temp</center></b></font></td> 
+    <td width="185"  ><b>
+      <center><font color="white">Wind Temp</center></b></font></td>
+    <td width="185"  ><b>
+      <center><font color="white">Deck Wetness</center></b></font></td>     
+    <td width="185"  ><b>
+      <center><font color="white">Actual</center></b></font></td> 
+    <td width="185"  ><b>
+      <center><font color="white">Proj</center></b></font></td>                                     
+  </tr> 
+   <tr style="background-color:#3c8dbc">
+    <td width="162"><b>
+      <center></center></b></font></td>
+    <td width="162"  ><b>
+      <center></center></b></font></td>
+    <td width="162"  ><b>
+      <center></center></b></font></td>
+    <td width="162"  ><b>
+      <center></center></b></font></td>
+    <td width="162"  ><b>
+      <center></center></b></font></td>
+    <td width="162"  ><b>
+      <center></center></b></font></td>
+    <td width="162"  ><b>
+      <center></center></b></font></td>
+    <td width="162"  ><b>
+      <center></center></b></font></td>
+    <td width="162"  ><b>
+      <center></center></b></font></td>
+     <td width="162"  ><b>
+      <center></center></b></font></td>
+       <td width="162"  ><b>
+      <center></center></b></font></td>
+       <td width="162"  ><b>
+      <center></center></b></font></td>
+       <td width="162"  ><b>
+      <center></center></b></font></td>
+       <td width="162"  ><b>
+      <center></center></b></font></td>
+       <td width="162"  ><b>
+      <center></center></b></font></td>
+       <td width="162"  ><b>
+      <center></center></b></font></td>
+       <td width="162"  ><b>
+      <center></center></b></font></td>
+      <td width="185"  ><b>
+      <center><font color="white">To Maintain</center></b></font></td>   
+    <td width="185"  ><b>
+      <center><font color="white">Total</center></b></font></td>
+       <td width="185"  ><b>
+      <center><font color="white">Projected</center></b></font></td>   
+    <td width="185"  ><b>
+      <center><font color="white">Total</center></b></font></td>
+      <td width="185"  ><b>
+      <center><font color="white">To Maintain</center></b></font></td>
+    <td width="185"  ><b>
+      <center><font color="white">To Raise</center></b></font></td>
+    <td width="185"  ><b>
+      <center><font color="white">Total</center></b></font></td>
+       <td width="162"  ><b>
+      <center></center></b></font></td>
+       <td width="162"  ><b>
+      <center></center></b></font></td>
+       <td width="162"  ><b>
+      <center></center></b></font></td>
+      <td width="162"  ><b>
+      <center></center></b></font></td>
+      <td width="162"  ><b>
+      <center></center></b></font></td>
+      <td width="162"  ><b>
+      <center></center></b></font></td>
+      <td width="162"  ><b>
+      <center></center></b></font></td>
+      <td width="162"><b>
+      <center></center></b></font></td>
+       <td width="162"><b>
+      <center></center></b></font></td>
+       <td width="162"><b>
+      <center></center></b></font></td>
+       <td width="162"><b>
+      <center></center></b></font></td>
+       <td width="162"><b>
+      <center></center></b></font></td>      
+      <td width="162"><b>
+      <center></center></b></font></td>      
+      </tr>
+
+      <tr>
+        <td><center><b>1</b></center></td> 
+        <td><center><b>{{ship_name}}</b></center></td> 
+        <td><center><b>{{voyage_no}}</b></center></td> 
+        <td><center><b>{{total_grades}}</b></center></td>
+        <td><center></center></td>
+        <td><center></center></td>  
+        <td><center></center></td>
+        <td><center></center></td> 
+        <td><center></center></td>      
+        <td><center><b>{{ir_sum_qty}}</b></center></td>
+        <td><center></center></td>
+        <td><center></center></td> 
+        <td><center></center></td>    
+        <td><center><b>{{avg_act|floatformat:0}}</b></center></td>
+        <td><center><b>1</b></center></td>
+        <td><center><b>{{ship_name}}</b></center></td> 
+        <td><center><b>{{voyage_no}}</b></center></td> 
+        <td><center><b>{{diff_maintain|floatformat:2}}</b></center></td>
+        <td><center><b>{{sum_maintain}}</b></center></td>
+        <td><center><b>{{project_maintain|floatformat:2}}</b></center></td>
+        <td><center><b>{{sum_actual_total|floatformat:2}}</b></center></td> 
+        <td><center><b><a href="{{view_pv}}" target="_blank">{{bench_to_maintain|floatformat:2}}</a></b></center></td>
+        <td><center><b>{{sum_raise|floatformat:2}}</b></center></td>
+        <td><center><b>{{ben_total|floatformat:2}}</b></center></td>
+        <td><center><b>{{sum_actual_mday|floatformat:2}}</b></center></td> 
+        <td><center><b>{{sum_proj_mday|floatformat:2}}</b></center></td> 
+        <td><center><b>{{sum_pv|floatformat:2}}</b></center></td> 
+        <td><center><b>{{amb_temp|floatformat:0}}</b></center></td>   
+        <td><center><b>{{wind_force|floatformat:0}}</b></center></td>   
+        <td><center><b>{{deck_wetness|floatformat:0}}</b></center></td>  
+        <td><center><b>{{net_fuel|floatformat:1}}</b></center></td>
+        <td><center><b>{{prorated_actual|floatformat:1}}</b></center></td>
+        <td><center><b>{{prorated_proj|floatformat:1}}</b></center></td>
+        <td><center><b>{{gms_per_day|floatformat:4}}</b></center></td>  
+        <td><center><b>{% if distance == '1' %}  {% else %} {{distance}} {% endif %}</b></center></td>         
+        <td><center><b>{{eeoi_result|floatformat:10}}</b></center></td>
+        <td><center><b>{{pi_total|floatformat:2}}</b></center></td>
+            {% ifnotequal ir_details 0 %} 
+            {% for ir in ir_details %} 
+            <tr>
+            <td><center></center></td>
+            <td><center></center></td>  
+            <td><center></center></td>
+            <td><center></center></td>     
+            <td>{{ir.cargo_grade}}</td>
+            <td>{{ir.load_port|title}}</td>
+            <td><center>{{ir.load_date|date:"d-M-Y" }}</center></td>
+            <td>{{ir.disch_port|title}}</td>
+            <td><center>{{ir.disch_date|date:"d-M-Y" }}</center></td>
+            <td><center>{{ir.quantity}}</center></td>
+            <td><center>{{ir.load_temp|floatformat:2}}</center></td>
+            <td><center>{{ir.trans_temp|floatformat:2}}</center></td>
+            <td><center>{{ir.disch_temp|floatformat:2}}</center></td>
+            <td><center>{{ir.act_day}}</center></td>
+            <td><center></center></td>
+            <td><center></center></td>
+            <td><center></center></td>
+            <td><center>{{ir.diff_main|floatformat:2}}</center></td>
+            <td><center>{{ir.maintain_eeoi|floatformat:2}}</center></td>
+            <td><center>{{ir.diff_proj|floatformat:2}}</center></td>   
+            <td><center>{{ir.actual_total|floatformat:2}}</center></td>
+            <td><center>{{ir.act_day_bench|floatformat:2}}</center></td>
+            <td><center>{{ir.raise|floatformat:2}}</center></td>  
+            <td><center>{{ir.bench_total|floatformat:2}}</center></td>
+            <td><center>{{ir.actual_mday|floatformat:2}}</center></td> 
+            <td><center>{{ir.proj_mday|floatformat:2}}</center></td>   
+            <td><center>{{ir.pv|floatformat:2}}</center></td>
+            {% endfor %} 
+            {% endifnotequal %}
+            </tr>
+      </tr>
+      </table>
+    </div>
+  </div>
+</div>
+
+
+{% endblock %}

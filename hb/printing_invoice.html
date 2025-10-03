@@ -1,0 +1,252 @@
+{% extends "invoice_base.html" %}
+{% block content %}
+
+<style type="text/css">
+/*  @page MAININVOICE {
+size:8.27in 11.69in; 
+margin:.5in .5in .5in .5in; 
+mso-header-margin:.5in; 
+mso-footer-margin:.5in; 
+mso-paper-source:0;
+}
+
+
+
+div.MAININVOICE {
+page:MAININVOICE;
+} */
+
+</style>
+
+
+
+<!-- <script type="text/javascript" src="http://ajax.googleapis.com/ajax/libs/jquery/1.8.3/jquery.min.js"></script>
+<script type="text/javascript" src="/static/1/js/jQuery.print.js"></script> -->
+<section class="invoice">
+<!-- <div class="row">
+  <button id="print" class="btn btn-primary"><i class="fa fa-succes" aria-hidden="true">PDF</i></button>
+</div>
+ -->
+<div ID="MAININVOICE" style="padding-top:25px">    
+<table id="outer" width="719" >
+<tr>
+<td style="border: double 3px black;">
+
+
+  <table width="711" height="488" border="0" cellpadding="0" cellspacing="0"  style="border-collapse: collapse;">
+    <tr>    
+      <td colspan="7">&nbsp;<img src="/static/1/img/1.png"></td>     
+    </tr>
+    <tr>
+      <td colspan="7" align="right" valign="top"></td>
+    </tr>
+    <tr  style="border:2px solid #000000;">
+      <td height="50px" colspan="7" align="center" style="border:2px solid #000000;font:arial;font-size:16px;font-weight:bold">INVOICE</td>
+    </tr>
+    <tr  style="border:2px solid #000000;">
+      <td colspan="3" bgcolor="#D8D8D8" style="font:arial;font-size:13px;font-weight:bold">CLIENT</td>
+      <td width="185" bgcolor="#D8D8D8" style="font:arial;font-size:13px;font-weight:bold">&nbsp;</td>
+      <td colspan="3" bgcolor="#D8D8D8" style="font:arial;font-size:13px;font-weight:bold">INVOICE DETAILS</td>
+    </tr>
+    {% for c in cl_array %} 
+    <tr  style="border:2px solid #000000;">
+      <td colspan="3" valign="top" style="font:arial;font-size:12px;">{{c.client_address}}<br />
+        
+      <strong>Person Incharge: {{c.vm_name}}</strong></td>
+      <td>&nbsp;</td>
+      <td colspan="3" valign="top" style="font:arial;font-size:12px;"><strong>Invoice No.:</strong>{{c.invoice_no}}<br />
+        <strong>Invoice Date:</strong>{{c.invoice_date|date:"d-M-y"}}<br />
+        <strong>Our Ref:</strong>&nbsp;{{c.invoice_no}}<br />
+        <strong>Your Ref:</strong>&nbsp;{{c.ship_name}} Voy {{c.voyage_no}}<br />
+      <strong>Port/Date:</strong>&nbsp;{{c.max_disch_port}}, {{c.etd_disch_date|date:"d-M-y"}}</td>
+    </tr>
+   
+    <tr>
+      <td colspan="7"  bgcolor="#D8D8D8"  style="border:2px solid #000000;font:arial;font-size:13px"><strong>PROJECT DETAILS</strong></td>
+    </tr>
+    <tr  style="border:2px solid #000000;">
+      <td colspan="6" style="font:arial;font-size:12px;"><strong>Project ID:&nbsp;</strong>{{c.heading}}<br />
+        <strong>Project Name:&nbsp;</strong>{{c.proj_name}}<br />
+      <strong>Project Type:&nbsp;</strong>{{c.proj_type}}</td>
+      <td width="105">&nbsp;</td>
+       {%endfor%}    </tr>
+    <tr   style="border:2px solid #000000;">
+      <td colspan="7"   bgcolor="#D8D8D8"   align="center" valign="middle"   style="border:2px solid #000000;font:arial;font-size:13px" ><strong>PARTICULARS</strong></td>
+    </tr>
+    <tr  style="border:2px solid #000000;">
+      <td width="83" align="center" valign="middle"    style="border:2px solid #000000;font:arial;font-size:13px" >S.No.</td>
+      <td colspan="3" align="center" valign="middle"    style="border:2px solid #000000;font:arial;font-size:13px" >Service Details </td>
+      <td width="100" align="center" valign="middle"    style="border:2px solid #000000;font:arial;font-size:13px">Rate</td>
+      <td width="83" align="center" valign="middle"   style="border:2px solid #000000;font:arial;font-size:13px">Qty</td>
+      <td align="center" valign="middle" style="border:2px solid #000000;">Amount</td>
+    </tr>
+    {% for i in invoice_array %}
+    <tr>
+      <td align="center" valign="middle"  style="border:2px solid #000000;">{{forloop.counter}}</td>
+      <td colspan="3"  style="border:2px solid #000000;font:arial;font-size:12px">{{i.description}} Charges</td>
+      <td align="right" valign="middle"  style="border:2px solid #000000;font:arial;font-size:12px"><center>{{i.unit_cost|floatformat:"2"}}</center></td>
+      <td align="right" valign="middle"  style="border:2px solid #000000;font:arial;font-size:12px"><center>{{i.quantity}}</center></td>
+      <td align="right" valign="middle"  style="border:2px solid #000000;font:arial;font-size:12px"><center>{{i.price|floatformat:"2"}}</center></td>
+      {% endfor %}    </tr>
+    
+    <tr>
+      <td colspan="6" align="right"  style="border:2px solid #000000;">Total</td>
+      <td  style="border:2px solid #000000;font:arial;font-size:12px"><center>{{total_price|floatformat:"2"}}</center></td>
+    </tr>
+    <tr  style="border:2px solid #000000;">
+      <td colspan="4" style="border:2px solid #000000;font:arial;font-size:12px">Terms of payment:</td>
+      <td colspan="3" style="border:2px solid #000000;font:arial;font-size:12px">Due Date : <b>{{due_date}}</b></td>
+    </tr>
+    <tr>
+      <td colspan="4" style="border:2px solid #000000;font:arial;font-size:12px">By wire transfer to our account &quot;Blue Water Trade Winds Pvt Ltd&quot; with-<br />
+        State Bank of India<br />
+        (04207) PBB, Vasant Vihar, Dehradun - 248001<br />
+        Uttaranchal, INDIA<br />
+        Bank Swift Code: SBININBB155<br />
+        Bank Account:30512553698<br />
+        Bank Tel. # +91-135 276 5135, Fax # +91-135 276 1601</td>
+      <td colspan="3" valign="top" style="border:2px solid #000000;font:arial;font-size:12px"><p>Total Amount Due: ${{total_price|floatformat:"2"}}</p>
+      {% for e in cl_array %} 
+      <p style="text-transform:capitalize;font:arial;font-size:12px">Total (Words): Dollar {{e.num_word}} and Cent Zero only</p></td>
+      {% endfor %}    </tr>
+    <tr>
+      <td colspan="7" align="right" style="border:2px solid #000000;font:arial;font-size:12px">
+     <br>
+	  <p style="margin-right:12px">For Blue Water Trade Winds Pvt Ltd<br>
+          
+        
+        <br>
+        Seema Gupta<br>
+        Auth.Signatory</p>
+    <br></td>
+      </tr>
+    <tr>
+      <td colspan="7" style="border:0px solid #000000;font:arial;font-size:9px;"><img src="/static/1/img//gogreen.png" width="54" height="38" /></td>
+    </tr>
+    <tr>
+      <td colspan="7" style="border:0px solid #000000;font:arial;font-size:9px;background:#999999">&nbsp;</td>
+    </tr>
+    <tr>
+      <td colspan="7" style="border:0px solid #000000;font:arial;font-size:9px;background:#999999"></td>
+    </tr>
+    <tr>
+      <td colspan="7" style="border:2px solid #000000;font:arial;font-size:9px">Please quote our invoice number and date in all correspondence and payments</td>
+    </tr>
+    <tr>
+      <td colspan="7" align="right" style="border:0px solid #000000;font:arial;font-size:10px"><img src="/static/1/img//ring.png" width="95" height="36" /><br />
+        Visit us at : www.bwesglobal.com</td>
+      </tr>
+    <tr>
+      <td colspan="7" align="center" style="border:0px solid #000000;font:arial;font-size:10px">Blue Water Trade Winds Pvt. Ltd.<br>
+4 Siddarth Enclave GMS Road Ballupur Dehradun - 248001 Uttarkhand INDIA<br>
+Tel:+91-135-2723301, 6453882 Corporate Email: accounts@bwesglobal.com Website:www.bwesglobal.com</td>
+      </tr>
+    <tr>
+      <td colspan="7" align="right" style="border:0px solid #000000;font:arial;font-size:10px"></td>
+    </tr>
+  </table>
+</td>
+</tr>
+</table>
+  <div class="row">
+  <div id="watermark" style="text-weight:bold;transform: rotate(-5deg);margin-left:20%;margin-top:-40%;font-size:100px"><b><font color="red"> {% if status == '1' %} Cancelled {% else %} {% endif %}</font></b></div>
+</div>
+</div>
+</section>
+
+
+
+<script type="text/javascript">
+function parseURLParams(url){
+  var queryStart = url.indexOf("?") + 1,
+  queryEnd = url.indexOf("#") + 1 || url.length + 1,
+  query = url.slice(queryStart, queryEnd - 1),
+  pairs = query.replace(/\+/g, " ").split("&"),
+  parms = {}, i, n, v, nv;
+  if (query === url || query === "") {
+      return;
+  }
+  for (i = 0; i < pairs.length; i++) {
+      nv = pairs[i].split("=");
+      n = decodeURIComponent(nv[0]);
+      v = decodeURIComponent(nv[1]);
+      if (!parms.hasOwnProperty(n)) {
+          parms[n] = [];
+      }
+      parms[n].push(nv.length === 2 ? v : null);
+  }
+  return parms;
+}
+</script>
+
+<script type="text/javascript">
+  $( document ).ready(function() {    
+    var curr_url  = window.location.href
+    var voyage_id = parseURLParams(curr_url)['voyage_id']
+    var status    = parseURLParams(curr_url)['status']
+    //var invoiceID = parseURLParams(curr_url)['invoice_id']
+
+    //alert(status);   
+    
+    $.ajax({
+      url      : '/hb/printing_invoice/',
+      dataType : 'JSON',
+      type     : 'GET',
+      data:{        
+        'voyage_id' : JSON.stringify(voyage_id),
+        'status'    : (status),
+       // 'invoiceID' : JSON.stringify(invoiceID),
+      },
+      
+      success : function(obj){
+       //alert(obj);     
+      },
+      error : function(err){
+       //alert(JSON.stringify(err));
+      }        
+  });    
+});
+
+
+</script>
+
+
+  <script type="text/javascript">
+      $("#print").live("click", function () {
+        $('#MAININVOICE').print();
+        
+      })
+  </script>
+
+<script type="text/javascript">
+  $("#print").click(function(){
+    var curr_url  = window.location.href   
+    var id        = parseURLParams(curr_url)['invoice_id'];
+    var tables    = $("#MAININVOICE").html();
+    //alert(tables);
+    
+    $.ajax({
+      url  : '/hb/convert_html_to_pdf/',
+      type : 'POST',
+      dataType :'JSON',
+      data:{
+        'invoice_id' : JSON.stringify(id), 
+        'table'      : tables,  
+      },
+      success:function(obj){              
+        if(obj=="done"){
+          swal("Success","Submitted","success");
+        }
+        else if(obj=="same"){
+          swal("Error","Already updated..","error");
+        }
+      },
+
+      error:function(err){
+        alert(JSON.stringify(err,null,4));
+      }
+    }) 
+  });
+</script>
+
+{% endblock %}

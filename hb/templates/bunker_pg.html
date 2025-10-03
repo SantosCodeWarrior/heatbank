@@ -1,0 +1,248 @@
+{% extends "base.html" %}
+{% block content %}
+
+<link rel="stylesheet" media="screen" href="/static/handsontable-master/dist/handsontable.full.css">
+<script src="/static/handsontable.full.js"></script>
+
+<script src="/static/js/chosen.jquery.js" type="text/javascript"></script>
+<link href="/static/style/chosen.css" rel="stylesheet"/>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/sweetalert/1.1.3/sweetalert.min.css" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/sweetalert/1.1.3/sweetalert.min.js"></script>
+
+
+
+<div class = "box box-success">
+    <h3 class="box-title">&nbsp;&nbsp;&nbsp;BUNKER ENTRY</h3>
+   <div class="col-md-12">
+
+            <TABLE class="table table-striped table-bordered  table-dark">
+                <thead>
+                    <tr>
+                    <th>Vessel Name:</th>
+                    <th>Voyage No:</th>
+                    </tr>
+                </thead>
+                <tr>
+                   <td id="ship_name"></td>
+                   <td id="voyage_no"></td>
+                </tr>
+            </TABLE>
+        </div>
+
+
+    <div class="box-header with-border">
+        <div class="box-body">
+            <div class="col-md-2" >
+            	<div class="form-group">
+              		<label>Date</label>
+              		<input type='date' id='date'>
+            	</div>
+        	</div>
+
+            <div class="col-md-4">
+                <button id="submit" class="btn btn-primary" style="margin-top: 28px;">Submit</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="col-md-11">
+    <div class="box">
+
+      <div class="box-body">
+        <table id="customer-table" class="table table-bordered table-striped">
+          <thead>
+            <tr>
+              <th><center>S.No</center></th>
+              <th><center>Date</center></th>
+              <th><center>HSFO</center></th>
+              <th><center>LSFO</center></th>
+              <th><center>VLSFO</center></th>
+              <th><center>ULSFO</center></th>
+              <th><center>MGO</center></th>
+              <th><center>LSMGO</center></th>
+              <th><center>LSMDO</center></th>
+              <th></th>
+            </tr>
+            </thead>
+                <tbody id="bunker_list">
+            </tbody>
+        </table>
+      </div>
+    </div>
+     <div class="form-group " style="height:100px">
+           <div id = "bunker_entry"></div>
+        </div>
+  </div>
+</section>
+
+<script type="text/javascript">
+    // $(document).on('change','#voyage_list',function(){
+        $(document).ready(function(){
+        var curr_url    = window.location.href
+        var voy_id      = parseURLParams(curr_url)['voy_id']
+
+         $.ajax({
+            url: '/hb/bunker_details',
+            dataType: 'JSON',
+            type: 'GET',
+            data:
+            {
+                'voy_id' : JSON.stringify(voy_id),
+            },
+            success : function(obj){
+            $('#bunker_list').empty();
+            for (var i=0;i<obj['bunker_array'].length;i++)
+            {
+                $("#bunker_list").append('<tr><td><center>'+obj['bunker_array'][i]['s_no']+'</center></td><td><center>'+obj['bunker_array'][i]['date']+'</center></td><td><center>'+obj['bunker_array'][i]['hsfo']+'</center></td><td><center>'+obj['bunker_array'][i]['lsfo']+'</center></td><td><center>'+obj['bunker_array'][i]['vlsfo']+'</center></td><td><center>'+obj['bunker_array'][i]['ulsfo']+'</center></td><td><center>'+obj['bunker_array'][i]['mgo']+'</center></td><td><center>'+obj['bunker_array'][i]['lsmgo']+'</center></td><td><center>'+obj['bunker_array'][i]['mdo']+'</center></td><td><button type="button" class="delete btn btn-danger" data-toggle="modal" id="'+obj['bunker_array'][i]['id']+'" data-target="#myModal">Delete</button></td></tr>')
+             }
+
+
+
+                $('#ship_name').text(obj['vessel_name']);
+                $('#voyage_no').text(obj['voyage_no']);
+              // $(function () {
+              //     $("#bunker_list").dataTable();
+              //   });
+            },
+            error:function(err){
+                alert(JSON.stringify(err,null,4))
+            }
+        });
+
+    });
+
+</script>
+
+<script type="text/javascript">
+    $(document).on('click','.delete',function(){
+        var id = $(this).attr('id');
+        var agree = confirm("Are you sure you want to delete this file?");
+        if(agree){
+            var agree1 = confirm("Are you sure you want to delete this file?");
+            if(agree1){
+                 $.ajax({
+                    url : '/hb/delete_bunker',
+                    dataType : 'JSON',
+                    type : 'GET',
+                    data :
+                    {
+                        'id' : id
+                    },
+                    success : function(obj){
+                        window.location.href=window.location.href;
+
+                    },
+                    error : function(){
+                        alert(JSON.stringify(err,null,4))
+                    }
+                });
+            }
+        }
+    })
+</script>
+
+
+<script type="text/javascript">
+ $("#bunker_entry").empty()
+    container = document.getElementById('bunker_entry');
+    var bunker_daa=[]
+    bunker_daa.push({
+        'rob_hsfo'  : 0.0,
+        'rob_lsfo'  : 0.0,
+        'rob_vlsfo' : 0.0,
+        'rob_ulsfo' : 0.0,
+        'rob_mgo'   : 0.0,
+        'rob_lsmgo' : 0.0,
+        'rob_mdo'   : 0.0,
+    });
+
+    columns    = [
+    {data : 'rob_hsfo'},
+    {data : 'rob_lsfo'},
+    {data : 'rob_vlsfo'},
+    {data : 'rob_ulsfo'},
+    {data : 'rob_mgo'},
+    {data : 'rob_lsmgo'},
+    {data : 'rob_mdo'}
+    ]
+    colHeaders = ['Bunker Quantity HSFO','Bunker Quantity LSFO','Bunker Quantity VLSFO','Bunker Quantity ULSFO','Bunker Quantity MGO','Bunker Quantity LSMGO','Bunker Quantity LSMDO']
+    bunkering_table  = new Handsontable(container,{
+        data         : bunker_daa,
+        colHeaders   : colHeaders,
+        columns      : columns,
+        minSpareRows : 0,
+        maxRows      : 1,
+    });
+
+function parseURLParams(url) {
+    var queryStart = url.indexOf("?") + 1,
+        queryEnd   = url.indexOf("#") + 1 || url.length + 1,
+        query = url.slice(queryStart, queryEnd - 1),
+        pairs = query.replace(/\+/g, " ").split("&"),
+        parms = {}, i, n, v, nv;
+
+    if (query === url || query === "") {
+        return;
+    }
+
+    for (i = 0; i < pairs.length; i++) {
+        nv = pairs[i].split("=");
+        n = decodeURIComponent(nv[0]);
+        v = decodeURIComponent(nv[1]);
+
+        if (!parms.hasOwnProperty(n)) {
+            parms[n] = [];
+        }
+
+        parms[n].push(nv.length === 2 ? v : null);
+    }
+    return parms;
+}
+
+$(document).on('click','#submit',function(){
+    var curr_url    = window.location.href
+    var voy_id      = parseURLParams(curr_url)['voy_id']
+    var bunker_data = bunkering_table.getData();
+    var date        = $("#date").val();
+
+    if(date==''){
+        swal("Error","Please Select Date","error")
+    }
+
+
+
+    $.ajax({
+        url      : '/hb/entry_bunker/',
+        type     : 'GET',
+        dataType : 'JSON',
+        data:
+        {
+            'voy_id': JSON.stringify(voy_id),
+            'date'	: date,
+            'bunker-data': JSON.stringify(bunker_data),
+        },
+
+        success:function(data){
+            var btn = "button";
+            swal({
+              title : "<b>Successfully inserted.</b>",
+              text  : '<button type="' + btn + '" id="btnA" >OK</button> ',
+              html  : true,
+              showConfirmButton: false
+            });
+            $(document).on('click', "#btnA", function(){
+               window.location.href=window.location.href;
+            });
+        },
+        error:function(err)
+        {
+           // alert(JSON.stringify(err,null,4))
+        }
+    });
+});
+
+
+
+</script>
+{% endblock %}

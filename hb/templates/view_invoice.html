@@ -1,0 +1,196 @@
+{% extends "invoice_base.html" %}
+{% block content %}
+
+<script type="text/javascript" src="https://ajax.googleapis.com/ajax/libs/jquery/1.8.3/jquery.min.js"></script>
+<script type="text/javascript" src="/static/1/js/jQuery.print.js"></script>
+<title>Editable Invoice</title>
+<link rel='stylesheet' type='text/css' href='/static/1/css/style.css' />
+<link rel='stylesheet' type='text/css' href='/static/1/css/print.css' media="print"/>
+<script type='text/javascript' src='https://code.jquery.com/jquery-1.8.3.min.js'></script>
+<script type='text/javascript' src='/static/1/js/example.js'></script>
+<script src="/static/js/jquery.tabletojson.min.js"></script>
+
+<body onload="myFunction()">
+<!-- onload="window.print();" -->
+  <div id="page-wrap">
+    <textarea id="header" readonly="enable">INVOICE</textarea>
+      <div id="identity"  style="margin-top:22px;">
+        {% for a in cl_array %}
+          <div id="address">{{a.client_address}}</div>
+        {%endfor%}
+        <div id="logo"  style="margin-top:2px;">
+          <div id="logoctr">
+            <a href="javascript:;" id="change-logo" title="Change logo">Change Logo</a>
+            <a href="javascript:;" id="save-logo" title="Save changes">Save</a>
+            <a href="javascript:;" id="delete-logo" title="Delete logo">Delete Logo</a>
+            <a href="javascript:;" id="cancel-logo" title="Cancel changes">Cancel</a>
+          </div>
+          <div id="logohelp">
+            <input id="imageloc" type="text" size="50" value="" /><br />
+              (max width: 540px, max height: 100px)
+          </div>
+            <img id="image" src="/static/1/img/1.png" alt="logo" />
+        </div>
+      </div>
+
+      <div style="clear:both"></div>
+        <div id="customer">
+          {% for c in cl_array %}
+          <table id="meta">
+            <tr>
+              <td class="meta-head">Voyage Manager</td>
+              <td><div id="ship_name">{{c.vm_name}}</div></td>
+            </tr>
+
+            <tr>
+              <td class="meta-head">Vessel Name</td>
+              <td><div id="ship_name">{{c.ship_name}}</div></td>
+            </tr>
+
+            <tr>
+              <td class="meta-head">Voyage No</td>
+              <td><div id="voyage_no">{{c.voyage_no}}</div></td>
+            </tr>
+
+            <tr>
+              <td class="meta-head">Disch.Port</td>
+              <td><div id="disch_port">{{c.max_disch_port}}</div></td>
+            </tr>
+
+            <tr>
+              <td class="meta-head">Disch.Date</td>
+              <td><div id="disch_date">{{c.etd_disch_date|date:"d-M-y"}}</div></td>
+            </tr>
+
+            <tr>
+              <td class="meta-head">Project ID</td>
+              <td><div id="ship_name">{{c.heading}}</div></td>
+            </tr>
+
+            <tr>
+              <td class="meta-head">Invoice #</td>
+              <td>{{c.invoice_no}}</td>
+            </tr>
+
+            <tr>
+              <td class="meta-head">Date</td>
+              <td>{{c.invoice_date|date:"d-M-y"}}</td>
+            </tr>
+          {% endfor %}
+
+          <tr>
+            <td class="meta-head">Amount Due</td>
+            <td><div class="due">{{total_price|floatformat:"0"}}</div></td>
+          </tr>
+        </table>
+      </div>
+
+        <table id="items" class="invoice_details">
+          <tr>
+            <th>S.No</th>
+            <th>Description</th>
+            <th>Unit Cost</th>
+            <th>Quantity</th>
+            <th>Price</th>
+          </tr>
+          {% for i in invoice_array %}
+          <tr class="item-row">
+              <td class="item-name"><div class="delete-wpr">{{forloop.counter}}</div></td>
+              <td class="description">{{i.description}}</td>
+              <td class="cost">{{i.unit_cost|floatformat:"2"}}</td>
+              <td class="qty" readonly="enable">{{i.quantity}}</td>
+              <td><span class="price">{{i.price|floatformat:"2"}}</span></td>
+              {% endfor %}
+          </tr>
+          <tr id="hiderow">
+            <td colspan="5"></td>
+          </tr>
+          <tr>
+            <td colspan="2" class="blank"> </td>
+            <td colspan="2" class="total-line">Subtotal</td>
+            <td class="total-value"><div id="subtotal">{{total_price|floatformat:"2"}}</div></td>
+          </tr>
+          <tr>
+            <td colspan="2" class="blank"> </td>
+            <td colspan="2" class="total-line">Total</td>
+            <td class="total-value"><div id="total">{{total_price|floatformat:"2"}}</div></td>
+          </tr>
+          <!-- <tr>
+            <td colspan="2" class="blank"> </td>
+            <td colspan="2" class="total-line">Amount Paid</td>
+            <td class="total-value"><textarea id="paid">0.00</textarea></td>
+          </tr> -->
+          <tr>
+            <td colspan="2" class="blank"> </td>
+            <td colspan="2" class="total-line balance">Amount Paid</td>
+            <td class="total-value balance"><div class="due">{{total_price|floatformat:"2"}}</div></td>
+          </tr>
+        </table>
+        <div id="terms">
+          <h5>Terms</h5>
+          <div id="remark" readonly="enable">{{term|default_if_none:"" }}</div>
+        </div>
+        <div class="row">
+          <button class="btn btn-info col-md-12" id="print" onclick="window.print()">Print</button>
+        </div>
+    </div>
+  </body>
+</html>
+
+<script type="text/javascript">
+function parseURLParams(url) {
+    var queryStart = url.indexOf("?") + 1,
+        queryEnd   = url.indexOf("#") + 1 || url.length + 1,
+        query = url.slice(queryStart, queryEnd - 1),
+        pairs = query.replace(/\+/g, " ").split("&"),
+        parms = {}, i, n, v, nv;
+
+    if (query === url || query === "") {
+        return;
+    }
+
+    for (i = 0; i < pairs.length; i++) {
+        nv = pairs[i].split("=");
+        n = decodeURIComponent(nv[0]);
+        v = decodeURIComponent(nv[1]);
+        if (!parms.hasOwnProperty(n)) {
+            parms[n] = [];
+        }
+        parms[n].push(nv.length === 2 ? v : null);
+    }
+    return parms;
+}
+</script>
+
+<script type="text/javascript">
+  $( document ).ready(function() {
+    var curr_url  = window.location.href
+    var voyage_id = parseURLParams(curr_url)['voyage_id']
+    $.ajax({
+      url      : '/hb/view_invoice/',
+      dataType : 'JSON',
+      type     : 'GET',
+      data:{
+        'voyage_id'  : JSON.stringify(voyage_id),
+      },
+
+      success : function(obj){
+        //console.log(voyage_id)
+      },
+      error : function(err){
+        console.log(JSON.stringify(err));
+      }
+  });
+});
+
+</script>
+
+
+<script type="text/javascript">
+      $("#print").live("click", function () {
+        $('#page-wrap').print();
+        alert('dd');
+      })
+  </script>
+
+{% endblock %}

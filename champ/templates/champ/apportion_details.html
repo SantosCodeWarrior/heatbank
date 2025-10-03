@@ -1,0 +1,394 @@
+{% extends "base2.html" %}
+{% block content %}
+<script src="/static/jquery.tabletojson.min.js"></script>
+<link rel="stylesheet" media="screen" href="/static/handsontable-master/dist/handsontable.full.css">
+<script src="/static/handsontable.full.js"></script>
+<style type="text/css">
+tr, th {
+    padding: 10px;
+}
+
+#loader {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 1;
+  width: 150px;
+  height: 150px;
+  margin: -75px 0 0 -75px;
+  border: 16px solid #f3f3f3;
+  border-radius: 50%;
+  border-top: 16px solid #3498db;
+  width: 120px;
+  height: 120px;
+  -webkit-animation: spin 2s linear infinite;
+  animation: spin 2s linear infinite;
+}
+
+@-webkit-keyframes spin {
+  0% { -webkit-transform: rotate(0deg); }
+  100% { -webkit-transform: rotate(360deg); }
+}
+span.big {
+    background-color: #22262B;
+    border-radius: 50% 50% 50% 50%;
+    display: inline-block;
+    height: 12px;
+    margin-bottom: -11px;
+    margin-right: 9px;
+    padding: 8px;
+    position: relative;
+    top: -3px;
+    width: 12px;
+}
+span.small {
+    border-radius: 50% 50% 50% 50%;
+    display: block;
+    height: 100%;
+    transition: background 0.4s ease 0s;
+    width: 100%;
+}
+input[type="radio"]:checked + label {
+    color: #FFFFFF;
+}
+input[type="radio"]:checked + label span.small {
+    background-color: rgba(255, 64, 64, 0.8);
+    opacity: 1;
+}
+
+.circle .big{
+  height:8px;
+  width: 8px;
+  padding : 4px;
+  border:2px solid deepskyblue;
+}
+
+input[type="radio"]:checked + label.circle span.small {
+background-color :skyblue;
+}
+.prop{
+	background-color:#E6E6E6;
+	border-color: #E6E6E6;
+}
+.owner{
+	background-color:#C7C7B5;
+	border-color: #C7C7B5;
+}
+.charter{
+	background-color:#F9F9F9;
+	border-color: #F9F9F9;
+}
+</style>
+
+
+<script type="text/javascript">
+$(document).on('change', '#pool_list', function(){
+        id = $('#pool_list').val();
+        //alert(id);
+        $.ajax({
+            url : '/champ/pool_handler',
+            dataType : 'json',
+            type : 'get',
+            data : { 'id' : id },
+            success : function(obj){
+                $('#pool').empty();
+                $('#pool').append('<option value ="0">Select Pool</option>')
+                for(var i = 0; i < obj['pool_list'].length; i++){
+                    $('#pool').append('<option value ="'+obj['pool_list'][i]['pool_id']+'"">'+obj['pool_list'][i]['pool_name']+'</option>')
+                }
+            },
+            error : function(){
+
+            }
+        });
+    });
+
+    $(document).on('change', '#pool_list', function(){
+        pl_id = $(this).val();
+        $.ajax({
+            url         : '/champ/ship_handler',
+            dataType    : 'json',
+            type        : 'get',
+            data        :
+            {
+                'id' : pl_id
+            },
+            success : function(obj){
+                ///alert(JSON.stringify(obj));
+                $('#ship_list').empty();
+                $('#ship_list').append('<option value ="0">Select Ship</option>')
+                for(var i = 0; i < obj.length; i++){
+                    $('#ship_list').append('<option value ="'+obj[i]['ship_id']+'"">'+obj[i]['ship_name']+'</option>')
+                }
+            },
+            error : function(){
+
+            }
+        });
+    });
+
+
+$(document).on('change','#ship_list',function(){
+    id = $('#ship_list').val();
+    //alert(id);
+    $.ajax({
+        url         :'/champ/voyage_handler',
+        type        :'GET',
+        dataType    :'json',
+        data        :
+        {
+            'id':id
+        },
+        success:function(obj)
+        {
+            console.log(obj);
+            $("#voyage_list").empty();
+            $("#voyage_list").append('<option value=0>Select Voyage No.</option>');
+            for (var i=0;i<obj.length;i++)
+            {
+                $("#voyage_list").append('<option value='+obj[i]['id']+'>'+obj[i]['voyage_no']+'</option>');
+            }
+
+        },
+        error:function(err)
+        {
+
+        }
+    });
+});
+</script>
+<h2>Heating Apportion Log({{ship_name}}-{{voyage_no}})</h2>
+<div class = "table-responsive"> <!-- style="height:150px;"> -->
+
+
+    <div class="col-md-12">
+
+          {% if grades%}
+
+
+           {{avoid_text}}
+
+            <h4>{{kindly_text}}</h4>
+           <select type="submit" id="appo_type" class="form-control col-md-5" value="Export apportionment as">
+              <option value="0">Select Export Type</option>
+              <option value="1">Export as Charterer</option>
+              <option value="2">Export as Ship Owner</option>
+          </select>
+          <input type="submit" id="final" class="form-control btn btn-primary col-md-7" value="Download Apportion Log"></input>
+
+
+          {%else%}
+          <h3>Apportion Heating Log Not Available</h3>
+          {%endif%}
+
+    </div>
+</div>
+
+<style type="text/css">
+    table th {
+        font-size:11px;
+        padding: 0px
+    }
+    table td {
+        font-size:10px;
+        padding: 0px;
+    }
+</style>
+
+<br>
+<div class="nav-tabs-custom">
+            <ul class="nav nav-tabs">
+
+            	{%for g in grades%}
+            		<li class="mera"><a href="#tab_{{g}}" data-toggle="tab" aria-expanded="true">Grade {{g}}</a></li>
+            	{%endfor%}
+
+
+
+
+            </ul>
+            <div class="tab-content">
+
+            	{% for key, value in apportion.items %}
+	              <div class="tab-pane" id="tab_{{key}}">
+	              		<table class="table table-bordered">
+	              			<thead>
+	              			<tr>
+	              				<th rowspan="2" style="font-weight: normal;">Date</th>
+	              				<th rowspan="2" style="font-weight: normal;"><center>Average Temp.<br> (&#8451;)</center></th>
+	              				<th rowspan="2" style="font-weight: normal;"><center>Total Cons.(MT)</center></th>
+	              				<th colspan="2" class="prop"  ><a href="#" data-placement="left"  title="The consumption for each day is split proportionately between owner and charterers account as per our software" data-toggle="tooltip"><center>Logical</center></a><center><input type="radio" name="{{key}}_o_radio" id="{{key}}_pro_radio2" value="{{key}}_p"  class="{{key}}_radio" /></center></th>
+	              				<th colspan="2" class="owner" style="display:{{display}}"><a href="#"  data-placement="left" title="The consumption for Heat up calculated as per BP Voy 4 is allocated on charterers account and balance on owners account." data-toggle="tooltip"><center>Standard Heat Up based</center></a><center><input type="radio" name="{{key}}_o_radio" value="{{key}}_o" id="radio2" class="{{key}}_radio"/></center></th>
+	              				<th colspan="2" class="charter" style="display:{{display}}"><a href="#"  data-placement="left" title="The consumption for maintaining cargo temperature calculated as per software is allocated on owners account and balance on charterers account" data-toggle="tooltip"><center>Standard MLT (Maintain Loaded Temperature) based</center></a><center><input type="radio" name="{{key}}_o_radio" value="{{key}}_c" id="radio2" class="{{key}}_radio"/></center></th>
+                                <th rowspan="2" style="font-weight: normal;"><center>Remark</center></th>
+	              			</tr>
+	              			<!--<tr>-->
+	              			<!--	<th class="prop" style="font-weight: normal;"><center>Owner's Account <br>({{value.percent_p_owner|floatformat:"1"}} %)</center></th>-->
+	              			<!--	<th class="prop" style="font-weight: normal;"><center>Charterer's Account<br>({{value.percent_p_charter|floatformat:"1"}} %)</center></th>-->
+	              			<!--	<th class="owner" style="font-weight: normal;"><center>Owner's Account<br>({{value.percent_o_owner|floatformat:"1"}} %)</center></th>-->
+	              			<!--	<th class="owner" style="font-weight: normal;"><center>Charterer's Account<br>({{value.percent_o_charter|floatformat:"1"}} %)</center></th>-->
+	              			<!--	<th class="charter" style="font-weight: normal;"><center>Owner's Account<br>({{value.percent_c_owner|floatformat:"1"}} %)</center></th>-->
+	              			<!--	<th class="charter" style="font-weight: normal;"><center>Charterer's Account<br>({{value.percent_c_charter|floatformat:"1"}} %)</center></th>-->
+	              			<!--</tr>-->
+	              			<tr>
+	              				<th class="prop" style="font-weight: normal;"><center>Owner's Account <br>({{value.percent_p_owner|floatformat:"1"}} %)</center></th>
+	              				<th class="prop" style="font-weight: normal;"><center>Charterer's Account<br>({{value.percent_p_charter|floatformat:"1"}} %)</center></th>
+	              				<th class="owner" style="font-weight: normal;display:{{display}}"><center>Owner's Account<br>({{value.percent_o_owner|floatformat:"1"}} %)</center></th>
+	              				<th class="owner" style="font-weight: normal;display:{{display}}"><center>Charterer's Account<br>({{value.percent_o_charter|floatformat:"1"}} %)</center></th>
+	              				<th class="charter" style="font-weight: normal;display:{{display}}"><center>Owner's Account<br>({{value.percent_c_owner|floatformat:"1"}} %)</center></th>
+	              				<th class="charter" style="font-weight: normal;display:{{display}}"><center>Charterer's Account<br>({{value.percent_c_charter|floatformat:"1"}} %)</center></th>
+	              			</tr>
+	              			</thead>
+	              			<tbody>
+
+	              					{%for val in value.date_wise_det%}
+
+
+	              					<!--<tr>-->
+	              					<!--	<td style="white-space:nowrap">{{val.date}}</td>-->
+	              					<!--	<td>{{val.avg_temp|floatformat:"2"}}</td>-->
+	              					<!--	<td>{{val.total_cons|floatformat:"2"}}</td>-->
+	              					<!--	<td class="prop {{key}}_prop">{{val.prop_owner_cons|floatformat:"1"}}</td>-->
+	              					<!--	<td class="prop {{key}}_prop">{{val.prop_charter_cons|floatformat:"1"}}</td>-->
+	              					<!--	<td class="owner {{key}}_owner">{{val.ofriend_owner_cons|floatformat:"1"}}</td>-->
+	              					<!--	<td class="owner {{key}}_owner">{{val.ofriend_charter_cons|floatformat:"1"}}</td>-->
+	              					<!--	<td class="charter {{key}}_charter">{{val.cfriend_owner_cons|floatformat:"1"}}</td>-->
+	              					<!--	<td class="charter {{key}}_charter">{{val.cfriend_charter_cons|floatformat:"1"}}</td>-->
+                    <!--        <td>{{val.remark|default_if_none:""}}</td>-->
+                    <tr>
+	              						<td style="white-space:nowrap">{{val.date}}</td>
+	              						<td>{{val.avg_temp|floatformat:"2"}}</td>
+	              						<td>{{val.total_cons|floatformat:"2"}}</td>
+	              						<td class="prop {{key}}_prop">{{val.prop_owner_cons|floatformat:"1"}}</td>
+	              						<td class="prop {{key}}_prop">{{val.prop_charter_cons|floatformat:"1"}}</td>
+	              						<td class="owner {{key}}_owner" style="display:{{display}}">{{val.ofriend_owner_cons|floatformat:"1"}}</td>
+	              						<td class="owner {{key}}_owner" style="display:{{display}}">{{val.ofriend_charter_cons|floatformat:"1"}}</td>
+	              						<td class="charter {{key}}_charter" style="display:{{display}}">{{val.cfriend_owner_cons|floatformat:"1"}}</td>
+	              						<td class="charter {{key}}_charter" style="display:{{display}}">{{val.cfriend_charter_cons|floatformat:"1"}}</td>
+                            <td>{{val.remark|default_if_none:""}}</td>
+
+	              					</tr>
+
+	              					{%endfor%}
+
+	              			</tbody>
+	        <!--      			<tfoot>-->
+
+	        <!--      					<th></th>-->
+	        <!--      					<th></th>-->
+	        <!--      					<th>{{value.net_total_cons|floatformat:"1"}}</th>-->
+									<!--<th class="prop">{{value.net_prop_owner_cons|floatformat:"1"}}</th>-->
+									<!--<th class="prop">{{value.net_prop_charter_cons|floatformat:"1"}}</th>-->
+									<!--<th class="owner">{{value.net_o_owner_cons|floatformat:"1"}}</th>-->
+									<!--<th class="owner">{{value.net_o_charter_cons|floatformat:"1"}}</th>-->
+									<!--<th class="charter">{{value.net_c_owner_cons|floatformat:"1"}}</th>-->
+									<!--<th class="charter">{{value.net_c_charter_cons|floatformat:"1"}}</th>-->
+         <!--         <th></th>-->
+	        <!--      			</tfoot>-->
+
+	        <tfoot>
+
+	              					<th></th>
+	              					<th></th>
+	              					<th>{{value.net_total_cons|floatformat:"1"}}</th>
+									<th class="prop">{{value.net_prop_owner_cons|floatformat:"1"}}</th>
+									<th class="prop">{{value.net_prop_charter_cons|floatformat:"1"}}</th>
+									<th class="owner" style="display:{{display}}">{{value.net_o_owner_cons|floatformat:"1"}}</th>
+									<th class="owner" style="display:{{display}}">{{value.net_o_charter_cons|floatformat:"1"}}</th>
+									<th class="charter" style="display:{{display}}">{{value.net_c_owner_cons|floatformat:"1"}}</th>
+									<th class="charter" style="display:{{display}}">{{value.net_c_charter_cons|floatformat:"1"}}</th>
+                  <th></th>
+	              			</tfoot>
+
+
+
+
+
+	              		</table>
+
+
+
+	              </div>
+
+              {%endfor%}
+              <!-- /.tab-pane -->
+
+              <!-- /.tab-pane -->
+            </div>
+            <!-- /.tab-content -->
+</div>
+<script>
+var selection_det=[]
+$(document).ready(function(){
+
+
+
+	$(".mera").first().addClass('active');
+	$(".tab-pane").first().addClass('active');
+
+	$("#final").click(function(){
+		selection_det=[]
+        appo_type=$("#appo_type").val()
+        if (appo_type==0)
+        {
+            alert("Please Select Apportionment Export Type");
+            return;
+        }
+        if (appo_type==1){
+            appo_type='Charter'
+        }
+        if (appo_type==2){
+            appo_type='Owner'
+        }
+		$('input:radio').each(function () {
+		if ($(this).prop('checked'))
+		{
+			selection_det.push($(this).val())
+		}
+
+		});
+         if (selection_det.length==0)
+        {
+            alert('{{alert}}')
+            //alert("Please Select one of the apportion type from Logical,Standard Heat Up, Standard MLT ");
+            //alert("Please Select one of the apportion type from Logical");
+            return
+        }
+		 $.ajax({
+            url         : '/champ/export_apportion/',
+            dataType    : 'json',
+            type        : 'get',
+            data        :
+            {
+                'voyage_id' : {{voyage_id}},
+                'selection_det'		:  JSON.stringify(selection_det),
+                'appo_type'         :   JSON.stringify(appo_type)
+
+            },
+            success : function(obj){
+                // alert(JSON.stringify(obj));
+                for(var i=0;i<obj.length;i++)
+                {
+                    if (obj[i]!="NA")
+                    {
+                    window.location.href="/champ/download_report?file_name="+obj[i]+"";
+                	}
+                	else
+                	{
+                		alert("Please select the apportion Log type to export")
+                	}
+                }
+
+            },
+            error : function(){
+
+            }
+
+        });
+	});
+
+});
+
+</script>
+
+{% endblock %}

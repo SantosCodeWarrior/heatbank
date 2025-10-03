@@ -1,0 +1,149 @@
+from django.shortcuts import render
+from django.shortcuts import render, render_to_response
+from django.http import HttpResponse
+from django.http import HttpResponseRedirect, HttpRequest
+import models
+from django.template import RequestContext
+import json
+
+def IR_entry(request):
+	client = models.Client.objects.values_list('client_name', 'id').all()
+	grades = models.Cargo_Grade.objects.values_list('cargo_grade_name', 'id').all()
+	# ship = models.Ship.objects.all()
+	return render_to_response('data_entry/IR_entry.html', {'client' : client, 'grades' : grades })
+
+def pool_selecthandler_ir(request):
+	id_client=request.GET['id']
+	# print request.POST['id']
+	client=models.Client.objects.filter(id=id_client)
+	pool=models.Pool.objects.filter(client=client)
+	vms = models.Voyage_Manager.objects.filter(client = client)
+	print vms
+	vm_list =[]
+	pool_list = []
+	for p in pool:
+		pool_list.append({
+			'pool_id':p.id,
+			'pool_name':p.pool_name
+			})
+
+	for vm in vms:
+		vm_list.append({
+			'vm_id':vm.id,
+			'vm_name':vm.vm_name
+			})
+
+	print vm_list
+	context = {
+		'pool_list' : pool_list,
+		'vm_list' : vm_list
+	}
+	return HttpResponse(json.dumps(context))
+
+def ship_selecthandler(request):
+	id_pool=request.GET['id']
+	# print request.POST['id']
+	pool=models.Pool.objects.filter(id=id_pool)
+	ship=models.Ship.objects.filter(pool=pool)
+	ship_list=[]
+	for s in ship:
+		ship_list.append({
+			'ship_id':s.id,
+			'ship_name':s.ship_name
+			})
+
+	return HttpResponse(json.dumps(ship_list))
+
+def save_IR(request):
+	ship_id = json.loads(request.GET['ship'] )
+	voy_no = json.loads( request.GET['voy_no'] )
+	vm_id = json.loads( request.GET['vm'])
+	grades_data = json.loads( request.GET['grades_data'] )
+	print ship_id
+	# print voy_no
+	# print grades_data
+
+	voyage = models.Voyage()
+	voyage.ship_id = ship_id
+	if vm_id > 0:
+		voyage.voyage_manager_id = vm_id
+	voyage.voyage_no = voy_no
+	voyage.total_grades = len(grades_data['grade_id'])
+	voyage.heating_system = models.Ship.objects.filter( id = ship_id)[0].medium_of_heating
+	voyage.save()
+
+	for i in xrange(0, len(grades_data['grade_id'])):
+		ir = models.InitialReport()
+		ir.voyage = voyage
+		ir.cargo_grade_id = grades_data['grade_id'][i]
+		
+		if grades_data['etb_load_port'][i] != '':
+			ir.etb_load_port = grades_data['etb_load_port'][i]
+		if grades_data['etd_load_port'][i] != '':
+			ir.etd_load_port = grades_data['etd_load_port'][i]
+		if grades_data['eta_disch_port'][i] != '':	
+			ir.eta_discharge_port = grades_data['eta_disch_port'][i]
+		if grades_data['etd_disch_port'][i] != '':
+			ir.etd_discharge_port = grades_data['etd_disch_port'][i]
+		if grades_data['load_port'][i] != '':
+			lp = models.Port()
+			lp.port_name = grades_data['load_port'][i]
+			lp.save()
+			ir.load_port = lp
+		if grades_data['disch_port'][i] != '':
+			dp = models.Port()
+			dp.port_name = grades_data['disch_port'][i]
+			dp.save()
+			ir.discharge_port = dp
+		if grades_data['quantity'][i] != '':
+			ir.quantity = grades_data['quantity'][i]
+			ir.quantity_txt = grades_data['quantity'][i]
+		if grades_data['load_temp'][i] != '':
+			ir.load_temp = grades_data['load_temp'][i]
+			ir.load_temp_txt = grades_data['load_temp'][i]
+		if grades_data['disch_temp'][i] != '':
+			ir.discharge_temp = grades_data['disch_temp'][i]
+			ir.discharge_temp_txt = grades_data['disch_temp'][i]
+		if grades_data['tt_from'][i] != '':
+			ir.transit_temp_lb = grades_data['tt_from'][i]
+		if grades_data['tt_to'][i] != '':
+			ir.transit_temp_ub = grades_data['tt_to'][i]
+		ir.cargo_grade_no = (i+1)
+		# ir.load_temp_txt = grades_data['grade_id'][i]
+		# ir.discharge_temp_txt = grades_data['grade_id'][i]
+		# ir.transit_temp_txt = grades_data['grade_id'][i]
+		# ir.quantity_txt = grades_data['grade_id'][i]
+		# ir.blue_date = grades_data['grade_id'][i]
+		if grades_data['dist_laden'][i] != '':
+			ir.laden_leg_distance = grades_data['dist_laden'][i]
+
+		ir.save()
+
+	return HttpResponse('done')
+
+def dht_entry(request):
+
+	ships = models.Ship.objects.values_list('ship_name', 'id').all()
+	return render_to_response('data_entry/dht_entry.html', {'ship': ships})
+
+def voyage_selecthandler(request):
+	id_ship =  request.GET['id']
+	ship_name =  models.Ship.objects.filter(id=id_ship)[0]
+	voyages = models.Voyage.objects.filter(ship=ship_name) 
+	voyage_list = []
+	for vg in voyages:
+		voyage_list.append({
+			'voyage_id': vg.id,
+			'voyage_no': vg.voyage_no,
+			})
+
+	no_of_tanks = 0
+	if ship_name.num_of_tanks > 0:
+		no_of_tanks = ship_name.num_of_tanks
+	else:
+		no_of_tanks = 24
+	context = {
+		'voyage_list' : voyage_list,
+		'no_of_tanks' : no_of_tanks
+	}
+	return HttpResponse(json.dumps(context))

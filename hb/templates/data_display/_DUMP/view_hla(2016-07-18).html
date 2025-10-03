@@ -1,0 +1,1033 @@
+{% extends "base.html" %}
+{% block content %}
+<style type="text/css">
+#daily_data td, th {
+  white-space: nowrap;
+  overflow: hidden;
+}
+.fullscreen-modal .modal-dialog {
+  margin: 0;
+  margin-right: auto;
+  margin-left: auto;
+  width: 100%;
+}
+@media (min-width: 768px) {
+  .fullscreen-modal .modal-dialog {
+    width: 750px;
+  }
+}
+@media (min-width: 992px) {
+  .fullscreen-modal .modal-dialog {
+    width: 970px;
+  }
+}
+@media (min-width: 1200px) {
+  .fullscreen-modal .modal-dialog {
+     width: 1170px;
+  }
+}
+</style>
+<!-- <script src="http://code.highcharts.com/highcharts.js"></script>
+<script src="http://code.highcharts.com/modules/exporting.js"></script> -->
+<script src="/static/js/highcharts.js"></script>
+<script src="/static/js/exporting.js"></script>
+<script src="/static/fixedTable/jquery.dataTables.js"></script>
+<script src="/static/fixedTable/dataTables.fixedColumns.js"></script>
+<script src="/static/fixedTable/dataTables.bootstrap.js"></script>
+<link href="/static/fixedTable/dataTables.bootstrap.css" rel="stylesheet"/>
+
+<script src="/static/js/chosen.jquery.js" type="text/javascript"></script>
+<script src="/static/datetimepicker/js/bootstrap-datetimepicker.min.js"></script>
+<link href="/static/datetimepicker/css/bootstrap-datetimepicker.min.css" rel="stylesheet"/>
+<link href="/static/style/chosen.css" rel="stylesheet"/>
+  <script src="/static/star/star-rating.js"></script>
+<link href="/static/star/star-rating.css" rel="stylesheet"/>
+
+
+<script type="text/javascript">
+/*$(document).on('change','#ship_list',function(){
+    var id=$("#ship_list").val();
+    $.ajax({
+        url:'/hb/voyage_selecthandler/',
+        type:'GET',
+        dataType:'json',
+        data:{'id':id},
+        success:function(obj)
+        {
+            $("#voyage_list").empty();
+            $("#voyage_list").append('<option value=0>Select Voyage No.</option>');
+            for (var i=0;i<obj.length;i++)
+                {
+                    $("#voyage_list").append('<option value='+obj[i]['id']+'>'+obj[i]['voyage_no']+'</option>');
+                }
+
+        },
+        error:function(err)
+        {
+
+        }
+    });
+});*/
+
+    $(document).on('change', '#pool_list', function(){
+        id = $(this).val();
+        //alert(id);
+        $.ajax({
+            url : '/hb/pool_handler',
+            dataType : 'json',
+            type : 'get',
+            data : { 'id' : id },
+            success : function(obj){
+                $('#pool').empty();
+                $('#pool').append('<option value ="0">Select Pool</option>')
+                for(var i = 0; i < obj['pool_list'].length; i++){
+                    $('#pool').append('<option value ="'+obj['pool_list'][i]['pool_id']+'"">'+obj['pool_list'][i]['pool_name']+'</option>')
+                }
+            },
+            error : function(){
+
+            }
+        });
+    });
+
+    $(document).on('change', '#pool_list', function(){
+        pl_id = $(this).val();
+        $.ajax({
+            url         : '/hb/ship_handler',
+            dataType    : 'json',
+            type        : 'get',
+            data        :
+            {
+                'id' : pl_id
+            },
+            success : function(obj){
+                ///alert(JSON.stringify(obj));
+                $('#ship_list').empty();
+                $('#ship_list').append('<option value ="0">Select Ship</option>')
+                for(var i = 0; i < obj.length; i++){
+                    $('#ship_list').append('<option value ="'+obj[i]['ship_id']+'"">'+obj[i]['ship_name']+'</option>')
+                }
+            },
+            error : function(){
+
+            }
+        });
+    });
+
+
+
+$(document).on('change','#ship_list',function(){
+    id = $('#ship_list').val();
+    //alert(id);
+    $.ajax({
+        url         :'/hb/voyage_handler',
+        type        :'GET',
+        dataType    :'json',
+        data        :
+        {
+            'id':id
+        },
+        success:function(obj)
+        {
+            // console.log(obj);
+            $("#voyage_list").empty();
+            $("#voyage_list").append('<option value=0>Select Voyage No.</option>');
+            for (var i=0;i<obj.length;i++)
+            {
+                $("#voyage_list").append('<option value='+obj[i]['id']+'>'+obj[i]['voyage_no']+'</option>');
+            }
+
+        },
+        error:function(err)
+        {
+
+        }
+    });
+});
+
+
+$(document).on('click','#find_hla',function(){
+    var v_id=$("#voyage_list").val();
+    if(v_id!=0)
+    {
+        window.location.href="/hb/view_hla/?voy_id="+v_id;
+   }
+   else
+   {
+        alert("please select voyage no.");
+   }
+});
+
+</script>
+
+
+<div class = "box box-success">
+    <h3 class="box-title">&nbsp;&nbsp;&nbsp;View HLA</h3>
+    <div class="box-header with-border">
+     <h3 class="box-title">Select Vessel</h3>
+     <div class = "box-body table-responsive" style="height:150px;">
+       <!-- <div class="col-md-4">
+            <select class="form-control chosen-select" id="ship_list">
+              <option value=0>Select Ship Name</option>
+              {% for sh in ship_list %}
+              <option value="{{sh.id}}">{{sh.ship_name}}</option>
+              {% endfor %}
+            </select>
+       </div> -->
+        <div class="col-md-4" style="margin-left:-24px">
+            <div class = "form-group">
+                <label>Pool</label>
+                <select class="form-control chosen-select" id="pool_list">
+                  <option value=0>Select Pool Name</option>
+                  {%for pl in pool_list%}
+                  <option value={{pl.id}}>{{pl.pool_name}}</option>
+                  {%endfor%}
+                </select>
+            </div>
+        </div>
+
+        <div class="col-md-4" style="margin-left:-24px">
+            <div class="form-group">
+              <label>Select Ship Name</label>
+              <select class="form-control" id="ship_list">
+              </select>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="form-group">
+              <label>Select Voyage No.</label>
+               <select class="form-control" id="voyage_list">
+              </select>
+            </div>
+        </div>
+
+        <div class="col-md-2">
+            <button id="find_hla" class="btn btn-primary">Find HLA</button>
+        </div>
+     </div>
+    </div>
+</div>
+<script type="text/javascript">
+    var config = {
+        '.chosen-select': {},
+        '.chosen-select-deselect': { allow_single_deselect: true },
+        '.chosen-select-no-single': { disable_search_threshold: 10 },
+        '.chosen-select-no-results': { no_results_text: 'Oops, nothing found!' },
+        '.chosen-select-width': { width: "95%" }
+    }
+    for (var selector in config) {
+        $(selector).chosen(config[selector]);
+    }
+</script>
+<script language="JavaScript" type="text/javascript">
+function Pops(url, win)
+{
+   var pr = window.open(url, win,'width=620,height=550,top=0,left=0');
+   return false;
+}
+</script>
+
+
+
+
+<!-- <div class = "box box-success"> -->
+    <div class="box-header with-border">
+     <!-- <h3 class="box-title">Voyage Summary</h3> -->
+     <div class = "box-body table-responsive">
+        <table class = "table table-bordered">
+            <thead style="background-color : #d3d3d3;">
+                <th>Vessel Name</th>
+                <th>Voy No</th>
+                <th>Total Proj. FO Cons</th>
+                <th>Total Act FO Cons</th>
+                <th>Additional FO Cons</th>
+                <th>Heating System</th>
+                <th>Client Name</th>
+                <!-- <th>Cons. as per C/P</th> -->
+               <!--  <th>Consumption</th> -->
+            </thead>
+            <tr>
+                {% ifnotequal voyage_header_data 0  %}
+                <td>{{ voyage_header_data.ship_name }}</td>
+                <td>{{ voyage_header_data.voyage_no }}</td>
+               <!--  <td>{{ chpdata.total_foc }}</td> -->
+                <td>{{ chpdata.sum_total_foc_add_foc|floatformat:"1"}}</td>
+              <!--   <td>{{total_foc_till_date_proj| floatformat:"1"}}</td> -->
+                <td>{{ total_actual_foc| floatformat:"1" }}</td>
+                <td>{{ chpdata.add_foc | floatformat:"1"}}</td>
+                <td>{{ voyage_header_data.heating_system }}</td>
+                <td>{{ voyage_header_data.client }}</td>
+                 <!-- <td>{{ sum_consumption  | floatformat:"1"}} MT</td> -->
+               <!--  <td>{{ voyage_header_data.con_foc }}</td> -->
+                {% endifnotequal %}
+            </tr>
+        </table>
+     </div>
+    </div>
+<!--  </div> -->
+<!-- <div class = "box box-success"> -->
+    <div class="box-header with-border">
+     <div class = "box-body table-responsive">
+        <table class = "table table-bordered">
+            <thead style="background-color : #d3d3d3;">
+                <th>FO</th>
+                <th>LSFO</th>
+                <th>MGO</th>
+                <th>LSMGO</th>
+            </thead>
+            <tr>
+                <td><a href="{{url_fo}}" onclick="return Pops(this.href, this.target);">{{sum_fo}}</a></td>
+                <td><a href="{{url_fo}}" onclick="return Pops(this.href, this.target);">{{sum_lsfo}}</a></td>
+                <td><a href="{{url_fo}}" onclick="return Pops(this.href, this.target);">{{sum_mgo}}</a></td>
+                <td><a href="{{url_fo}}" onclick="return Pops(this.href, this.target);">{{sum_lsmgo}}</a></td>
+            </tr>
+        </table>
+     </div>
+    </div>
+    <center>
+    <a href = "{{ir}}" target="_blank"><input type="button" class="btn-info" name="IR" value="&nbsp;&nbsp;&nbsp;IR &nbsp;&nbsp;&nbsp;&nbsp;"></a>&nbsp;
+    <a href = "{{pv}}" target="_blank"><input type="button" class ="btn-info" name="pv" value="&nbsp;&nbsp;&nbsp;PV &nbsp;&nbsp;&nbsp;&nbsp;"></a>&nbsp;
+    <a href = "{{view_chp}}" target="_blank"><input type="button" class ="btn-info" name="CHP" value="CHP"></a>
+    <a href = "{{daily_heating}}" target="_blank"><input type="button" class ="btn-info" name="DHC" value="DHC"></a>
+</center>
+<!-- </div> -->
+
+<div class = "box box-success">
+    <div class="box-header with-border">
+    <!-- <h3 class="box-title">Grade Details</h3> -->
+    <div class = "box-body table-responsive">
+        <table id = "grade_data" class = "table table-bordered">
+            <thead style="background-color : #d3d3d3;">
+                <th>Cargo Grade</th>
+                <th>Load Port</th>
+                <th>ETB Load Port</th>
+                <th>ETD Load Port</th>
+                <th>Disch Port</th>
+                <th>ETA Disch. Port</th>
+                <th>ETD Disch. Port</th>
+                <th>Distance</th>
+                <th>Quantity</th>
+                <th>API/SG</th>
+                <th>Melting/PourPoint</th>
+                <th>Cloud Point</th>
+                <th>Load Temp</th>
+                <th>Transit Temp</th>
+                <th>Disch Temp</th>
+            </thead>
+
+            <tbody>
+                {% ifnotequal grades_IR 0  %}
+                {% for grade in grades_IR %}
+                <tr>
+                    <td style="background-color : white;">{{ grade.cargo_grade_name }}</td>
+                    <td>{{ grade.loading_port }}</td>
+                    <td>{{ grade.etb_load_port |date:"d-M-Y" }}</td>
+                    <td>{{ grade.etd_load_port |date:"d-M-Y" }}</td>
+                    <td>{{ grade.discharging_port }}</td>
+                    <td>{{ grade.eta_discharge_port |date:"d-M-Y" }}</td>
+                    <td>{{ grade.etd_discharge_port |date:"d-M-Y" }}</td>
+                    <td>{{ grade.laden_leg_distance }}</td>
+                    <td>{{ grade.quantity }}</td>
+                    <td>{{ grade.specific_gravity }}</td>
+                    <td>{{ grade.pour_point }}</td>
+                    <td>{{ grade.cloud_point }}</td>
+                    <td>{{ grade.load_temp }}</td>
+                    <td>{{ grade.trans_temp }}</td>
+                    <td>{{ grade.discharge_temp }}</td>
+                </tr>
+                {% endfor %}
+                {% endifnotequal %}
+            </tbody>
+
+        </table>
+     </div>
+    </div>
+</div>
+
+<style type="text/css">
+.led {
+    margin: 20px auto;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background-color: rgba(255, 255, 255, 0.25);
+    box-shadow: #000 0 -1px 6px 1px;
+}
+.led-green {
+    background-color: #80FF00;
+    box-shadow: #000 0 -1px 6px 1px, inset #460 0 -1px 8px, #80FF00 0 3px 11px;
+    cursor:pointer;
+}
+.led-red {
+    background-color: #F00;
+    box-shadow: #000 0 -1px 6px 1px, inset #600 0 -1px 8px, #F00 0 3px 11px;
+    cursor:pointer;
+}
+
+.led-yellow {
+    background-color: yellow;
+    box-shadow: #000 0 -1px 6px 1px, inset #600 0 -1px 8px, #F00 0 3px 11px;
+    cursor:pointer;
+}
+
+</style>
+
+<div class = "box box-success">
+    <div class="box-header with-border">
+         <input id="rating-input" type="number" value="{{voyage_header_data.rating}}"/>
+     <!-- <h3 class="box-title">Daily Report</h3> -->
+      <div class = "box-body table-responsive">
+        <table id = "daily_data" class="table table-striped table-bordered" cellspacing="0" width="100%">
+            <thead style="background-color:#3c8dbc">
+                <th>Date </th>
+                {% for rec in daily_data %}
+                    <th class=""><a href="{{rec.url}}" target="_blank"><font color="white">
+                        {{ rec.date |date:"d-M" }}</font></a></th>
+                {% endfor %}
+            </thead>
+            <tbody>
+              <tr class = "grade{{forloop.counter}}">
+                  <td><font color="black"><b>Fuel Indicator</b></font></td>
+                  {% for v in daily_data %}
+                  <td>
+
+                     {% if v.valid == '2' %}
+                      <div id="{{v.id}}" class="background-color:white" >NA</div>
+                     {% elif v.valid == 0 %}
+                      <div id="{{v.id}}" class="led led-red"  ></div>
+                      {% elif v.valid == 3 %}
+                      <div id="{{v.id}}" class="led led-yellow"  ></div>
+                      {% else %}
+                      <div id="{{v.id}}" class="led led-green" ></div>
+                     {%endif%}
+                  </td>
+                  {% endfor %}
+              </tr>
+
+               {% for grade in daily_grade_data %}
+                <tr class = "grade{{forloop.counter}}">
+                    <!-- <td rowspan="3">
+                        Grade {{ forloop.counter }}
+                    </td> -->
+                    <td><font color="black"><b>Grade {{ forloop.counter }}</b></font>&nbsp;&nbsp;&nbsp;Drop</td>
+
+                    {% for day in grade %}
+                    <td style="{{day.valid}}">
+                       {{ day.diff | floatformat:"1"}}
+                    </td>
+                    {% endfor %}
+                </tr>
+
+                <!-- <tr class = "grade{{forloop.counter}}" style="background-color:#d3d3d3">
+                    <td><font color="black"><b>Grade {{ forloop.counter }}</b></font>&nbsp;&nbsp;&nbsp;</td>
+
+                    {% for day in grade %}
+                    <td>
+                        <b>{{ day.avg_temp_details | floatformat:"1"}}</b>
+                    </td>
+                    {% endfor %}
+                </tr>   -->
+
+                <tr class = "grade{{forloop.counter}}">
+                    <td><font color="black"><b>Grade {{ forloop.counter }}</b></font>&nbsp;&nbsp;&nbsp;AVG Temp</td>
+
+                    {% for day in grade %}
+                    <td>
+                       {{ day.avg_temp | floatformat:"1"}}
+                    </td>
+                    {% endfor %}
+                </tr>
+                <tr class = "grade{{forloop.counter}}">
+                    <td><font color="black"><b>Grade {{ forloop.counter }}</b></font>&nbsp;&nbsp;&nbsp;Min Temp</td>
+
+                    {% for day in grade %}
+                    <td>
+                        <font color="black">{{ day.min_temp | floatformat:"1"}}
+                    </td>
+                    {% endfor %}
+                </tr>
+                <tr class = "grade{{forloop.counter}}" style="background-color:#d3d3d3">
+                    <td><font color="black"><b>Grade {{ forloop.counter }}</b></font>&nbsp;&nbsp;&nbsp;Proj Temp</td>
+
+                    {% for day in grade %}
+                    <td>
+                        <b>{{ day.proj_temp | floatformat:"1"}}</b>
+                    </td>
+                    {% endfor %}
+                </tr>
+
+               {% endfor %}
+
+
+               <tr style="background-color:#FFB888;">
+                    <td style="background-color:#FFB888"><b>BenchMark Cons.</b></td>
+                    {% for rec in daily_data %}
+                        <td>{{ rec.benchmark | floatformat:"2"}}</td>
+                    {% endfor %}
+                </tr>
+
+                <tr style="background-color:#FFB888;">
+                    <td style="background-color:#FFB888"><b>Total B'Mark till date</b></td>
+                    {% for rec in daily_data %}
+                        <td>{{ rec.total_bench_till_date | floatformat:"2"}}</td>
+                    {% endfor %}
+                </tr>
+
+
+                <tr style="background-color:#FF99CC;">
+                    <td style="background-color:#FF99CC"><b>Actual Heating Hours</b></td>
+                    {% for rec in daily_data %}
+                        <td>{{ rec.heating_hours | floatformat:"0"}}</td>
+                    {% endfor %}
+                </tr>
+                <tr>
+                    <td style="background-color:#d3d3d3;"><b>Projected Heating Hours</b></td>
+                    {% for rec in daily_data %}
+                        <td style="background-color:#d3d3d3;">{{ rec.proj_heating_hours | floatformat:"0"}}</td>
+                    {% endfor %}
+                </tr>
+                <tr>
+                    <td style="background-color:#d3d3d3;"><b>Actual FO</b></td>
+                    {% for rec in daily_data %}
+                        <td>{{ rec.boiler_cargo_heating_foc | floatformat:"1"}}</td>
+                    {% endfor %}
+                </tr>
+                <tr>
+                    <td style="background-color:#d3d3d3;"><b>Total Actual FO till date</b></td>
+                    {% for rec in daily_data %}
+                        <td>{{ rec.total_foc_till_date | floatformat:"1"}}</td>
+                    {% endfor %}
+                </tr>
+                <tr>
+                    <td style="background-color:#d3d3d3;"><b>Proj. FO</b></td>
+                    {% for rec in daily_data %}
+                        <td style="background-color:#d3d3d3;">{{ rec.proj_foc | floatformat:"1"}}</td>
+                    {% endfor %}
+                </tr>
+                <tr>
+                    <td style="background-color:#d3d3d3;"><b>Total Proj FO till date</b></td>
+                    {% for rec in daily_data %}
+                        <td>{{ rec.total_foc_till_date_proj | floatformat:"1"}}</td>
+                    {% endfor %}
+                </tr>
+                <tr>
+                    <td style="background-color:#d3d3d3;"><b>Boiler Cons Cargo Heating</b></td>
+                    {% for rec in daily_data %}
+                        <td>{{ rec.boiler_cargo_heating_foc | floatformat:"1"}}</td>
+                    {% endfor %}
+                </tr>
+                <tr>
+                    <td style="background-color:#d3d3d3;"><b>Boiler Cons Non Cargo Heating</b></td>
+                    {% for rec in daily_data %}
+                        <td>{{ rec.boiler_non_cargo_heating_foc | floatformat:"1"}}</td>
+                    {% endfor %}
+                </tr>
+                <tr>
+                    <td style="background-color:#d3d3d3;"><b>FOC from ME and AUX</b></td>
+                    {% for rec in daily_data %}
+                        <td>{{ rec.foc_me_aux | floatformat:"1"}}</td>
+                    {% endfor %}
+                </tr>
+                <tr style = "background-color : #d3d3d3;">
+                    <td><b>Sea Temp</b></td>
+                    {% for rec in daily_data %}
+                        <td>{{ rec.sea_temp | floatformat:"1"}}</td>
+                    {% endfor %}
+                </tr>
+                <tr style = "background-color : #FFFF99;">
+                    <td><b>Air Temp</b></td>
+                    {% for rec in daily_data %}
+                        <td>{{ rec.air_temp | floatformat:"1"}}</td>
+                    {% endfor %}
+                </tr>
+                <tr style = "background-color : #99CCFF;">
+                    <td><b>Wind Force</b></td>
+                    {% for rec in daily_data %}
+                        <td>{{ rec.wind_force | floatformat:"1"}}</td>
+                    {% endfor %}
+                </tr>
+                 <tr style = "background-color : #FFB888;">
+                    <td><b>Wind Dir</b></td>
+                    {% for rec in daily_data %}
+                        <td>{{ rec.wind_direction | floatformat:"1"}}</td>
+                    {% endfor %}
+                </tr>
+                <tr style = "background-color : #FFCCFF;">
+                    <td><b>Deck Wetness</b></td>
+                    {% for rec in daily_data %}
+                        <td>{{ rec.deck_wetness | floatformat:"1"}}</td>
+                    {% endfor %}
+                </tr>
+                <tr>
+                    <td style="background-color:#d3d3d3;"><b>FO ROB</b></td>
+                    {% for rec in daily_data %}
+                        <td>{{ rec.fo_rob | floatformat:"1"}}</td>
+                    {% endfor %}
+                </tr>
+                <tr>
+                    <td style="background-color:#d3d3d3;"><b>Deck Cond. Temp</b></td>
+                    {% for rec in daily_data %}
+                        <td>{{ rec.condensate_temp_dm | floatformat:"1"}}</td>
+                    {% endfor %}
+                </tr>
+                <tr>
+                    <td style="background-color:#d3d3d3;"><b>Deck Main Steam Temp</b></td>
+                    {% for rec in daily_data %}
+                        <td>{{ rec.steam_temp_dm | floatformat:"1"}}</td>
+                    {% endfor %}
+                </tr>
+                <tr>
+                    <td style="background-color:#d3d3d3;"><b>Latitude</b></td>
+                    {% for rec in daily_data %}
+                        <td>{{ rec.lat }}</td>
+                    {% endfor %}
+                </tr>
+                <tr>
+                    <td style="background-color:#d3d3d3;"><b>Longitude</b></td>
+                    {% for rec in daily_data %}
+                        <td>{{ rec.lon}}</td>
+                    {% endfor %}
+                </tr>
+                <tr>
+                    <td style="background-color:#d3d3d3;"><b>AVG Speed</b></td>
+                    {% for rec in daily_data %}
+                        <td>{{ rec.vessel_speed | floatformat:"1"}}</td>
+                    {% endfor %}
+                </tr>
+                <tr>
+                    <td style="background-color:#d3d3d3;"><b>Deck Steam Pressure</b></td>
+                    {% for rec in daily_data %}
+                        <td>{{ rec.steam_pressure_dm | floatformat:"1"}}</td>
+                    {% endfor %}
+                </tr>
+                <tr>
+                    <td style="background-color:#d3d3d3;"><b>Next Port</b></td>
+                    {% for rec in daily_data %}
+                        <td>{{ rec.port_next|default_if_none:""}}</td>
+                    {% endfor %}
+                </tr>
+                <tr>
+                    <td style="background-color:#d3d3d3;"><b>ETA Disch Port</b></td>
+                    {% for rec in daily_data %}
+                        <td>{{ rec.eta_next_port|date:"d-M-Y" }}</td>
+                    {% endfor %}
+                </tr>
+                <tr>
+                    <td style="background-color:#d3d3d3;"><b>Remark</b></td>
+                    {% for rec in daily_data %}
+                        <td><textarea value="" cols="12" rows="8">{{ rec.remark|default_if_none:""}}</textarea></td>
+                    {% endfor %}
+                </tr>
+            </tbody>
+        </table>
+
+     </div>
+    </div>
+</div>
+
+<div class="modal fullscreen-modal fade" id="fuel" tabindex="1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-hidden="true">×</button>
+                <h4 class="modal-title" id="myModalLabel">ROB Details</h4>
+            </div>
+            <div class="modal-body">
+                <center><img id="fuel_loader" style="display:none;" src="/static/fuel_meter.gif"/></center>
+                <h3>Consumption Details</h3>
+                <div class="table-responsive">
+                    <table class="table table-bordered">
+                      <thead style="background-color : #d3d3d3;">
+                        <th style="width: 30px;"></th>
+                        <th style="width: 20px;">M/E</th>
+                        <th style="width: 20px;">A/E</th>
+                        <th style="width: 20px;">Tank <br/>Cleaning</th>
+                        <th style="width: 20px;">Cargo <br/>Heating</th>
+                        <th style="width: 20px;">Other</th>
+                        <th style="width: 20px;">Boiler<br>Other</th>
+                        <th style="width: 20px;">Total</th>
+                      </thead>
+                        <tbody>
+                            <tr>
+                            </tr>
+                            <tr id="fuel_hsfo">
+                                <th>HSFO</th>
+                            </tr>
+                            <tr id="fuel_lsfo">
+                                <th>LSFO</th>
+                            </tr>
+                            <tr id="fuel_mgo">
+                                <th>MGO</th>
+                            </tr>
+                            <tr id="fuel_lsmgo">
+                                <th>LSMGO</th>
+                            </tr>
+                            <tr id="fuel_mdo">
+                                <th>MDO</th>
+                            </tr>
+
+                        </tbody>
+
+                    </table>
+                </div>
+                 <h3>Bunkering Details</h3>
+                <div class="table-responsive">
+                    <table class="table table-bordered">
+                        <thead style="background-color : #d3d3d3;">
+                            <th style="width: 30px;">Date</th>
+                            <th style="width: 20px;">HSFO</th>
+                            <th style="width: 20px;">LSFO</th>
+                            <th style="width: 20px;">MGO</th>
+                            <th style="width: 20px;">LSMGO</th>
+                            <th style="width: 20px;">MDO</th>
+
+
+                        </thead>
+                        <tbody id="bunker_details">
+                        </tbody>
+
+                    </table>
+                </div>
+                <h3>ROB Validation</h3>
+                <div class="table-responsive">
+                    <table class="table table-bordered">
+                        <thead style="background-color : #d3d3d3;">
+                            <th style="width: 30px;"></th>
+                            <th style="width: 20px;">Previous <br>Reported ROB(A) (MT)</th>
+                            <th style="width: 20px;">Reported <br>Cons.(B) (MT)</th>
+                            <th style="width: 20px;">Reported<br> ROB(C) (MT)</th>
+                            <th style="width: 20px;">Previous <br>Benchmark ROB(A) (MT)</th>
+                            <th style="width: 20px;">Benchmark Cons.(B) (MT)</th>
+                            <th style="width: 20px;"><br> Benchmark ROB(C) (MT)</th>
+                            <th style="width: 20px;"><br> Saving<br> till date (MT)</th>
+                            <th style="width: 20px;">Difference (MT)<br>(A-(C+B))</th>
+
+                        </thead>
+                        <tbody>
+                            <tr>
+                            </tr>
+                            <tr id="total_hsfo">
+                                <th>HSFO</th>
+                            </tr>
+                            <tr id="total_lsfo">
+                                <th>LSFO</th>
+                            </tr>
+                            <tr id="total_mgo">
+                                <th>MGO</th>
+                            </tr>
+                            <tr id="total_lsmgo">
+                                <th>LSMGO</th>
+                            </tr>
+                            <tr id="total_mdo">
+                                <th>MDO</th>
+                            </tr>
+                        </tbody>
+
+                    </table>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script type="text/javascript">
+$(document).on('click', '.led', function(){
+    $('#fuel').modal('show')
+    dht_id      = this.id;
+    prev_dht_id = $(this).parent().prev().children().attr('id');
+    voyage="{{voyage_header_data.id}}";
+    $.ajax({
+        url:'/hb/get_fuel_detail',
+        type:'get',
+        dataType:'json',
+        data:{
+          'current_id'  : dht_id,
+          'prev_dht_id' : prev_dht_id,
+          'voyage_id'   : voyage,
+        },
+
+        success:function(obj){
+            $("#fuel_hsfo").empty();
+            $("#fuel_lsfo").empty();
+            $("#fuel_mgo").empty();
+            $("#fuel_lsmgo").empty();
+            $("#fuel_mdo").empty();
+            $("#total_hsfo").empty();
+            $("#total_mgo").empty();
+            $("#total_lsmgo").empty();
+            $("#total_mdo").empty();
+            $("#total_lsfo").empty();
+            bunker_details=obj['bunker_details'];
+             $("#bunker_details").empty()
+            for(i=0;i<bunker_details.length;i++)
+            {
+                $("#bunker_details").append('<tr><td>'+bunker_details[i]['date']+'</td><td>'+bunker_details[i]['hsfo']+'</td><td>'+bunker_details[i]['lsfo']+'</td><td>'+bunker_details[i]['mgo']+'</td><td>'+bunker_details[i]['lsmgo']+'</td><td>'+bunker_details[i]['mdo']+'</td></tr>')
+            }
+            total_hsfo  = obj['me_hsfo']+obj['ae_hsfo']+obj['tank_hsfo']+obj['blst_hsfo']+obj['cargo_hsfo']+obj['boiler_other_hsfo'];
+            total_lsfo  = obj['me_lsfo']+obj['ae_lsfo']+obj['tank_lsfo']+obj['blst_lsfo']+obj['cargo_lsfo']+obj['boiler_other_lsfo'];
+            total_lsmgo = obj['me_lsmgo']+obj['ae_lsmgo']+obj['tank_lsmgo']+obj['blst_lsmgo']+obj['cargo_lsmgo']+obj['boiler_other_lsmgo'];
+            total_mgo   = obj['me_mgo']+obj['ae_mgo']+obj['tank_mgo']+obj['blst_mgo']+obj['cargo_mgo']+obj['boiler_other_mgo'];
+            total_mdo   = obj['me_mdo']+obj['ae_mdo']+obj['tank_mdo']+obj['blst_mdo']+obj['cargo_mdo']+obj['boiler_other_mdo'];
+
+            $("#fuel_hsfo").append('<th>HSFO</th><td>'+obj['me_hsfo']+'</td><td>'+obj['ae_hsfo']+'</td><td>'+obj['tank_hsfo']+'</td><td>'+obj['cargo_hsfo']+'</td><td>'+obj['blst_hsfo']+'</td><td>'+obj['boiler_other_hsfo']+'</td><td>'+total_hsfo.toFixed(1)+'</td>');
+            $("#fuel_lsfo").append('<th>LSFO</th><td>'+obj['me_lsfo']+'</td><td>'+obj['ae_lsfo']+'</td><td>'+obj['tank_lsfo']+'</td><td>'+obj['cargo_lsfo']+'</td><td>'+obj['blst_lsfo']+'</td><td>'+obj['boiler_other_lsfo']+'</td><td>'+total_lsfo.toFixed(1)+'</td>');
+            $("#fuel_mgo").append('<th>MGO</th><td>'+obj['me_mgo']+'</td><td>'+obj['ae_mgo']+'</td><td>'+obj['tank_mgo']+'</td><td>'+obj['cargo_mgo']+'</td><td>'+obj['blst_mgo']+'</td><td>'+obj['boiler_other_mgo']+'</td><td>'+total_mgo.toFixed(1)+'</td>');
+            $("#fuel_lsmgo").append('<th>LSMGO</th><td>'+obj['me_lsmgo']+'</td><td>'+obj['ae_lsmgo']+'</td><td>'+obj['tank_lsmgo']+'</td><td>'+obj['cargo_lsmgo']+'</td><td>'+obj['blst_lsmgo']+'</td><td>'+obj['boiler_other_lsmgo']+'</td><td>'+total_lsmgo.toFixed(1)+'</td>');
+            $("#fuel_mdo").append('<th>MDO</th><td>'+obj['me_mdo']+'</td><td>'+obj['ae_mdo']+'</td><td>'+obj['tank_mdo']+'</td><td>'+obj['cargo_mdo']+'</td><td>'+obj['blst_mdo']+'</td><td>'+obj['boiler_other_mdo']+'</td><td>'+total_mdo.toFixed(1)+'</td>');
+
+            $("#total_hsfo").append('<th>HSFO</th><td>'+obj['hsfo_rob_prev']+'</td>');
+            $("#total_lsfo").append('<th>LSFO</th><td>'+obj['lsfo_rob_prev']+'</td>');
+            $("#total_mgo").append('<th>MGO</th><td>'+obj['mgo_rob_prev']+'</td>');
+            $("#total_lsmgo").append('<th>LSMGO</th><td>'+obj['lsmgo_rob_prev']+'</td>');
+            $("#total_mdo").append('<th>MDO</th><td>'+obj['mdo_rob_prev']+'</td>');
+
+            $("#total_hsfo").append('<td>'+obj['hsfo_total_now']+'</td>');
+            $("#total_lsfo").append('<td>'+obj['lsfo_total_now']+'</td>');
+            $("#total_mgo").append('<td>'+obj['mgo_total_now']+'</td>');
+            $("#total_lsmgo").append('<td>'+obj['lsmgo_total_now']+'</td>');
+            $("#total_mdo").append('<td>'+obj['mdo_total_now']+'</td>');
+            ///ROB(C)
+            $("#total_hsfo").append('<td>'+obj['hsfo_rob_now']+'</td>');
+            $("#total_lsfo").append('<td>'+obj['lsfo_rob_now']+'</td>');
+            $("#total_mgo").append('<td>'+obj['mgo_rob_now']+'</td>');
+            $("#total_lsmgo").append('<td>'+obj['lsmgo_rob_now']+'</td>');
+            $("#total_mdo").append('<td>'+obj['mdo_rob_now']+'</td>');
+
+            $("#total_hsfo").append('<td>'+obj['hsfo_rob_prev_bench'].toFixed(1)+'</td>');
+            $("#total_lsfo").append('<td>'+obj['lsfo_rob_prev_bench'].toFixed(1)+'</td>');
+            $("#total_mgo").append('<td>'+obj['mgo_rob_prev_bench'].toFixed(1)+'</td>');
+            $("#total_lsmgo").append('<td>'+obj['lsmgo_rob_prev_bench'].toFixed(1)+'</td>');
+            $("#total_mdo").append('<td>'+obj['mdo_rob_prev_bench'].toFixed(1)+'</td>');
+
+            $("#total_hsfo").append('<td>'+obj['hsfo_bench_now'].toFixed(1)+'</td>');
+            $("#total_lsfo").append('<td>'+obj['lsfo_bench_now'].toFixed(1)+'</td>');
+            $("#total_mgo").append('<td>'+obj['mgo_bench_now'].toFixed(1)+'</td>');
+            $("#total_lsmgo").append('<td>'+obj['lsmgo_bench_now'].toFixed(1)+'</td>');
+            $("#total_mdo").append('<td>'+obj['mdo_bench_now'].toFixed(1)+'</td>');
+
+            ///Benchmark ROB(C)
+            $("#total_hsfo").append('<td>'+obj['current_hsfo_bench_rob'].toFixed(1)+'</td>');
+            $("#total_lsfo").append('<td>'+obj['current_lsfo_bench_rob'].toFixed(1)+'</td>');
+            $("#total_mgo").append('<td>'+obj['current_mgo_bench_rob'].toFixed(1)+'</td>');
+            $("#total_lsmgo").append('<td>'+obj['current_lsmgo_bench_rob'].toFixed(1)+'</td>');
+            $("#total_mdo").append('<td>'+obj['current_mdo_bench_rob'].toFixed(1)+'</td>');
+
+            ///////////////////////////////////
+            diff_hsfo_rob = (obj['hsfo_rob_now']-obj['current_hsfo_bench_rob']);
+            diff_lsfo_rob = (obj['lsfo_rob_now']-obj['current_lsfo_bench_rob']);
+            diff_mgo_rob = (obj['mgo_rob_now']-obj['current_mgo_bench_rob']);
+            diff_lsmgo_rob = (obj['lsmgo_rob_now']-obj['current_lsmgo_bench_rob']);
+            diff_mdo_rob = (obj['mdo_rob_now']-obj['current_mdo_bench_rob']);
+            $("#total_hsfo").append('<td>'+diff_hsfo_rob.toFixed(1)+'</td>');
+            $("#total_lsfo").append('<td>'+diff_lsfo_rob.toFixed(1)+'</td>');
+            $("#total_mgo").append('<td>'+diff_mgo_rob.toFixed(1)+'</td>');
+            $("#total_lsmgo").append('<td>'+diff_lsmgo_rob.toFixed(1)+'</td>');
+            $("#total_mdo").append('<td>'+diff_mdo_rob.toFixed(1)+'</td>');
+
+
+            $("#total_hsfo").append('<td>'+obj['diff_hsfo']+'</td>');
+            $("#total_lsfo").append('<td>'+obj['diff_lsfo']+'</td>');
+            $("#total_mgo").append('<td>'+obj['diff_mgo']+'</td>');
+            $("#total_lsmgo").append('<td>'+obj['diff_lsmgo']+'</td>');
+            $("#total_mdo").append('<td>'+obj['diff_mdo']+'</td>');
+
+
+        },
+        error:function(err){
+            console.log(JSON.stringify(err,null,4));
+        }
+    });
+});
+
+</script>
+
+
+<div class = "box box-success">
+    <div class="box-header with-border">
+     <h3 class="box-title">Temperature Variation</h3>
+     <div class = "box-body">
+       <div id = "tempGraph"></div>
+     </div>
+    </div>
+</div>
+
+<script type="text/javascript">
+    var table = $('#daily_data').DataTable( {
+        scrollY:        false,
+        scrollX:        true,
+        scrollCollapse: true,
+        paging:         false,
+        ordering: false,
+        bFilter : false,
+        // "aoColumnDefs": [{ 'bSortable': false, 'aTargets': [ 0,7,9 ] }],
+        "sDom": '<"top"i>rt<"bottom"flp><"clear">'
+    } );
+    new $.fn.dataTable.FixedColumns( table );
+
+    var table2 = $('#grade_data').DataTable( {
+        scrollY:        "500px",
+        scrollX:        true,
+        scrollCollapse: true,
+        paging:         false,
+        ordering: false,
+        bFilter : false,
+        // "aoColumnDefs": [{ 'bSortable': false, 'aTargets': [ 0,7,9 ] }],
+        "sDom": '<"top"i>rt<"bottom"flp><"clear">'
+    } );
+    // alert('{{voyage_header_data.total_grades}}');
+
+    colors = ['#b6e3f2', '#c0ebd2', '#e6bbad', '#d8e6ad', '#FFCCB2']
+    for(var i = '1'; i <= '{{voyage_header_data.total_grades}}'; i++){
+        // alert('.grade' + i);
+        $('.grade' + i).css('background-color', colors[(i-1) % colors.length]);
+    }
+    new $.fn.dataTable.FixedColumns( table2 );
+
+    var temp_data = JSON.parse((("{{json_temp}}").replace(/&(l|g|quo)t;/g, function(a,b){
+        return {
+            l   : '<',
+            g   : '>',
+            quo : '"'
+        }[b];
+    })));
+
+    var series = [];
+    // alert(temp_data[0   ].length);
+
+    // Date.UTC(sd.year(), sd.month(), sd.date())
+    var counter = 0;
+    for(var i = 0; i < temp_data.length; i++){
+        date = '{{ daily_data.0.date | date:"Y-m-d" }}';
+
+        // console.log(date);
+        var year = date.substring(0, 4);
+        var month = date.substring(5, 7);
+        var day = date.substring(8, 10);
+        //console.log(day)
+        console.log(day +" dsf " +year+ "fgsg"+month);
+
+        date = Date.UTC( parseInt(year), parseInt(month - 1), parseInt(day) );
+
+        console.log(date);
+        // alert(date);
+        series.push({
+            type : 'line',
+            name : "Grade " + (i+1) + " Act. Temp",
+            pointInterval : 24 * 3600 * 1000,
+            pointStart : date,
+            data :[]
+        });
+        var ac_counter = counter;
+        counter++;
+        series.push({
+            type : 'line',
+            name : "Grade " + (i+1) + " Proj. Temp",
+            pointInterval : 24 * 3600 * 1000,
+            pointStart : date,
+            data: []
+        });
+
+        var pj_counter = counter;
+        counter++;
+        var float_watt = new Array();
+        for(var j = 0; j < temp_data[i].length; j++){
+            //float_watt = parseFloat(temp_data[i][j]['avg_temp']).toFixed(2);
+            // console.log(i);
+            series[ac_counter]['data'].push(temp_data[i][j]['avg_temp']);
+            series[pj_counter]['data'].push(temp_data[i][j]['proj_temp']);
+        }
+    }
+    // alert(JSON.stringify(series, null, 4));
+    makeGraph( '{{ daily_data.0.date | date:"Y-m-d"}}', series, 'tempGraph');
+    jQuery(document).ready(function () {
+
+
+        $('#rating-input').rating({
+              min: 0,
+              max: 5,
+              step: 1,
+              size: 'lg',
+              showClear: false
+           });
+
+
+    });
+
+      $('#rating-input').on('rating.change', function() {
+           rating=$('#rating-input').val();
+           voyage="{{voyage_header_data.id}}";
+
+           $.ajax({
+            url             :       '/hb/submit_rate',
+            datatype        :        'json',
+            type            :        'GET',
+            data            :
+            {
+                'voyage_id'     : voyage,
+                'rating'        :  rating
+            },
+            success:function(obj){
+               alert(obj);
+            },
+            error:function(err){
+                console.log(JSON.stringify(err,null,4));
+            }
+           })
+        });
+    function makeGraph(sd, series, container){
+        // alert(sd);
+        // alert("hmm");
+
+        console.log(JSON.stringify(series,null,4));
+        $('#'+container).highcharts({
+            chart: {
+                zoomType: 'x',
+                backgroundColor : '#fafafa',
+                polar : true
+            },
+              credits: {
+                        enabled: false
+                    },
+            title: {
+                    text : ''
+            },
+            subtitle: {
+                text: document.ontouchstart === undefined ?
+                        'Click and drag in the plot area to zoom in' :
+                        'Pinch the chart to zoom in'
+            },
+            xAxis: {
+                type: 'datetime',
+                // minRange: 2 * 24 * 3600000 // fourteen days
+                // pointStart: Date.UTC(2016, 24, 6, 10),
+                  // min: new Date(sd).getTime(),
+                  // max: new Date('2010/10/22').getTime(),
+            },
+            yAxis: {
+                        title: {
+
+                        },
+                    },
+           tooltip: {
+                crosshairs: {
+                    color: 'green',
+                    dashStyle: 'solid'
+                },
+                valueDecimals: 2,
+                shared: true
+            },
+
+            series: series
+        });
+    }
+</script>
+
+
+
+
+{% endblock %}

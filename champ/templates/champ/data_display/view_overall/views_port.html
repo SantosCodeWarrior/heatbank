@@ -1,0 +1,530 @@
+{% extends "base2.html" %}
+{% block content %}
+
+
+
+<link href="/static/style/chosen.css" rel="stylesheet"/>
+<script src="/static/js/chosen.jquery.js" type="text/javascript"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/proj4js/2.3.10/proj4-src.js"></script>
+<script src="http://code.highcharts.com/highcharts-more.js"></script>
+<script src="//code.highcharts.com/maps/modules/map.js"></script>
+<script src="https://code.highcharts.com/maps/modules/data.js"></script>
+<script src="https://code.highcharts.com/maps/modules/exporting.js"></script>
+<script src="https://code.highcharts.com/mapdata/custom/world.js"></script>
+
+
+
+
+
+<style type="text/css">
+    /*#container {
+        height: 500px;
+        min-width: 310px;
+        max-width: 800px;
+        margin: 0 auto;
+    }*/
+     .div-table-content
+    {
+      /*margin: 30px auto;*/
+      height: 200px;
+      overflow-y:auto;
+      /*width: 90%;*/
+    }
+
+</style>
+
+<script type="text/javascript">
+
+$(document).ready(function(){
+
+
+
+  $.ajax
+  ({
+     url: '/champ/get_port_details',
+     dataType: 'json',
+     data:{
+
+    },
+    success:function(obj)
+    {
+        // console.log(JSON.stringify(obj,null,4));
+        $("#ir_details").empty();
+
+        var table_dict = {};
+        var loading_port = new Array();
+        var  loading_port_2 = new Array();
+		    var new_exp_2 = [];
+
+        for(var key in obj)
+        {
+            new_key = key.split("/");
+
+          for(i=0;i<new_key.length;i++)
+          {
+            new_key[i] = new_key[i].trim();
+            if(new_key[i] in table_dict)
+            {
+              table_dict[new_key[i]] += obj[key];
+            }
+            else
+            {
+              table_dict[new_key[i]] = obj[key];
+            }
+          }
+        }
+
+
+	      for(key in table_dict)
+	      {
+	       	new_exp_2.push({
+	       		key : table_dict[key],
+	       	})
+	       	loading_port_2.push(key + "," + table_dict[key][1]);
+          loading_port.push(key);
+	      }
+
+        // console.log(JSON.stringify(new_exp_2.length,null,4));
+
+
+          $.ajax({
+            dataType: "json",
+            url: '/champ/read_json_data',
+            data:{
+
+            },
+            success: function(local_storage)
+            {
+
+              // console.log(JSON.stringify(local_storage,null,4));
+            	// local_storage_extracted = {};
+
+            	// for(key in local_storage)
+            	// {
+            	// 		 local_storage_extracted[local_storage[key]['port_name']] = local_storage[key]['value'];
+            	// }
+
+              if(new_exp_2.length != local_storage.length + local_storage[0]["port_not_counted"])
+              {
+
+                // for(var key in table_dict)
+                // {
+                //   if(key in local_storage_extracted)
+		              // {
+		              //   console.log('okay');
+		              // }
+	               //  else
+		              // {
+		                 get_data(loading_port[0],loading_port_2[0],table_dict,'not single');
+		              // }
+                //}
+
+              }
+              else
+              {
+                var new_dict = [];
+                var new_country_dict = [];
+                for(i=0;i < local_storage.length ;i++)
+                {
+                  new_dict.push
+                    ({
+                      "country" : local_storage[i]["country"],
+                      "pname"   : local_storage[i]["pname"],
+                      "lat"     : local_storage[i]["lat"],
+                      "lon"     : local_storage[i]["lon"],
+                      "value"   : local_storage[i]["value"],
+                    })
+                }
+
+
+                      for(i=0;i < local_storage.length ;i++)
+                      {
+                         new_country_dict.push
+                          ({
+                              "name":local_storage[i]["country"],
+                              "value":local_storage[i]["value"],
+                          })
+                      }
+                      $("#tbl_container").css('display','');
+                      $("#container").css('display','');
+                      $("#loader").css('display','none');
+                        $("#label_head").css('display','');
+
+                      make_graph(new_dict,new_country_dict);
+
+                }
+
+            }, error: function() {
+                     get_data(loading_port[0],loading_port_2[0],table_dict,'not single');
+                  },
+          });
+
+
+            var intial = 0;
+            var info = [];
+            var count = 0;
+
+function get_data(port_name,query_string,table_dict,source)
+{
+
+    if(info.length != loading_port.length)
+    {
+        var geo_url ="https://maps.googleapis.com/maps/api/geocode/json?address="+ query_string +"";
+        $.ajax({
+        url: geo_url,
+        async: true,
+        dataType:"json",
+
+        success: function(response)
+            {
+              if(response["results"].length > 0)
+                {
+                       info.push({
+                                    "name":port_name,
+                                    "value":table_dict[port_name][0],
+                                    "country":table_dict[port_name][1],
+                                    "lat": response["results"][0]["geometry"]["location"]["lat"],
+                                    "lon": response["results"][0]["geometry"]["location"]["lng"],
+                                })
+
+             				    intial = intial + 1;
+                        get_data(loading_port[intial],loading_port_2[intial],table_dict,'not single');
+                }
+
+              else
+                {
+                        console.log(port_name);
+                        count = count + 1;
+                        intial = intial + 1;
+                        info.length = info.length +1;
+                        get_data(loading_port[intial],loading_port_2[intial],table_dict,'not single');
+                }
+            }
+        });
+
+     }
+    else
+    {
+
+        var list_dict = [];
+        var country_dict = [];
+
+        for(i=0;i < info.length ;i++)
+        {
+          if(info[i] != null)
+          {
+           list_dict.push
+            ({
+                "country":info[i]["country"],
+                "pname":info[i]["name"],
+                "lat":info[i]["lat"],
+                "lon":info[i]["lon"],
+                "value":info[i]["value"],
+                'port_not_counted':count,
+            })
+          }
+        }
+        console.log(list_dict.length);
+
+        for(i=0;i < info.length ;i++)
+        {
+          if(info[i] != null)
+          {
+           country_dict.push
+            ({
+                "name":info[i]["country"],
+                "value":info[i]["value"],
+            })
+          }
+        }
+
+          $.ajax({
+            url: '/champ/write_json_data',
+            type:'POST',
+            dataType:'JSON',
+            data:{
+              'list_dict' : JSON.stringify(list_dict)
+            },
+            success:function(obj){
+
+            },
+            error:function(err){
+              console.log(JSON.stringify(err,null,4));
+            }
+          });
+
+                 make_graph(list_dict,country_dict);
+
+    }
+  }
+          make_table('ir_details',table_dict);
+      }
+
+
+    });
+});
+
+
+
+</script>
+
+
+
+<script>
+
+function make_table (id,table_dict)
+{
+	$("#" + id).empty();
+
+
+    for(var key in table_dict)
+    {
+        $('#'+ id).append('<tr><td>'+key+'</td><td>'+table_dict[key][1]+'</td><td>'+table_dict[key][0]+'</td></tr>');
+    }
+}
+
+function make_graph(info,country)
+{
+
+      var new_dict = {};
+      var map_dict = [];
+
+        $.each(country, function () {
+          if (this.name === 'USA' ) {
+              this.name = 'United States of America';
+          }
+           if (this.name === 'UK' ) {
+              this.name = 'united kingdom';
+          }
+
+      });
+
+
+
+
+
+        console.log(JSON.stringify(info,null,4));
+
+
+    for(var key in country)
+    {
+       if(country[key]["name"] in new_dict)
+       {
+          new_dict[country[key]["name"]] = new_dict[country[key]["name"]] +  country[key]["value"];
+       }
+       else
+       {
+          new_dict[country[key]["name"]] = country[key]["value"];
+       }
+    }
+
+     for(key in new_dict)
+     {
+        map_dict.push({
+            'name': key,
+            'value': new_dict[key],
+        })
+     }
+
+      for(key in info)
+      {
+         info[key]['radius'] = parseFloat(info[key]['value']/7);
+         //console.log(JSON.stringify(info[key]['radius'],null,4));
+      }
+
+
+         $.each(info, function () {
+          if (  this.pname === 'Quebec' || this.pname === 'ST Rose'|| this.pname === 'St.Charles' || this.pname === 'Horizon' ||  this.pname === 'Good Hope' || this.pname === 'Mount Airy' || this.pname === 'Big Stone' || this.pname === 'Stavanger' || this.pname === 'India' ||   this.pname === 'Yang Shan' || this.pname === 'Guishan' || this.pname === 'China' || this.pname === 'STS' || this.pname === 'Aratu'  || this.pname === 'Brasil' || this.pname === 'Gladstone'  || this.pname === 'Cai Lan' || this.pname === 'Eagle Point' || this.pname === 'Australia' || this.pname === 'Kingston' || this.pname === 'Congo' || this.pname === 'St. Rose') {
+              this.lat = null;
+              this.lon = null;
+              this.radius = 0;
+          }
+      });
+
+         $.each(info, function () {
+            if(this.pname === 'Kanwar')
+            {
+              this.lat = 21.4276887;
+              this.lon = 69.84187179999999;
+            }
+            if(this.pname === 'selbey')
+            {
+              this.lat = 21.4276887;
+              this.lon = 69.84187179999999;
+              this.radius = 70;
+            }
+
+             if(this.pname === 'Karwa')
+            {
+              this.lat = 14.48;
+              this.lon = 74.11;
+            }
+             if(this.pname === 'St.Rose')
+            {
+              this.lat = -34.849685;
+              this.lon = 138.530969;
+            }
+
+            if(this.pname === 'Cherry Point')
+            {
+              this.lat = 35.465171;
+              this.lon = -80.989717;
+            }
+             if(this.pname === 'Augusta')
+            {
+              this.lat = 35.291906;
+              this.lon = -91.371052;
+            }
+            if(this.pname === 'GOLA')
+            {
+              this.lat = 29.983915;
+              this.lon = 31.252905;
+            }
+            if(this.pname === 'Quebec')
+            {
+              this.lat = 46.816667;
+              this.lon = -71.200000;
+            }
+               if(this.pname === 'USG')
+            {
+              this.lat = 28.7604267;
+              this.lon = -94.3698028;
+            }
+              if(this.pname === 'Brasil')
+            {
+              this.lat = -30.005571;
+              this.lon = -51.199848;
+            }
+              if(this.pname === 'Peregrino')
+            {
+              this.lat = -22.9678823;
+              this.lon = -45.3288865;
+            }
+              if(this.pname === 'USG')
+            {
+              this.lat = 28.7604267;
+              this.lon = -94.3698028;
+            }
+       });
+
+
+
+        $('#container').highcharts('Map', {
+
+            title : {
+                text : 'Trading Regions'
+            },
+
+            chart: {
+
+            backgroundColor:'#b1cffc'
+            // backgroundColor:"#054690"
+      },
+
+            mapNavigation: {
+                enabled: true,
+
+            },
+
+            colorAxis: {
+                min: 1,
+                max: 1000,
+                type: 'logarithmic',
+                minColor: '#f2f2f2',
+                maxColor: '#cbcbcb'
+            },
+
+            series : [{
+                data : map_dict,
+                 // nullColor: 'blue',
+                mapData: Highcharts.maps['custom/world'],
+                joinBy: ['name'],
+
+                name: 'Port Country Count',
+
+                states: {
+                    hover: {
+                        color: '#ccff33'
+                    },
+                    color:'yellow'
+                },
+
+                tooltip: {
+                    headerFormat: '<small>{point.name}</small><table>',
+                    pointFormat: '<tr><td style="color:{series.color}"><b>Country:'+" "+' {point.name}<b></td><br></tr>' +
+                    '<td style="text-align: right"><b>Count:'+" "+'{point.value}<b></td></tr>',
+                }
+
+              },
+                {
+                  type: 'mappoint',
+                  name: 'Frequency',
+                  turboThreshold: 4000,
+                  style: {
+                            fontFamily: "'Unica One', sans-serif",
+                         },
+                  marker: {
+                            enabled: true,
+                            fillColor: 'rgba(0,0,255,0.1)',
+                            lineColor: 'blue',
+                            lineWidth: 1,
+                            radius: '{point.properties.radius}',
+                          },
+                          tooltip: {
+                                    useHTML: true,
+                                    headerFormat: '<small>{point.name}</small><table>',
+                                    pointFormat: '<tr><td style="color:{series.color}"><b>Port:'+" "+'{point.pname}<b></td><br>' +
+                                                 '<td style="text-align: right"><b>Count:'+" "+'{point.value}<b></td></tr>',
+                                    footerFormat: '</table>',
+                                    borderColor: '#FFFF00',
+                                    borderRadius: 10,
+                                    borderWidth: 3,
+                                    },
+                          data:info,
+              }]
+        });
+}
+
+</script>
+<center><img src="/static/img/squares.gif" id="loader"></center>
+<div id="container" class="col-lg-12" style="display:none;">
+
+</div>
+<center><label id="label_head" style="padding-top:10px;display:none">Note:- Above is a snapshot of major trading areas for all the voyages under Cargo Heating Management Service </label></center>
+<div class="div-table-content col-lg-12" id="tbl_container" style="display:none;" >
+    <table class="table table-bordered table-striped">
+      <thead><tr class="info"><th>Port Name</th><th>Country</th><th>Recurrence</th></tr></thead>
+      <tbody id="ir_details" class="table table-condensed"></tbody>
+    </table>
+  </div>
+
+<style type="text/css">
+  table{
+    font-size: 11px;
+  }
+</style>
+<script type="text/javascript">
+    var config = {
+        '.chosen-select': {},
+        '.chosen-select-deselect': { allow_single_deselect: true },
+        '.chosen-select-no-single': { disable_search_threshold: 10 },
+        '.chosen-select-no-results': { no_results_text: 'Oops, nothing found!' },
+        '.chosen-select-width': { width: "95%" }
+    }
+    for (var selector in config) {
+        $(selector).chosen(config[selector]);
+    }
+
+</script>
+
+
+
+
+{% endblock %}
+
+
+
+
+
+
+

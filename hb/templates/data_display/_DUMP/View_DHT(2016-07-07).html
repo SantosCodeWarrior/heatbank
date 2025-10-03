@@ -1,0 +1,588 @@
+{% extends "base.html" %}
+{% block content %}
+<style type="text/css">
+#dht_trans_data  thead th{
+    text-align: center;
+}
+</style>
+
+<link rel="stylesheet" media="screen" href="/static/handsontable-master/dist/handsontable.full.css">
+<link href="/static/style/chosen.css" rel="stylesheet"/>
+<script src="/static/handsontable.full.js"></script>
+<script src="/static/jquery.nicescroll.min.js"></script>
+<script src="/static/jquery.nicescroll.plus.js"></script>
+
+<script src="/static/js/jquery.tabletojson.min.js"></script>
+<script src="http://code.highcharts.com/highcharts.js"></script>
+<script src="http://code.highcharts.com/modules/exporting.js"></script>
+<script src="/static/js/editabletable.js"></script>
+<script src="/static/fixedTable/jquery.dataTables.js"></script>
+<script src="/static/fixedTable/dataTables.fixedColumns.js"></script>
+<script src="/static/fixedTable/dataTables.bootstrap.js"></script>
+<link href="/static/fixedTable/dataTables.bootstrap.css" rel="stylesheet"/>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/sweetalert/1.1.3/sweetalert.min.css" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/sweetalert/1.1.3/sweetalert.min.js"></script>
+
+<div class = "box box-success">
+    <div class="box-header with-border">
+    <h3 class="box-title">Daily Heating Telegram</h3>
+     <div class = "box-body table-responsive">
+        <table class = "table table-bordered">
+            <thead>
+                <th>Date</th>
+                <th>Time</th>
+                <th>Vessel Name</th>
+                <th>Voy No</th>
+                <th>No. of Tanks</th>
+                <th>Remote/Manual</th>
+            </thead>
+            <tr>
+                <td>{{ dht_head.date |date:"d-M-Y" }}</td>
+                <td>12:00:00</td>
+                <td>{{ship_name}}</td>
+                <td>{{voy_no}}</td>
+                <td>{{tank}}</td>
+                <td>
+                    {% if dht_trans_data.0.remote == 1 %} <font color="red">Remote</font>
+                    {% elif dht_trans_data.0.manual == 1 %} <font color="red">Manual</font>
+                    {% endif %}</font></td>
+            </tr>
+        </table>
+     </div>
+    </div>
+</div>
+<div class = "box box-success">
+    <div class="box-header with-border">
+    <h3 class="box-title">Tank wise Temp Details</h3>
+    <button id = "add_tank" class = "btn btn-success pull-right">Add Tank</button>
+     <div class = "box-body table-responsive">
+        <table id = "dht_trans_data" class="table table-striped table-bordered" cellspacing="0" width="100%">
+            <thead style="background-color:#3c8dbc">
+                <tr>
+                    <th rowspan="2"><font color="white">Tank</font></th>
+                    <th rowspan="2"><font color="white">Qty (MT)</font></th>
+                    <th rowspan="2"><font color="white">Cargo Grade</font></th>
+                    <th rowspan="2"><font color="white">Grade No</font></th>
+                    <th colspan="3"><font color="white">Remote</font></th>
+                    <th colspan="3"><font color="white">Manual</font></th>
+                    <th rowspan="2"><font color="white">Condensate Temp</font></th>
+                    <th rowspan="2"><font color="white">AVG Temp</font></th>
+                   <!--  <th rowspan="2"><font color="white">rem</font></th>
+                    <th rowspan="2"><font color="white">man</font></th> -->
+                </tr>
+                <tr>
+                    <th><font color="white">Top</font></th>
+                    <th><font color="white">Middle</font></th>
+                    <th><font color="white">Bottom</font></th>
+                    <th><font color="white">Top</font></th>
+                    <th><font color="white">Middle</font></th>
+                    <th><font color="white">Bottom</font></th>
+                </tr>
+            </thead>
+            <tbody>_
+                 {% for dht_id in dht_trans_data %}
+                <tr>
+                    <td><center><select class="tankname"><option value="{{dht_id.tank}}">{{dht_id.tank}}</option>
+                    </select></center></td>
+                    <td><center>{{dht_id.quantity}} </center></td>
+                    <td><center>{{dht_id.cargo}} </center></td>
+                    <td><center>{{dht_id.grade_no}} </center></td>
+                    <td><center>{% if dht_id.rt_top > 0 %} {{dht_id.rt_top}} {% else %} {% endif %}</center></td>
+                    <td><center>{% if dht_id.rt_middle > 0 %} {{dht_id.rt_middle}}  {% else %} {% endif %}</center>
+                    </td>
+                    <td><center>{% if dht_id.rt_bottom > 0 %} {{dht_id.rt_bottom}}  {% else %} {% endif %}</center>
+                    </td>
+                    <td><center>{% if dht_id.mn_top > 0 %} {{dht_id.mn_top}}  {% else %} {% endif %}</center></td>
+                    <td><center>{% if dht_id.mn_middle > 0 %} {{dht_id.mn_middle}}  {% else %} {% endif %}</center>
+                    </td>
+                    <td><center>{% if dht_id.mn_bottom > 0 %} {{dht_id.mn_bottom}}  {% else %} {% endif %}</center>
+                    </td>
+                    <td><center>{% if dht_id.condensate_temp > 0 %} {{dht_id.condensate_temp}}  {% else %} {% endif %}</center></td>
+                    <td><center>{% if dht_id.avg_temp > 0 %} {{dht_id.avg_temp|floatformat:2}}  {% else %} {% endif %}</center></td>
+                    <!-- <td><center>{% if dht_id.remote == 1 %} {{dht_id.remote}}  {% else %} {% endif %}</center></td>
+                    <td><center>{% if dht_id.manual == 1 %} {{dht_id.manual}}  {% else %} {% endif %}</center></td>  -->
+                    <!-- <td><center>{{dht_id.remote}}</center></td>
+                    <td><center>{{dht_id.manual}}</center></td>  -->
+                   {% endfor %}
+                </tr>
+            </tbody>
+        </table>
+
+     </div>
+    </div>
+</div>
+
+<div class = "box box-success">
+    <div class="box-header with-border">
+    <h3 class="box-title">Cargo Details</h3>
+     <div class = "box-body table-responsive">
+        <table class = "table table-bordered">
+            <thead style="background-color:#3c8dbc">
+                <th><center><font color="white">Cargo Details</font></center></th>
+                <th><center><font color="white">Cargo Qty</font></center></th>
+                <th><center><font color="white">AVG TEMP</font></center></th>
+                <th><center><font color="white">MIN TEMP</font></center></th>
+            </thead>
+            {% for dh in dht_grade_wise_data %}
+            <tr>
+                <td><center>{{dh.name}}</center></td>
+                <td><center>{{dh.quantity}}</center></td>
+                <td><center>{{dh.avg_temp| floatformat:2}}</center></td>
+                <td><center>{{dh.min_temp| floatformat:2 }}</center></td>
+            </tr>
+            {% endfor %}
+        </table>
+     </div>
+    </div>
+</div>
+<!--     DHT HEAD      -->
+<div class = "box box-success col-m9">
+    <div class="box-header with-border">
+    <h3 class="box-title">Heating Details</h3>
+     <div class = "box-body table-responsive">
+        <table id = "daily_data" class="table table-striped table-bordered" cellspacing="0" width="100%">
+            <div style="display: none">
+            <thead>
+                <th>a</th>
+                <th>data</th>
+                <th>b</th>
+                <th>c</th>
+                <th>d</th>
+                <th>e</th>
+            </thead>
+            </div>
+            <tr>
+                <td>Time of Observation</td>
+                <td>12:00:00</td>
+                <td><b>Hrs</b></td>
+            </tr>
+            <tr>
+                <td>Bolier Cons-Cargo</td>
+                <td>{{dht_head.boiler_cargo_heating_foc}}</td>
+                <td><b>MT</b></td>
+            </tr>
+            <tr>
+                <td>Bolier Cons-Non Cargo</td>
+                <td>{{dht_head.boiler_non_cargo_heating_foc}}</td>
+                <td><b>MT</b></td>
+            </tr>
+            <tr>
+                <td>FO Cons for ME  Aux.</td>
+                <td>{{dht_head.foc_me_aux}}</td>
+                <td><b>MT</b></td>
+            </tr>
+            <tr>
+                <td>Cargo Heating Hours</td>
+                <td>{{dht_head.heating_hours}}</td>
+                <td><b>Hrs</b></td>
+            </tr>
+            <tr>
+                <td>Av SW Temp</td>
+                <td>{{dht_head.sea_temp}}</td>
+                <td><b><sup>o</sup>C</b></td>
+            </tr>
+            <tr>
+                <td>Av Air Temp</td>
+                <td>{{dht_head.air_temp}}</td>
+                <td><b><sup>o</sup>C</b></td>
+            </tr>
+            <tr>
+                <td>Wind Force</td>
+                <td>{{dht_head.wind_force}}</td>
+                <td><b>Beaufort</b></td>
+            </tr>
+            <tr>
+                <td>Relative Wind Dir</td>
+                <td>{{dht_head.wind_direction}}</td>
+                <td><b></b></td>
+
+            </tr>
+            <tr>
+                <td>Deck Wetness</td>
+                <td>{{dht_head.deck_wetness}}</td>
+                <td><b></b></td>
+            </tr>
+            <tr>
+                <td>FO ROB</td>
+                <td>{{dht_head.fo_rob}}</td>
+                <td><b>MT</b></td>
+            </tr>
+            <tr>
+                <td>Deck Main Condensate</td>
+                <td>{{dht_head.condensate_temp_dm}}</td>
+                <td><b><sup>o</sup>C</b></td>
+            </tr>
+            <tr>
+                <td>Deck Main Steam</td>
+                <td>{{dht_head.steam_temp_dm}}</td>
+                <td><b><sup>o</sup>C</b></td>
+            </tr>
+            <tr>
+                <td>Latitude</td>
+                <td>{{dht_head.lat}}</td>
+            </tr>
+            <tr>
+                <td>Longitude</td>
+                <td>{{dht_head.lon}}</td>
+            </tr>
+            <tr>
+                <td>Vessel Speed</td>
+                <td>{{dht_head.vessel_speed}}</td>
+                <td><b>Knots</b></td>
+            </tr>
+            <tr>
+                <td>Deck Main Steam</td>
+                <td>{{dht_head.steam_pressure_dm}}</td>
+                <td><b>Kg/cm<sup>2</sup></b></td>
+            </tr>
+
+            <tr>
+                <td>Next Port</td>
+                <td>{{dht_head.port_next}}</td>
+            </tr>
+
+
+            <tr>
+                <td>ETA Next Disch Port</td>
+                <td>{{dht_head.eta_next_port|date:"Y-m-d"}}</td>
+            </tr>
+            <tr>
+                <td>Boiler Cons Cargo</td>
+                <td><b>FO</b></td>
+                <td><b>LSFO</b></td>
+                <td><b>MGO</b></td>
+                <td><b>LSMGO</b></td>
+                <td><b>Total</b></td>
+            </tr>
+            <tr>
+                <td>MT</td>
+                {%if dht_head.ch_FO%}
+                    <td>{{dht_head.ch_FO}}</td>
+                {%else%}
+                    <td></td>
+                {%endif%}
+
+                {%if dht_head.ch_MGO%}
+                    <td>{{dht_head.ch_MGO}}</td>
+                 {%else%}
+                    <td></td>
+                {%endif%}
+
+                {%if dht_head.ch_LSFO%}
+                    <td>{{dht_head.ch_LSFO}}</td>
+                {%else%}
+                    <td></td>
+                {%endif%}
+
+                {%if dht_head.ch_LSMGO%}
+                <td>{{dht_head.ch_LSMGO}}</td>
+                {%else%}
+                    <td></td>
+                {%endif%}
+
+                {%if dht_head.fo_total%}
+                    <td>{{dht_head.fo_total}}</td>
+                {%else%}
+                    <td></td>
+                {%endif%}
+            </tr>
+            <!-- <tr>
+                <td>Boiler Cons PPS</td>
+                <td><b>FO</b></td>
+                <td><b>LSFO</b></td>
+                <td><b>MGO</b></td>
+                <td><b>LSMGO</b></td>
+                <td><b>Total</b></td>
+            </tr>
+            <tr>
+                <td>MT</td>
+                <td>{{dht_head.power_FO}}</td>
+                <td>{{dht_head.power_MGO}}</td>
+                <td>{{dht_head.power_LSFO}}</td>
+                <td>{{dht_head.power_LSMGO}}</td>
+                <td>{{dht_head.power_total_consumption}}</td>
+            </tr> -->
+           <tr>
+                <td>Total MT</td>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td><b>{{dht_head.only_total}}</b></td>
+            </tr>
+            <tr>
+                <td>Remarks</td>
+                {%if dht_head.remark%}
+                    <td>{{dht_head.remark}}</td>
+                {%else%}
+                    <td></td>
+                {%endif%}
+
+            </tr>
+        </table>
+
+     </div>
+    </div>
+</div>
+
+
+<div class="row">
+      <div class="col-md-12">
+          <div class="box box-primary">
+              <div class="box-body">
+                <h4>ROB Details</h4>
+                  <div class="form-group" style="height:auto;overflow-y:hidden;overflow-x:auto;">
+                      <div id = "rob_table"></div>
+                  </div>
+              </div>
+          </div>
+      </div>
+  </div>
+
+<div class = "row">
+    <button id = "submit_DHT" class = "btn btn-primary col-md-12">Save DHT</button>
+</div>
+<script type="text/javascript">
+$(document).on('click','#add_tank', function(){
+
+    $('#dht_trans_data').append('<tr>'
+            +'<td style = "background-color : white" class = "grn">'
+            +'<select class = "tankname">'
+                +'<option value = "1P">1P</option>'
+                +'<option value = "1S">1S</option>'
+                +'<option value = "2P">2P</option>'
+                +'<option value = "2S">2S</option>'
+                +'<option value = "3P">3P</option>'
+                +'<option value = "3S">3S</option>'
+                +'<option value = "4P">4P</option>'
+                +'<option value = "4S">4S</option>'
+                +'<option value = "5P">5P</option>'
+                +'<option value = "5S">5S</option>'
+                +'<option value = "6P">6P</option>'
+                +'<option value = "6S">6S</option>'
+                +'<option value = "7P">7P</option>'
+                +'<option value = "7S">7S</option>'
+                +'<option value = "8P">8P</option>'
+                +'<option value = "8S">8S</option>'
+                +'<option value = "9P">9P</option>'
+                +'<option value = "9S">9S</option>'
+                +'<option value = "10P">10P</option>'
+                +'<option value = "10S">10S</option>'
+                +'<option value = "11P">11P</option>'
+                +'<option value = "11S">11S</option>'
+                +'<option value = "12P">12P</option>'
+                +'<option value = "12S">12S</option>'
+                +'<option value = "13P">13P</option>'
+            +'</select>'
+            +'</td>'
+            +'<td></td>'
+            +'<td></td>'
+            +'<td></td>'
+            +'<td></td>'
+            +'<td></td>'
+            +'<td></td>'
+            +'<td></td>'
+            +'<td></td>'
+            +'<td></td>'
+            +'<td></td>'
+            +'<td></td>'
+            +'<td></td>'
+            +'<td></td>'
+            +'</tr>'
+        );
+    $('#dht_trans_data').editableTableWidget();
+});
+
+</script>
+
+<script type="text/javascript">
+$('#dht_trans_data').editableTableWidget();
+$('#daily_data').editableTableWidget();
+
+$(document).on( 'click', '#submit_DHT', function(){
+    var dht_tank = $('#dht_trans_data').tableToJSON({
+        headings : ['tank','qty','grade','grade_no','r_top','r_middle','r_bottom','m_top','m_middle','m_bottom','condensate_temp','avg_temp','tank_id','man','rem']
+    });
+    var tank_name=[]
+    $('.tankname').each(function(){
+        tank_name.push($(this).val());
+    });
+    alert(tank_name);
+    var hd1 = $('#daily_data').tableToJSON();
+
+    var rob_container = rob_hands_on.getData();
+    console.log(JSON.stringify(rob_container,null,4))
+    var curr_url = window.location.href
+    var dht_id = parseURLParams(curr_url)['dht_id']
+    $.ajax({
+        url : '/hb/update_dht',
+        data : {
+            'dht_id'         : JSON.stringify(dht_id),
+            'dht_trans_data' : JSON.stringify(dht_tank),
+            'tank_name'      : JSON.stringify(tank_name),
+            'hd1'            : JSON.stringify(hd1),
+            'rob'            : JSON.stringify(rob_container),
+        },
+        dataType : 'json',
+        type : 'get',
+        success : function(obj){
+            alert("done");
+            window.location.href=window.location.href;
+        },
+        error : function(err){
+            console.log(JSON.stringify(err));
+        }
+
+    });
+});
+
+function parseURLParams(url) {
+    var queryStart = url.indexOf("?") + 1,
+        queryEnd   = url.indexOf("#") + 1 || url.length + 1,
+        query = url.slice(queryStart, queryEnd - 1),
+        pairs = query.replace(/\+/g, " ").split("&"),
+        parms = {}, i, n, v, nv;
+
+    if (query === url || query === "") {
+        return;
+    }
+
+    for (i = 0; i < pairs.length; i++) {
+        nv = pairs[i].split("=");
+        n = decodeURIComponent(nv[0]);
+        v = decodeURIComponent(nv[1]);
+
+        if (!parms.hasOwnProperty(n)) {
+            parms[n] = [];
+        }
+
+        parms[n].push(nv.length === 2 ? v : null);
+    }
+    return parms;
+}
+
+
+
+$(document).ready(function(){
+
+})
+
+var rob_data;
+var rob_table_container = document.getElementById("rob_table");
+var rob_hands_on        = new Handsontable(rob_table_container, {
+    colHeaders  : ['ROB HSFO','ROB LSFO','ROB LSMGO','ROB MGO','ROB MDO','ME HSFO','ME LSFO','ME LSMGO','ME MGO','ME MDO','AE HSFO','AE LSFO','AE LSMGO','AE MGO','AE MDO','Boiler Other HSFO','Boiler Other LSFO','Boiler Other LSMGO','Boiler Other MGO','Boiler Other MDO','Other HSFO','Other LSFO','Other LSMGO','Other MGO','Other MDO','BLR HSFO','BLR LSFO','BLR LSMGO','BLR MGO','BLR MDO'],
+    columns:
+    [
+      {data: 'rob_hsfo'},
+      {data: 'rob_lsfo'},
+      {data: 'rob_lsmgo'},
+      {data: 'rob_mgo'},
+      {data: 'rob_mdo'},
+      {data: 'me_hsfo'},
+      {data: 'me_lsfo'},
+      {data: 'me_lsmgo'},
+      {data: 'me_mgo'},
+      {data: 'me_mdo'},
+      {data: 'ae_hsfo'},
+      {data: 'ae_lsfo'},
+      {data: 'ae_lsmgo'},
+      {data: 'ae_mgo'},
+      {data: 'ae_mdo'},
+      //{data: 'tank_lsmgo'},
+      {data: 'tank_hsfo'},
+      {data: 'tank_lsfo'},
+      {data: 'tank_lsmgo'},
+      {data: 'tank_mgo'},
+      {data: 'tank_mdo'},
+      //{data: 'blst_lsmgo'},
+      {data: 'blst_hsfo'},
+      {data: 'blst_lsfo'},
+      {data: 'blst_lsmgo'},
+      {data: 'blst_mgo'},
+      {data: 'blst_mdo'},
+      {data: 'cargo_hsfo'},
+      {data: 'cargo_lsfo'},
+      {data: 'cargo_lsmgo'},
+      {data: 'cargo_mgo'},
+      {data: 'cargo_mdo'},
+
+    ],
+});
+rob = {
+        'rob_hsfo'      : 0.0,
+        'rob_lsfo'      : 0.0,
+        'rob_lsmgo'     : 0.0,
+        'rob_mgo'       : 0.0,
+        'rob_mdo'       : 0.0,
+        'me_hsfo'       : 0.0,
+        'me_lsfo'       : 0.0,
+        'me_lsmgo'      : 0.0,
+        'me_mgo'        : 0.0,
+        'me_mdo'        : 0.0,
+        'ae_hsfo'       : 0.0,
+        'ae_lsfo'       : 0.0,
+        'ae_lsmgo'      : 0.0,
+        'ae_mgo'        : 0.0,
+        'ae_mdo'        : 0.0,
+        'tank_hsfo'     : 0.0,
+        'tank_lsfo'     : 0.0,
+        'tank_lsmgo'    : 0.0,
+        'tank_mgo'      : 0.0,
+        'tank_mdo'      : 0.0,
+        'blst_hsfo'     : 0.0,
+        'blst_lsfo'     : 0.0,
+        'blst_lsmgo'    : 0.0,
+        'blst_mgo'      : 0.0,
+        'blst_mdo'      : 0.0,
+        'cargo_hsfo'    : 0.0,
+        'cargo_lsfo'    : 0.0,
+        'cargo_lsmgo'   : 0.0,
+        'cargo_mgo'     : 0.0,
+        'cargo_mdo'     : 0.0,
+    };
+
+function load_rob_data(){
+    var url = window.location.href
+    var dht = parseURLParams(url)['dht_id']
+    $.ajax({
+      url  : '/hb/get_rob',
+        dataType : 'JSON',
+      type : 'GET',
+      data :
+      {
+        'dht' : JSON.stringify(dht),
+      },
+
+      success  : function(data){
+        if (data.length==0)
+        {
+            rob_hands_on.loadData(rob)
+        }
+        else
+        {
+            rob_hands_on.loadData(data);
+        }
+
+
+      },
+      error : function(err){
+        console.log(err);
+      }
+  });
+}
+
+
+
+
+
+
+        load_rob_data()
+
+
+
+
+</script>
+
+
+{% endblock %}

@@ -1,0 +1,179 @@
+{% extends "base.html" %}
+{% block content %}
+<link rel="stylesheet" media="screen" href="/static/handsontable-master/dist/handsontable.full.css">
+
+<div class="container">
+	<div class="col-md-12">
+		<div clas="box">
+			<h3>Error Logs (Current Vessels)<button class="btn btn-primary" style="float:right;" id="export_data">EXPORT</button></h3>
+			<center><i id="loader" class="fa fa-spinner fa-spin fa-4x" style="color:red;display:none;"></i></center>
+			<div class = 'handsontable hot htRowHeaders htColumnHeaders'  id = "error_form" style="overflow-x: scroll;overflow-y: auto;height:550px;margin-left: -84px;"></div>
+			
+		</div>
+	</div>
+</div>
+
+
+
+<script type="text/javascript">
+
+get_handson5();
+get_reports();
+function get_handson5 () {
+	$("#error_form").empty();
+	container=document.getElementById('error_form');
+	data5 = [
+		{
+		
+			sno 		 			: 0,
+			ship_name				: null,
+			voyage_no 				: null,
+			pool_name 				: null,
+			pic 					: null,
+			client_name				: null,
+			book_name 				: null,
+			heating_consumption   	: null,
+			heating_hours 	    	: null,
+			deck_steam_pressure 	: null,
+			deck_steam_temp	    	: null,
+			deck_condensate_temp  	: null,
+			start_dht 				: null,
+			last_dht 				: null,
+			//action               	: null,
+		
+	}
+	];
+
+	columns = 
+	[
+		{data : 'sno',renderer: colorRenderer},
+		{data : 'ship_name',renderer: colorRenderer},
+		{data : 'voyage_no',renderer: colorRenderer},
+		{data : 'pool_name',renderer: colorRenderer},
+		{data : 'pic',renderer: colorRenderer},
+		{data : 'client_name',renderer: colorRenderer},
+		{data : 'book_name',renderer: colorRenderer},
+		{data : 'heating_consumption',renderer: colorRenderer},
+		{data : 'heating_hours',renderer: colorRenderer},
+		{data : 'deck_steam_pressure',renderer: colorRenderer},
+		{data : 'deck_steam_temp',renderer: colorRenderer},
+		{data : 'deck_condensate_temp',renderer: colorRenderer},
+		{data : 'start_dht',renderer: colorRenderer},
+		{data : 'last_dht',renderer: colorRenderer},
+
+		//{data : 'action'},
+	]
+	colHeaders = ['S.N.','Vessel Name','Voyage No','Pool','PIC','Client Name','Book Name','Heating Consumption','Heating Hours','Deck Steam Pressure','Deck Steam Temp','Deck Condensate Temp','Start Date','Last DHT']
+
+	VA_table5 = new Handsontable(container, {
+		data : data5,
+		colHeaders: colHeaders,
+		columns : columns,
+		manualColumnFreeze: true,
+        manualColumnMove: true,
+		minSpareRows: 0,
+		colWidths : [30, 190, 100,180,150,150,150, 150, 150,150,150,150,150,150],
+		
+ 	});
+
+}
+
+
+function get_reports(){
+	$('#loader').css('display','');
+	$.ajax({
+		url : "/hb/vessel_error_log/",
+		type : "get",
+
+		dataType : "json",
+		data : { 
+			
+		},
+		success : function(obj_data){
+			$('#loader').css('display','none');
+			if(obj_data['error_l'].length>0)
+			{
+				VA_table5.loadData(obj_data['error_l']);
+				$('#loader').css('display','none');
+				
+			}
+			else
+			{
+				VA_table5.loadData(obj_data['error_l']);	
+				$('#loader').css('display','none');		
+			}
+		},
+		error: function(err){
+			console.log(JSON.stringify(err,null,4))
+			$('#loader').css('display','none');
+		}
+	});	
+}
+
+
+function colorRenderer(instance, td, row, col, prop, value, cellProperties) {
+    Handsontable.renderers.TextRenderer.apply(this, arguments);
+    var data = instance.getData();
+    var valueAtC = data[row]['bgcolor'];
+   
+
+    if(data[row]['steam_pressure_dm']==0 && data[row]['condensate_temp_dm']==0 && data[row]['steam_temp_dm']==0 && data[row]['heating_hours']==0 && data[row]['heating_consumption']==0){
+    	td.parentNode.style.display = 'none';
+	}
+
+	if(data[row]['steam_pressure_dm']!=0 && data[row]['condensate_temp_dm']==0 && data[row]['steam_temp_dm']==0 && data[row]['heating_hours']==0 && data[row]['heating_consumption']==0){
+		td.parentNode.style.display = '';
+	}
+
+	if(data[row]['steam_pressure_dm']!=0 && data[row]['condensate_temp_dm']!=0 && data[row]['steam_temp_dm']==0 && data[row]['heating_hours']==0 && data[row]['heating_consumption']==0){
+		td.parentNode.style.display = '';
+	}
+
+	if(data[row]['steam_pressure_dm']!=0 && data[row]['condensate_temp_dm']!=0 && data[row]['steam_temp_dm']!=0 && data[row]['heating_hours']==0 && data[row]['heating_consumption']==0){
+		td.parentNode.style.display = '';
+	}
+
+	if(data[row]['steam_pressure_dm']!=0 && data[row]['condensate_temp_dm']!=0 && data[row]['steam_temp_dm']!=0 && data[row]['heating_hours']!=0 && data[row]['heating_consumption']==0){
+		td.parentNode.style.display = '';
+	}
+
+	if(data[row]['steam_pressure_dm']!=0 && data[row]['condensate_temp_dm']!=0 && data[row]['steam_temp_dm']!=0 && data[row]['heating_hours']!=0 && data[row]['heating_consumption']!=0){
+		td.parentNode.style.display = 'none';
+	}
+
+	if(data[row]['steam_pressure_dm']!=0 && data[row]['condensate_temp_dm']!=0 && data[row]['steam_temp_dm']!=0 && data[row]['heating_hours']==0 && data[row]['heating_consumption']==0){
+		td.parentNode.style.display = '';
+	}
+
+	console.log(data[row]['heating_hours'],'----',data[row]['heating_consumption'],'-----',data[row]['steam_pressure_dm'],'-----',data[row]['deck_condensate_temp'],'-----',data[row]['deck_steam_temp'])
+
+  };
+ 	
+ 	
+
+ 	$('#export_data').click(function(){
+ 		var error_log_details  = VA_table5.getData();
+ 		console.log(error_log_details);
+ 		$('#loader').css('display','');
+		$.ajax({
+			url : "/hb/export_error_log/",
+			type : "POST",
+
+			dataType : "json",
+			data : { 
+				error_log_details : JSON.stringify(error_log_details),
+			},
+			success : function(obj_data){
+				alert('Done');
+      			location.href = "/hb/export_error_log_download";
+      			$('#loader').css('display','none');
+			},
+			error: function(err){
+				console.log(JSON.stringify(err,null,4))
+				$('#loader').css('display','none');
+			}
+		});	
+ 	})
+</script>
+
+{% endblock %}

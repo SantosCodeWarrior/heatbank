@@ -1,0 +1,116 @@
+{% extends "data_entry_forms/base2.html" %}
+{% block content %}
+
+<script type="text/javascript">
+//Cascading dropdown for pool
+$(document).on('change','#shipname',function(){
+		var selectedvalue=this.value;
+	$.ajax({
+		url:"/vast/poolid_selecthandler",
+		type: "get",
+		dataType:"json",
+		data: {
+
+			id:JSON.stringify(selectedvalue)
+		},
+		success : function(obj_data){
+			$('#pool').empty();
+			for(var i=0;i<obj_data.length;i++){
+				$('#pool').append(
+					'<option value='+obj_data[i][0]+'>'
+					+obj_data[i][1]	+'</option>'
+				);
+			}
+		},
+		error:function(err){
+			console.log(JSON.stringify(err,null,4));
+		}
+	});
+});
+//submit data to alert-dismissable
+$(document).on('click','#submit',function(){
+ 	var data=$('#shipform').serialize();
+	$.ajax({
+   		url : '/vast/data_entry_ship/',
+   		data : data,
+   		type : 'post',
+   		success : function(data){   			
+			//$('#myModal').modal('show');
+			$('#success').css("display","");
+			$('#danger').css("display","none");
+			$("#shipform")[0].reset();
+			$('#pool').empty();	   		
+   		},
+   		error : function(data){
+   			$('#danger').css("display","");
+			console.log(data);
+   			//$('#success').css("display","none");
+   			$('#danger').HTML(JSON.stringify(data, null, 4));
+   		}
+   });
+});
+</script>
+
+
+<div class="row">
+	<div class="col-lg-12">
+        <h1 class="page-header">Ship Entry</h1>
+ 	</div>
+</div>
+ <div class="row">
+	<div class="col-lg-12">
+ 		<div class="panel-body">
+			<div class="row">
+				<div class="col-lg-6">
+					<form id="shipform"  class = "form-horizontal" >
+						<!--DIV USED TO DISPLAY  SUCCESS MESSAGES-->
+						<div id="success" class="alert alert-success alert-dismissable" style = "display : none">
+                            <button type="button" class="close" data-dismiss="alert" aria-hidden="true">×</button>
+                                Ship entered successfully
+                        </div>
+						<!--DIV USED TO DISPLAY ERROR MESSAGES-->
+						<div id="danger" class="alert alert-danger alert-dismissable" style = "display : none">
+                            <button type="button" class="close" data-dismiss="alert" aria-hidden="true">×</button>
+                                Something went wrong..
+                        </div>
+                        <!--Form element starting-->
+                        <div class="form-group">
+                            <label>Client Name</label>
+							 	<select id="shipname" class="form-control" name = "pool_name">
+							 	<option value=0>Select Client</option>
+					                 {% for client in client_list %}
+									<option value = {{ client.id }}>{{ client.client_name }}</option>
+					                 {% endfor %}
+							   	</select>
+						</div>
+						<div class="form-group">
+                            <label>Pool Name</label>
+							 	<select id="pool" class="form-control" name = "pool_name">
+					                 
+							   	</select>
+						</div>
+						<div class = "form-group">
+							<label>Ship Name:</label>
+							<input type="text" class="form-control" name="ship_name" placeholder="Enter Shipname">
+						</div>
+						<div class = "form-group">
+							<label>Last DryDock Date:</label>
+							<input type="date" class="form-control" name="dry_dock_date" placeholder="Enter Drydock date">
+						</div>
+						<div class="form-group">
+							<label>Deadweight:</label>
+							<input type="number" class="form-control" name="deadweight" placeholder="Enter deadweight of the ship">
+						</div>
+						<!--Form element ending-->
+						{% csrf_token %}
+					</form>
+			 		<button id="submit" class="btn btn-default">Submit</button>
+			 	</div>
+			</div>
+		</div>
+	</div>
+</div>
+<script type="text/javascript">
+   
+</script>
+{% endblock %}

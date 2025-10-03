@@ -1,0 +1,165 @@
+{% extends "base.html" %}
+{% block content %}
+
+<link rel="stylesheet" media="screen" href="/static/handsontable-master/dist/handsontable.full.css">
+<link href="/static/fixedTable/dataTables.bootstrap.css" rel="stylesheet"/>
+<script src="/static/js/chosen.jquery.js" type="text/javascript"></script>
+<script src="/static/datetimepicker/js/bootstrap-datetimepicker.min.js"></script>
+<link href="/static/datetimepicker/css/bootstrap-datetimepicker.min.css" rel="stylesheet"/>
+<link href="/static/style/chosen.css" rel="stylesheet"/>
+
+<link href="/static/js/select2/select2.css" rel="stylesheet"/>
+<script src="/static/js/select2/select2.full.js"></script>
+<script src="/static/js/select2/select2.js"></script>
+
+
+<script type="text/javascript">
+function submittab(){
+	$("#tab_type").button('loading');
+
+	var data = 	tab_table.getData();
+	data = 	tab_table.getData();
+	data_cleaned = [];
+	var i = 0;
+	while(true){
+		if(data[i]['name'] != null ){
+			data_cleaned.push(data[i]);
+			i++;
+		}
+		else{
+			break;
+		}
+	}
+
+
+	$.ajax({
+	    url : "/hb/account_tab_entry/",
+	    type : "POST",
+	    dataType : "json",
+	    data : {
+	    	tabs_name: JSON.stringify(data_cleaned),
+	    	csrfmiddlewaretoken: ''
+	    },
+	    success : function(obj_data){
+	    	$("#tab_type").button('reset');
+	    	alert(JSON.stringify(obj_data,null,4));
+	    	get_reports()
+	    },
+	    error	: function(err){
+	    	$("#tab_type").button('reset');
+			console.log(JSON.stringify(err,null,4));
+	    }
+  	});
+
+}
+</script>
+
+<div class = "box box-success">
+    <div class="box-header with-border">
+    <center><h2>Accounting Tab Data Entry</h2></center>
+    <div class = "col-md-12" style="height:100%">
+        <div class = 'handsontable' style="height: 400px; overflow: auto; margin-top : 30px;" data-originalstyle="height: 300px; overflow: auto"  id="account_data_entry"></div>
+        <button class="btn btn-success btn-lg btn-block" style = "margin : 20px" id = "tab_type" onclick = "submittab()" data-loading-text="<i class='fa fa-spinner fa-spin'></i> Loading">Submit Tab Type</button>
+    </div>
+    </div>
+</div>
+
+
+<script type="text/javascript">
+
+client_list=[]
+	$.ajax({
+		url: "/hb/get_client_name",
+		type: "get",
+		dataType: "json",
+		data: {
+
+		},
+		success : function(obj){
+			for(var i=0;i<obj['client_array'].length;i++)
+			{
+			   client_list.push(obj['client_array'][i]['client_name'])
+			}
+		},
+		error: function(err){
+			console.log(JSON.stringify(err,null,4));
+		}
+	});
+
+	var data = [
+		{
+			id:'',
+			name:'',
+			client_name:'',
+			bank_name:'',
+		}
+	];
+	
+    container     = document.getElementById('account_data_entry');
+  	var tab_table = new Handsontable(container, {
+    data: data,
+    minSpareRows: 200,
+    colHeaders: true,
+    stretchH: 'all',
+    colHeaders: [ 'ID','Tab Name','Client Name','Address','Bank Name'],
+    contextMenu: true,
+
+    columns: [
+    	{	data: "id",
+	    	type : 'numeric',
+			format : '0',
+			readOnly: true,
+		},
+	  	{
+	    	data: "name",
+	    	type : 'text',
+	    },
+	    {
+	    	data: "client_name",
+	    	type : 'dropdown',
+	    	strict: false,
+			source:client_list
+
+	    },
+	    {
+	    	data: "client_address",
+	    	type : 'text',
+	    },
+	     {
+	    	data: "bank_name",
+	    	type : 'text',
+	    }
+	  ],
+  });
+
+get_reports();
+
+function get_reports(){
+	$.ajax({
+		url : "/hb/get_tab_name",
+		type : "get",
+
+		dataType : "json",
+		data : {
+
+		},
+		success : function(obj_data){
+			if(obj_data.length>0)
+			{
+			tab_table.loadData(obj_data);
+
+			}
+			else
+			{
+			tab_table.loadData(obj_data);
+			}
+		},
+		error:function(err){
+			console.log(JSON.stringify(err,null,4));
+		}
+	});
+}
+
+</script>
+
+{% endblock %}

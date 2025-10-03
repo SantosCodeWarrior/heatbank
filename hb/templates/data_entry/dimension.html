@@ -1,0 +1,307 @@
+{% extends "base.html" %}
+{% block content %}
+
+<link rel="stylesheet" media="screen" href="/static/handsontable-master/dist/handsontable.full.css">
+<link href="/static/fixedTable/dataTables.bootstrap.css" rel="stylesheet"/>
+<script src="/static/js/chosen.jquery.js" type="text/javascript"></script>
+<script src="/static/datetimepicker/js/bootstrap-datetimepicker.min.js"></script>
+<link href="/static/datetimepicker/css/bootstrap-datetimepicker.min.css" rel="stylesheet"/>
+<link href="/static/style/chosen.css" rel="stylesheet"/>
+
+
+<script>
+var dynamic_rows=0;
+var VA_table1;
+var lengths=[];
+var breadths=[];
+var heights=[];
+var volumes=[];
+
+
+function get_dimension(){
+	$("#dht_form").empty();
+
+	var id=$("#ship_list").val();
+	$.ajax({
+	url:'/hb/only_tank/',
+	type:'GET',
+	dataType:'json',
+	data:
+	{
+		'id' : id
+	},
+	success:function(obj){
+		$('#user').val(obj['user']);
+		$('#tank').val(obj['tot_tanks']);
+		//$("#dht_form").empty();
+		dynamic_rows=obj.tot_tanks;
+		for (var i=0;i<dynamic_rows;i++)
+		{
+			try{
+				lengths.push(obj['dim_array'][i]['lengths']);
+				breadths.push(obj['dim_array'][i]['breadths']);
+				heights.push(obj['dim_array'][i]['heights']);
+				volumes.push(obj['dim_array'][i]['volume']);
+			}
+			catch(err){
+				swal("Error","No Data Available. Check Vessel Master !!","error");
+			}
+		}
+
+		document.getElementById('div').style.display = 'block';
+		get_handson(obj);
+
+		},
+		error:function(err){
+
+		}
+	});
+}
+    //window.location.href=window.location.href;
+
+$(document).on('change','#ship_list',function(){
+	get_dimension();
+	$("#dht_form").empty();
+	$("#entry_good").empty();
+	$('#view_dim').css('display','');
+	$('#delete_dim').css('display','');
+
+
+});
+
+$(document).on('click','#submit_vessel',function(){
+	submit_dim();
+});
+
+// var count = 0;
+// function showMessage() {
+//   if (count++ == 1) {
+//     alert("It's a second click message");
+//   }
+// }
+
+
+function get_handson(obj)
+{
+	//alert(JSON.stringify(obj,null,4));
+	$("#dht_form").empty();
+	container = document.getElementById('dht_form');
+	data 	  = [];
+	for(var i = 0; i < dynamic_rows;i++){
+		var s_p = '';
+		if(i % 2 == 0){
+			s_p = 'P';
+		}
+		else{
+			s_p = 'S';
+		}
+
+		var tank_name = parseInt((i + 2)/2)+ s_p;
+		//console.log(JSON.stringify(obj['dim_array'][i]['lengths']));
+		data.push({
+			'tank' 		: tank_name,
+			'length' 	: obj['dim_array'][i]['lengths'],//lengths[i],
+			'breadth' 	: obj['dim_array'][i]['breadths'],//breadths[i],
+			'height' 	: obj['dim_array'][i]['heights'],//heights[i],
+			'volume' 	: obj['dim_array'][i]['volume'],//volumes[i],
+		});
+	}
+
+	columns     = [ {data : 'tank'},{data : 'length'},{data : 'breadth'},{data : 'height'},{data : 'volume'}]
+	colHeaders  = ['Tank','Length','Breadth','Height','Volume']
+	VA_table1   = new Handsontable(container, {
+		data 		 : data,
+		colHeaders	 : colHeaders,
+		columns 	 : columns,
+		stretchH 	 : 'all',
+		minSpareRows : 0,
+		maxRows 	 : dynamic_rows,
+ 	});
+
+
+}
+
+
+function submit_dim()
+{
+	data		= VA_table1.getData();
+	id 			= $("#ship_list").val();
+	data_main	= [];
+
+	for(var i=0;i<dynamic_rows;i++){
+		data_main.push(data[i]);
+	}
+
+	$.ajax({
+		url:'/hb/submit_dim',
+		dataType:'json',
+		type:'GET',
+		data:{
+			'data1'	  : JSON.stringify(data_main),
+			'ship_id' : JSON.stringify(id),
+		},
+		success:function(obj)
+		{
+			if (obj=="done")
+			{
+				swal("Success","Dimension Entered succesfully","success");
+			}
+		},
+		error:function(err)
+		{
+
+		}
+	});
+
+}
+$(document).ready(function(){
+	$('#pending').dataTable({
+
+	});
+
+})
+
+
+
+
+</script>
+
+
+
+<p class = "text-success"><CENTER><h3>Dimension Entry</h3></CENTER></p>
+<section class="container">
+	<div class="col-md-10">
+		<div class="box">
+			<div class="box-body">
+				<table id="pending" class="table table-bordered">
+					<thead>
+						<th>ID</th>
+						<th>Ship Name</th>
+					</thead>
+					<tbody>
+						{%for d in pend_ship%}
+						<tr>
+							<td>{{d.ship_id}}</td>
+							<td>{{d.ship_name}}</td>
+						</tr>
+						{%endfor%}
+					</tbody>
+				</table>
+			</div>
+		</div>
+		<div clas="box">
+			<div class="box-body">
+				<div class="col-md-6" style="margin-left:-24px">
+					<div class="form-group">
+					  <label>Select Ship Name</label>
+					  <select class="form-control chosen-select" id="ship_list">
+					  <option value=0>Select Ship Name</option>
+					  {%for sh in ship_list%}
+					  <option value={{sh.id}}>{{sh.ship_name}} -- {{sh.pool.pool_name}}</option>
+					  {%endfor%}
+					  </select>
+					</div>
+				</div>
+				<button class="btn btn-warning" style="margin-top: 21px; display:none" id="view_dim">View Dimension</button>
+
+				<button class="btn btn-danger" style="margin-top: 21px; display:none" id="delete_dim">Delete</button>
+
+				<script type="text/javascript">
+				    var config = {
+				        '.chosen-select': {},
+				        '.chosen-select-deselect': { allow_single_deselect: true },
+				        '.chosen-select-no-single': { disable_search_threshold: 10 },
+				        '.chosen-select-no-results': { no_results_text: 'Oops, nothing found!' },
+				        '.chosen-select-width': { width: "95%" }
+				    }
+				    for (var selector in config) {
+				        $(selector).chosen(config[selector]);
+				    }
+				</script>
+
+
+				<div>
+				</div>
+			</div>
+
+
+	<div style="display:none" id="div">
+	<div class="col-md-11">
+		<div class="box">
+			<div class="box-header">
+			</div>
+			<div class="box-body">
+				<div class = 'handsontable' style="height:372px; overflow: auto;" data-originalstyle="height: 400px; overflow: auto"  id = "dht_form"></div>
+			</div>
+			<div id="entry_good" style="display:none;" class="alert alert-success alert-dismissable col-md-5"></div>
+			<div class="box-footer">
+				<center>
+					<button type="submit" id="submit_vessel" class="btn btn-primary">Submit</button>
+				</center>
+			</div>
+		</div>
+
+	</div>
+
+	</div>
+
+<div id="user" style="display:none"></div>
+<div id="tank" style="display:none"></div>
+
+</section>
+<script>
+
+$('#view_dim').click(function(){
+	shipID 	   = $("#ship_list").val();
+	var link   = '/hb/view_base_dim/?ship='+shipID;
+	window.open(link,'_blank');
+})
+
+
+$('#delete_dim').click(function(){
+	shipID 	   = $("#ship_list").val();
+	var name = $('#user').val();
+	var tank = $('#tank').val();
+
+	var result = confirm("Want to delete?");
+    if (result==true)
+    {
+    	var result2 = confirm("Are you sure "+name+", you want to delete?");
+        if (result2==true)
+        {
+		$.ajax({
+			url:'/hb/delete_dimension',
+			dataType:'JSON',
+			type:'GET',
+			data:{
+				'shipID' : JSON.stringify(shipID),
+				'tank'   : JSON.stringify(tank),
+			},
+			success:function(obj){
+			if(obj=="delete"){
+		      var btn = "button";
+		      swal({
+		        title : "<b>Deleted successfully</b>",
+		        text  : '<button type="' + btn + '" id="btnA" >OK</button> ',
+		        html  : true,
+		        showConfirmButton: false
+		      });
+		      $(document).on('click', "#btnA", function(){
+		        //window.location.href = window.location.href
+		      });
+		      }
+			},
+			error:function(err)
+			{
+
+			}
+		});
+	  }
+    }
+})
+
+</script>
+
+
+
+{% endblock %}

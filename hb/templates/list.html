@@ -1,0 +1,167 @@
+{% extends "base.html" %}
+{% block content %}
+<script src="/static/js/chosen.jquery.js" type="text/javascript"></script>
+<script src="/static/datetimepicker/js/bootstrap-datetimepicker.min.js"></script>
+<link href="/static/datetimepicker/css/bootstrap-datetimepicker.min.css" rel="stylesheet"/>
+<link href="/static/style/chosen.css" rel="stylesheet"/>
+<link rel="stylesheet" href="/static/plugins/bootstrap-wysihtml5/bootstrap3-wysihtml5.min.css">
+<script src="/static/plugins/bootstrap-wysihtml5/bootstrap3-wysihtml5.all.min.js"></script>
+<link href="/static/dist/css/jquery.tagit.css" rel="stylesheet" type="text/css">
+<link href="/static/dist/css/tagit.ui-zendesk.css" rel="stylesheet" type="text/css">
+<script src="https://ajax.googleapis.com/ajax/libs/jqueryui/1.9.2/jquery-ui.min.js" type="text/javascript" charset="utf-8"></script>
+<script src="/static/plugins/tagging/tag-it.js" type="text/javascript" charset="utf-8"></script>
+<script src="/static/plugins/dropzone/dropzone.js"></script>
+<link href="/static/dist/css/dropzone.css" rel="stylesheet" type="text/css">
+<script src="/static/plugins/dropzone/dropzone.js"></script>
+<link href="/static/dist/css/dropzone.css" rel="stylesheet" type="text/css">
+	
+	
+<html>
+	<head>		
+		<title>Technical. Specification</title>	
+	</head>
+	<body>		
+		<h3>Q88/Ship Particulars</h3>
+		<form action="{% url "list" %}" method="post" enctype="multipart/form-data">
+			{% csrf_token %}
+			<select class="form-control chosen-select" id="ship_list" name="ship_list">
+              <option value=0>Select Ship Name</option>
+              {% for sh in ship_list %}
+                
+                <option value="{{sh.id}}">{{sh.ship_name}}</option>
+                
+              {% endfor %}
+            </select>
+          <!--   <input class="form-control" id="ship_list" name="ship_list"> -->
+            <select class="form-control chosen-select" id="plan_list" name="plan_list">
+              <option value=0>Ship Particulars</option>              
+                <option value="Q88">Q88</option>
+                <option value="Capacity">Capacity Plan</option>
+                <option value="HeatCharts">Heat Charts</option>
+                <option value="Other">Others</option>
+            </select>
+			<!-- <p>{{ form.non_field_errors }}</p>
+			<p>{{ form.docfile.label_tag }} {{ form.docfile.help_text }}</p>
+			<p>
+				{{ form.docfile.errors }}
+				{{ form.docfile }}
+			</p> -->
+            <p></p>
+             <div class="form-group col-md-12">
+              <label for="Images">Upload</label>
+                <div id = "upload_ts" class = 'dropzone'></div>
+              </div>
+			<!-- <p><input type="submit" id="submit" name="submit" value="Upload"/></p> -->
+      <p>&nbsp;</p>
+		</form>
+		
+	</body>
+	<script type="text/javascript">
+    var config = {
+        '.chosen-select': {},
+        '.chosen-select-deselect': { allow_single_deselect: true },
+        '.chosen-select-no-single': { disable_search_threshold: 10 },
+        '.chosen-select-no-results': { no_results_text: 'Oops, nothing found!' },
+        '.chosen-select-width': { width: "95%" }
+    }
+    for (var selector in config) {
+        $(selector).chosen(config[selector]);
+    }
+
+</script>
+
+</html> 
+
+<script type="text/javascript">    
+    $(document).on('change','#ship_list',function(){
+    var ship_id  = $("#ship_list").val();   
+    if (ship_id==0)
+    {}
+    else
+    {
+        $.ajax({
+            url         : '/hb/submit_technical_spec',
+            dataType    : 'json',
+            type        : 'get',
+            data:{
+                'ship_id' : ship_id
+            },
+            success:function(obj)
+            {
+
+            },
+            error:function(err)
+            {
+              
+            }
+        });
+    }    
+});
+
+
+//$("#ship_list").val((getQueryVariable('ship_id')));
+ function getQueryVariable(variable) {
+  var query = window.location.search.substring(1);  
+  var vars = query.split("&");
+  for (var i=0;i<vars.length;i++) {
+    var pair = vars[i].split("=");
+    if (pair[0] == variable) {
+      return pair[1];
+    }
+    else
+    {
+      return 0;
+    }
+  } 
+}
+</script>
+
+
+<script>
+var myDropzone = new Dropzone("div#upload_ts", { 
+    url: "/hb/submit_technical_spec/",
+    maxFiles : 25,
+    maxFilesize : 10,
+    //addRemoveLinks : true,
+    dictDefaultMessage : 'Click to browse OR drag files here'
+});
+
+
+var can_submit = true;
+var send_count = 0;
+var num_photos = 0;
+myDropzone.on('sending', function(data, xhr_obj, fd){
+  if($('#ship_list').val()==0){  	
+  	// alert('Please Select Ship');
+  	window.location.href=window.location.href;
+  	can_submit = false;
+  	return;
+  } 
+   if($('#plan_list').val()==0){    
+    //alert('Please Select Ship');
+    window.location.href=window.location.href;
+    can_submit = false;
+    return;
+  } 
+  fd.append('ship_id', $('#ship_list').val());
+  fd.append('ship_particular', $('#plan_list').val());
+  can_submit = false;
+  send_count++;
+  $('#post_id').prop('disabled', true);
+});
+
+myDropzone.on('complete', function(){
+  can_submit = true;
+  send_count--;
+  num_photos++;
+  console.log(send_count);
+  if(send_count <= 0){
+    console.log('done');
+    $('#post_id').prop('disabled', false);  
+    send_count = 0;
+  }
+  
+})
+</script>
+
+{% endblock %}

@@ -1,0 +1,80 @@
+{% extends "data_entry_forms/base2.html" %}
+{% block content %}
+<div class="row">
+	 <div class="col-lg-12">
+    	<h1 class="page-header">Pool Entry</h1>
+ 	</div>
+</div>
+ <div class="row">
+	<div class="col-lg-12">
+ 		 <div class="panel-body">
+			<div class="row">
+				<div class="col-lg-6">
+					<form id = "pool_form" onsubmit="return false;">{% csrf_token %}
+					 <!--DIV USED TO DISPLAY Success MESSAGES-->
+                        <div id ="success" class="alert alert-success alert-dismissable" style = "display : none">
+                            <button type="button" class="close" data-dismiss="alert" aria-hidden="true">×</button>
+                            Pool entered successfully
+                        </div>
+                        <!--DIV USED TO DISPLAY ERROR MESSAGES-->
+                        <div id="danger" class="alert alert-danger alert-dismissable" style = "display : none">
+                            <button type="button" class="close" data-dismiss="alert" aria-hidden="true">×</button>
+                            <div id = "danger_msg">
+                                Something went wrong..
+                            </div>
+                        </div>
+						<div class="form-group">
+                            <label>Client Name</label>
+							  	<select id="shipname" class="form-control" name = "company_name">
+							    {% for client in client_list %}
+									<option value = {{ client.id }}>{{ client.client_name }}</option>
+							    {% endfor %}
+								</select>
+						</div>
+						<div class = "form-group">
+							<label>Pool Name:</label>
+								<input type="text" class="form-control" name="pool_name" id="pool_name" placeholder="Enter Pool Name">
+						</div>	
+		 				
+						
+					</form>
+
+					<button id = "submit" class="btn btn-default">Submit</button>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+
+<script type="text/javascript">
+$(document).on('click','#pool_name',function(){
+
+        $('#success').css("display","none");
+
+    });
+$('#submit').click(function(){
+	var data=$('#pool_form').serialize();
+	//	alert(data);	
+    $.ajax({
+        url : '/vast/data_entry_pool/',
+        data : data,
+        type : 'post',
+        dataType : 'json',
+        success : function(json_data){
+            //alert(JSON.stringify(json_data, null, 4));
+            $('#danger').css("display","None");
+                $('#success').css("display","");
+                $('#pool_form')[0].reset();
+           
+        },
+        error : function(data){
+        	/*alert("fail");	
+            console.log(JSON.stringify(data, null, 4));*/
+            $('#danger').css("display","");
+            $('#success').css("display","None");
+        }
+   });  
+});
+
+</script>
+{% endblock %}

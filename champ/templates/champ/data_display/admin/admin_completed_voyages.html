@@ -1,0 +1,109 @@
+{% extends "champ/admin.html" %}
+{% block content %}
+<!--  -->
+<script src="http://cdn.datatables.net/1.10.12/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/1.10.9/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/responsive/1.0.7/js/dataTables.responsive.min.js"></script>
+<script src="https://cdn.datatables.net/fixedheader/3.0.0/js/dataTables.fixedHeader.min.js"></script>
+
+<style>
+::-webkit-scrollbar {
+    width: 12px;
+}
+::-webkit-scrollbar-track {
+    -webkit-box-shadow: inset 0 0 6px rgba(0,0,0,0.3);
+    border-radius: 10px;
+}
+::-webkit-scrollbar-thumb {
+    border-radius: 10px;
+    -webkit-box-shadow: inset 0 0 6px rgba(0,0,0,0.5);
+}
+
+.dataTables_info{
+  display: none;
+}
+
+
+</style>
+
+
+        <div class="row">
+            <div class="box col-md-12">
+                <div class="box-inner">
+                    <div class="box-header well">
+                        <h2><i class="glyphicon glyphicon-info-sign"></i> Comprehensive Report of Completed Voyages</h2>
+
+                    </div>
+                    <div class="box-content row">
+                        <div class="col-lg-12">
+
+
+                        <CENTER>
+                            <div >
+                            <table id="view_asr_table" class="table table-bordered cell-border" style="border-top-color:white;" width='1308px'>
+                             <thead>
+                                 <tr >
+                                    <th><center>S.No</center></th>
+                                    <th>Vessel Name</th>
+                                    <th>Voy No</th>
+                                    <th><center>View Report</center></th>
+                                    <th><center><a href="/static/benchmarkdocumention.pdf" target="_blank"><font color="Blue"><u><i>PI</u></i></font></a></center></th>
+                                </tr>
+                                </thead>
+                                <tbody>
+
+                                {% for curr in eeoi_complete %}
+                                <tr >
+
+                                  <td><center>{{curr.s_no}}</center></td>
+                                  <td>{{curr.ship_name}}</td>
+                                  <td>{{curr.voyage_no}}</td>
+                                  <td style="white-space:nowrap"><center><a href="{{curr.hla}}" target="_blank"><b>HLA</b></a><font color="orange"> <i class="glyphicon glyphicon-plus-sign fa-xs"></i></font><a href="{{curr.pv}}" target="_blank"><b> PV</a></b><font color="orange"> <i class="glyphicon glyphicon-plus-sign fa-xs"></i></font> <a href="{{curr.chp}}" target="_blank"><b><font color="{{curr.vcolor}}"><b>CHP</b></font></b></a></center></td>
+                                  <td><center><font color="{{curr.color}}"><i class="glyphicon glyphicon-flag"></i></font><font color="black"> {{curr.total_pi|floatformat:"2" }}</font></center></td>
+                                 </tr>
+                                 {% endfor %}
+                                  </tbody>
+                            </table>
+                            </div>
+                            </CENTER>
+                       <!-- </div>-->
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script type="text/javascript">
+  $(document).ready(function() {
+  var table = $('#view_asr_table').DataTable({
+    scrollY: '200px',
+    scrollCollapse: true,
+    bSort:false,
+    bPaginate:false,
+    "bAutoWidth":false ,
+    "bSortable": true,
+    "bFilter" : true,
+    "ordering": true,
+    "bAutoWidth": true,
+    "scrollCollapse": true,
+    "sScrollXInner": "100%",
+    "bSortClasses": false,
+    "orderClasses": false
+
+  });
+  $('#view_asr_table').DataTable().search( '' ).draw();
+  $(".dataTable").css("margin-bottom","0px");
+
+  //$("tr:odd .sorting_1").css("background-color","#f9f9f9");
+ // $("tr:even .sorting_1").css("background-color", "#def0f9");
+  $("tr:even").css("background-color", "#def0f9");
+
+ // $("tr:odd").css("background-color", "#def0f9");
+ });
+
+</script>
+
+{% endblock %}

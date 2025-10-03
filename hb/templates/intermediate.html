@@ -1,0 +1,279 @@
+{% extends "base.html" %}
+{% block content %}
+
+<link rel="stylesheet" media="screen" href="/static/handsontable-master/dist/handsontable.full.css">
+<!-- <script src="/static/handsontable.full.js"></script> -->
+<!-- <script src="https://code.jquery.com/jquery-1.11.1.min.js"></script>
+<script src="http://handsontable.com//bower_components/moment/moment.js"></script>
+<link href="http://handsontable.com//bower_components/pikaday/css/pikaday.css" rel="stylesheet">
+<script src="http://handsontable.com//bower_components/pikaday/pikaday.js"></script>
+ -->
+ <link href="/static/fixedTable/dataTables.bootstrap.css" rel="stylesheet"/>
+ <link href="/static/css/jquery-ui.css" rel="stylesheet"/>
+<script src="/static/js/chosen.jquery.js" type="text/javascript"></script>
+<script src="/static/js/jquery-ui.js" type="text/javascript"></script>
+<script src="/static/js/moment.js" type="text/javascript"></script>
+<script src="/static/datetimepicker/js/bootstrap-datetimepicker.min.js"></script>
+<link href="/static/datetimepicker/css/bootstrap-datetimepicker.min.css" rel="stylesheet"/>
+<link href="/static/style/chosen.css" rel="stylesheet"/>
+
+<link href="/static/js/select2/select2.css" rel="stylesheet"/>
+<script src="/static/js/select2/select2.full.js"></script>
+<script src="/static/js/select2/select2.js"></script>
+<p class = "text-success"><CENTER><h3>Intermediate Port Entry</h3></CENTER></p>
+<section class="container">
+	<div class="col-md-10">
+		<div clas="box">
+			<div class="box-body">
+				<div class="col-md-4" style="margin-left:-24px">
+					<div class = "form-group">
+						<label>Pool</label>
+						<select class="form-control chosen-select" id="pool_list">
+						  <option value=0>Select Pool Name</option>
+						  {%for pl in pool_list%}
+						  <option value={{pl.id}}>{{pl.pool_name}}</option>
+						  {%endfor%}
+						</select>
+					</div>
+				</div>
+				<div class="col-md-4" style="margin-left:-24px">
+					<div class="form-group">
+					  <label>Select Ship Name</label>
+					  <select class="form-control" id="ship_list" onclick="hide()">
+					  </select>
+					</div>
+				</div>
+
+				<div class="col-md-3">
+					<div class="form-group">
+					  <label>Select Voyage No.</label>
+					   <select class="form-control" id="voyage_list" onclick="hide()">
+					  </select>
+					</div>
+				</div>
+
+				<script type="text/javascript">
+				    var config = {
+				        '.chosen-select': {},
+				        '.chosen-select-deselect': { allow_single_deselect: true },
+				        '.chosen-select-no-single': { disable_search_threshold: 10 },
+				        '.chosen-select-no-results': { no_results_text: 'Oops, nothing found!' },
+				        '.chosen-select-width': { width: "95%" }
+				    }
+				    for (var selector in config) {
+				        $(selector).chosen(config[selector]);
+				    }
+
+            $("#ship_list").select2();
+				</script>
+				<div>
+				</div>
+			</div>
+		</div>
+	</div>
+	<div id="div" style="display:none;">
+		<div class="col-md-11">
+			<div class="box">
+				<div class="box-header">
+				<!-- <h3 class="box-title">DHT Tank Wise</h3> -->
+				</div>
+				<div class="box-body">
+					<div class = 'handsontable' style="height:200px; overflow: auto;" data-originalstyle="height: 200px; overflow: auto"  id = "inter_form"></div>
+					<button class="btn btn-primary btn-lg col-lg-12" id="submit_interm">Save</button>
+				</div>
+			</div>
+		</div>
+	</div>
+</section>
+
+<script type="text/javascript">
+
+
+function hide(){
+	$('#entry_good').hide();
+}
+
+</script>
+
+<script type="text/javascript">
+
+	$(document).on('change', '#pool_list', function(){
+		pl_id = $(this).val();
+		$.ajax({
+			url 		: '/hb/ship_handler',
+			dataType 	: 'json',
+			type 		: 'get',
+			data 		:
+			{
+				'id' : pl_id
+			},
+			success : function(obj){
+				///alert(JSON.stringify(obj));
+				$('#ship_list').empty();
+				$('#ship_list').append('<option value ="0">Select Ship</option>')
+				for(var i = 0; i < obj.length; i++){
+					$('#ship_list').append('<option value ="'+obj[i]['ship_id']+'"">'+obj[i]['ship_name']+'</option>')
+				}
+			},
+			error : function(){
+
+			}
+		});
+	});
+var VA1table;
+$(document).ready(function(){
+	var data=[
+		{
+			id:0,
+			port_name:'',
+			type:'',
+			eta:'',
+			etd:''
+		}
+	]
+	var colHeaders=['ID','Port Name','type','ETA','ETD']
+	var columns=[
+	{
+		data:'id',
+		data:'port_name',
+		data:'type',
+		data:'eta',
+		data:'etd'
+	}
+	]
+	var container=document.getElementById('inter_form');
+	VA1table= new Handsontable(container,{
+		colHeaders: true,
+		colHeaders 	: 	colHeaders,
+		data:data,
+		contextMenu: true,
+		columns: [
+	  	{data: "id"},
+	  /*	{
+	  		data: "date"
+	  		type: 'date',
+	  		format: 'YYYY-MM-DD'
+	  	},*/
+	  	{
+	  		data: "port_name",
+	  		type : 'text',
+
+	  	},
+	    {
+	    	data: "type",
+	    	type : 'dropdown',
+	    	strict: false,
+	    	source:['load','discharge','intermediate','bunkering','at sea']
+	    },
+	    {
+	    	data: "eta",
+	    	type: 'date',
+	  		format: 'YYYY-MM-DD'
+	    },
+	    {
+	    	data: "etd",
+	    	type: 'date',
+	  		format: 'YYYY-MM-DD'
+	    },
+
+
+	  ],
+		stretchH     : 'all',
+		minSpareRows : 0,
+	})
+})
+
+$(document).on('change','#ship_list',function(){
+    voyage_no();
+});
+
+$(document).on('change','#voyage_list',function(){
+	voy_id=$("#voyage_list").val()
+	console.log(voy_id)
+	$.ajax({
+		url			: 	'/hb/get_port_details',
+		type 		: 	'GET',
+		dataType 	: 	'json',
+		data:{
+			'voyage_id'	: 	voy_id
+		},
+		success:function(obj)
+		{
+			$("#div").css('display','')
+			VA1table.loadData(obj)
+		},
+    	error:function(err)
+    	{
+    		$("#div").css('display','none')
+    		console.log(JSON.stringify(	err,null,4))
+    		alert(JSON.stringify(	err,null,4))
+    	}
+    })
+});
+
+
+
+
+function voyage_no(){
+	id = $('#ship_list').val();
+    $.ajax({
+    	url 		:'/hb/voyage_handler',
+        type 		:'GET',
+        dataType 	:'json',
+        data 		:
+        {
+        	'id':id
+        },
+        success:function(obj)
+        {
+        	console.log(obj);
+            $("#voyage_list").empty();
+            $("#voyage_list").append('<option value=0>Select voyage</option>');
+            for (var i=0;i<obj.length;i++)
+            {
+                $("#voyage_list").append('<option value='+obj[i]['id']+'>'+obj[i]['voyage_no']+'</option>');
+            }
+        },
+        error:function(err)
+        {
+
+        }
+    });
+}
+
+$("#submit_interm").click(function(){
+	table_data=VA1table.getData()
+	voyage_id=$("#voyage_list").val()
+	$.ajax({
+		url			: 	'/hb/save_interm_port/',
+		type 		: 	'POST',
+		dataType 	: 	'json',
+		data:{
+			'interm_data'	: 	JSON.stringify(table_data),
+			'voyage_id'	 	: 	voyage_id
+		},
+		success:function(obj){
+			console.log(JSON.stringify(obj,null,4))
+			alert(JSON.stringify(obj,null,4))
+		},
+		error:function(err){
+			console.log(JSON.stringify(err,null,4))
+		}
+	})
+});
+
+// $('#link').click(function(){
+// 	var voy_id = $("#voyage_list").val();
+// 	var link   = '/hb/view_hla/?voy_id='+voy_id;
+// 	window.open(link,'_blank');
+// })
+
+// $('#tank').click(function(){
+// 	var voy_id = $("#voyage_list").val();
+// 	var link   = '/hb/stowage_tank/?voy_id='+voy_id;
+// 	window.open(link,'_blank');
+// })
+</script>
+
+
+{% endblock %}

@@ -1,0 +1,165 @@
+{% extends "base.html" %}
+{% block content %}
+
+
+
+<link rel="stylesheet" media="screen" href="/static/handsontable-master/dist/handsontable.full.css">
+<!-- <script src="http://code.highcharts.com/highcharts.js"></script>
+<script src="http://code.highcharts.com/modules/exporting.js"></script> -->
+<script src="/static/js/highcharts.js"></script>
+<script src="/static/js/exporting.js"></script>
+<script src="/static/fixedTable/jquery.dataTables.js"></script>
+<script src="/static/fixedTable/dataTables.fixedColumns.js"></script>
+<script src="/static/fixedTable/dataTables.bootstrap.js"></script>
+<link href="/static/fixedTable/dataTables.bootstrap.css" rel="stylesheet"/>
+
+<script src="/static/js/chosen.jquery.js" type="text/javascript"></script>
+<script src="/static/datetimepicker/js/bootstrap-datetimepicker.min.js"></script>
+<link href="/static/datetimepicker/css/bootstrap-datetimepicker.min.css" rel="stylesheet"/>
+<link href="/static/style/chosen.css" rel="stylesheet"/>
+  <script src="/static/star/star-rating.js"></script>
+<link href="/static/star/star-rating.css" rel="stylesheet"/>
+<link href="https://gitcdn.github.io/bootstrap-toggle/2.2.2/css/bootstrap-toggle.min.css" rel="stylesheet">
+<script src="https://gitcdn.github.io/bootstrap-toggle/2.2.2/js/bootstrap-toggle.min.js"></script>
+
+<link href="/static/js/select2/select2.css" rel="stylesheet"/>
+<script src="/static/js/select2/select2.full.js"></script>
+<script src="/static/js/select2/select2.js"></script>
+
+ <style type="text/css">
+   .dataTables_info{
+    display: none;
+   }
+ </style>
+
+
+<div class = "box box-success">
+  <div class="box-header with-border">
+    <h3>Error Logs (Initial Report)</h3>
+    <center><i id="loader" class="fa fa-spinner fa-spin fa-4x" style="color:red;display:none;"></i></center>
+    <table class="table table-bordered table-hover" id="get_error_table" style="font-size: 12px;width:50%">
+      <thead>
+        <th style="background-color: #323296;color:white">S.N.</th>
+        <th style="background-color: #323296;color:white">Vessel Name</th>
+        <th style="background-color: #323296;color:white">Voyage No</th>
+        <th style="background-color: #323296;color:white">ETB Load Port</th>
+        <th style="background-color: #323296;color:white">ETD Load Port</th>
+        <th style="background-color: #323296;color:white">Discharging Port</th>
+        <th style="background-color: #323296;color:white">ETA Disch.Port</th>
+        <th style="background-color: #323296;color:white">ETD Disch.Port</th>
+        <th style="background-color: #323296;color:white">Quantity</th>
+        <th style="background-color: #323296;color:white">Load Temp</th>
+        <th style="background-color: #323296;color:white">Trans Temp</th>
+        <th style="background-color: #323296;color:white">Disch Temp</th>
+        <th style="background-color: #323296;color:white">Distance</th>
+      </thead>
+      <tbody id="get_error_logs"></tbody>
+      
+    </table>
+  
+  </div>
+</div>
+
+
+<script type="text/javascript">
+  $('#loader').css('display','');
+  $.ajax({
+        url:'/hb/ir_issue_lists/',
+        type : 'GET',
+        dataType :'JSON',
+        data:{     
+              
+        },
+        success:function(obj){
+          $('#loader').css('display','none');
+          for(var i=0;i<obj['error_logs'].length;i++){
+            if(obj['error_logs'][i]['grades1']==undefined){
+              grades11 = '';
+            }else{
+              grades11 = obj['error_logs'][i]['grades1'];
+            }
+
+            if(obj['error_logs'][i]['grades2']==undefined){
+              grades22 = '';
+            }else{
+              grades22 = obj['error_logs'][i]['grades2'];
+            }
+
+            if(obj['error_logs'][i]['grades3']==undefined){
+              grades33 = '';
+            }else{
+              grades33 = obj['error_logs'][i]['grades3'];
+            }
+
+            if(obj['error_logs'][i]['grades4']==undefined){
+              grades44 = '';
+            }else{
+              grades44 = obj['error_logs'][i]['grades4'];
+            }
+
+            if(obj['error_logs'][i]['grades5']==undefined){
+              grades55 = '';
+            }else{
+              grades55 = obj['error_logs'][i]['grades5'];
+            }
+
+            if(obj['error_logs'][i]['grades6']==undefined){
+              grades66 = '';
+            }else{
+              grades66 = obj['error_logs'][i]['grades6'];
+            }
+
+            if(obj['error_logs'][i]['grades7']==undefined){
+              grades77 = '';
+            }else{
+              grades77 = obj['error_logs'][i]['grades7'];
+            }
+
+            if(obj['error_logs'][i]['grades8']==undefined){
+              grades88 = '';
+            }else{
+              grades88 = obj['error_logs'][i]['grades8'];
+            }
+
+            if(obj['error_logs'][i]['grades9']==undefined){
+              grades99 = '';
+            }else{
+              grades99 = obj['error_logs'][i]['grades9'];
+            }
+
+            if(obj['error_logs'][i]['grades10']==undefined){
+              grades110 = '';
+            }else{
+              grades110 = obj['error_logs'][i]['grades10'];
+            }
+
+            $('#get_error_logs').append('<tr><td>'+(i+1)+'</td><td>'+obj['error_logs'][i]['ship_name']+'</td><td>'+obj['error_logs'][i]['voyage_no']+'</td><td>'+grades11+'</td><td>'+grades22+'</td><td>'+grades33+'</td><td>'+grades44+'</td><td>'+grades55+'</td><td>'+grades66+'</td><td>'+grades77+'</td><td>'+grades88+'</td><td>'+grades99+'</td><td>'+grades110+'</td></tr>')
+          }
+
+          if (!$.fn.DataTable.isDataTable('#get_error_table')){
+            var table = $('#get_error_table').DataTable({
+            scrollY          : '500px',
+            scrollCollapse   : false,
+            bSort            : false,
+            bPaginate        : false,
+            "bAutoWidth"     : false ,
+            "bSortable"      : false,
+            "bFilter"        : false,
+            "ordering"       : false,
+            "bAutoWidth"     : false,
+            "scrollCollapse" : false,
+            "sScrollXInner"  : "100%",
+            "bSortClasses"   : false,
+            "orderClasses"   : false,
+          });
+        }
+      },
+      error:function(err){
+        console.log(JSON.stringify(err,null,4));
+        $('#loader').css('display','none');
+        }
+      });
+
+</script>
+
+{% endblock %}

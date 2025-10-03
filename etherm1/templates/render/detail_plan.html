@@ -1,0 +1,411 @@
+<!-- {% extends "base/run1.html" %}
+{%  block content %}
+ -->
+
+     <!-- <link href='FR/jquery-ui.css' rel='stylesheet'> -->
+     <link href='/static/FR/dataTables.jqueryui.min.css' rel='stylesheet'>
+     <link href='/static/FR/fixedColumns.jqueryui.min.css' rel='stylesheet'>
+
+    
+
+    <!-- HTML5 Shim and Respond.js IE8 support of HTML5 elements and media queries -->
+    <!-- WARNING: Respond.js doesn't work if you view the page via file:// -->
+    <!--[if lt IE 9]>
+        <script src='https://oss.maxcdn.com/libs/html5shiv/3.7.0/html5shiv.js'></script>
+        <script src='https://oss.maxcdn.com/libs/respond.js/1.4.2/respond.min.js'></script>
+    <![endif]-->
+
+<style>
+    
+
+table { border-collapse:collapse; border-spacing:0;border-top: 1px solid #bfbfbf; }
+td, th {
+            
+            border:1px solid #bfbfbf;
+            
+            white-space:nowrap;
+            background: #ffffff;
+            border-top-width:0px;
+            font-size: 11px;
+            
+    margin-right: 0px;
+    margin-left: 0px;
+    margin-top: 0px;
+    margin-bottom: 0px;
+    padding-top: 0px;
+    padding-left: 0px;
+    padding-right: 0px;
+    padding-bottom: 0px;
+
+}
+
+th, td { white-space: nowrap; }
+
+
+    
+div.dataTables_wrapper {
+        /*padding: 1px;*/
+        /*margin: 1px;*/
+        line-height: 1.1
+        /*width: 800px;*/
+        margin: 0 auto;
+    }
+
+table.dataTable tbody th, table.dataTable tbody td {
+    padding: 8px 10px;
+    padding-top: 1px;
+    padding-right: 10px;
+    padding-bottom: 1px;
+    padding-left: 10px;
+    margin-right: 0px;
+    margin-left: 0px;
+    margin-top: 0px;
+    margin-bottom: 0px;
+    
+}
+
+table.dataTable thead th, table.dataTable thead td {
+    padding: 8px 10px;
+    padding-top: 1px;
+    padding-right: 10px;
+    padding-bottom: 1px;
+    padding-left: 10px;
+    margin-right: 0px;
+    margin-left: 0px;
+    margin-top: 0px;
+    margin-bottom: 0px;
+    
+}
+
+.dataTables_wrapper .ui-toolbar {
+    padding-top: 1px;
+    padding-bottom: 1px;
+}
+
+.capt{
+text-align: left;
+background-color: #e6e6e6; 
+font-weight: bold;
+}
+
+.temperature
+{
+    color:#0409c7;
+    background-color: #dbe5f1;
+
+}
+
+.temperature2
+{
+    color:#0409c7;
+    background-color:#b8cce4;
+}
+
+
+.qty
+{
+    color: #f75002;
+    background-color: #fde9d9;
+
+}
+
+.schdate
+{
+color:#9900cc;
+background-color: #ffffcc;
+}
+.schtime
+{
+    color:#9900cc;
+background-color: #ffffe6;
+}
+
+.ambient{
+    background-color: #f2ffe6;
+}
+
+
+td{
+text-align: center;
+}
+
+
+</style>
+
+
+
+        <!-- Navigation -->
+        <!-- Page Content -->
+
+    <div class='container-fluid'>
+        <div class='row'>
+
+                    <!-- Heading-->
+            <div class='col-lg-12'>
+                <h4 class='page-header' style="font-size:15px;margin-bottom: 6px;margin-top: 6px;">Heating Plan <span style='font-size:15px;color: #000066 '>[Option: No Heat in Transit]</span></h4>
+            </div>
+                    <!-- /.Heading-->
+
+                    <!-- Detailed Plan TO BE APPENDED FROM BACK END-->
+            <div id='tablediv' class='col-lg-12 '>
+                <table id='dtable' class='order-column ' cellspacing='0' cellpadding='0'>
+                <thead>
+                  <tr >
+                    <th class='capt'></th>
+                    <th class='capt'></th>
+
+                     <!-- Django Loop for all dates-->
+
+                    <th style='' >6-Mar</th> 
+                    <!-- <th style='' >7-Mar</th>  -->
+                    <!-- <th style='' >6-Mar</th>  -->
+                    
+                    <!-- /Django Loop for all dates-->
+
+
+
+                  </tr>
+                </thead>
+
+                <tbody>
+                  <tr>
+                    <td class='capt' style='border-bottom: none;background-color: #d7ffbc'>Ambient 1</td>
+                    <td class='capt'  style='background-color: #d7ffbc'>Air Temp ( &#8451; )</td>
+                <!-- Django Loop for all Air Temp-->
+                    <td class='ambient'>25</td> 
+                    <!-- <td class='ambient'>25</td>                  -->
+                    <!-- /Django Loop for all Air Temp-->
+                  </tr>
+
+
+                  <tr>
+                    <td  class='capt'  style='border-bottom: none;background-color: #d7ffbc'>test</td>
+                    <td  class='capt'   style='background-color: #d7ffbc'  >SW    Temp ( &#8451; )</td>
+                <!-- Django Loop for all SW Temp-->
+                    <td class='ambient'>27</td> 
+                    <!-- <td class='ambient'>25</td>                   -->
+                    <!-- /Django Loop for all SW Temp-->
+                  </tr>
+                  <tr>
+                    <td  class='capt' style='border-bottom: none;background-color: #d7ffbc' >&nbsp;</td>
+                    <td  class='capt' style='background-color: #d7ffbc' >Wind    Force</td>
+                    <td class='ambient'>1</td>
+                    <!-- <td class='ambient'>2</td>  -->
+                  
+                  </tr>
+                  <tr>
+                    <td  class='capt' style='background-color: #d7ffbc'>&nbsp;</td>
+                    <td  class='capt' style='background-color: #d7ffbc'>Wind    Dir (True)</td>
+
+                    <!-- Django Loop for all Wind    Dir-->
+
+                    <td class='ambient'>&nbsp;</td>
+                    <!-- <td class='ambient'>&nbsp;</td> -->
+                   
+                     <!-- /Django Loop for all Wind    Dir-->
+                  </tr>
+                  <tr>
+                    <td  class='capt' style='background-color: #fde9d9' >&nbsp;</td>
+                    <td  class='capt'  style='background-color: #fde9d9'>Cargo    Qty (MT)</td>
+
+                     <!-- Django Loop for all Cargo Qtyr-->
+                    <td class="qty">40287.0</td>
+                    <!-- <td class='qty'>40287.0</td> -->
+                  
+                     <!-- /Django Loop for all Cargo Qtyr-->
+                  </tr>
+                  <tr>
+                    <td  class='capt'  style='border-bottom: none;background-color: #dbe5f1;'>Planned</td>
+
+                    <!-- Django OUTER Loop for all Proj Tempr-->
+                    <!-- Django INNER Loop for Grade 1 Proj Tempr-->
+
+                    <td  class='capt' style='background-color: #dbe5f1;'  >Grade    1</td>
+                    <td class='temperature'>37.8</td>
+                   <!-- <td class='temperature'>37.8</td> -->
+                    <!-- /Django INNER Loop for Grade 1 Proj Tempr-->
+                  </tr>
+                  <tr>
+                  <!-- Django INNER Loop for Grade 2 Proj Tempr [If Grade 2 not applicable, then empty row with n number ot times TD. (n = number of CHP days)]-->
+                    <td  class='capt' style='border-bottom: none;background-color:#dbe5f1 '>Cargo&nbsp;</td>
+                    <td  class='capt'     style='background-color: #dbe5f1;'    >Grade    2</td>
+                    <td class='temperature2' class='temperature'>43.7</td>
+                   <!-- <td class='temperature2' class='temperature'>44.7</td> -->
+                     <!-- /Django INNER Loop for Grade 2 Proj Tempr [If Grade 2 not applicable, then empty row with n number ot times TD. (n = number of CHP days)]-->
+                  </tr>
+                  <tr>
+                    <td  class='capt'   style='border-bottom: none;background-color: #dbe5f1'>Temp. </td>
+                     <!-- Django INNER Loop for Grade 3 Proj Tempr [If Grade 2 not applicable, then empty row with n number ot times TD. (n = number of CHP days)]-->
+                    <td  class='capt'   style='background-color: #dbe5f1'  >Grade    3</td>
+                    <td class='temperature'>37.8</td>
+                   <!-- <td class='temperature'>37.8</td> -->
+                     <!-- /Django INNER Loop for Grade 3 Proj Tempr [If Grade 2 not applicable, then empty row with n number ot times TD. (n = number of CHP days)]-->
+                  </tr>
+                  <tr>
+                    <td  class='capt' style='border-bottom: none;background-color:#dbe5f1'> ( &#8451; )</td>
+                    <td  class='capt' style='background-color: #dbe5f1'  >Grade    4</td>
+                    <td class='temperature2'>43.2</td>
+                  <!-- <td class='temperature2'>43.2</td> -->
+                  </tr>
+                  <tr>
+                    <td  class='capt' style='border-bottom: none;background-color: #dbe5f1'>&nbsp;</td>
+                    <td  class='capt' style='background-color: #dbe5f1' >Grade    5</td>
+                    <td class='temperature'>55.4</td>
+                   <!-- <td class='temperature'>55.4</td> -->
+                  </tr>
+                  <tr>
+                    <td  class='capt' style='border-bottom: none;background-color: #dbe5f1'>&nbsp;</td>
+                    <td  class='capt'  style='background-color: #dbe5f1' >Grade    6</td>
+                    <td class='temperature2'>55.2</td>
+                  <!-- <td class='temperature2'>55.2</td> -->
+                  </tr>
+                  <tr>
+                    <td  class='capt'  style='border-bottom: none;background-color: #dbe5f1'>&nbsp;</td>
+                    <td  class='capt' style='background-color: #dbe5f1'>Grade    7</td>
+                    <td class='temperature'>&nbsp;</td>
+                   <!-- <td class='temperature'>&nbsp;</td> -->
+                  </tr>
+                  <tr>
+                    <td  class='capt'  style='border-bottom: none;background-color: #dbe5f1'>&nbsp;</td>
+                    <td  class='capt' style='background-color: #dbe5f1'  >Grade    8</td>
+                    <td class='temperature2'>&nbsp;</td>
+                  <!-- <td class='temperature2'>&nbsp;</td> -->
+                  </tr>
+                  <tr>
+                    <td  class='capt' style='background-color: #dbe5f1' >&nbsp;</td>
+                    <td  class='capt' style='background-color: #dbe5f1'>Grade    9</td>
+                    <td class='temperature'>&nbsp;</td>
+                   <!-- <td class='temperature'>&nbsp;</td> -->
+                  </tr>
+                   <!-- /Django INNER Loop for Grade 9 Proj Tempr [If Grade 2 not applicable, then empty row with n number ot times TD. (n = number of CHP days)]-->
+                <!-- /Django OUTER Loop for Proj Tempr-->
+                  <tr>
+                    <td  class='capt' style='border-bottom: none' >Heating</td>
+                    <td  class='capt'>From    (Date)</td>
+                    <td class='schdate'>&nbsp;</td>
+                    <!-- <td class='schdate'>&nbsp;</td> -->
+                  </tr>
+                  <tr>
+                    <td  class='capt' style='border-bottom: none' >Schedule</td>
+                    <td  class='capt' >(Time)</td>
+                    <td class='schtime'>&nbsp;</td>
+                   <!-- <td class='schtime'>&nbsp;</td> -->
+                  </tr>
+                  <tr>
+                    <td  class='capt' style='border-bottom: none'>&nbsp;</td>
+                    <td  class='capt' >To    (Date)</td>
+                    <td class='schdate'>&nbsp;</td>
+                   <!-- <td class='schdate'>&nbsp;</td> -->
+                  </tr>
+                  <tr>
+                    <td  class='capt' style='border-bottom: none'>&nbsp;</td>
+                    <td  class='capt'>(Time)</td>
+                    <td class='schtime'>&nbsp;</td>
+                   <!-- <td class='schtime'>&nbsp;</td> -->
+                  </tr>
+                  <tr>
+                    <td  class='capt'></td>
+                    <td  class='capt'>Total Heating Hrs</td>
+                    <td class='schdate' style='background-color: #ffff99;font-weight: bold;'>&nbsp;</td>
+                   <!-- <td class='schdate' style='background-color: #ffff99;font-weight: bold;'>&nbsp;</td> -->
+                  </tr>
+                  <tr>
+                    <td  class='capt'  style='border-bottom: none'>FO&nbsp;</td>
+                    <td  class='capt' >Grade    1</td>
+                    <td>&nbsp;</td>
+                   <!-- <td>&nbsp;</td> -->
+                  </tr>
+                  <tr>
+                    <td  class='capt' style='border-bottom: none' >Cons.</td>
+                    <td  class='capt'>Grade    2</td>
+                    <td>&nbsp;</td>
+                   <!-- <td>&nbsp;</td> -->
+                  </tr>
+                  <tr>
+                    <td  class='capt'  style='border-bottom: none'>(MT)</td>
+                    <td  class='capt'  >Grade    3</td>
+                    <td>&nbsp;</td>
+                    <!-- <td>&nbsp;</td> -->
+                  </tr>
+                  <tr>
+                    <td  class='capt' style='border-bottom: none'>&nbsp;</td>
+                    <td  class='capt'  >Grade    4</td>
+                    <td>&nbsp;</td>
+                  <!-- <td>&nbsp;</td> -->
+                  </tr>
+                  <tr>
+                    <td  class='capt'  style='border-bottom: none' >&nbsp;</td>
+                    <td  class='capt' >Grade    5</td>
+                    <td>&nbsp;</td>
+                  <!-- <td>&nbsp;</td> -->
+                  </tr>
+                  <tr>
+                    <td  class='capt'  style='border-bottom: none' >&nbsp;</td>
+                    <td  class='capt'  >Grade    6</td>
+                    <td>&nbsp;</td>
+                  <!-- <td>&nbsp;</td> -->
+                  </tr>
+                  <tr>
+                    <td   class='capt'   style='border-bottom: none'>&nbsp;</td>
+                    <td  class='capt'  >Grade    7</td>
+                    <td>&nbsp;</td>
+                    <!-- <td>&nbsp;</td> -->
+                  </tr>
+                  <tr>
+                    <td  class='capt' >&nbsp;</td>
+                    <td  class='capt' >Grade    8</td>
+                    <td>&nbsp;</td>
+                 <!-- <td>&nbsp;</td> -->
+                  </tr>
+                  <tr>
+                    <td class='capt' >&nbsp;</td>
+                    <td class='capt' >Grade    9</td>
+                    <td>&nbsp;</td>
+                  <!-- <td>&nbsp;</td> -->
+                  </tr>
+                  <tr>
+                    <td  class='capt' style='text-align: right;'  >Total</td>
+                    <td  class='capt'    >FO    Cons. (MT)</td>
+                    <td style='background-color: #ccffff;font-weight: bold;'>&nbsp;</td>
+                   <!-- <td>&nbsp;</td> -->
+                  </tr>
+                  </tbody>
+                </table>
+            </div>
+            </div>
+            </div>
+
+ <script src='/static/FR/jquery-1.12.4.js'></script>
+     <script src='/static/FR/jquery.dataTables.min.js'></script>
+     <script src='/static/FR/dataTables.jqueryui.min.js'></script>
+     <script src='/static/FR/dataTables.fixedColumns.min.js'></script>     
+<script type='text/javascript'>
+//  var $table = $('.table-pinned');
+// var $fixedColumn = $table.clone().insertBefore($table).addClass('fixed-column');
+
+// $fixedColumn.find('th,td').not('.pinned').remove();
+
+// $fixedColumn.find('tr').each(function (i, elem) {
+//     $(this).height($table.find('tr:eq(' + i + ')').height());
+// });
+
+
+    var table = $('#dtable').DataTable( {
+        // scrollY:        '652px',
+        sScrollX: 100%,
+        scrollCollapse: true,
+        paging:         false,
+        ordering: false,
+        bInfo : false,
+        bFilter: false,
+        fixedColumns: true,
+        fixedColumns:   {
+            leftColumns: 2
+        }
+    } );
+
+
+
+</script>
+<!-- {% endblock %}
+ -->

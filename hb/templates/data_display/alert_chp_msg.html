@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+{% block content %}
+<style type="text/css">
+
+
+table.gradienttable {
+  font-family: verdana,arial,sans-serif;
+  font-size:10px;
+  color:black;
+  border-width: 1px;
+  border-color: grey;
+  border-collapse: collapse;
+}
+table.gradienttable th {
+  font-size:10px;
+  padding: 2px;
+  border: 1px solid grey;
+}
+table.gradienttable .foc th {
+   font-size:10px;
+  padding: 2px;
+  border: 1px solid grey;
+  color:white;
+}
+table.gradienttable .head th {
+  font-size:10px;
+  padding: 2px;
+  background:grey;
+  border: 1px solid #999999;
+  color:white;
+
+}
+table.gradienttable td {
+  padding: 2px;
+  background: #ffffff;
+  border: 1px solid grey;
+}
+table.gradienttable th p{
+  margin:0px;
+  padding:2px;
+  border-top: 1px solid grey;
+  border-bottom:0px;
+  border-left: 1px solid grey;
+  border-right:0px;
+
+}
+table.gradienttable td p{
+  margin:0px;
+  padding:2px;
+  border-top: 1px solid grey;
+  border-bottom:0px;
+  border-left: 1px solid grey;
+  border-right:0px;
+}
+
+</style>
+
+<div class="container">
+  <div class="box-body">
+   <h3 style="color: #323296">AUTO ALERT Cargo Heating Plan (CHP) Pending</h3>
+   <table class="table table-bordered" style="width: 80%" id="pending_table">
+    <thead>
+      <th style="background-color: #008d4c;color:white">S.N.</th>
+      <th style="background-color: #008d4c;color:white">Vessel</th>
+      <th style="background-color: #008d4c;color:white">Voyage No.</th>
+      <th style="background-color: #008d4c;color:white">Client</th>
+      <th style="background-color: #008d4c;color:white">Last CHP Date</th>
+      <th style="background-color: #008d4c;color:white">Status</th>
+    </thead>
+    <tbody>
+      {% for c in chp_pending %}
+      <tr>
+        <td>{{forloop.counter}}</td>
+        <td><a href="/hb/view_edit_ir/?voy_id={{c.voyage_id}}">{{c.vessel_names}}</a></td>
+        <td>{{c.voyage_no}}</td>
+        <td>{{c.client_name}}</td>
+        <td>{{c.till_chp_date|date:"d-M-Y"}}</td>
+        <td style="font-size: 12px;">{{c.tags}}</td>
+      </tr>
+      {% endfor %}     
+    </tbody>     
+   </table>
+  </div>
+  <center><i id="loader" class="fa fa-spinner fa-spin fa-4x" style="color:brown;display:none;"></i></center>
+  <button class="btn btn-success" id="send_msg" style="margin-left: 11px;">SEND</button>
+</div>
+
+
+<script type="text/javascript">
+//  $('#send_msg').click(function(){
+// // //    var send_data = $('#pending_table').html()
+//    var table = document.getElementById("pending_table");
+// //    tt_row = table.tBodies[0].rows.length;
+//    $('#loader').css('display','');
+//    $.ajax({
+//     url:'/hb/sent_mail_chp_list/',
+//      type : 'POST',
+//      dataType :'JSON',
+//      data:{
+//       'send_data' : JSON.stringify(send_data),
+//      'tt_row'    : tt_row
+//      },
+//     success:function(obj){       
+//       if(obj='sent'){
+//       alert('Sent')
+//        $('#loader').css('display','none');
+//     }
+
+
+//    },
+//    error:function(err){
+//      console.log(JSON.stringify(err,null,4));
+//      $('#loader').css('display','none');
+//     }
+//   });
+// });
+
+</script>
+
+  
+{% endblock %}

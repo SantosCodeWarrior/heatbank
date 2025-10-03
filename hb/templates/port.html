@@ -1,0 +1,174 @@
+{% extends "base.html" %}
+{% block content %}
+<style>
+
+</style>
+<script>
+
+$(function () {
+  $("#customer-table").dataTable();
+  $('#example2').dataTable({
+    "bPaginate": true,
+    "bLengthChange": false,
+    "bFilter": false,
+    "bSort": true,
+    "bInfo": true,
+    "bAutoWidth": false
+  });
+});
+
+</script>
+<section class="content-header">
+  <h1>
+   Port Name corrector
+    <small>Enter Port Name</small>
+  </h1>
+</section>
+
+<br/>
+        <!-- Main content -->
+<section class="container">
+ <div class="col-md-10">
+      <div class="box">
+          <div class="box-body">
+            <div class="col-md-6">
+              <div class="form-group">
+                <label for="customerName">Port Name to be search</label>
+                <input type="text" class="form-control " id="portname" placeholder="Enter port Name to be search...">
+                 <button type="submit" id="port_search" class="btn btn-primary col-md-12">SEARCH</button>
+                <i id="loader" class="fa fa-spinner fa-spin fa-2x" style="color:#3C8DBC;display:none;"></i>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="form-group">
+                <label for="customerName">Port Name Updation</label>
+                <input type="text" class="form-control" id="update_port" placeholder="Enter updated port Name">
+                 <button type="submit" id="port_update" class="btn btn-danger col-md-12">UPDATE</button>
+                <i id="upd_loader" class="fa fa-spinner fa-spin fa-2x" style="color:red;display:none;"></i>
+              </div>
+            </div>
+            
+          </div><!-- /.box-body -->
+
+          <div class="box-footer">
+           
+          </div>
+      </div>
+     
+   
+   
+     <div class="box">
+        <div class="box-body">
+          <div class="form-group">
+           <table class="table table-bordered">
+             <thead>
+               <th>Voyage ID</th>
+               <th>Port Name</th>
+               <th>Voyage No</th>
+               <th>Pool Name</th>
+               <th>Ship Name</th>
+             </thead>
+             <tbody id="port_lists">
+
+             </tbody>
+           </table>
+          </div>
+          
+        </div><!-- /.box-body -->
+    </div>
+
+    <div class="col-md-5" style="display:none;" id="entry_good">
+      <div class="alert alert-success alert-dismissable">
+        <h4>  <i class="icon fa fa-check"></i> Success! New client entered.</h4>
+      </div>
+    </div>
+    <div class="col-md-5" style="display:none;" id="entry_bad">
+      <div class="alert alert-warning alert-dismissable">
+        <h4><i class="icon fa fa-warning"></i> Something is wrong!</h4>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+
+
+
+
+<script>
+
+
+$("#port_search").click(function(){
+  // alert("dada");
+  $(this).css('display','none');
+  $("#loader").css('display','');
+  port_name=$("#portname").val();
+  $.ajax({
+    url       :   '/hb/search_port_name',
+    type      :     'get',
+    dataType  :   'json',
+    data      :   {
+      'port_name' :   port_name
+    },
+    success:function(obj){
+      $("#port_lists").empty();
+      if(obj.length!=0)
+      {
+        for(var i=0;i<obj.length;i++)
+        {
+          $("#port_lists").append('<tr><td>'+obj[i]['voyage_id']+'</td><td>'+obj[i]['port_name']+'</td><td>'+obj[i]['voyage_no']+'</td><td>'+obj[i]['pool_name']+'</td><td>'+obj[i]['ship_name']+'</td></tr>')
+        }
+      }
+      else
+      {
+         $("#port_lists").append('<tr><td><b>No Match Found!!!!!!</b></td></tr>');
+      }
+        $("#port_search").css('display','');
+       $("#loader").css('display','none');
+    },
+    error:function(err){
+      alert("Something went wrong!!");
+       $("#port_search").css('display','');
+      $("#loader").css('display','none');
+    }
+
+  });
+});
+
+$("#port_update").click(function(){
+  // alert("dada");
+  if (confirm("Are you sure?"))
+  {
+    if (confirm("this is the last alert.Are you sure?")) 
+    {
+      $(this).css('display','none');
+      $("#upd_loader").css('display','');
+      port_name=$("#portname").val();
+      update_port=$("#update_port").val();
+      $.ajax({
+        url       :   '/hb/update_port_name',
+        type      :     'get',
+        dataType  :   'json',
+        data      :   {
+          'port_name' :   port_name,
+          'update_port':  update_port
+        },
+        success:function(obj){
+            alert(JSON.stringify(obj,null,4));
+            $("#port_update").css('display','');
+           $("#upd_loader").css('display','none');
+        },
+        error:function(err){
+          alert("Something went wrong!!");
+           $("#port_update").css('display','');
+          $("#upd_loader").css('display','none');
+        }
+
+      });
+    }
+  }
+});
+
+</script>
+
+{% endblock %}

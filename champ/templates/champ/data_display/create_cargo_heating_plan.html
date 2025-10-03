@@ -1,0 +1,754 @@
+
+<style>
+.leaflet-popup-content>p{
+    margin:0 ! important;
+}
+</style>
+
+
+<script src="/static/champ_static/script/moment.js"></script>
+<script src="https://maps.googleapis.com/maps/api/js"></script>
+<link href="/static/champ_static/css/calendarUI.css" rel="stylesheet"/>
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/2.2.0/jquery.min.js"></script>
+<script src="/static/champ_static/bower_components/bootstrap/dist/js/bootstrap.min.js"></script>
+<link href="/static/champ_static/bower_components/bootstrap/dist/css/bootstrap.min.css" rel="stylesheet"/>
+<script src="https://ajax.googleapis.com/ajax/libs/jqueryui/1.11.4/jquery-ui.min.js"></script>
+<script src="/static/champ_static/fixedTable/jquery.dataTables.js"></script>
+<script src="/static/champ_static/fixedTable/dataTables.fixedColumns.js"></script>
+<script src="/static/champ_static/fixedTable/dataTables.fixedHeader.js"></script>
+<script src="/static/champ_static/fixedTable/dataTables.bootstrap.js"></script>
+<link href="/static/champ_static/fixedTable/dataTables.bootstrap.css" rel="stylesheet"/>
+<script src="/static/champ_static/spinner/spinnerQueue.js" ></script>
+<link  href="/static/champ_static/spinner/spinnerQueue.css" rel="stylesheet" type="text/css" />
+<script src="/static/champ_static/js/windable.js" defer></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/0.7.7/leaflet.css" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/0.7.7/leaflet.js" defer></script>
+<script src="/static/champ_static/js/leaflet_canvas_layer.js" defer></script>
+<script src="/static/champ_static/jquery.dataTables.js"></script>
+<script src="/static/champ_static/js/weather_vis.js" defer></script>
+
+<style type="text/css">
+    html,body
+    {
+        height:100%;
+    }
+.container
+    {
+        width: 100%;
+        position: absolute;
+        padding-left: 0px;
+        padding-right: 0px;
+        -moz-box-sizing: border-box;
+        box-sizing: border-box;
+        height:100%;
+    }
+
+    .slider {
+        width: 50%;
+        height: 3em;
+        border: 3px solid #f90;
+        color: #000;
+        background-color: #fff;
+        text-align: center;
+    }
+
+
+     .row
+    {
+        height: 100%;
+        display: table-row;
+    }
+          header
+    {
+        background: green;
+        height: 50px;
+    }
+    td
+    {
+        padding:2px ! important;
+        font-size:12px ! important;
+    }
+    th
+    {
+        padding:2px ! important;
+        font-size:12px ! important;
+    }
+    .panel-heading{
+        font-size:12px ! important;
+    }
+    .panel-body{
+        font-size:12px ! important;
+    }
+
+
+
+    .sidenav {
+        height: 100%;
+        width: 0;
+        position: fixed;
+        z-index: 1;
+        top: 0;
+        left: 0;
+        background-color: #111;
+        overflow-x: hidden;
+        transition: 0.5s;
+        padding-top: 60px;
+    }
+
+   .class_two{
+     display:None;
+   }
+
+
+    #div_details
+    {
+        padding:0px;
+        text-align: right;
+        z-index:10;
+        float:right !important;
+        opacity:0.9;
+    }
+
+    #plan_details
+    {
+        width:119%;
+        padding:0px;
+        text-align: right;
+        position: relative;
+        overflow-y:scroll;
+        z-index:99 ! important;
+        float:right !important;
+    }
+    .nowrap{
+        white-space: nowrap;
+    }
+    .padding2{
+        padding:1px;
+    }
+    .nopadding{
+        padding:0px;
+    }
+     .header_boss{
+
+    font-size:13px;
+    text-align:center;
+    font-weight:bold;
+    font-family: Arial, 'Helvetica Neue', Helvetica, sans-serif;;
+   }
+
+    .dataTables_info{
+        display: none;
+    }
+
+
+</style>
+
+    <div class="container">
+        <div class="col-md-12" style="height:100%;position: fixed;display: block;" id="leaflet_map_canvas">
+        </div>
+
+        <div class="col-md-9" style="float:right;">
+        <!--<button type="button" class="btn btn-info" data-toggle="modal" data-target="#myModal" style="float:right;" id="tank_details">Stowage Tank</button>-->
+        <button id="MyButton" style="float:right;" class="btn btn-warning"></button>
+      </div>
+        <div class="col-md-6"  style="float:right;" id="mySidenav">
+            <div id="div_details">
+                <div class="row" style="background-color: white;">
+                    <div class="col-md-12" style="margin-top:10px;">
+                    <!-- {{voyage_header_data.ship_name}}
+                    {{voyage_header_data.voyage_no}}
+                    -->
+                        <label class="col-lg-6" id="ship_name" style="text-align:left;">Vessel : {{ship_name}} </label>
+                        <label class="col-lg-6" id="voy_no" style="text-align:right;">Voy No : {{voyage_no}}</label>
+                    </div>
+                    <div class="col-md-12">
+                        <div class="table-responsive">
+                            <table id="TableCHPHeader" width="99%" border="1" cellspacing="0" cellpadding="0">
+                                <thead>
+                                  <tr>
+                                    <th rowspan="2" style="text-align:center">Cargo Grade </th>
+                                    <th rowspan="2" style="text-align:center">Qty (MT) </th>
+                                    <th rowspan="2" style="text-align:center">Pour Point (&deg;C) </th>
+                                    <th rowspan="2" style="text-align:center">Cloud Point (&deg;C) </th>
+                                    <th rowspan="2" style="text-align:center">Flash Point (&deg;C) </th>
+                                    <th rowspan="2" style="text-align:center">API</th>
+                                    <th rowspan="2" style="text-align:center">Specific Gravity</th>
+                                    <th colspan="3" style="text-align:center">Temperature (&deg;C) </th>
+                                    <th rowspan="2" style="text-align:center">Load Port </th>
+                                    <th rowspan="2" style="text-align:center">ETD Load Port </th>
+                                    <th rowspan="2" style="text-align:center">Disch Port </th>
+                                    <th rowspan="2" style="text-align:center">ETA Disch Port </th>
+                                    <th rowspan="2" style="text-align:center">ETD Disch Port </th>
+                                  </tr>
+                                  <tr>
+                                    <th style="text-align:center">Load</th>
+                                    <th style="text-align:center">Transit</th>
+                                    <th style="text-align:center">Disch</th>
+                                  </tr>
+                                </thead>
+
+                                  <tbody>
+                                      {% for x in grades_IR %}
+                                    <tr>
+
+                                      <td style="white-space:nowrap">{{x.cargo_grade_name}}</td>
+                                      <td><center>{{x.quantity}}</center></td>
+                                      <td><center>{{x.pour_point|floatformat:"1"}}</center></td>
+                                      <td><center>{{x.cloud_point|floatformat:"1"}}</center></td>
+                                      <td><center>{{x.flash_point|floatformat:"1"}}</center></td>
+                                      <td><center>{{x.api|floatformat:"1"}}</center></td>
+                                      <td><center>{{x.specific_gravity|floatformat:"2"}}</center></td>
+                                      <td><center>{{x.load_temp}}</center></td>
+                                      <!--<td><center>{{x.trans_temp}}</center></td>-->
+                                      <td style="white-space:nowrap"><center>{{x.etherm_range}}</center></td>
+                                      <td><center>{{x.disch_temp}}</center></td>
+                                      <td style="white-space:nowrap">{{x.load_port}}</td>
+                                      <td style="white-space:nowrap"><center>{{x.etd_load|date:'d-M-Y H:i'}}</center></td>
+                                      <td style="white-space:nowrap"><center>{{x.disch_port}}</center></td>
+                                      <td style="white-space:nowrap"><center>{{x.eta_disch|date:'d-M-Y H:i'}}</center></td>
+                                      <td style="white-space:nowrap"><center>{{x.etd_disch|date:'d-M-Y H:i'}}</center></td>
+
+                                      {% endfor%}
+                                    </tr>
+                                  </tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <div class="col-md-12" style="margin-top:10px;background-color:#ffffb3;">
+
+                            <!-- <div class="col-md-5 padding2"> -->
+                                 <!-- <div class="panel panel-primary"> -->
+                                    <!-- <div class="panel-heading padding2"> -->
+                                        Total Estimated FO Cons. (MT): <b>{{total_foc}}</b>
+                                    <!-- </div> -->
+                                    <!-- <div class="panel-body nopadding header_boss"  id="foc">{{chpdata.total_foc}}</div> -->
+                                <!-- </div> -->
+                            <!-- </div> -->
+                            <!-- <div class="col-md-3 padding2">
+                                 <div class="panel panel-danger">
+                                    <div class="panel-heading padding2">
+                                        <b><center> Additional FOC (MT/Day)</center></b>
+                                    </div>
+                                    <div class="panel-body nopadding header_boss"  id="add_foc">0.0</div>
+
+                                </div>
+
+                            </div> -->
+
+                        </div>
+                    </div>
+                    <div class="row" style="height:10px"></div>
+                <!-- <p style="color:blue;font-size:small;">*Additional FO cons. (MT/Day) applicable for each waiting day at each disch port respectively.</p> -->
+                </div>
+
+                <div class="col-md-12" id="plan_details" style="background-color: white;align:right;">
+                    <div class="col-md-12" style="padding:5px;padding-left:30px;overflow:hidden;">
+                        <h4><center>Detailed Cargo Heating Plan</center></h4>
+                        <!-- <input type="checkbox" class="weather_type" checked data-toggle="toggle" data-on="Wind" data-off="Currents"  data-onstyle="success" data-offstyle="warning"> -->
+
+                        <table id="TableCHPDetailsAmbient"  class="table table-striped table-bordered"  width="99%" border="1" cellspacing="0" cellpadding="0">
+                                <thead style="color:#0000cc">
+                                    <th>Date</th>
+                                    {% for x in daily_data %}
+                                    <th  style="white-space:nowrap;cursor:pointer" id="{{x.lat}},{{x.lon}}" class="date_get MyDate{{ forloop.counter0 }} {{x.lat}},{{x.lon}}"> {{x.date|date:"d-M"}} </th>
+                                    {%endfor%}
+                                </thead>
+                          <tbody>
+                                <tr id="Head1" style=" background:#def0f9;color:#000099; font-weight:bolder; border-bottom-width:medium; border-bottom-color:#333333">
+                                    <td>&nbsp;</td>
+                                </tr>
+                                <tr>
+                                    <td style="background:#def0f9">Air Temp (&#8451) </td>
+                                    {% for x in daily_data%}
+                                    <td>{% if x.air_temp != 0 %}{{x.air_temp|floatformat:"1"}}{% else%} {% endif %}</td>
+                                    {%endfor%}
+                                </tr>
+
+                                <tr>
+                                    <td style="background:#def0f9">SW Temp (&#8451)</td>
+                                    {% for x in daily_data %}
+                                    <td>{% if x.sea_temp != 0 %}{{x.sea_temp|floatformat:"1"}}{% else%} {% endif %}</td>
+                                    {%endfor%}
+                                </tr>
+
+                                <tr>
+                                    <td style="background:#def0f9;white-space:nowrap">Wind Force (B'fort) </td>
+                                    {% for x in daily_data %}
+                                    <td>{% if x.wind_force != 0 %}{{x.wind_force|floatformat}}{% else%} {% endif %}</td>
+                                    {%endfor%}
+                                </tr>
+                                    <tr style="border-bottom-width:medium; border-bottom-color:#333333">
+                                    <td style="background:#def0f9">Wind Dir (True) </td>
+                                    {% for x in daily_data %}
+                                    <td>{% if x.wind_dir != 0 %}{{x.wind_dir|floatformat}}{% else%} {% endif %}</td>
+                                    {%endfor%}
+                                </tr>
+                                <tr style="border-bottom-width:medium; border-bottom-color:#333333">
+                                    <td style="background:#def0f9">Total Cargo (MT) </td>
+                                    {% for x in daily_data %}
+                                    <td>{{x.sum_of_qty|floatformat:1}}</td>
+                                    {%endfor%}
+                                </tr>
+                                <tr  id="Head2" style="background:#EFEFEF;color:#000099; font-weight:bolder; border-bottom-width:medium; border-bottom-color:#333333">
+                                    <td>Cargo Temp (&#8451)</td>
+                                    <!-- <td>&nbsp;</td>
+                                    <td>&nbsp;</td> -->
+                                </tr>
+
+                                {% for grade in daily_grade_data %}
+                                <tr>
+                                    <td style="background:#def0f9">Grade {{ forloop.counter }}</td>
+                                        {% for day in grade %}
+                                            <td>{% if day.proj_temp != 0 %}{{ day.proj_temp | floatformat:"1"}}{% else%} {% endif %}</td>
+                                        {% endfor %}
+                                </tr>
+                                {% endfor %}
+
+                                <tr id="Head3" style="background:#EFEFEF;color:#000099; font-weight:bolder; border-bottom-width:medium; border-bottom-color:#333333">
+                                    <td  style="white-space:nowrap">Heating Schedule</td>
+                                </tr>
+
+                                <tr>
+                                    <td style="background:#def0f9">Date from</td>
+                                    {% for x in daily_data %}
+                                        <td >{% if x.heat_from != '0' %}{{x.heat_from}} {% else%} {% endif %}</td>
+                                    {% endfor %}
+                                </tr>
+
+                                <tr>
+                                    <td style="background:#def0f9">Date to </td>
+                                    {% for x in daily_data %}
+                                        <td >{% if x.heat_to != '0' %}{{x.heat_to}}{% else%} {% endif %}</td>
+                                    {% endfor %}
+                                </tr>
+
+                                <tr style="display:{{dis}}">
+                                    <td style="background:#def0f9">Recirc.Hrs</td>
+                                    {% for x in daily_data %}
+                                    <td>{% if x.rec_heating_hours != 0 %}{{x.rec_heating_hours|default_if_none:''}}{% else%} {% endif %}</td>
+                                    {% endfor %}
+                                </tr>
+
+                                <tr>
+                                    <td style="background:#def0f9; font-weight:bold;white-space:nowrap">Total Heating Hrs </td>
+                                     {% for x in daily_data %}
+                                    <td><b>{% if x.proj_heating_hours != 0 %}{{ x.proj_heating_hours | floatformat:"1"}}{% else%} {% endif %}</b></td>
+                                    {% endfor %}
+                                </tr>
+
+                                <tr id="Head4" style="background:#EFEFEF;color:#000099; font-weight:bolder; border-bottom-width:medium; border-bottom-color:#333333">
+                                    <td>FO Cons.(MT)</td>
+                                </tr>
+
+                                {% for x in daily_grade_data %}
+                                <tr>
+                                    <td style="background:#def0f9">Grade {{ forloop.counter }}</td>
+                                    {% for  day in x %}
+                                    <td>{% if day.foc != 0 %}{{ day.foc | floatformat:"1"}}{% else%} {% endif %}</td>
+                                    {% endfor %}
+                                </tr>
+                                {% endfor %}
+
+                            <tr style="display:{{dis_pp}}">
+                                <td style="background:#EFEFEF;color:#000099;font-weight:bolder;white-space:nowrap">Power Pack</td>
+                                  {% for x in daily_data %}
+                                       <td>{% if x.power_packs != 0 %}{{x.power_packs}}{% else%} {% endif %}</td>
+                                  {% endfor %}
+                            </tr>
+
+                            <tr>
+                                <td style="background:#EFEFEF;color:#805500;font-weight:bolder;white-space:nowrap">Total FOC</td>
+                                  {% for x in daily_data %}
+                                       <td style="background:#EFEFEF;color:#805500;font-weight:bolder">{% if x.sum_of_total_foc_pp != 0 %}{{x.sum_of_total_foc_pp}}{% else%} {% endif %}</td>
+                                  {% endfor %}
+                            </tr>
+
+                            <tr>
+                                <td style="background:#ffffb3;color:#805500;font-weight:bolder;white-space:nowrap">Total FOC(Till Date)</td>
+                                  {% for x in daily_data %}
+                                       <td style="background:#ffffb3;color:#805500;font-weight:bolder" >{% if x.total_foc_till_date_ppack != 0 %}{{x.total_foc_till_date_ppack}}{% else%} {% endif %}<!-- {{x.total_foc_proj}} --></td>
+                                  {% endfor %}
+                            </tr>
+
+                            {% for grade in daily_grade_data %}
+                                <tr style="display:{{display}}">
+                                    <td style="background:#def0f9">Cond.Temp Grade {{ forloop.counter }}</td>
+                                    {% for da in grade %}
+                                        <td>{% if da.cond_temp != 0 %}{{ da.cond_temp | floatformat:"1"}}{% else%} {% endif %}</td>
+                                    {% endfor %}
+                                </tr>
+                            {% endfor %}
+
+
+
+                             <!-- <tr>
+                                <td style="background:#ffffb3;color:#805500;font-weight:bolder;white-space:nowrap">Condensate Temp</td>
+                                  {% for x in daily_data %}
+                                       <td style="background:#ffffb3;color:#805500;font-weight:bolder">{{x.cond_temp}}</td>
+                                  {% endfor %}
+                            </tr> -->
+
+                          <tr style="border-bottom-width:medium; border-bottom-color:#333333">
+                                    <td style="background:#def0f9; font-weight:bolder">Boiler MT/Hour</td>
+                                    {% for x in daily_data %}
+                                        <td style="font-weight:bolder">{% if x.boiler != 0 %}{{x.boiler}}{% else%} {% endif %}</td>
+                                    {% endfor %}
+                                </tr>
+
+                          <tr style="border-bottom-width:medium; border-bottom-color:#333333;display:None">
+                                    <td style="color:#000099; font-weight:bolder">Lat</td>
+                                    {% for x in daily_data %}
+                                        <td style="font-weight:bolder" id="Lat{{ forloop.counter0 }}">{{x.lat}}</td>
+                                    {% endfor %}
+                                </tr>
+                          <tr style="border-bottom-width:medium; border-bottom-color:#333333;display:None;height:0px;">
+                                    <td style="color:#000099; font-weight:bolder">Lon</td>
+                                    {% for x in daily_data %}
+                                        <td style="font-weight:bolder" id="Lon{{ forloop.counter0 }}">{{x.lon}}</td>
+                                    {% endfor %}
+                                </tr>
+                        </tbody>
+                          </table>
+                        <p style="color:red;font-size:small;"><b>Note: </b>Hold and drag the mouse to move the map</p>
+                    </div>
+                </div>
+            </div>
+    </div>
+
+
+</body>
+<script type="text/javascript">
+
+var dML = document.getElementById('TableCHPDetailsAmbient').rows[0].cells.length;
+$(document).ready(function () {
+  $('#MyButton').text("Hide");
+});
+
+$(document).ready(function () {
+var NumOfCols2bInserted = (document.getElementById('TableCHPDetailsAmbient').rows[0].cells.length)-1;
+for(k=1;k<=4;k++)
+{
+  for(b=1;b<=NumOfCols2bInserted;b++)
+  {
+    var row = document.getElementById("Head"+k);
+    var x = row.insertCell(b);
+  }
+}
+});
+
+
+$(document).ready(function () {
+var table1 = $('#TableCHPDetailsAmbient').DataTable({
+    //"scrollY"         : false,
+    "scrollX"         : true,
+    "scrollCollapse"  : true,
+    "paging"          : false,
+    "ordering"        : false,
+    "bFilter"         : false,
+    "sDom": '<"top"i>rt<"bottom"flp><"clear">'
+
+});
+new $.fn.dataTable.FixedColumns(table1);
+});
+
+
+$(document).ready(function(){
+    $(".DTFC_LeftBodyLiner").css("overflow-y", "hidden");
+});
+
+$(document).ready(function(){
+    var StartingLat;
+    var StartingLon;
+    var a1;
+    var a2;
+    var a3;
+
+  if(document.getElementById("Lat1") != null && document.getElementById("Lon1") != null)
+  {
+     StartingLat=  document.getElementById('Lat1').innerHTML.trim();
+     StartingLon=document.getElementById('Lon1').innerHTML.trim();
+    if(StartingLat=='' || StartingLon=='')
+    {
+    window.alert('Route data not entered');
+    return;
+    }
+    initialise_map(StartingLat,StartingLon);
+  }
+
+});
+
+
+
+
+$(document).ready(
+function(){
+$('#MyButton').click(
+    function(){
+        if($('#MyButton').text()=="Hide")
+        {
+          $('#MyButton').text("Show");
+            $('#mySidenav')
+                .animate(
+                    {
+                        'margin-left':'1000px'
+                    },5,
+                    function(){
+                        $(this).slideUp('fast');
+                    }
+                );
+        }
+        else
+        {
+          $('#MyButton').text("Hide");
+          $('#mySidenav').addClass('col-md-6');
+          $("#mySidenav").css("float", "right");
+          $("#mySidenav").css("margin-left", dML);
+          $("#mySidenav").css("display", '');
+      }
+    });
+});
+
+
+
+</script>
+
+<div id="myModal" class="modal fade" role="dialog">
+
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+
+        <h4 class="modal-title"></h4>
+      </div>
+      <div class="modal-body">
+       <div class="form-group">
+       <center>
+        <button type="button" class="close close_modal" data-dismiss="modal" > &times;</button>
+
+            <b><center>Stowage Plan</center></b><br>
+
+          <div class="table-responsive" style="overflow:auto">
+          <div class="arrow-right" ></div>
+          <!-- <div class="triangle"></div> -->
+           <table border='1' style="border-collapse: collapse;margin-top:-30px;" id="tank_percentage">
+          <!-- <table border='1' style="border-collapse: collapse;margin-top:0px;" id="tank_percentage"> -->
+           <tr >
+
+             <!-- <td><center><font  color="white"></font></center></td>
+             <td><center></center></td>
+             <td><center></center></td>
+             <td><center><font  color="white"></font></center></td> -->
+           </tr>
+
+            <tbody id="tank"></tbody>
+            </table>
+
+
+    <!-- <div class="col-md-12"> -->
+    <!-- <div class="col-md-12">
+      <div class="box">
+        <div class="box-body header">
+         <table border='1' style="border-collapse: collapse; " class="table table-striped table-bordered bootstrap-datatable " id="TableCHPHeader">
+           <tr style="background-color:#32BEF4">
+             <td style="background-color:#32BEF4"><center><font color="white">Grade</center></font></td>
+             <td style="background-color:#32BEF4"><center><font color="white">API</center></font></td>
+             <td style="background-color:#32BEF4"><center><font color="white">Specific Gravity</center></font></td>
+             <td style="background-color:#32BEF4"><center><font color="white">Melting Point/<br>Pour Point (°C)</center></font></td>
+             <td style="background-color:#32BEF4"><center><font color="white">Cloud Point (°C)</center></font></td>
+             <td style="background-color:#32BEF4"><center><font color="white">Flash Point (°C)</center></font></td>
+           </tr>
+           <tbody id="ir"></tbody>
+         </table>
+        </div>
+      </div>
+    </div> -->
+  <!-- </div> -->
+
+
+            <!-- <div class="arrow-right"></div> -->
+          </div>
+          </center>
+      </div>
+
+      <p style="margin-top: 0px;"></p>
+
+</div>
+
+
+<style type="text/css">
+#tank_percentage td
+{
+    padding:30px 30px 30px ! important;
+    font-size:12px ! important;
+    width: 238px;
+}
+
+.arrow-right {
+  width: 0;
+  height: 0;
+  border-top: 60px solid transparent;
+  border-bottom: 60px solid transparent;
+  border-left: 60px solid black;  /*#ff8000*/
+  transform: rotate(-90deg);
+  padding:179px ! important;
+  margin-top: -377px;
+  margin-left: 0px;
+  overflow: auto;
+
+}
+/*.arrow-right {
+    width: 0;
+    height: 0;
+    border-top: 60px solid transparent;
+    border-bottom: 60px solid transparent;
+    border-left: 60px solid black;
+    transform: rotate(-270deg);
+    padding: 179px ! important;
+    margin-top: -30px;
+    margin-left: -1px;
+    overflow: auto;
+
+}
+.triangle {
+    width: 0;
+    height: 0;
+    border: solid 239px;
+    border-color: transparent transparent black transparent;
+    margin-top: -240px;
+}*/
+
+
+</style>
+
+<script type="text/javascript">
+// $(document).ready(function() {
+//     var url    = window.location.href
+//     var voy_id = parseURLParams(url)['voy_id']
+
+//     $.ajax({
+//         url: '/hb/tank_details_percentage/',
+//         type: "GET",
+//         dataType: "JSON",
+//         data:{
+//           'voy_id' : JSON.stringify(voy_id),
+//         },
+//         success:function(obj){
+
+
+//         if(obj=='check'){
+//             $('#tank_details').css('display','none');
+//         }
+//         else{
+//             $('#tank_details').css('display','block');
+//         }
+
+//         for(var i = 0;i<obj.length;i++)
+//         {
+//             if (i!=0)
+//             {
+//               i=i+1
+//             }
+//             if(i>=obj.length)
+//             {
+//               return
+//             }
+//             $("#tank").append('<tr><td style="background-color:#D0D0D0;"><center><b><font color="red">'+obj[i]['tank_name']+' </font></b></center><center style="padding-top:10px">Fill <b>'+obj[i]['percent'].toFixed(1)+'%'+'</center></b> <br><b>CARGO <font color="blue">'+obj[i]['grade']+'</font></b> <br>Quantity :<b> '+obj[i]['qty'].toFixed(1)+'MT</b>'+' <br><i>Pour.Pt</i> : <b>'+obj[i]['pp']+'  </b><br><i>Melting.Pt</i> : <b>'+obj[i]['mp']+'</b><br><i>Specific Gravity</i> : <b>'+obj[i]['sg']+'</b><br><i>Flash Pt.</i> : <b>'+obj[i]['ff']+'</b>  Cloud Pt. <b>'+obj[i]['cp']+'</b> </td><td style="background-color:#D0D0D0"><b><center><font color="red">'+obj[i+1]['tank_name']+'    </font></center></b><center style="padding-top:10px">Fill <b>'+obj[i+1]['percent'].toFixed(1)+'%'+'</center></b> <br><b>CARGO <font color="blue">'+obj[i+1]['grade']+'</font></b><br> Quantity :<b> '+obj[i+1]['qty'].toFixed(1)+'MT</b>'+'       <br><i>Pour Pt.</i> : <b>'+obj[i+1]['pp']+'</b> <br><i>Melting Pt.</i> : <b>'+obj[i+1]['mp']+'</b><br><i>Specific Gravity </i> :<b>'+obj[i+1]['sg']+'</b><i><br>Flash Pt.</i> :<b>'+obj[i+1]['ff']+'</b> Cloud Pt. :<b>'+obj[i+1]['cp']+'</b></td></tr>')
+//           }
+
+
+//         },
+//         error:function(err){
+
+//         }
+//       });
+//     });
+
+  function parseURLParams(url) {
+    var queryStart = url.indexOf("?") + 1,
+    queryEnd   = url.indexOf("#") + 1 || url.length + 1,
+    query = url.slice(queryStart, queryEnd - 1),
+    pairs = query.replace(/\+/g, " ").split("&"),
+    parms = {}, i, n, v, nv;
+
+    if (query === url || query === "") {
+      return;
+    }
+
+    for (i = 0; i < pairs.length; i++) {
+        nv = pairs[i].split("=");
+        n = decodeURIComponent(nv[0]);
+        v = decodeURIComponent(nv[1]);
+
+        if (!parms.hasOwnProperty(n)) {
+          parms[n] = [];
+        }
+      parms[n].push(nv.length === 2 ? v : null);
+    }
+    return parms;
+}
+
+
+
+$('.tank').click(function(){
+    var url = window.location.href
+    var voy_id = parseURLParams(url)['voy_id']
+    var link   = '/champ/stowage_tank/?voy_id='+voy_id;
+    window.open(link,'_blank');
+
+})
+
+//window.location.href=window.location.href;
+
+// $(document).ready(function(){
+//     //Check if the current URL contains '#'
+//     if(document.URL.indexOf("#")==-1){
+//         // Set the URL to whatever it was plus "#".
+//         url = document.URL+"#";
+//         location = "#";
+//         //Reload the page
+//         location.reload(true);
+//     }
+// });
+
+// $(document).ready(function() {
+//     var url    = window.location.href
+//     var voy_id = parseURLParams(url)['voy_id']
+//     $.ajax({
+//         url: '/hb/ir_details/',
+//         type: "GET",
+//         dataType: "JSON",
+//         data:{
+//           'voy_id' : JSON.stringify(voy_id),
+//         },
+//         success:function(obj){
+//           for(var j = 0;j<obj.length;j++)
+//           {
+//            $("#ir").append('<tr><td style="white-space:nowrap"><center>'+obj[j]['grade']+'</center></td><td><center>'+obj[j]['api']+'</center></td><td><center>'+obj[j]['sg']+'</center></td><td><center>'+obj[j]['pp'].toFixed(1)+'</center></td><td><center>'+obj[j]['cp']+'</center></td><td><center>'+obj[j]['fp']+'</center></td></tr>')
+
+//           }
+
+
+
+
+//         },
+//         error:function(err){
+
+//         }
+//       });
+//     });
+
+
+</script>
+
+<style type="text/css">
+    #tank{
+        border-color: #484848 ;
+    }
+    #tank_percentage{
+      border-color: #484848 ;
+      border: 1px solid;
+
+    }
+
+</style>
+

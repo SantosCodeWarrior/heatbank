@@ -1,0 +1,88 @@
+{% extends "base1.html" %}
+{% block content %}
+<!--  -->
+<link rel="stylesheet" media="screen" href="/static/handsontable-master/dist/handsontable.full.css">
+<script src="/static/handsontable.full.js"></script>
+
+<script src="https://code.jquery.com/jquery-1.11.1.min.js"></script>
+
+<!-- <link href="http://handsontable.com//styles/main.css" rel="stylesheet"> -->
+<!-- <link href="http://handsontable.com//bower_components/handsontable/dist/handsontable.full.min.css" rel="stylesheet">
+<script src="http://handsontable.com//bower_components/handsontable/dist/handsontable.full.min.js"></script> -->
+<script src="https://handsontable.com//bower_components/moment/moment.js"></script>
+<link href="https://handsontable.com//bower_components/pikaday/css/pikaday.css" rel="stylesheet">
+<script src="https://handsontable.com//bower_components/pikaday/pikaday.js"></script>
+<script src="/static/js/chosen.jquery.js" type="text/javascript"></script>
+<script src="/static/datetimepicker/js/bootstrap-datetimepicker.min.js"></script>
+<link href="/static/datetimepicker/css/bootstrap-datetimepicker.min.css" rel="stylesheet"/>
+<link href="/static/style/chosen.css" rel="stylesheet"/>
+<link rel="stylesheet" href="/static/css/jquery.faloading-0.1.min.css">
+<script src="/static/js/jquery.faloading-0.1.min.js"></script>
+
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/1.11.1/jquery.min.js"></script>
+
+<style>
+    #pageloader
+{
+  background: rgba( 255, 255, 255, 0.8 );
+  display: none;
+  height: 100%;
+  position: fixed;
+  width: 100%;
+  z-index: 9999;
+}
+
+#pageloader img
+{
+  left: 50%;
+  margin-left: -32px;
+  margin-top: -32px;
+  position: absolute;
+  top: 50%;
+}
+
+</style>
+
+<div id="pageloader">
+   <img src="http://cdnjs.cloudflare.com/ajax/libs/semantic-ui/0.16.1/images/loader-large.gif" alt="processing..." />
+</div>
+
+<section class="content">
+	<div class="row">
+		<div class="col-md-12">
+			<div clas="box">
+			    <h3>Upload Weather</h3>
+
+		<!-- Upload form. Note enctype attribute! -->
+		<form action="/etherm/upload" method="post" enctype="multipart/form-data" id="myform">
+			{% csrf_token %}
+			<p>{{ form.non_field_errors }}</p>
+			<p>{{ form.docfile.label_tag }} {{ form.docfile.help_text }}</p>
+			<p>
+				{{ form.docfile.errors }}
+				{{ form.docfile }}
+			</p>
+			<p><input type="submit" value="Upload" /></p>
+		</form>
+
+		</div>
+	</div>
+	<div class="spinner-border" role="status">
+  <span class="sr-only">Loading...</span>
+</div>
+		</div>
+		</section>
+
+
+
+
+		<script>
+		    $(document).ready(function(){
+              $("#myform").on("submit", function(){
+                $("#pageloader").fadeIn();
+              });//submit
+            });//document ready
+
+		</script>
+{% endblock %}
+

@@ -1,0 +1,71 @@
+{% extends "champ/admin.html" %}
+{% block content %}
+<!--  -->
+<script src="http://cdn.datatables.net/1.10.12/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/1.10.9/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/responsive/1.0.7/js/dataTables.responsive.min.js"></script>
+<script src="https://cdn.datatables.net/fixedheader/3.0.0/js/dataTables.fixedHeader.min.js"></script>
+
+<style>
+::-webkit-scrollbar {
+    width: 12px;
+}
+::-webkit-scrollbar-track {
+    -webkit-box-shadow: inset 0 0 6px rgba(0,0,0,0.3);
+    border-radius: 10px;
+}
+::-webkit-scrollbar-thumb {
+    border-radius: 10px;
+    -webkit-box-shadow: inset 0 0 6px rgba(0,0,0,0.5);
+}
+
+.dataTables_info{
+  display: none;
+}
+
+
+</style>
+
+<script>
+$(function () {
+
+  $('#table-1').dataTable({
+    "bPaginate": false,
+    "bLengthChange": false,
+    "bFilter": true,
+    "bSort": true,
+    "bInfo": false,
+    "bAutoWidth": true
+  });
+});
+
+
+</script>
+<div class="col-md-12">
+  <center><h2>Uploaded CHP LOG</h2></center>
+  <table id="table-1" class = "table table-bordered">
+      <thead style="background-color:#3c8dbc">
+          <th><font color="white">S.No</font></th>
+          <th><font color="white">Ship Name</font></th>
+          <th><font color="white">Voyage No</font></th>
+          <th><font color="white">Upload CHP Date</font></th>
+          <th><font color="white">PV Complete Date</font></th>
+          <th><font color="white">CHP PDF</font></th>
+      </thead>
+           {% for a in log_array %}
+          <tr style="border 1px solid black">
+              <td>{{forloop.counter}}</td>
+              <td>{{a.ship}}</td>
+              <td>{{a.voyage_no}}</td>
+              <td><b>{{a.upload_date|date:"d/M/Y"}}</b></td>
+              <td>{{a.complete_date|date:"d/M/Y"}}</td>
+              <td><a href="{{a.url}}" target="_blank"><img src="/static/champ_static/img/pdf.png" width="40" height="30"></a></td>
+          {% endfor %}
+      </tr>
+  </table>
+</div>
+
+
+
+
+{% endblock %}

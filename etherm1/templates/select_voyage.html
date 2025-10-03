@@ -1,0 +1,489 @@
+{% extends "base1.html" %}
+{% block content %}
+<!--  -->
+<link rel="stylesheet" media="screen" href="/static/handsontable-master/dist/handsontable.full.css">
+<script src="/static/handsontable.full.js"></script>
+
+<script src="https://code.jquery.com/jquery-1.11.1.min.js"></script>
+
+<!-- <link href="http://handsontable.com//styles/main.css" rel="stylesheet"> -->
+<!-- <link href="http://handsontable.com//bower_components/handsontable/dist/handsontable.full.min.css" rel="stylesheet">
+<script src="http://handsontable.com//bower_components/handsontable/dist/handsontable.full.min.js"></script> -->
+<script src="https://handsontable.com//bower_components/moment/moment.js"></script>
+<link href="https://handsontable.com//bower_components/pikaday/css/pikaday.css" rel="stylesheet">
+<script src="https://handsontable.com//bower_components/pikaday/pikaday.js"></script>
+<script src="/static/js/chosen.jquery.js" type="text/javascript"></script>
+<script src="/static/datetimepicker/js/bootstrap-datetimepicker.min.js"></script>
+<link href="/static/datetimepicker/css/bootstrap-datetimepicker.min.css" rel="stylesheet"/>
+<link href="/static/style/chosen.css" rel="stylesheet"/>
+<link rel="stylesheet" href="/static/css/jquery.faloading-0.1.min.css">
+<script src="/static/js/jquery.faloading-0.1.min.js"></script>
+
+<style>
+.btn-custom {
+  background-color: hsl(195, 60%, 35%) !important;
+  background-repeat: repeat-x;
+  filter: progid:DXImageTransform.Microsoft.gradient(startColorstr="#2d95b7", endColorstr="#23748e");
+  background-image: -khtml-gradient(linear, left top, left bottom, from(#2d95b7), to(#23748e));
+  background-image: -moz-linear-gradient(top, #2d95b7, #23748e);
+  background-image: -ms-linear-gradient(top, #2d95b7, #23748e);
+  background-image: -webkit-gradient(linear, left top, left bottom, color-stop(0%, #2d95b7), color-stop(100%, #23748e));
+  background-image: -webkit-linear-gradient(top, #2d95b7, #23748e);
+  background-image: -o-linear-gradient(top, #2d95b7, #23748e);
+  background-image: linear-gradient(#2d95b7, #23748e);
+  border-color: #23748e #23748e hsl(195, 60%, 32.5%);
+  color: #fff !important;
+  text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.16);
+  -webkit-font-smoothing: antialiased;
+
+}
+.right{
+    color:green;
+}
+.wrong{
+    color:red;
+ }
+.fa-loading-bg, .fa-loading-icon-wrapper {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 100%
+}
+
+.fa-loading-bg {
+  top: 0;
+  background: rgba(0,0,0,.6);
+  z-index: 99999
+}
+
+.fa-loading-icon-wrapper {
+  z-index: 999999;
+  top: 50%;
+  text-align: center
+}
+
+.fa-loading-icon {
+  margin-top: -2.5em;
+  font-size: 5em;
+  color: white;
+}
+</style>
+<script>
+//js to  get voyage list
+function empty_validate_table()
+{
+
+$("#check_dim").removeClass();
+$("#check_dht").removeClass();
+$("#check_last_port").removeClass();
+$("#check_route").removeClass();
+$("#check_weather").removeClass();
+$("#check_constant").removeClass();
+}
+
+function get_validate()
+{
+	empty_validate_table();
+	var voyage_id = $("#voyage_list").val();
+	if(voyage_id == null || voyage_id==0)
+	{
+		swal("Error","You can't proceed without selecting the voyage..","error");
+		return;
+	}
+	$("#refresh_ico").addClass("fa-spin");
+    $.ajax({
+		url       : '/etherm/validate_voyage',
+		type      : 'GET',
+		dataType  : 'json',
+		data:{
+			'voyage_id' : voyage_id,
+		},
+		success:function(obj)
+		{
+		    //alert(obj['check_last_port'])
+			if(obj['check_dim']==1)
+			{
+				$("#check_dim").addClass("fa fa-check-square fa-2x right");
+				$("#check_dim").removeClass("fa-times-circle wrong");
+			}
+			else
+			{
+				$("#check_dim").removeClass("fa-check-square right");
+				$("#check_dim").addClass("fa fa-times-circle fa-2x wrong");
+			}
+			if(obj['check_dht']==1)
+			{
+				$("#check_dht").addClass("fa fa-check-square fa-2x right");
+				$("#check_dht").removeClass("fa-times-circle wrong");
+			}
+			else
+			{
+				$("#check_dht").removeClass("fa-check-square right");
+				$("#check_dht").addClass("fa fa-times-circle fa-2x wrong");
+			}
+			if(obj['check_last_port']==1)
+			{
+				$("#check_last_port").addClass("fa fa-check-square fa-2x right");
+				$("#check_last_port").removeClass("fa-times-circle wrong");
+			}
+			else
+			{
+				$("#check_last_port").removeClass("fa-check-square right");
+				$("#check_last_port").addClass("fa fa-times-circle fa-2x wrong");
+			}
+			if(obj['check_route']==1)
+			{
+				$("#check_route").addClass("fa fa-check-square fa-2x right");
+				$("#check_route").removeClass("fa-times-circle wrong");
+			}
+			else
+			{
+				$("#check_route").removeClass("fa-check-square right");
+				$("#check_route").addClass("fa fa-times-circle fa-2x wrong");
+			}
+			if(obj['check_weather']==1)
+			{
+				$("#check_weather").addClass("fa fa-check-square fa-2x right");
+				$("#check_weather").removeClass("fa-times-circle wrong");
+			}
+			else
+			{
+				$("#check_weather").removeClass("fa-check-square right");
+				$("#check_weather").addClass("fa fa-times-circle fa-2x wrong");
+			}
+			if(obj['check_constant']==0)
+			{
+				$("#check_constant").addClass("fa fa-check-square fa-2x right");
+				$("#check_constant").removeClass("fa-times-circle wrong");
+			}
+			else
+			{
+				$("#check_constant").removeClass("fa-check-square right");
+				$("#check_constant").addClass("fa fa-times-circle fa-2x wrong");
+			}
+			$("#refresh_ico").removeClass("fa-spin");
+		},
+		error:function(err)
+		{
+			//alert(JSON.stringify(err,null,4));
+		}
+	});
+
+}
+
+$(document).on('change','#voyage_list',function(){
+    get_validate();
+});
+$(document).on('change','#refresh',function(){
+    get_validate();
+});
+$(document).on('change','#ship_list',function(){
+	var id=$("#ship_list").val();
+	$.ajax({
+		url:'/hb/etherm_voyage_handler',
+		type:'GET',
+		dataType:'json',
+		data:{'id':id},
+		success:function(obj)
+		{
+
+			$("#voyage_list").empty();
+			$("#voyage_list").append('<option value=0>Select Voyage No.</option>');
+			for (var i=0;i<obj.length;i++)
+				{
+					$("#voyage_list").append('<option value='+obj[i]['id']+'>'+obj[i]['voyage_no']+'</option>');
+				}
+		},
+		error:function(err)
+		{
+			//alert(JSON.stringify(err,null,4));
+		}
+	});
+});
+
+
+
+function getQueryVariable(variable) {
+  var query = window.location.search.substring(1);
+  var vars = query.split("&");
+  for (var i=0;i<vars.length;i++) {
+    var pair = vars[i].split("=");
+    if (pair[0] == variable) {
+      return pair[1];
+    }
+  }
+}
+$(document).ready(function(){
+$("#submit_route").click(function(){
+    var voy_id = $("#voyage_list").val();
+
+    if(voy_id!=0&&voy_id!=null)
+    {
+        // window.location.href="/etherm/route_entry/?voyage_id="+voy_id;
+        window.open('/etherm/route_entry/?voyage_id='+voy_id+'','_blank');
+    }
+
+    else
+    {
+        swal("Error","You can't proceed without selecting the voyage..","error");
+
+    }
+});
+$("#submit_thermorator").click(function(){
+    var voy_id = $("#voyage_list").val();
+
+    if(voy_id!=0&&voy_id!=null)
+    {
+        // window.location.href="/etherm/view_comparator/?voyage_id="+voy_id;
+        window.open('/etherm/view_comparator/?voyage_id='+voy_id+'','_blank');
+    }
+
+    else
+    {
+        swal("Error","You can't proceed without selecting the voyage..","error");
+
+    }
+});
+$("#submit_thermotest").click(function(){
+    var voy_id = $("#voyage_list").val();
+
+    if(voy_id!=0&&voy_id!=null)
+    {
+        // window.location.href="/etherm/view_comparator/?voyage_id="+voy_id;
+        window.open('/etherm/view_comparator/?voyage_id='+voy_id+'&type=test','_blank');
+    }
+
+    else
+    {
+        swal("Error","You can't proceed without selecting the voyage..","error");
+
+    }
+});
+$("#submit_manual_etherm").click(function(){
+    var voy_id = $("#voyage_list").val();
+
+    if(voy_id!=0&&voy_id!=null)
+    {
+        // window.location.href="/etherm/view_comparator/?voyage_id="+voy_id;
+        window.open('/etherm/manual_etherm/?voyage_id='+voy_id+'&type=test','_blank');
+    }
+
+    else
+    {
+        swal("Error","You can't proceed without selecting the voyage..","error");
+
+    }
+
+    $.ajax({
+      	url:'/etherm/delete_ullage_log/',
+      	type:'GET',
+      	dataType:'JSON',
+      	data:{
+      		'voyage_id'	: voy_id,
+      	},
+      	success:function(obj){
+
+      	},
+      	error:function(err){
+      		console.log(JSON.stringify(err,null,4));
+      	}
+
+      });
+});
+$("#submit_test").click(function(){
+    var voy_id = $("#voyage_list").val();
+
+    if(voy_id!=0&&voy_id!=null)
+    {
+        // window.location.href="/etherm/view_comparator/?voyage_id="+voy_id;
+        window.open('/etherm/tester/?voyage='+voy_id+'','_blank');
+    }
+
+    else
+    {
+        swal("Error","You can't proceed without selecting the voyage..","error");
+
+    }
+});
+$("#submit_teset_all").click(function(){
+
+        // window.location.href="/etherm/view_comparator/?voyage_id="+voy_id;
+        window.open('/etherm/tester/','_blank');
+
+});
+$("#find_constant").click(function(){
+    var voy_id = $("#voyage_list").val();
+
+    if(voy_id!=0&&voy_id!=null)
+    {
+    //     // window.location.href="/etherm/view_comparator/?voyage_id="+voy_id;
+    //     window.open('/etherm/manual_etherm/?voyage_id='+voy_id+'&type=test','_blank');
+    $("body").faLoading("fa-cog");
+    $.ajax({
+      	url:'/etherm/find_constant',
+      	type:'GET',
+      	dataType:'JSON',
+      	data:{
+      		'voyage_id'	: voy_id,
+      	},
+      	success:function(obj){
+      		$("body").faLoadingStop();
+      		 swal("Success",obj,"success");
+      	},
+      	error:function(err){
+      		$("body").faLoadingStop();
+      		 swal("Error",err,"error");
+      	}
+
+      });
+    }
+
+
+    else
+    {
+        swal("Error","You can't proceed without selecting the voyage..","error");
+
+    }
+});
+$("#submit_stowage").click(function(){
+    var voy_id = $("#voyage_list").val();
+    if(voy_id!=0&&voy_id!=null)
+    {
+        window.open('/etherm/comparator/?voyage_id='+voy_id+'','_blank');
+    }
+
+    else
+    {
+        swal("Error","You can't proceed without selecting the voyage..","error");
+    }
+	});
+//});
+
+$("#weather_upload").click(function(){
+    window.open('/etherm/upload','_blank');
+   });
+});
+</script>
+
+<section class="content">
+	<div class="row">
+	    <b style="margin-left: 81%;">Weather uploaded on </b>:<b style="color:red"><b>{{last_modify}}</b></b>
+		<div class="col-md-12">
+			<div clas="box">
+				<!--<h3><i><font color="orange"><b>e</b></font></i><font color="blue"><b>-Therm</b></font></h3>-->
+				<img src="/static/img/etherm.png" style="width: 167px;margin-left: 24px;margin-top: -111px;">
+                <div style="margin-left: 375px;">
+				<div class="box-body">
+					<div class="col-md-4">
+						<div class="form-group">
+						  <label>Select Ship Name</label>
+						  <select class="form-control chosen-select" id="ship_list">
+						  <option value=0>Select Ship Name</option>
+						  {%for sh in ship_list%}
+						  <option value={{sh.id}}>{{sh.ship_name}} -- {{sh.pool.pool_name}}</option>
+						  {%endfor%}
+						  </select>
+						</div>
+					</div>
+
+					<div class="col-md-3">
+
+						<div class="form-group">
+						  <label>Select Voyage No.</label>
+						  <select class="form-control" id="voyage_list">
+						  </select>
+						</div>
+					</div>
+				</div>
+                </div>
+			</div>
+		</div>
+	</div>
+
+	<div class="row">
+		<div class="col-md-12">
+		<!--	<div class="box box-primary">
+				<div class="box-body col-md-offset-2">
+					<div class="btn-group btn-group-lg col-md-12">-->
+					<center>
+						<button id="submit_route" class="btn btn-primary">Route/Weather</button>
+						<button id="find_constant" class="btn btn-warning" style="display:none">Find Constants</button>
+						<button id="submit_stowage" class="btn btn-success">Stowage Updation</button>
+						<button id="submit_thermorator" class="btn btn-warning" style="display:none">Thermorator</button>
+						<button id="submit_thermotest" class="btn btn-danger" style="display:none">Thermotest</button>
+						<button id="submit_manual_etherm" class="btn btn-info">Manual Etherm</button>
+					<!--</div>-->
+					<!--<div class="btn-group btn-group-lg col-md-offset-3">-->
+						<button id="submit_test" class="btn btn-info" style="display:none">Tester Selected voyage</button>
+						<button id="submit_teset_all" class="btn btn-warning" style="display:none">Tester All</button>
+					<!--	<button id="weather_upload" class="btn btn-success">Upload Weather</button>-->
+				<!--	</div>-->
+	        	<!--</div>
+	        </div>-->
+	        </center>
+    	</div>
+      </div>
+	      <div class="row">
+	      		<div class="col-md-12">
+					<div class="box box-success">
+						<div class="box-body">
+							<center><h3>Validation Checklist</h3> <button id="refresh" class="btn btn-default btn-lg"><span>Refresh Checklist </span><i id="refresh_ico" class="fa fa-refresh"></i></button></center>
+							<div class="col-md-6 col-md-offset-3">
+									<table id="validate" name="validate" class="table table-bordered">
+									<tr>
+						            	<td><font size="4em"><b>Dimension</b></font></td><td><i id="check_dim" class="fa "></i></td>
+						            </tr>
+
+						            <tr>
+						            	<td><font size="4em"><b>DHT</b></font></td><td><i id="check_dht" class="fa "></i></td>
+						            </tr>
+
+
+
+						            <tr>
+						            	<td><font size="4em"><b>Route</b></font></td><td><i id="check_route" class="fa "></i></td>
+						            </tr>
+
+						            <tr>
+						            	<td><font size="4em"><b>Weather</b></font></td><td><i id="check_weather" class="fa "></i></td>
+									</tr>
+										<tr>
+							            	<td><font size="4em"><b>Constant Generated</b></font></td><td><i id="check_constant" class="fa "></i></td>
+										</tr>
+									 <tr>
+						            	<td><font size="4em"><b>Current Voyage</b></font></td><td><i id="check_last_port" class="fa "></i></td>
+						            </tr>
+								</table>
+							</div>
+
+			        	</div>
+			        </div>
+			    </div>
+	       </div>
+	       	<div clas="box box-primary">
+
+			<div class="box-body">
+				<div class="col-md-9">
+
+				</div>
+			</div>
+		</div>
+
+
+
+
+</section>
+<script type="text/javascript">
+var config = {
+    '.chosen-select': {},
+    '.chosen-select-deselect': { allow_single_deselect: true },
+    '.chosen-select-no-single': { disable_search_threshold: 10 },
+    '.chosen-select-no-results': { no_results_text: 'Oops, nothing found!' },
+    '.chosen-select-width': { width: "95%" }
+}
+for (var selector in config) {
+    $(selector).chosen(config[selector]);
+}
+</script>
+
+{% endblock %}

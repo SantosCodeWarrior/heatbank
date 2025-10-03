@@ -1,0 +1,727 @@
+{% extends "base.html" %}
+{% block content %}
+
+<link href="/static/fixedTable/dataTables.bootstrap.css" rel="stylesheet"/>
+<script src="/static/js/chosen.jquery.js" type="text/javascript"></script>
+<script src="/static/datetimepicker/js/bootstrap-datetimepicker.min.js"></script>
+<link href="/static/datetimepicker/css/bootstrap-datetimepicker.min.css" rel="stylesheet"/>
+<link href="/static/style/chosen.css" rel="stylesheet"/>
+
+<link href="/static/js/select2/select2.css" rel="stylesheet"/>
+<script src="/static/js/select2/select2.full.js"></script>
+<script src="/static/js/select2/select2.js"></script>
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/handsontable/dist/handsontable.full.min.css">
+<script src="https://cdn.jsdelivr.net/npm/handsontable/dist/handsontable.full.min.js"></script>
+
+<section class="content-header">
+  <h1>
+    View CHP
+    <small>CHP details here</small>
+  </h1>
+</section>
+
+<style>
+#chp_details thead th{
+  text-align: center;
+  color : white;
+  background-color : #4c9dcc;
+}
+#chp_details tbody td{
+  border: 2px solid #999999;
+}
+</style>
+
+<section>
+
+  <div class="container">
+    <div class="row"> 
+ 
+    <div class="col-md-4" style="margin-left:-24px">
+            <div class = "form-group">
+                <label>Pool</label>
+                <select class="form-control chosen-select" id="pool_list">
+                  <option value=0>Select Pool Name</option>
+                  {%for pl in pool_list%}
+                  <option value={{pl.id}}>{{pl.pool_name}}</option>
+                  {%endfor%}
+                </select>
+            </div>
+        </div>
+
+        <div class="col-md-4" style="margin-left:-24px">
+            <div class="form-group">
+              <label>Select Ship Name</label>
+              <select class="form-control" id="ship_list">
+              </select>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="form-group">
+              <label>Select Voyage No.</label>
+               <select class="form-control" id="voyage_list">
+              </select>
+            </div>
+        </div>
+  </div>
+  <script type="text/javascript">
+    var config = {
+        '.chosen-select': {},
+        '.chosen-select-deselect': { allow_single_deselect: true },
+        '.chosen-select-no-single': { disable_search_threshold: 10 },
+        '.chosen-select-no-results': { no_results_text: 'Oops, nothing found!' },
+        '.chosen-select-width': { width: "95%" }
+    }
+    for (var selector in config) {
+        $(selector).chosen(config[selector]);
+    }
+
+    $("#ship_list").select2();
+</script>
+
+<div class="box-footer">
+  <button type="submit" id="view_chp_button" class="btn btn-info">Submit</button>&nbsp;&nbsp;&nbsp;&nbsp;
+  <b>From</b><input type="date" id="from_date"></input><b>To</b><input type="date" id="to_date"></input>
+    <button id="del_dht" class="btn btn-primary" onClick="confirmDelete();">Delete</button>
+    <br>
+    <!-- <div id="entry_good" style="display:none;" class="alert alert-success alert-dismissable col-md-5"></div> -->
+  </div>
+</div>
+
+
+<div class="row">
+    <div class="col-md-5" style="display:none;" id="entry_bad">
+        <div class="alert alert-warning alert-dismissable">
+          <h4><i class="icon fa fa-warning" id="err-text"></i></h4>
+        </div>
+    </div>
+</div>
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/handsontable/dist/handsontable.full.min.css">
+<script src="https://cdn.jsdelivr.net/npm/handsontable/dist/handsontable.full.min.js"></script>
+
+<div id="grade-table-box" style="display:none;">
+    <!-- आपका grade details रहेगा -->
+</div>
+
+<div id="chp-table-box" style="display:none; margin-top:20px;">
+    <div id="chp-handsontable"></div>
+    <button id="save-chp" class="btn btn-primary mt-3">Save Changes</button>
+</div>
+
+<div id="hot-chp" class="handsontable htCenter"></div>
+
+<div class="box box-info" style="display:none;" id="grade-table-box">
+
+    </div> 
+ <!--  <div class="box-body">
+
+    
+    <table id = "grade_datax" class = "table table-bordered" style="font-size:12px;">
+            <thead style="background-color :#4c9dcc;white-space: nowrap;color:white">
+              <th>Grade No</th>
+                <th>Cargo Grade</th>
+                <th>Load Port</th>
+                <th>ETB Load Port</th>
+                <th>ETD Load Port</th>
+                <th>Disch Port</th>
+                <th>ETA Disch.Port</th>
+                <th>ETD Disch.Port</th>
+                <th>Distance</th>
+                <th>CHP Start Date</th>
+                <th>CHP End Date</th>
+                <th>Quantity</th>
+                <th>SG</th>
+                <th>Melting/PourPoint</th>
+                <th>Cloud Point</th>
+                <th>Load Temp</th>
+                <th>Transit Temp</th>
+                <th>Disch Temp</th>
+            </thead>
+            <tbody id="grade_list"></tbody>
+        </table>
+  </div -->
+</div>
+
+<div class="box box-success" style="display:none;" id="chp-table-box">
+  <div class="box-header">
+    <h3 class="box-title">CHP Details</h3>
+  </div>
+  <div class="box-body">
+
+    <div style="width:100%; float:left; overflow:scroll; overflow-x:  scroll;overflow-y:  scroll; width:100%; height:520px;">
+    <table id="chp_details" class="table table-hover table-striped table-bordered cell-border" width="150%">
+      <thead id="chp_table_head">
+
+      </thead>
+      <tbody id="chp_table_body">
+
+      </tbody>
+      <tfoot id="chp_table_foot">
+      <tfoot id="chp_table_foc">
+
+      </tfoot>
+    </table>
+  </div>
+
+
+<script>
+$(document).on('change', '#pool_list', function(){
+    id = $(this).val();
+    $.ajax({
+      url : '/hb/pool_handler',
+      dataType : 'json',
+      type : 'get',
+      data : { 'id' : id },
+      success : function(obj){
+        $('#pool').empty();
+        $('#pool').append('<option value ="0">Select Pool</option>')
+        for(var i = 0; i < obj['pool_list'].length; i++){
+          $('#pool').append('<option value ="'+obj['pool_list'][i]['pool_id']+'"">'+obj['pool_list'][i]['pool_name']+'</option>')
+        }
+      },
+      error : function(){
+
+      }
+    });
+  });
+
+  $(document).on('change', '#pool_list', function(){
+    pl_id = $(this).val();
+    $.ajax({
+      url     : '/hb/ship_handler',
+      dataType  : 'json',
+      type    : 'get',
+      data    :
+      {
+        'id' : pl_id
+      },
+      success : function(obj){
+        ///alert(JSON.stringify(obj));
+        $('#ship_list').empty();
+        $('#ship_list').append('<option value ="0">Select Ship</option>')
+        for(var i = 0; i < obj.length; i++){
+          $('#ship_list').append('<option value ="'+obj[i]['ship_id']+'"">'+obj[i]['ship_name']+'</option>')
+        }
+      },
+      error : function(){
+
+      }
+    });
+  });
+
+
+
+
+
+$(document).on('change','#ship_list',function(){
+  var selected_id=$(this).val();
+  $('#grade-table-box').css("display", "none");
+  $('#chp-table-box').css("display", "none");
+  $.ajax({
+    url:'/hb/voyage_selecthandler_chp/',
+    type:'GET',
+    dataType:'json',
+    data:{'ship_id':selected_id
+    },
+    success:function(obj){
+      $("#voyage_list").empty();
+      $("#voyage_list").append('<option value=0>Select Voyage No</option>');
+      for (var i=0;i<obj.length;i++){
+        $("#voyage_list").append('<option value='+obj[i]['voy_id']+'>'+obj[i]['voy_no']+'</option>');
+      }
+    },
+    error:function(err){
+      //alert( JSON.stringify(err, null, 4) );
+      //alert('No CHP Uploaded..');
+    }
+
+  });
+});
+
+$('#view_chp_button').click(function(){
+  var voyage_id = $('#voyage_list').val();
+   if(voyage_id!=0)
+    {
+     //window.location.href="/hb/view_base_chp/?voy_id="+voyage_id;
+     show_chp(voyage_id);
+   }
+   else
+   {
+    alert("please select voyage no.");
+   }
+
+
+
+});
+
+$('#voyage_list').change(function(){
+  var voyage_id = $('#voyage_list').val();
+   if(voyage_id!=0)
+    {
+     // window.location.href="/hb/view_base_chp/?voy_id="+voyage_id;
+     show_chp(voyage_id);
+  }
+  else
+  {
+    alert("please select voyage no.");
+  }
+
+});
+
+// function show_chp(voyage_id){
+//   if(voyage_id == 0){
+//     $('#entry_bad').css("display", "");
+//     $('#err-text').html("Please Select Voyage Number.");
+//   }
+
+//   $('#grade-table-box').css("display", "");
+//   $('#chp-table-box').css("display", "");
+
+//   $('#entry_bad').css("display", "none");
+//   $('#grade_body').empty();
+//   $('#chp_table_head').empty();
+//   $('#chp_table_body').empty();
+//   $.ajax({
+//     url : "/hb/view_chp",
+//     type: 'GET',
+//     dataType: 'json',
+//     data: {
+//       'id' : voyage_id
+//     },
+
+//     success : function(obj){
+
+//       $('#chp_table_footss').text("FOC :"+obj['sum_of_foc'])
+//       $('#grade_list').empty();
+//       for(var t=0;t<obj['grade_data'].length;t++){
+
+//         $('#grade_list').append("<tr style='white-space:nowrap'><td>"+obj['grade_data'][t]['cargo_grade_no']+"</td><td>"+obj['grade_data'][t]['cargo_grade_name']+"</td><td>"+obj['grade_data'][t]['load_port']+"</td><td>"+obj['grade_data'][t]['etb_load_port']+"</td><td>"+obj['grade_data'][t]['etd_load_port']+"</td><td>"+obj['grade_data'][t]['discharge_port']+"</td><td>"+obj['grade_data'][t]['eta_discharge_port']+"</td><td>"+obj['grade_data'][t]['etd_discharge_port']+"</td><td>"+obj['grade_data'][t]['laden_leg_distance']+"</td><td style='background-color:#f5efc6'>"+obj['grade_data'][t]['chp_start']+"</td><td style='background-color:#f5efc6'>"+obj['grade_data'][t]['chp_end']+"</td><td>"+obj['grade_data'][t]['quantity']+"</td><td>"+obj['grade_data'][t]['specific_gravity']+"</td><td>"+obj['grade_data'][t]['melting_point']+"</td><td>"+obj['grade_data'][t]['cloud_point']+"</td><td>"+obj['grade_data'][t]['load_temp']+"</td><td>"+obj['grade_data'][t]['trans_temp']+"</td><td>"+obj['grade_data'][t]['discharge_temp']+"</td><tr>")
+//       }
+
+
+
+//       var glen = obj['grade_data'].length;
+//       var chp_data = obj['chp_data'];
+//       var grade_data = obj['grade_data'];
+
+//       // creating headers
+//       $('#chp_table_head').append("<tr>"
+//           +"<th rowspan='2'>Date</th>"
+//           +"<th rowspan='2'>Total<br> Cargo MT</th>"
+//           +"<th colspan='"+glen+"'>Estimated Cargo Temp</th>"
+//           +"<th colspan='2'>Heating Schedule</th>"
+//           +"<th rowspan='2'>Total Hours</th>"
+//           +"<th colspan='"+glen+"'>FOC per grade MT</th>"
+//           +"<th rowspan='2'>PP</th>"
+//           +"<th rowspan='2'>Total FOC</th>"
+//           +"<th colspan='"+glen+"'>Condensate Temperature</th>"
+//           +"<th colspan='3'>Boiler Setting</th>"
+//         +"</tr>"
+//         );
+//       var toappend = "<tr>";
+//       for( var i=0; i<glen; i++)  toappend += "<th>"+(i+1)+"</th>";
+//       toappend += "<th>From</th><th>To</th>";
+//       for( var i=0; i<glen; i++)  toappend += "<th>"+(i+1)+"</th>";
+//       for( var i=0; i<glen; i++)  toappend += "<th>"+(i+1)+"</th>";
+
+//       toappend += "<th>Load</th><th>MT/hr</th><th>Eff.</th></tr>";
+//       $('#chp_table_head').append(toappend);
+//       // inserting rows
+//       var clen = chp_data.length;
+//       var tfoc = 0;
+//       var ntfoc = 0;
+//       for( var i=0; i<clen; i++){
+//         var thh = 0;
+//         var tfoc = 0;
+
+//         if(chp_data[i]['heating_hours'])  toappend = "<tr style='background-color:#CCCCCC'>\n";
+//         else toappend = "<tr>\n";
+//         toappend += "<td style='white-space:nowrap'>"+ (chp_data[i]['date'])+"</td>\n";
+//         if (chp_data[i]['qty']) toappend += "<td>"+chp_data[i]['qty']+"</td>\n";
+//         else toappend += "<td></td>";
+//         for( var j=0; j<glen; j++){
+//           if(chp_data[i]['temp'][grade_data[j]['cgn']]) toappend += "<td>"+chp_data[i]['temp'][grade_data[j]['cgn']]+"</td>\n";
+//           else toappend += "<td></td>";
+//         }
+//         if(chp_data[i]['heat_from']) toappend += "<td>"+chp_data[i]['heat_from']+"</td>\n";
+//         else  toappend += "<td></td>";
+//         if(chp_data[i]['heat_to']) toappend += "<td>"+chp_data[i]['heat_to']+"</td>\n";
+//         else  toappend += "<td></td>";
+//         if(chp_data[i]['heating_hours'])  toappend += "<td>"+chp_data[i]['heating_hours']+"</td>\n";
+//         else  toappend += "<td></td>";
+//         thh = chp_data[i]['heating_hours'];
+//         for( var j=0; j<glen; j++){
+//           if(chp_data[i]['foc'][grade_data[j]['cgn']])  {toappend += "<td>"+chp_data[i]['foc'][grade_data[j]['cgn']]+"</td>\n";
+//           tfoc += chp_data[i]['foc'][grade_data[j]['cgn']];}
+//           else  toappend += "<td></td>";
+//         }
+//         if(chp_data[i]['power_pack']) toappend += "<td><b>"+chp_data[i]['power_pack']+"</b></td>";
+//         else  toappend += "<td></td>";
+       
+
+//         tfoc = chp_data[i]['total_foc'];
+//         if(tfoc)
+//         {
+//           toappend += "<td><b>"+parseFloat(tfoc).toFixed(2)+"</b></td>";
+//           ntfoc += tfoc;
+//         }
+//         else
+//           toappend += "<td></td>";
+
+//         for( var j=0; j<glen; j++){
+//           if(chp_data[i]['cond_temp'][grade_data[j]['cgn']]) toappend += "<td>"+chp_data[i]['cond_temp'][grade_data[j]['cgn']]+"</td>\n";
+//           else toappend += "<td></td>";
+//         }
+//         if(chp_data[i]['boiler_load'])  toappend += "<td>"+chp_data[i]['boiler_load']+"</td>\n";
+//         else  toappend += "<td></td>";
+//         if(thh) toappend += "<td>"+parseFloat(tfoc/thh).toFixed(2)+"</td>\n";
+//         else  toappend += "<td></td>";
+//         if(chp_data[i]['boiler_load'])  toappend += "<td>"+chp_data[i]['boiler_load']+"</td>\n</tr>";
+//         else  toappend += "<td></td>";        
+//         $('#chp_table_body').append(toappend);
+//       }
+//       $('#chp_table_foot').html("FOC: <b>"+ parseFloat(ntfoc).toFixed(2))+ "</b>";
+
+//     },
+
+//     error : function(err){    
+//       alert('No CHP Uploaded..');
+//     }
+//   });
+// }
+
+
+
+var hot = null;
+
+function show_chp(voyage_id) {
+    if (voyage_id == 0) {
+        $('#entry_bad').show();
+        $('#err-text').html("Please Select Voyage Number.");
+        return;
+    }
+
+    $.ajax({
+        url: "/hb/view_chp",
+        type: 'GET',
+        dataType: 'json',
+        data: { 'id': voyage_id },
+        success: function (obj) {
+            var chp_data = obj['chp_data'];
+            var grade_data = obj['grade_data'];
+
+            var colHeaders = [
+                "Date", "Cargo Qty", "Heat From", "Heat To", "Heating Hours",
+                "Total FOC", "Boiler Load", "Boiler Eff", "Power Pack",
+                "Sea Temp", "Air Temp", "Wind Force", "Wind Dir"
+            ];
+
+            var columns = [
+                { data: 'date', type: 'date', dateFormat: 'YYYY-MM-DD', correctFormat: true },
+                { data: 'cargo_qty', type: 'numeric' },
+                { data: 'heat_from', type: 'text' },
+                { data: 'heat_to', type: 'text' },
+                { data: 'heating_hours', type: 'numeric' },
+                { data: 'total_foc', type: 'numeric' },
+                { data: 'boiler_load', type: 'numeric' },
+                { data: 'boiler_eff', type: 'numeric' },
+                { data: 'power_pack', type: 'numeric' },
+                { data: 'sea_temp', type: 'numeric' },
+                { data: 'air_temp', type: 'numeric' },
+                { data: 'wind_force', type: 'numeric' },
+                { data: 'wind_dir', type: 'text' },
+            ];
+
+            // Add grade-wise columns
+            grade_data.forEach(function (g, i) {
+                colHeaders.push("Temp G" + (i + 1));
+                columns.push({ data: 'temp_G' + g.cgn, type: 'numeric' });
+            });
+
+            grade_data.forEach(function (g, i) {
+                colHeaders.push("FOC G" + (i + 1));
+                columns.push({ data: 'foc_G' + g.cgn, type: 'numeric' });
+            });
+
+            grade_data.forEach(function (g, i) {
+                colHeaders.push("Cond Temp G" + (i + 1));
+                columns.push({ data: 'cond_temp_G' + g.cgn, type: 'numeric' });
+            });
+
+            grade_data.forEach(function (g, i) {
+                colHeaders.push("ID G" + (i + 1));
+                columns.push({ data: 'id_G' + g.cgn, type: 'numeric', readOnly: true });
+            });
+
+            // Prepare data rows
+            var tableData = chp_data.map(function (row) {
+                var dataObj = {
+                    date: row.date || "",
+                    cargo_qty: row.cargo_qty || row.qty || "",
+                    heat_from: row.heat_from || "",
+                    heat_to: row.heat_to || "",
+                    heating_hours: row.heating_hours || 0,
+                    total_foc: row.total_foc || 0,
+                    boiler_load: row.boiler_load || 0,
+                    boiler_eff: row.boiler_eff || 0,
+                    power_pack: row.power_pack || 0,
+                    sea_temp: row.sea_temp || 0,
+                    air_temp: row.air_temp || 0,
+                    wind_force: row.wind_force || 0,
+                    wind_dir: row.wind_dir || "",
+                    id: row.id || "", // ✅ General ID for non-grade fields
+                    cargo_id: row.cargo_id || null,
+                };
+
+                // Grade-specific fields
+                grade_data.forEach(function (g) {
+                    dataObj['temp_G' + g.cgn] = (row.temp && row.temp[g.cgn]) || null;
+                    dataObj['foc_G' + g.cgn] = (row.foc && row.foc[g.cgn]) || null;
+                    dataObj['cond_temp_G' + g.cgn] = (row.cond_temp && row.cond_temp[g.cgn]) || null;
+                    dataObj['id_G' + g.cgn] = (row.id && row.id[g.cgn]) || null;
+                });
+
+                return dataObj;
+            });
+
+            $('#grade-table-box').show();
+            $('#chp-table-box').show();
+
+            var container = document.getElementById('chp-handsontable');
+            if (hot) hot.destroy();
+
+            hot = new Handsontable(container, {
+                data: tableData,
+                rowHeaders: true,
+                colHeaders: colHeaders,
+                columns: columns,
+                stretchH: "all",
+                width: "100%",
+                height: 500,
+                licenseKey: "non-commercial-and-evaluation",
+
+                afterChange: function (changes, source) {
+                    if (source === 'loadData' || !changes) return;
+
+                    changes.forEach(function (change) {
+                        var rowIndex = change[0];
+                        var prop = change[1];
+                        var oldValue = change[2];
+                        var newValue = change[3];
+
+                        if (oldValue === newValue) return;
+
+                        var rowData = hot.getSourceDataAtRow(rowIndex);
+
+                        var id = null;
+                        var field = prop;
+                        var cargo_id = rowData.cargo_id;
+
+                        var gradeMatch = prop.match(/^(temp|id|foc|cond_temp)_G(\d+)$/);
+
+                        if (gradeMatch) {
+                            var prefix = gradeMatch[1];
+                            var gradeCargoId = parseInt(gradeMatch[2]);
+
+                            if (prefix === 'temp') field = 'temperature';
+                            else if (prefix === 'foc') field = 'foc';
+                            else if (prefix === 'cond_temp') field = 'condensate_temp';
+                            else if (prefix === 'id') field = 'id';
+
+                            cargo_id = gradeCargoId;
+                            id = rowData['id_G' + gradeCargoId]; 
+                        } else {
+                            id = rowData.id;
+                        }
+
+                        if (!id) {
+                            console.warn("Missing ID for row " + rowIndex + ", field: " + prop);
+                            return;
+                        }
+
+                        var payload = {
+                            id: id, // ✅ Send ID instead of chp_id
+                            voyage_id: voyage_id,
+                            row_date: rowData.date,
+                            field: field,
+                            value: newValue,
+                            cargo_id: cargo_id
+                        };
+
+                        console.log("Saving:", payload);
+
+                        $.ajax({
+                            url: "/hb/save_chp/",
+                            method: "POST",
+                            data: JSON.stringify(payload),
+                            contentType: "application/json",
+                            success: function (res) {
+                                console.log("Saved successfully:", res);
+                            },
+                            error: function (err) {
+                                console.error("Save failed:", err.responseText);
+                            }
+                        });
+                    });
+                }
+            });
+        },
+        error: function (err) {
+            alert('No CHP Uploaded..');
+        }
+    });
+}
+
+</script>
+
+<script type="text/JavaScript">
+
+function confirmDelete(){
+var agree = confirm("Are you sure you want to delete this file?");
+if(agree)
+     return true;
+else
+    return false;
+}
+</script>
+
+
+<script type="text/javascript">
+  $(document).on('click','#del_dht',function(){
+    var voy_id       =  getQueryVariable("voy_id");
+    var from_date  =  $("#from_date").val();
+    var to_date    =  $("#to_date").val();
+
+
+
+    if (voy_id==0)
+    {
+      $("#entry_good").css('display','');
+      $("#entry_good").addClass("alert-error");
+      $("#entry_good").removeClass("alert-success");
+      $("#entry_good").empty();
+      $("#entry_good").html("<h4> <i class='icon fa fa-times'></i> </h4>");
+    }
+    /*else if (date=="")
+    {
+      $("#entry_good").css('display','');
+      $("#entry_good").addClass("alert-error");
+      $("#entry_good").removeClass("alert-success");
+      $("#entry_good").empty();
+      $("#entry_good").html("<h4> <i class='icon fa fa-times'></i> Please select Date</h4>");
+    }*/
+  else
+  {
+      $.ajax({
+          url:'/hb/del_chp_voyage/',
+          type:'GET',
+          dataType:'json',
+          data:
+            {
+              'from_date' : from_date,
+              'to_date'   : to_date,
+                'voy_id'  : voy_id,
+            },
+
+          success:function(obj)
+          {
+            //console.log(JSON.stringify(obj,null,4));
+          if (obj=="done")
+          {
+            $("#entry_good").css('display','');
+            $("#entry_good").removeClass("alert-error");
+            $("#entry_good").addClass("alert-success");
+            $("#entry_good").empty();
+            $("#entry_good").html("<h4> <i class='icon fa fa-check'></i> CHP Deleted succesfully</h4>");
+
+          }
+        else
+          {
+            $("#entry_good").css('display','');
+            $("#entry_good").addClass("alert-error");
+            $("#entry_good").removeClass("alert-success");
+            $("#entry_good").empty();
+            $("#entry_good").html("<h4> <i class='icon fa fa-times'></i> "+obj+"</h4>");
+          }
+          },
+          error:function(err)
+          {
+            console.log(JSON.stringify(err,null,4));
+            $("#entry_good").css('display','');
+            $("#entry_good").addClass("alert-error");
+            $("#entry_good").removeClass("alert-success");
+            $("#entry_good").empty();
+            $("#entry_good").html("<h4> <i class='icon fa fa-times'></i> "+JSON.stringify(err.responseText,null,4)+"</h4>");
+          }
+      });
+   }
+});
+
+</script>
+
+<script type="text/javascript">
+  function getQueryVariable(variable) {
+  var query = window.location.search.substring(1);
+
+  var vars = query.split("&");
+  for (var i=0;i<vars.length;i++) {
+    var pair = vars[i].split("=");
+    if (pair[0] == variable) {
+      return pair[1];
+    }
+    else
+    {
+      return 0;
+    }
+  }
+}
+
+</script>
+
+</script>
+
+<script type="text/javascript">
+function parseURLParams(url) {
+    var queryStart = url.indexOf("?") + 1,
+        queryEnd   = url.indexOf("#") + 1 || url.length + 1,
+        query = url.slice(queryStart, queryEnd - 1),
+        pairs = query.replace(/\+/g, " ").split("&"),
+        parms = {}, i, n, v, nv;
+
+    if (query === url || query === "") {
+        return;
+    }
+
+    for (i = 0; i < pairs.length; i++) {
+        nv = pairs[i].split("=");
+        n = decodeURIComponent(nv[0]);
+        v = decodeURIComponent(nv[1]);
+
+        if (!parms.hasOwnProperty(n)) {
+            parms[n] = [];
+        }
+
+        parms[n].push(nv.length === 2 ? v : null);
+    }
+    return parms;
+}
+
+urlParams = parseURLParams(window.location.href);
+try{
+  var voy_id = urlParams['voy_id'];
+  //alert(voy_id);
+  show_chp(parseInt(voy_id));
+}
+catch(exception){
+    ;
+}
+</script>
+</section>
+
+
+
+{% endblock %}
+
+

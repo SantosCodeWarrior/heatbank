@@ -1,0 +1,208 @@
+{% extends "base.html" %}
+{% block content %}
+
+<link rel="stylesheet" media="screen" href="/static/handsontable-master/dist/handsontable.full.css">
+<link href="/static/fixedTable/dataTables.bootstrap.css" rel="stylesheet"/>
+<script src="/static/js/chosen.jquery.js" type="text/javascript"></script>
+<script src="/static/datetimepicker/js/bootstrap-datetimepicker.min.js"></script>
+<link href="/static/datetimepicker/css/bootstrap-datetimepicker.min.css" rel="stylesheet"/>
+<link href="/static/style/chosen.css" rel="stylesheet"/>
+
+<link href="/static/js/select2/select2.css" rel="stylesheet"/>
+<script src="/static/js/select2/select2.full.js"></script>
+<script src="/static/js/select2/select2.js"></script>
+
+
+
+<div class = "box box-success">
+    <div class="box-header with-border">
+    <center><h2 style="color:#323296;font-weight: bold">Apportionment methods for Discharge Temp.</h2></center>
+    <div class = "col-md-4" style="height:80%">
+        <table class="table table-bordered table-hover">
+        	<thead>
+			  <tr>
+			    <th colspan="6"></th>
+			  </tr>
+			</thead>
+		<tbody>
+		
+		  <tr>
+		    <td style="background-color: #323296;color:white;font-size: 15px;font-weight: bold;">API</td>
+		    <td style="background-color: #323296;color:white;font-size: 15px;font-weight: bold;">S.G</td>
+		    <td style="background-color: #323296;color:white;font-size: 15px;font-weight: bold;">Temp F</td>
+		    <td style="background-color: #323296;color:white;font-size: 15px;font-weight: bold;">Quantitiy</td>
+		    <td style="background-color: #323296;color:white;font-size: 15px;font-weight: bold;">Load</td>
+		    <td style="background-color: #323296;color:white;font-size: 15px;font-weight: bold;">Raise Cons.</td>
+		  </tr>
+		  <tr>
+		    <td><input type="number" style="border:1px solid grey;height: 30px;border-radius: 5px;background-color: #f5efd5" id="g_api" value="0"></td>
+		    <td><input type="number" style="border:1px solid grey;height: 30px;border-radius: 5px;background-color: #f5efd5" id="g_sg" value="0"></td>
+		    <td><input type="number" style="border:1px solid grey;height: 30px;border-radius: 5px;background-color: #f5efd5" id="g_temp_f" value="0"></td>
+		    <td><input type="number" style="border:1px solid grey;height: 30px;border-radius: 5px;background-color: #f5efd5" id="g_qty" value="0"></td>
+		    <td><input type="number" style="border:1px solid grey;height: 30px;border-radius: 5px;background-color: #f5efd5" id="g_load" value="0"></td>
+		    <td><input type="number" style="border:1px solid grey;height: 30px;border-radius: 5px;background-color: #f5efd5" id="g_raise_cons" value="0"></td>
+		  </tr>
+		
+		  <tr>
+		    <td style="background-color: #323296;color:white;font-size: 15px;font-weight: bold;">API</td>
+		    <td colspan="2"><input type="number" style="border:1px solid grey;height: 30px;border-radius: 5px;background-color: #deffe9" disabled="readonly" id="c_api"></td>
+		    <td style="background-color: #323296;color:white;font-size: 15px;font-weight: bold;">Disch Temp</td>
+		    <td colspan="2"><input type="number" style="border:1px solid grey;height: 30px;border-radius: 5px;background-color: #deffe9" disabled="readonly" id="c_disch_temp"></td>
+		  </tr>
+		  
+		  <tr>
+		    <td style="background-color: #323296;color:white;font-size: 15px;font-weight: bold;">S.G</td>
+		    <td colspan="2"><input type="number" style="border:1px solid grey;height: 30px;border-radius: 5px;background-color: #deffe9" disabled="readonly" id="c_sg"></td>
+		    <td colspan="3" rowspan="2"><button class="btn btn-success" style="float: right;margin-top: 42px;" id="btn_calculator">Calculator</button></td>
+		  </tr>
+
+
+		  <tr>
+		    <td style="background-color: #323296;color:white;font-size: 15px;font-weight: bold;">Temp C</td>
+		    <td colspan="2"><input type="number" style="border:1px solid grey;height: 30px;border-radius: 5px;background-color: #deffe9" disabled="readonly" id="c_temp"></td>
+
+		  </tr>
+		  <td colspan="6"><button class="btn btn-primary" style="float: right;" id="btn_add_more" data-toggle="modal" data-target="#myModal">Add More</button></td>
+		</tbody>
+		</table>
+    </div>
+    </div>
+</div>
+
+
+<div class="modal fade" id="myModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+  <div class="modal-dialog" role="document">
+    <div class="modal-content" style="width: 90%;margin-left: 0px;">
+      <div class="modal-header">
+      	<h4>For Factor</h4>           
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body">
+      	<button class="btn btn-success" id="btn_add_more">Add Grades</button>
+      	<button class="btn btn-warning" id="btn_calc">Calculate</button>
+        <div class="input-group col-md-12">
+          	<table class="table table-bordered" style="width: 100%" id="add_more_grade">
+          		<thead>
+				  <tr>
+				  	<th style="background-color: #323296;color:white">Action</th>
+				    <th style="background-color: #323296;color:white">Grade</th>
+				    <th style="background-color: #323296;color:white">Cons. Maintan</th>
+				    <th style="background-color: #323296;color:white">Factor</th>
+				  </tr>
+				</thead>
+			<tbody id="grade_body">
+			  <tr>
+			  	<td></td>
+			    <td></td>
+			    <td></td>
+			    <td></td>
+			  </tr>
+			</tbody>
+			<tfoot>
+				<td></td>
+				<td style="text-align: right;font-weight: bold;">Total</td>
+				<td id="get_sum_cons"></td>
+				<td></td>
+			</tfoot>
+			</table>
+
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-dismiss="modal" id="refresh_btn">Close</button>
+   		<!-- <button type="button" class="btn btn-primary" id="insert_new_client">SUBMIT</button> -->
+      </div>
+    </div>
+
+
+  </div>
+</div>
+
+
+<script type="text/javascript">
+$(document).on('click', '#btn_add_more', function(){
+	row_count=$('#grade_body tr').length;
+	$("#grade_body").append('<tr>' 
+		+'<td><button class = "btn btn-danger rm_grade">Remove</button></td>'   		
+		+'<td>'
+		+'<input type="text" class="form-control" value="Grade '+row_count+'">'
+		+'</td>'
+		+'<td>'
+		+'<input type="text" class="form-control sum_cons">'
+		+'</td>'
+		+'<td>'
+		+'<input type="text" class="form-control factors'+row_count+'">'
+		+'</td></tr>'
+	)
+})
+
+$('#btn_calc').click(function(){
+ 	count = 0;
+	var sum_total_proj=0;
+	$('.sum_cons').each( function() { 	
+	    if($(this).val()){
+	      	if (parseFloat($(this).val())){
+				var gradewise_cons = parseFloat($(this).val());
+				sum_total_proj += parseFloat($(this).val());
+				count ++;
+			$('#get_sum_cons').html(sum_total_proj);
+			$('.factors'+count).each(function(){
+				console.log(gradewise_cons/(sum_total_proj),gradewise_cons,sum_total_proj)
+				var gradewise_split_cons = gradewise_cons/(sum_total_proj);				
+				$('.factors'+count).val(gradewise_split_cons);
+			})
+	      }
+	    }
+	});
+})
+
+$(document).on('click', '.rm_grade', function(){
+	$(this).parent().parent().remove();
+});
+
+
+$('#btn_calculator').click(function(){
+	var g_api 			= $('#g_api').val();
+	var g_sg 			= $('#g_sg').val();
+	var g_temp_f 		= $('#g_temp_f').val();
+	var g_qty 			= $('#g_qty').val();
+	var g_load 			= $('#g_load').val();
+	var g_raise_cons 	= $('#g_raise_cons').val();
+
+	if(g_api!=0){
+		r_sg 	= (141.5/(parseFloat(g_api)+131.5));
+	}else{
+		r_sg 	= 0;			
+	}
+
+	if(g_temp_f!=0){
+		r_temp 	= (parseFloat(g_temp_f)-32)*(5/9);
+	}else{
+		r_temp 	= 0;
+	}
+
+	if(g_sg!=0){
+		r_api 	= ((141.5/parseFloat(g_sg))-131.5);
+	}else{
+		r_api 	= 0;
+	}
+
+	if(g_load!=0 && g_raise_cons!=0 && g_qty!=0){
+		r_disch_temp = ((parseFloat(g_raise_cons)/(parseFloat(g_qty)*0.00007)+parseFloat(g_load)));
+	}else{
+		r_disch_temp = 0
+	}		
+
+	$('#c_api').val(r_api);
+	$('#c_sg').val(r_sg);
+	$('#c_temp').val(r_temp);
+	$('#c_disch_temp').val(r_disch_temp);
+})
+
+</script>
+
+
+
+{% endblock %}

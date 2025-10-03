@@ -1,0 +1,114 @@
+
+ <!-- Plan Start -->
+  <div class="row" id="Plan1" style="margin-bottom:10px;">
+    <div class="col-lg-12">
+        <div class="col-md-4 col-sm-4 col-lg-4 z-depth-3" style="background: {{summary.bgcolor}};margin-top: 0px;margin-bottom: 0px;height:125px; ">
+          <div class="col-md-11 container2">
+             <p class="TextDiv" style="position: absolute;color:#FFFFFF;word-wrap: break-word;font-size: 12px; ">{{summary.heading}}<br> 
+              <span class="pull-left planlink"><a href="{{summary.link}}" target="_blank" style="color:#FFFFFF">Click to view plan</a><a href="#"><i class="fa fa-arrow-circle-right planlink" style="margin-left: 5px;color:#FFFFFF"></i></a></span>
+              {% if options%}
+                <span class="pull-left planlink"><a id="open_temp_edit" data-toggle="modal" data-target="#tempmodal" style="color:#FFFFFF">Click to Enter the Temperature</a><a href="#"><i class="fa fa-arrow-circle-right planlink" style="margin-left: 5px;color:#FFFFFF"></i></a></span></p>
+              {% endif %}
+
+          </div> 
+        </div>
+
+        <div class="col-md-8 col-sm-8 col-lg-8 remo z-depth-3" style="background: #E6E6E6;height:125px; ">
+            <div class="col-md-7 col-sm-7 col-lg-7 container2 remo"  >
+                        <!-- <p class="TextDiv" style="position: absolute;color:#FFFFFF;word-wrap: break-word; "> -->
+              
+                  
+              
+               <div class="table-responsive container2 remo" style="vertical-align: "> 
+                  <table  class="table table-hover">
+                    <thead>
+                      <tr>
+                        <th style="margin: 0px;padding: 0px;text-align: center;  "></th>
+                        <th style="margin: 0px;padding: 5px;text-align: center;word-wrap:break-word; ">Grade #</th>
+                        <th style="margin: 0px;padding: 5px;text-align: center;word-wrap:break-word ">Max. Temp</th>
+                        <th style="margin: 0px;padding: 5px;text-align: center;word-wrap:break-word ">Min. Temp</th>
+                        <th style="margin: 0px;padding: 5px;text-align: center;word-wrap:break-word ">Avg. Temp</th>
+                        <th style="margin: 0px;padding: 5px;text-align: center;word-wrap:break-word ">FOC (MT)</th>
+
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {% for val in summary.grade_wise_summary%}
+                      <tr>
+                        <td style="margin: 0px;padding: 0px;text-align: center; "><img src="/static/MDB/collap.png"></td>
+                        <td style="margin: 0px;padding: 0px;text-align: center; "><b>{{val.1.cargo_grade}}</b></td>
+                        <td style="margin: 0px;padding: 0px;text-align: center;color:#263EBF;">{{val.1.max_temp|floatformat:"1"}}</td>
+                        <td style="margin: 0px;padding: 0px;text-align: center;color:#263EBF;">{{val.1.min_temp|floatformat:"1"}}</td>
+                        <td style="margin: 0px;padding: 0px;text-align: center;color:#263EBF;">{{val.1.avg_temp|floatformat:"1"}}</td>
+                        <td style="margin: 0px;padding: 0px;text-align: center; ">{{val.1.foc_per_cargo  |floatformat:"1"}}</td>
+                      </tr>
+                      {% endfor %}
+                    </tbody>
+                  </table>
+             </div>
+                    <!-- </p> -->
+            </div> 
+
+
+                <div class="col-md-2 col-sm-2 col-lg-2 container2 remo" style="background: #E6E6E6;margin-top: 0px;margin-bottom: 0px;height:125px;;font-size: 11px;"><b>Estimated FO Cons. (MT)</b></div>
+                <div id='Div4' class="col-md-2 container2"  style="height:125px;">
+                <div style=" ;background-color: #ffffff;position: absolute;color:#FFFFFF;font-size: 17px; border-radius: 50%;height: 70px;width: 70px;border-color: #808080;z-index: 100;border-style: solid;border-width: 3px;   ">
+                                      <div class=" container2 tooltip-demo" >
+                                      <!-- <p  data-container="body" data-toggle="ptooltip" data-placement="top" title="FO Cons. [Heatup:14.5 MT, Maint.:110.O MT][SECA: 11.0MT, Non-SECA:113.5 MT]"> -->
+                                      <p style="margin-top: 0px;margin-bottom: 0px;color:{{summary.bgcolor}}">
+                                         {{summary.total_foc|floatformat:"1"}}
+                                        </p>
+                                      </div> 
+                             </div> 
+                             </div>
+
+        </div>
+        <div class="col-md-1 col-sm-1 col-lg-1 container2" style="height:125px;position: relative;margin-left: -80px;">
+        </div> 
+
+        <div class="col-md-1 col-sm-1 col-lg-1 z-depth-3" style="background: #808080;margin-top: 0px;margin-bottom: 0px;height:125px;position: relative;margin-left: -90px; ">
+              <div class="col-md-11 col-sm-11 col-lg-11 container2">
+              </div> 
+        </div>
+    </div>
+</div>
+<!-- /.End of Plan -->
+{% if options%} 
+<div id="tempmodal" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true" data-backdrop="static" data-keyboard="false">
+  <div class="modal-dialog">
+    <div class="modal-content">
+        <div class="modal-header">
+          <button type="button" class="close" data-dismiss="modal" aria-hidden="true">×</button>
+          <h4 class="modal-title" id="myModalLabel">Cargo Grades Temperature</h4>
+        </div>
+        <div class="modal-body">
+            <table class="table tbl-responsive">
+              <thead>
+                <th>Cargo Grade No.</th>
+                <th>Cargo Grade Name</th>
+                <th>Min. Temp</th>
+                <th>Max. Temp</th>
+              </thead>
+              <tbody>
+                {% for key,value in options.items %}
+                <tr>
+                  <td>{{value.grade_no}}</td> 
+                  <td>{{value.grade_name}}</td>
+                  <td><input type="text" id="{{key}}_min_temp" class="temp_class" value="{{value.min_temp}}"/></td>
+                  <td><input type="text" id="{{key}}_max_temp" class="temp_class" value="{{value.max_temp}}"/></td>
+                </tr>
+                {% endfor %}
+              </tbody>
+
+            </table>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-danger" data-dismiss="modal">Close</button>
+          <button type="button" class="btn btn-default" id="submit_temp">Submit</button>
+        </div>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+

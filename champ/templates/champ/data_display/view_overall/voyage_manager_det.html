@@ -1,0 +1,1108 @@
+{% extends "base2.html" %}
+{% block content %}
+<script src="http://cdn.datatables.net/1.10.12/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/1.10.9/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/responsive/1.0.7/js/dataTables.responsive.min.js"></script>
+<script src="https://cdn.datatables.net/fixedheader/3.0.0/js/dataTables.fixedHeader.min.js"></script>
+
+
+<style type="text/css">
+.table>thead:first-child>tr:first-child>td
+{
+    padding:4px;
+}
+
+.bordered>tbody>tr>td
+{
+    padding:3px;
+}
+th
+{
+    font-size:12px;
+}
+td
+{
+    font-size:12px;
+}
+.table-bordered>thead>tr>td, .table-bordered>tbody>tr>td, .table-bordered>tfoot>tr>td
+{
+    padding:3px;
+}
+
+table.dataTable thead .sorting_asc {
+  background: url("http://cdn.datatables.net/1.10.0/images/sort_asc.png") no-repeat center right;
+  background-color: #f2f2f2;
+}
+table.dataTable thead .sorting_desc {
+  background: url("http://cdn.datatables.net/1.10.0/images/sort_desc.png") no-repeat center right;
+}
+table.dataTable thead .sorting {
+  background: url("http://cdn.datatables.net/1.10.0/images/sort_both.png") no-repeat center right;
+}
+
+.s_no_head, .s_no
+{
+    display: none !important;
+}
+
+</style>
+
+
+
+<style type="text/css">
+
+.size{font-size: 40px;}
+.glyphicon-pencil{font-size: 58px;}
+.modal-footer{
+    border-top:0px solid white;
+}
+.huge
+{
+    font-size:30px;
+    font-weight: bold;
+}
+.panel-heading
+{
+    padding: 6px;
+}
+
+#text
+{
+    white-space: nowrap;
+}
+
+.div-table-content
+    {
+      /*margin: 30px auto;
+      height: 200px;
+      overflow-y:auto;*/
+      width: 100%;
+
+    }
+
+.dataTables_info{
+  display: none;
+}
+.dataTables_paginate{
+  display: none;
+  }
+.dataTables_paging_simple_numbers{
+  display: none;
+}
+
+.dataTables_length{
+  display: none;
+}
+
+.datatable {
+
+    font-family: Arial, Helvetica, sans-serif;
+    border-color: white;
+}
+
+.modal-dialog {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+.modal-content {
+  height: auto;
+  min-height: 100%;
+  border-radius: 0;
+}
+
+
+table tbody tr.inactive, table tbody tr.inactive td.sorting_1 {
+    background-color: #fccfcf
+}
+table tbody tr:hover, table tbody tr:hover td.sorting_1 {
+    background-color: #e2ebff;
+    cursor: pointer
+}
+
+#loaders
+{
+    position:fixed;
+    left:56%;
+    top:64%;
+}
+
+</style>
+
+<style type="text/css">
+ .table-striped#vm_list>tbody>tr:nth-child(odd)>td,  .table-striped#vm_list>tbody>tr:nth-child(odd)>th {
+  background-color: rgb(222, 240, 249);
+}
+
+</style>
+
+
+<script>
+
+var eeoi_array = (("{{eeoi_array}}").replace(/&(l|g|quo)t;/g, function(a,b){
+      return {
+          l   : '<',
+          g   : '>',
+          quo : '"'
+      }[b];
+  }));
+
+    eeoi_array = JSON.parse(eeoi_array);
+ // console.log(JSON.stringify(eeoi_array,null,4));
+
+var user_type = eeoi_array[0]["usertype"];
+var user = eeoi_array[0]["user"];
+var projected_total = [];
+var discharge_port = [];
+var voyage_no = [];
+var vessel_voyage_no =[];
+var actual_total = [];
+var ship_name = [];
+var tooltip_dict = [];
+for(key in eeoi_array)
+{
+  projected_total.push(eeoi_array[key]["projected_total"]);
+  vessel_voyage_no.push(eeoi_array[key]["vessel_voyage_no"]);
+  actual_total.push(eeoi_array[key]["act_total"]);
+  voyage_no.push(eeoi_array[key]["voyage_no"]);
+  splitted_string = eeoi_array[key]["etd_dish_port"].split(" ");
+  discharge_port.push(splitted_string[0]);
+  ship_name.push(eeoi_array[key]["ship_name"]);
+  tooltip_dict.push(eeoi_array[key]["vessel_voyage_no"]);
+}
+
+  // for(key in eeoi_array)
+  // {
+  //   tooltip_dict.push({"ship_name":eeoi_array[key]["ship_name"],
+  //   })
+  // }
+
+$(function () {
+
+    $('#container').highcharts({
+        chart: {
+            type: 'line',
+            zoomType: 'x',
+        },
+        title: {
+            text: 'Voyage Performance At A Glance'
+        },
+        subtitle: {
+            text: ''
+        },
+        xAxis: {
+            categories: vessel_voyage_no
+        },
+        yAxis:
+
+        {
+            title: {
+                text: 'Consumption (MT)'
+            }
+        },
+        plotOptions: {
+            line: {
+
+                enableMouseTracking: true
+
+            }
+        },
+        series: [{
+        dataLabels: {
+
+          enabled: false,
+          allowOverlap: true,
+          align: 'bottom',
+          verticalAlign: 'bottom',
+
+
+          zIndex: 0,
+          crop: true,
+          overflow: 'bottom',
+          inside: true,
+          padding: 0,
+          maxPadding: 10,
+          x: 0,
+          y: -5
+
+                },
+            name: 'Projected Total',
+            data: projected_total
+
+        }, {
+        dataLabels: {
+                  enabled: false,
+                  allowOverlap: true,
+                  align: 'bottom',
+                  verticalAlign: 'bottom',
+                  x: 0,
+                  y: 20,
+                  zIndex: 0,
+                  crop: true,
+                  overflow: 'bottom',
+                  inside: true,
+                  padding: 0,
+                  maxPadding: 10,
+                  x: 35,
+                  y: -6
+
+                },
+            name: 'Actual Total',
+            data: actual_total,
+             color: '#FF4500',
+
+        }]
+    });
+});
+
+//     $('#container').highcharts({
+//         chart: {
+
+//             type: 'line',
+//             zoomType: 'x',
+//             backgroundColor: null,
+//           style: {
+//              fontFamily: "Dosis, sans-serif"
+//           }
+//         },
+
+
+//         title: {
+//             text: 'Voyage Performance At A Glance'
+//         },
+//         subtitle: {
+//             text: ''
+//         },
+//         xAxis: {
+//             categories: vessel_voyage_no
+
+//         },
+//         yAxis: {
+//             title: {
+
+//                 text: 'Consumption'
+//             },
+
+//         },
+//         tooltip: {
+//              shared: true
+//          },
+
+//         plotOptions: {
+//         column: {
+//             dataLabels: {
+//                 enabled: true,
+//                 crop: false,
+//                 overflow: 'none'
+//             }
+//         }
+//         },
+//         series: [{
+
+//             name: 'Projected Total',
+//             data: projected_total
+//         }, {
+//             name: 'Actual Total',
+//             data: actual_total
+//         }]
+//     });
+// });
+</script>
+
+<center><img src="/static/img/squares.gif" id="loaders" style="display:none;"></i></center>
+
+ <h5>>>> <a href="/champ/current_voyage">Home</a> >> <font color="blue">Performance Reports</font> >> <b><a href="/champ/voyage_manager_details"><font color="orange">Voyage Perf.Indicator</font></a></b> </h5>
+<div id="log" style="display:none">{{vm_array.0.client}}</div>
+<div id="container" style="min-width: 310px;height:400px;margin:0 auto">
+</div>
+
+<div class="row">
+    <div class="col-lg-3 col-md-6">
+        <div class="panel panel-primary">
+            <div class="panel-heading">
+                <div class="row">
+                    <div class="col-xs-3">
+                       <i class="fa fa-anchor fa-3x" aria-hidden="true" ></i>
+                    </div>
+                    <div class="col-xs-9 text-right ">
+                        <div class="huge">{{for_completed_voyages|floatformat:"0"}}</div>
+                        <div id="text">Total Completed Voyages</div>
+                    </div>
+                </div>
+            </div>
+            <a href="#">
+                <div class="panel-footer" data-toggle="modal" data-target="#myModal" id="com_voyages">
+                    <span class="pull-left" >View Details</span>
+                    <span class="pull-right"><i class="fa fa-arrow-circle-right"></i></span>
+                    <div class="clearfix"></div>
+                </div>
+            </a>
+        </div>
+    </div>
+
+    <div class="col-lg-3 col-md-6">
+        <div class="panel panel-success">
+            <div class="panel-heading">
+                <div class="row">
+                    <div class="col-xs-3">
+                        <!-- <i class="fa fa-tasks fa-4x"></i> -->
+                        <span class="glyphicon glyphicon-tint size"></span>
+                    </div>
+                    <div class="col-xs-9 text-right">
+                        <div class="huge">{{for_total_actual_foc|floatformat:"1"}}</div>
+                        <div id="text">Total Actual FO Cons.(MT)</div>
+                    </div>
+                </div>
+            </div>
+            <a href="#">
+                  <div id="act_btn" data-toggle="modal" data-target="#myModal" class="panel-footer">
+                    <span class="pull-left"  id="act_btn">View Details</span>
+                    <span class="pull-right"><i class="fa fa-arrow-circle-right"></i></span>
+                    <div class="clearfix"></div>
+                </div>
+            </a>
+        </div>
+    </div>
+    <div class="col-lg-3 col-md-6">
+        <div class="panel panel-warning">
+            <div class="panel-heading">
+                <div class="row">
+                    <div class="col-xs-3">
+                        <!-- <i class="fa fa-shopping-cart fa-4x"></i> -->
+                        <!-- Stena Weco -->
+                        <!-- Cargill -->
+                         <span class="glyphicon glyphicon-tint size"></span>
+                    </div>
+                    <div class="col-xs-9 text-right">
+                        <div class="huge">{{for_projected_foc|floatformat:"1"}}</div>
+                        <div id="text">Total Proj. FO Cons.(MT)</div>
+                    </div>
+                </div>
+            </div>
+            <a href="#">
+               <div id="proj_btn" data-toggle="modal" data-target="#myModal" class="panel-footer">
+                    <span class="pull-left" >View Details</span>
+                    <span class="pull-right"><i class="fa fa-arrow-circle-right"></i></span>
+                    <div class="clearfix"></div>
+                </div>
+            </a>
+        </div>
+    </div>
+    <div class="col-lg-3 col-md-6">
+        <div class="panel panel-info">
+            <div class="panel-heading">
+                <div class="row">
+                    <div class="col-xs-3">
+                        <span class="size">&#x2211;</span>
+                    </div>
+                    <div class="col-xs-9 text-right">
+                        <div class="huge">{{variance|floatformat:"1"}}</div>
+                        <div id="text">Variance (%)</div>
+                    </div>
+                </div>
+            </div>
+            <a  href="#">
+                <div id="var_btn" data-toggle="modal" data-target="#myModal" class="panel-footer">
+                <span class="pull-left"  >View Details</span>
+                    <span class="pull-right"><i class="fa fa-arrow-circle-right"></i></span>
+                    <div class="clearfix"></div>
+                </div>
+            </a>
+        </div>
+    </div>
+</div>
+<center><font color="red" size="1.4em">NOTE : For accessing data older than 1 year please contact</font> <font color="blue" size="1.4em"><a href="mailto:champ@bwesglobal.com">champ@bwesglobal.com</a></font></center>
+
+<button class="btn btn-primary" style="float:right;margin-top:6px" id="export" onclick="download()"><span class="glyphicon glyphicon-download"></span> Export</button>
+
+<div id="vm_details">
+  <div class="row">
+    <div class="col-md-12">
+      <table id="vm_manager" class="table table-striped table-bordered bootstrap-datatable datatable responsive ">
+        <thead>
+        <tr style="font-family: Verdana, sans-serif;">
+          <th style="display:none" class="s_no_head">S.No</th>
+          <th style="background-color:#033c73"><font color="white">Voyage Manager</font></th>
+          <th style="background-color:#033c73"><center><font color="white">Total Voyages</font></center></th>
+          <th style="background-color:#033c73"><center><font color="white">Total Act.FOC</font></center></th>
+          <th style="background-color:#033c73"><center><font color="white">Total Proj.FOC</font></center></th>
+          <th style="background-color:#033c73"><center><font color="white">Variance (%)</font></center></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for c in vm_array%}
+        <tr>
+          <td style="display:none" class="s_no">{%if c.count_for_voyage == 0%}{%else%}{{c.vm_id}}{%endif%}</td>
+          <td><u class="vm_id" style="cursor:pointer;">{%if c.count_for_voyage ==  0 %}{% else %}{{c.single_name}}{%endif%}</u></td>
+          <td><center>{%if c.count_for_voyage == 0%} {%else%}{{c.count_for_voyage}}{%endif%}</center></td>
+          <td><center>{%if c.count_for_voyage == 0%} {%else%}{{c.sum_of_actual_foc|floatformat:"1"}}{%endif%}</center></td>
+          <td><center>{%if c.count_for_voyage == 0%} {%else%}{{c.sum_of_proj_foc|floatformat:"1"}}{%endif%}</center></td>
+          <td>{{c.total_variance|floatformat:"1"}}</td>
+          {%endfor%}
+        </tr>
+      </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="vm">
+<div class="modal-dialog" >
+      <div class="modal-content">
+        <div class="modal-header" >
+           <button type="button" class="close" data-dismiss="modal" aria-hidden="true">×</button>
+           <center><h2 class="modal-title" id="vm_name"></h2></center>
+           <div id="container_for_vm" style="width: 100%; height: 300px; margin: 0 auto"></div>
+        </div>
+
+        <div class="modal-body">
+        <button class="btn btn-primary" style="float:right;margin-top:6px" id="vm_export" onclick="vm_download()"><span class="glyphicon glyphicon-download"></span> Export</button>
+          <table id="vm_table" class="table table-striped table-bordered bootstrap-datatable datatable responsive">
+              <thead>
+                <tr>
+                  <th style="background-color : #99d6F0;"><font color="white">Vessel Name</font></th>
+                  <th style="background-color : #99d6F0;"><font color="white">Voyage No</font></th>
+                  <th style="background-color : #99d6F0;"><font color="white">Act.FO (MT)</font></th>
+                  <th style="background-color : #99d6F0;"><font color="white">Proj.FO (MT)</font></th>
+                  <th style="background-color : #99d6F0;"><font color="white">Variance (%)</font></th>
+                </tr>
+              </thead>
+              <tbody id="details_voyage_manager"></tbody>
+          </table>
+
+    </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-default " data-dismiss="modal">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+<div class="container ">
+  <div class="modal fade modal-fullscreen force-fullscreen" data-backdrop="static" data-keyboard="false" id="myModal" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+    <div class="modal-dialog" >
+      <div class="modal-content" style="padding-top:60px;">
+        <div class="modal-header" >
+          <button type="button" class="close" data-dismiss="modal" style=""><i class="fa fa-times fa-2x" aria-hidden="true"></i></button>
+          <h4 class="modal-title"></h4>
+        </div>
+
+        <div class="modal-body">
+          <div class="div-table-content">
+           <button class="btn btn-warning" style="float:right;margin-top:6px" id="ir_details_export"><span class="glyphicon glyphicon-download"></span> Export</button>
+            <!-- <select style="float:right;margin-top: 14px;margin-right: 36px;">
+              <option value="red">Red</option>
+              <option value="green">Green</option>
+            </select> -->
+            <table class="table table-striped table-bordered " id="ir_details">
+            <thead>
+              <tr >
+                <th style="background-color: rgb(3, 60, 115);"><font color="white">Ship Name</font></th>
+                <th style="background-color: rgb(3, 60, 115);"><font color="white">Voyage Manager</font></th>
+                <th style="background-color: rgb(3, 60, 115);"><font color="white">Voyage No.</font></th>
+                <th style="background-color: rgb(3, 60, 115);"><font color="white">Total Act.FO Cons.(MT)</font></th>
+                <th style="background-color: rgb(3, 60, 115);"><font color="white">Total Proj.FO Cons.(MT)</font></th>
+                <th style="background-color: rgb(3, 60, 115);"><font color="white">Variance (%)</font></th>
+              </tr>
+            </thead>
+            <tbody id="ir_details" class="table table-striped table-bordered bootstrap-datatable datatable responsive dataTable"></tbody>
+            </table>
+          </div>
+
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-default" data-dismiss="modal" id="close_modal">Close</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script type="text/javascript">
+  $('#close_modal').click(function(){
+    window.location.href=window.location.href;
+  })
+</script>
+
+<script type="text/javascript">
+$(document).ready(function() {
+  $('#myModal').on('shown.bs.modal',function (){
+    $.fn.dataTable.tables( {visible: true, api: true} ).columns.adjust();
+  });
+
+  var table = $('#vm_manager').DataTable({
+    scrollY: '200px',
+    "pageLength": 25,
+    "bSort": true,
+    "bFilter" : true,
+    "ordering": true,
+    "bAutoWidth": true,
+    "scrollCollapse": true,
+    "orderClasses": false
+
+  });
+  $('#vm_manager').DataTable().search( "" ).draw();
+  $(".dataTable").css("margin-bottom","0px");
+
+
+
+
+});
+
+</script>
+
+<script type="text/javascript">
+
+</script>
+
+<script type="text/javascript">
+$(".vm_id").click(function(){
+
+    vm_id = $(this).parent().prev().html()
+    actual = $(this).parent().next().next().html();
+    if (actual=='<center>0</center>'){
+      swal("Error",'No Data Available !!',"error");
+      $("#vm").modal('hide')
+      return 0;
+    }
+
+    if(vm_id==''){
+      swal("Error",'No Data Available !!',"error");
+      $("#vm").modal('hide')
+      return 0;
+    }
+
+    $("#vm").modal('show')
+    $("#vm_modal_id").html(vm_id);
+
+    $.ajax({
+      url      : "/champ/get_vm_details",
+      type     : 'GET',
+      dataType : 'JSON',
+      data :
+      {
+        'vm_id' : vm_id,
+      },
+
+      success:function(obj){
+        new_array_ship_name = []
+        new_array_actual    = [];
+        new_array_proj      = [];
+        new_array_variance  = [];
+        $("#details_voyage_manager").empty();
+        for (var i=0;i<obj.length;i++){
+          var name = obj[0]['voyage_manager_name'];
+          $("#vm_name").html(name);
+
+          $("#details_voyage_manager").append('<tr><td><a href="/champ/PV_View/?voy_id='+obj[i]['voy_id']+'" target="_blank">'+obj[i]['vessel_name']+'</a></td><td>'+obj[i]['voyage_no']+'</td><td>'+obj[i]['actual_fo']+'</td><td>'+obj[i]['projected_fo']+'</td><td>'+obj[i]['variance']+'</td></tr>')
+
+          new_array_actual.push(obj[i]['actual_fo']);
+          new_array_proj.push(obj[i]['projected_fo']);
+          new_array_variance.push(obj[i]['variance']);
+          new_array_ship_name.push(obj[i]['vessel_name']);
+          $(function () {
+                $('#container_for_vm').highcharts({
+                    chart: {
+                        type: 'column',
+                         zoomType: 'x'
+                    },
+                    title: {
+                        text: ''
+                    },
+                    subtitle: {
+                        text: ''
+                    },
+                    xAxis: {
+                        categories: new_array_ship_name,
+                        crosshair: true
+                    },
+                    yAxis: {
+                        min: 0,
+                        title: {
+                            text: ''
+                        }
+                    },
+                    tooltip: {
+                        headerFormat: '<span style="font-size:10px">{point.key}</span><table>',
+                        pointFormat: '<tr><td style="color:{series.color};padding:0">{series.name}: </td>' +
+                            '<td style="padding:0"><b>{point.y:.1f} </b></td></tr>',
+                        footerFormat: '</table>',
+                        shared: true,
+                        useHTML: true
+                    },
+                    plotOptions: {
+                        column: {
+                            pointPadding: 0.2,
+                            borderWidth: 0,
+                            dataLabels: {
+                                enabled: true,
+                            }
+                        }
+
+
+                    },
+                    series: [{
+                        name: 'Act.FO (MT)',
+                        data: new_array_actual
+
+                    }, {
+                        name: 'Proj.FO (MT)',
+                        data: new_array_proj
+
+                    }]
+                });
+            });
+
+
+        }
+
+
+      },
+      error:function(err){
+
+      }
+  });
+});
+
+if (user == "client")
+  {
+    $('#vm_details').css('display','');
+  }
+  else{
+    $('#vm_details').css('display','none');
+  }
+</script>
+
+
+
+<script type="text/javascript">
+//$('#ir_details').empty();
+ for(var key in eeoi_array)
+    {
+      $('#ir_details').append('<tr ><td>'+eeoi_array[key]["ship_name"]+'</td><td>'+eeoi_array[key]["vm_name"]+'</td><td>'+eeoi_array[key]["voyage_no"]+'</td><td>'+eeoi_array[key]["act_total"]+'</td><td>'+eeoi_array[key]["projected_total"]+'</td><td>'+eeoi_array[key]["variance"]+'</td></tr>');
+    }
+
+    $("#act_btn").click(function(){
+
+
+        if(user == "client")
+        {
+          $('td:nth-child(2),th:nth-child(2)').show();
+        }
+        else
+        {
+          $('td:nth-child(2),th:nth-child(2)').hide();
+
+        }
+        $('td:nth-child(1),th:nth-child(1)').show();
+        $('td:nth-child(3),th:nth-child(3)').show();
+        $('td:nth-child(4),th:nth-child(4)').show();
+        $('td:nth-child(5),th:nth-child(5)').hide();
+        $('td:nth-child(6),th:nth-child(6)').hide();
+        $(".modal-title").html("Actual Consumption");
+        $(".s_no").css('display','none');
+        $('.s_no_head').css('display','none');
+        //$('#vm_manager td:nth-child(1),th:nth-child(1)').hide();
+        actual = "Actual"
+        act_create_export(actual);
+
+
+
+    });
+     $("#proj_btn").click(function(){
+
+        if(user == "client")
+        {
+          $('td:nth-child(2),th:nth-child(2)').show();
+        }
+        else
+        {
+          $('td:nth-child(2),th:nth-child(2)').hide();
+        }
+
+        $('td:nth-child(1),th:nth-child(1)').show();
+        $('td:nth-child(3),th:nth-child(3)').show();
+        $('td:nth-child(5),th:nth-child(5)').show();
+        $('td:nth-child(4),th:nth-child(4)').hide();
+        $('td:nth-child(6),th:nth-child(6)').hide();
+        $(".modal-title").html("Projected Consumption");
+        $(".s_no").css('display','none');
+        $('.s_no_head').css('display','none');
+         // $('#vm_manager td:nth-child(1),th:nth-child(1)').hide();
+        proj = "projected"
+        proj_create_export(proj);
+
+
+    });
+
+      $("#var_btn").click(function(){
+
+        variance = "variance"
+        variance_create_export(variance);
+
+        if(user == "client")
+          {
+            $('td:nth-child(2),th:nth-child(2)').show();
+          }
+        else
+          {
+            $('td:nth-child(2),th:nth-child(2)').hide();
+          }
+
+          $('td:nth-child(1),th:nth-child(1)').show();
+          $('td:nth-child(3),th:nth-child(3)').show();
+          $('td:nth-child(5),th:nth-child(5)').show();
+          $('td:nth-child(4),th:nth-child(4)').show();
+          $('td:nth-child(6),th:nth-child(6)').show();
+          $(".modal-title").html("Variance");
+          $(".s_no").css('display','none');
+          $('.s_no_head').css('display','none');
+          //$('#vm_manager td:nth-child(1),th:nth-child(1)').hide();
+
+
+
+    });
+
+      $("#com_voyages").click(function(){
+        completed = "completed"
+        completed_create_export(completed);
+
+        if(user == "client")
+        {
+          $('td:nth-child(2),th:nth-child(2)').show();
+        }
+        else
+        {
+          $('td:nth-child(2),th:nth-child(2)').hide();
+        }
+
+          $('td:nth-child(1),th:nth-child(1)').show();
+          $('td:nth-child(3),th:nth-child(3)').show();
+          $('td:nth-child(5),th:nth-child(5)').show();
+          $('td:nth-child(4),th:nth-child(4)').show();
+          $('td:nth-child(6),th:nth-child(6)').show();
+          $(".modal-title").html("Total Completed Voyages");
+
+          $(".s_no").css('display','none');
+          $('.s_no_head').css('display','none');
+
+    });
+
+    $("table tr td:nth-child(6)").each(function () {
+      if(user_type == "Cargill" || user_type == "Stena Weco")
+      {
+        if(parseFloat($(this).html()) > 25)
+        {
+          $(this).append('<center> <i class="fa fa-flag" aria-hidden="true" style="margin-left:4px;color:red;"></i></center>');
+        }
+        else
+        {
+          $(this).append('<center> <i class="fa fa-flag" aria-hidden="true" style="margin-left:4px;color:green"></i></center>');
+        }
+      }
+      else
+      {
+        if(parseFloat($(this).html()) > 15 )
+        {
+         $(this).append('<center><i class="fa fa-flag" aria-hidden="true" style="margin-left:4px;color:red;"></i></center>');
+        }
+        else if (parseFloat($(this).html())< 15 )
+        {
+          $(this).append('<center><i class="fa fa-flag" aria-hidden="true" style="margin-left:4px;color:green"></i></center>');
+        }
+
+        else if (parseFloat($(this).html())== 123 )
+        {
+          $(this).append('<center><i style="display:none"></i></center>');
+        }
+
+      }
+});
+
+
+</script>
+
+
+
+<script type="text/javascript">
+  $(document).ready(function() {
+   $('#myModal').on('shown.bs.modal',function (){
+      $.fn.dataTable.tables( {visible: true, api: true} ).columns.adjust();
+  });
+
+  var table = $('#ir_details').DataTable({
+    scrollY: '200px',
+    scrollCollapse: true,
+    bSort:false,
+    bPaginate:false,
+    "bAutoWidth":false ,
+    "bSortable": true,
+    "bFilter" : true,
+    "ordering": true,
+    "bAutoWidth": true,
+    "scrollCollapse": true,
+    "sScrollXInner": "100%",
+    "bSortClasses": false,
+    "orderClasses": false
+
+  });
+  $('#ir_details').DataTable().search( '' ).draw();
+  $(".dataTable").css("margin-bottom","0px");
+
+  $("tr:odd .sorting_1").css("background-color","#f9f9f9");
+  $("tr:even .sorting_1").css("background-color", "#def0f9");
+  $("tr:even").css("background-color", "#def0f9");
+
+  $("tr:odd").css("background-color", "#def0f9");
+ });
+
+</script>
+
+
+<script type="text/javascript">
+
+    $('#myModal').on('hidden.bs.modal', function () {
+
+          $('td:nth-child(1),th:nth-child(1)').show();
+          $('td:nth-child(3),th:nth-child(3)').show();
+          $('td:nth-child(5),th:nth-child(5)').show();
+          $('td:nth-child(4),th:nth-child(4)').show();
+          $('td:nth-child(6),th:nth-child(6)').show();
+
+          $.fn.dataTable.tables( {visible: true, api: true} ).columns.adjust();
+          // $('#vm_manager').DataTable().search( '' ).draw();
+})
+
+
+</script>
+
+<script src="/static/js/jquery.tabletojson.min.js"></script>
+<script type="text/javascript">
+function load_xlsx(){
+    var  vm_perf = $('#vm_manager').tableToJSON();
+    var client = $('#log').text();
+
+    $.ajax({
+      url      : "/champ/export_voyage_manager_performance/",
+      type     : 'GET',
+      dataType : 'JSON',
+      data :
+      {
+        'vm_perf' : JSON.stringify(vm_perf),
+        'client'  : client,
+      },
+      success:function(obj){
+          $("#loaders").css('display','none');
+        location.href = "/champ/voyage_manager_download/?client="+client;
+
+      },
+      error:function(err){
+
+      }
+  });
+
+}
+
+$('#export').click(function(){
+    $("#loaders").css('display','block');
+    load_xlsx();
+  })
+
+
+function download(){
+  $("#loaders").css('display','block');
+  var client = $('#log').text();
+
+  $.ajax({
+      url:'/champ/voyage_manager_download/?client='+client,
+      type:'GET',
+      dataType:'JSON',
+      data:
+      {
+        'client' : client,
+      },
+
+      success:function(obj)
+      {
+        $("#loaders").css('display','none');
+      },
+      error:function(err)
+      {
+
+      }
+  });
+}
+
+</script>
+
+<script type="text/javascript">
+  $('#vm_export').click(function(){
+      $("#loaders").css('display','block');
+    vm_load_xlsx();
+  })
+
+
+function vm_load_xlsx(){
+    $("#loaders").css('display','block');
+    var  vm_table = $('#vm_table').tableToJSON();
+    var client   = $('#log').text();
+
+    $.ajax({
+      url      : "/champ/export_vm_performance/",
+      type     : 'GET',
+      dataType : 'JSON',
+      data :
+      {
+        'vm_table' : JSON.stringify(vm_table),
+        'client'  : client,
+      },
+      success:function(obj){
+        $("#loaders").css('display','none');
+        location.href = "/champ/vm_download/?client="+client;
+
+      },
+      error:function(err){
+
+      }
+  });
+
+}
+
+  function vm_download(){
+  var client = $('#log').text();
+    $("#loaders").css('display','block');
+  $.ajax({
+      url:'/champ/vm_download/?client='+client,
+      type:'GET',
+      dataType:'JSON',
+      data:
+      {
+        'client' : client,
+      },
+
+      success:function(obj)
+      {
+        $("#loaders").css('display','none');
+      },
+      error:function(err)
+      {
+
+      }
+  });
+}
+
+
+function  act_create_export(actual){
+  $('#ir_details_export').click(function(){
+    var ir_table = $('#ir_details').tableToJSON();
+    var client   = $('#log').text();
+     $.ajax({
+      url      : "/champ/export_actual_details/",
+      type     : 'POST',
+      dataType : 'JSON',
+      data :
+      {
+        'ir_table' : JSON.stringify(ir_table),
+        'client'   : client,
+        'actual'   : 'act'
+      },
+      success:function(obj){
+        location.href = "/champ/actual_details_download/?client="+client;
+
+      },
+      error:function(err){
+
+      }
+   });
+
+  })
+
+}
+
+function proj_create_export(proj){
+  $('#ir_details_export').click(function(){
+    var ir_proj_table = $('#ir_details').tableToJSON();
+    var client   = $('#log').text();
+     $.ajax({
+      url      : "/champ/export_proj_details/",
+      type     : 'POST',
+      dataType : 'JSON',
+      data :
+      {
+        'ir_proj_table' : JSON.stringify(ir_proj_table),
+        'client'        : client,
+        'proj'          : 'proj'
+      },
+      success:function(obj){
+        location.href = "/champ/proj_details_download/?client="+client;
+
+      },
+      error:function(err){
+        console.log(JSON.stringify(err,null,4))
+      }
+   });
+
+  })
+}
+
+function variance_create_export(proj){
+
+  $('#ir_details_export').click(function(){
+    var variance_table = $('#ir_details').tableToJSON();
+    var client   = $('#log').text();
+     $.ajax({
+      url      : "/champ/export_variance_details/",
+      type     : 'POST',
+      dataType : 'JSON',
+      data :
+      {
+        'variance_table' : JSON.stringify(variance_table),
+        'client'         : client,
+        'variance'       : 'vairance'
+      },
+      success:function(obj){
+
+        location.href = "/champ/proj_variance_download/?client="+client;
+
+      },
+      error:function(err){
+        console.log(JSON.stringify(err,null,4))
+      }
+   });
+
+  })
+}
+
+
+function completed_create_export(proj){
+  $('#ir_details_export').click(function(){
+    var completed_voyages = $('#ir_details').tableToJSON();
+    var client   = $('#log').text();
+     $.ajax({
+      url      : "/champ/export_completed_voyages_details/",
+      type     : 'POST',
+      dataType : 'JSON',
+      data :
+      {
+        'completed_voyages' : JSON.stringify(completed_voyages),
+        'client'            : client,
+        'completed'         : 'completed'
+      },
+      success:function(obj){
+        location.href = "/champ/completed_voyages_download/?client="+client;
+
+      },
+      error:function(err){
+            console.log(JSON.stringify(err,null,4))
+      }
+   });
+
+  })
+}
+
+</script>
+{% endblock %}

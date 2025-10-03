@@ -1,0 +1,97 @@
+{% extends "champ/admin.html" %}
+{% block content %}
+<script src="/static/js/chosen.jquery.js" type="text/javascript"></script>
+<script src="/static/datetimepicker/js/bootstrap-datetimepicker.min.js"></script>
+<link href="/static/datetimepicker/css/bootstrap-datetimepicker.min.css" rel="stylesheet"/>
+<link href="/static/style/chosen.css" rel="stylesheet"/>
+
+<script type="text/javascript">
+$(document).on('change','#ship_list',function(){
+
+	var id=$("#ship_list").val();
+	//alert(id)
+	$.ajax({
+		url:'/champ/voyage_selecthandler',
+		type:'GET',
+		dataType:'json',
+		data:{'id':id},
+		success:function(obj)
+		{
+			/*alert(JSON.stringify(obj,null,4));*/
+			$("#voyage_list").empty();
+			$("#voyage_list").append('<option id=0>Select Voyage No.</option>');
+			/*alert(obj['voyage_list'].length);*/
+			for (var i=0;i<obj['voyage_list'].length;i++)
+				{
+					$("#voyage_list").append('<option value='+obj['voyage_list'][i]['voyage_no']+'>'+obj['voyage_list'][i]['voyage_no']+'</option>');
+				}
+
+		},
+		error:function(err)
+		{
+			/*alert(JSON.stringify(err,null,4));*/
+		}
+	});
+});
+
+</script>
+
+<html>
+	<head>
+
+	</head>
+	<body>
+		<h3>Upload CHP</h3>
+		<form action="{% url "CHPlist" %}" method="post" enctype="multipart/form-data">
+			{% csrf_token %}
+			<!-- <div class="col-md-6" style="margin-left:-24px"> -->
+                    <!-- <div class="form-group"> -->
+                      <label>Select Ship Name</label>
+                     <select class="form-control chosen-select" id="ship_list" name="ship_list">
+                      <option value=0>Select Ship Name</option>
+                      {%for sh in ship_list%}
+                      <option value={{sh.id}}>{{sh.ship_name}}</option>
+                      {%endfor%}
+                      </select>
+
+    <script type="text/javascript">
+    var config = {
+        '.chosen-select': {},
+        '.chosen-select-deselect': { allow_single_deselect: true },
+        '.chosen-select-no-single': { disable_search_threshold: 10 },
+        '.chosen-select-no-results': { no_results_text: 'Oops, nothing found!' },
+        '.chosen-select-width': { width: "95%" }
+    }
+    for (var selector in config) {
+        $(selector).chosen(config[selector]);
+    }
+</script>
+                   <!--  </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group"> -->
+                      <label>Select Voyage No.</label>
+                      <select class="form-control" id="voyage_list" name="voyage_list">
+                      </select>
+
+
+					<p>{{ form.non_field_errors }}</p>
+					<p>{{ form.docfile.label_tag }} {{ form.docfile.help_text }}</p>
+					<p>
+						{{ form.docfile.errors }}
+						{{ form.docfile }}
+					</p>
+				    <p><input type="submit" value="Upload" onclick="return foo();"/></p>
+                    <script type="text/javascript">
+						function foo() {
+							window.location.href = '/champ/CHPlist';
+							//alert("PDF succesfully uploaded..");
+							return true;
+					    }
+
+					</script>
+		</form>
+	</body>
+</html>
+
+{% endblock %}

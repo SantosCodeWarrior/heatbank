@@ -1,0 +1,46 @@
+{% extends "admin.html" %}
+{% block content %}
+
+<!DOCTYPE html>
+<html>
+	<head>
+		<title>View Feedback</title>
+	</head>
+
+<script>
+$(function () {
+
+  $('#table-1').dataTable({
+    "bPaginate": false,
+    "bLengthChange": false,
+    "bFilter": true,
+    "bSort": true,
+    "bInfo": false,
+    "bAutoWidth": true
+  });
+});
+
+
+</script>
+<div class="col-md-12">
+	<table id="table-1" class = "table table-bordered">
+	    <thead style="background-color:#3c8dbc">
+	        <th><font color="white">S.No</font></th>
+	        <th><font color="white">User Name</font></th>
+	        <th><font color="white">E-Mail</font></th>
+	        <th><font color="white">Details</font></th>
+	        <th><font color="white">Date</font></th>
+	    </thead>
+	         {% for a in feed %}
+	        <tr style="border 1px solid black">
+	            <td>{{a.s_no}}</td>
+	            <td>{{a.name}}</td>
+	            <td>{{a.mail}}</td>
+	            <td>{{a.detail}}</td>
+	            <td>{{a.e_date|date:"d-M-Y" }}</td>
+	        {% endfor %}
+	    </tr>
+	</table>
+</div>
+
+{% endblock %}

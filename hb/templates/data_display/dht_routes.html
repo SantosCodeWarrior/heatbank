@@ -1,0 +1,315 @@
+{% extends "base.html" %}
+{% block content %}
+<link rel="stylesheet" media="screen" href="/static/handsontable-master/dist/handsontable.full.css">
+
+
+<style type="text/css">
+
+</style>
+<script type="text/javascript">
+function parseURLParams(url) {
+    var queryStart = url.indexOf("?") + 1,
+        queryEnd   = url.indexOf("#") + 1 || url.length + 1,
+        query = url.slice(queryStart, queryEnd - 1),
+        pairs = query.replace(/\+/g, " ").split("&"),
+        parms = {}, i, n, v, nv;
+
+    if (query === url || query === "") {
+      return;
+    }
+
+    for (i = 0; i < pairs.length; i++) {
+        nv = pairs[i].split("=");
+        n = decodeURIComponent(nv[0]);
+        v = decodeURIComponent(nv[1]);
+        if (!parms.hasOwnProperty(n)) {
+            parms[n] = [];
+        }
+        parms[n].push(nv.length === 2 ? v : null);
+    }
+    return parms;
+}
+
+var curr_url 	= window.location.href
+var voy_id   	= parseURLParams(curr_url)['voy_id'];
+var voyage_id	= (parseInt(voy_id))
+
+
+
+
+
+function submittab(){
+	$("#tab_type").button('loading');
+	var data 	 = VA_table5.getData();
+	data 		 = VA_table5.getData();	
+
+	//console.log(data)
+	data_cleaned = [];
+	var i 		 = 0;
+	while(true){		
+		if(data[i]['name'] != null ){
+			data_cleaned.push(data[i]);
+			i++;
+		}
+		else{
+			break;
+		}
+	}
+
+
+	try{
+		var data1 	 = VA_table2.getData();
+		data1 		 = VA_table2.getData();	
+
+		//console.log(data)
+		data_cleaned = [];
+		var t 		 = 0;
+		while(true){		
+			if(data1[t]['name'] != null ){
+				data_cleaned.push(data1[t]);
+				t++;
+			}
+			else{
+				break;
+			}
+		}
+	}
+
+	catch(err){
+		
+	}
+
+	$.ajax({
+	    url : "/hb/dht_lat_lon_entry/",
+	    type : "GET",
+	    dataType : "json",
+	    data : {
+	    	VA_table5: JSON.stringify(data),
+	    	csrfmiddlewaretoken: '',
+	    	voyage_id :  JSON.stringify(voyage_id),
+	    },
+	    success : function(obj_data){
+	    	$("#tab_type").button('reset');
+	    	//alert(JSON.stringify(obj_data,null,4));
+	    	get_reports()
+
+	    },
+	    error	: function(err){
+	    	$("#tab_type").button('reset');
+			console.log(JSON.stringify(err,null,4));
+	    }
+  	});
+
+
+  	$.ajax({
+	    url : "/hb/chp_lat_lon_entry/",
+	    type : "GET",
+	    dataType : "json",
+	    data : {
+	    	VA_table2: JSON.stringify(data1),
+	    	csrfmiddlewaretoken: '',
+	    	voyage_id :  JSON.stringify(voyage_id),
+	    },
+	    success : function(obj_data){
+	    	$("#tab_type").button('reset');
+	    	alert(JSON.stringify(obj_data,null,4));
+	    	get_reportsw()
+
+	    },
+	    error	: function(err){
+	    	$("#tab_type").button('reset');
+			console.log(JSON.stringify(err,null,4));
+	    }
+  	});
+
+}
+</script>
+<section class="content-header">
+  
+</section>
+
+<div class = "box box-success">
+    <div class="box-header with-border">
+		<div class="container">
+		    <div class="row">
+		        <div class="col-xs-6">
+		        	<h4>Update Latitude & Longitude (DHT) </h4>
+		            <div class = 'handsontable hot htRowHeaders htColumnHeaders'  id = "dht_form" style="overflow-x: scroll;overflow-y: auto;height:550px;width: 106%;margin-left: -56px;"></div>
+		        </div>
+		        <div class="col-xs-6">
+		        	<h4>Update Latitude & Longitude (CHP) </h4>
+		            <div class = 'handsontable hot htRowHeaders htColumnHeaders'  id = "chp_form" style="overflow-x: scroll;overflow-y: auto;height:550px;width:120%"></div>
+		        </div>
+		    </div>
+		</div>
+
+		<button class="btn btn-success btn-lg btn-block" style = "margin : 0px" id = "tab_type" onclick = "submittab()" data-loading-text="<i class='fa fa-spinner fa-spin'></i> Loading">Submit Tab Type</button>
+	</div>
+</div>
+
+
+
+
+<script type="text/javascript">
+get_handson5();
+get_handson4 ();
+
+function get_handson5 () {
+
+	$("#dht_form").empty();
+
+	container  = document.getElementById('dht_form');
+	columns    = [{data:'id',type : 'numeric'},{data : 'date'},{data : 'lat', type : 'text'},{data : 'lon',type : 'text'}]
+	colHeaders = ['ID','Date','Latitude','Longitude']
+
+	var data = [
+		{
+			id: '',
+			date: '',
+			lat: '',
+			lon: '',
+		}
+	];
+
+	VA_table5 = new Handsontable(container, {
+		data : data,
+		colHeaders: colHeaders,
+		columns : columns,
+		manualColumnFreeze: true,
+        manualColumnMove: true,
+		minSpareRows: 0,
+		colWidths: [120, 150, 150, 150],
+		
+		afterChange: function(changes,source){
+
+		},
+
+		cells: function (row, col, prop) {
+    	var cellProperties = {}
+    	if(col === 0||col === 1) {
+        cellProperties.readOnly = true;
+    	}
+    	return cellProperties;
+    	}
+ 	 });
+
+}
+
+
+
+function get_handson4(){
+	$("#chp_form").empty();
+	container  = document.getElementById('chp_form');
+	columns    = [{data:'id',type : 'numeric'},{data : 'date'},{data : 'lat', type : 'text'},{data : 'lon',type : 'text'}]
+	colHeaders = ['ID','Date','Latitude','Longitude']
+
+	var data4 = [
+		{
+			id: '',
+			date: '',
+			lat: '',
+			lon: '',
+		}
+	];
+
+	VA_table2 = new Handsontable(container, {
+		data : data4,
+		colHeaders: colHeaders,
+		columns : columns,
+		manualColumnFreeze: true,
+        manualColumnMove: true,
+		minSpareRows: 0,
+		colWidths: [120, 150, 150, 150],
+		
+		afterChange: function(changes,source){
+
+		},
+
+		cells: function (row, col, prop) {
+    	var cellProperties = {}
+    	if(col === 0||col === 1) {
+        cellProperties.readOnly = true;
+    	}
+    	return cellProperties;
+    	}
+ 	});
+}
+
+function parseURLParams(url) {
+    var queryStart = url.indexOf("?") + 1,
+        queryEnd   = url.indexOf("#") + 1 || url.length + 1,
+        query = url.slice(queryStart, queryEnd - 1),
+        pairs = query.replace(/\+/g, " ").split("&"),
+        parms = {}, i, n, v, nv;
+
+    if (query === url || query === "") {
+      return;
+    }
+
+    for (i = 0; i < pairs.length; i++) {
+        nv = pairs[i].split("=");
+        n = decodeURIComponent(nv[0]);
+        v = decodeURIComponent(nv[1]);
+        if (!parms.hasOwnProperty(n)) {
+            parms[n] = [];
+        }
+        parms[n].push(nv.length === 2 ? v : null);
+    }
+    return parms;
+}
+
+var curr_url 	= window.location.href
+var voy_id   	= parseURLParams(curr_url)['voy_id'];
+var voyage_id	= (parseInt(voy_id))
+
+get_reports();
+get_reportsw();
+
+function get_reports(){
+	$.ajax({
+		url:'/hb/dht_lat_lons/',
+		type:'GET',
+		dataType:'json',
+
+		data:{
+			'voy_id' : JSON.stringify(voyage_id),
+		},
+		success:function(obj){
+			
+			if(obj.length>0)
+			{
+			VA_table5.loadData(obj);
+
+			}
+			else
+			{
+			VA_table5.loadData(obj);
+			}
+		},
+		error:function(err){			
+			console.log(JSON.stringify(err,null,4));
+		}
+	})
+}
+
+function get_reportsw(){
+	$.ajax({
+		url:'/hb/chp_lat_lons/',
+		type:'GET',
+		dataType:'json',
+
+		data:{
+			'voy_id' : JSON.stringify(voyage_id),
+		},
+		success:function(obj){			
+			VA_table2.loadData(obj);
+		},
+		error:function(err){			
+			console.log(JSON.stringify(err,null,4));
+		}
+	})
+}
+
+</script>
+
+{% endblock %}

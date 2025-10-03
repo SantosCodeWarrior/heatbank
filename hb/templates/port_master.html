@@ -1,0 +1,276 @@
+{% extends "base.html" %}
+{% block content %}
+
+<script>
+
+      $(function () {
+        $("#voyage-manager-table").dataTable();
+        $('#example2').dataTable({
+          "bPaginate": true,
+          "bLengthChange": false,
+          "bFilter": false,
+          "bSort": true,
+          "bInfo": true,
+          "bAutoWidth": false
+        });
+      });
+
+</script>
+<section class="content-header">
+  <h1>
+  Port Master
+    <small>Enter new Port Master Here</small>
+  </h1>
+</section>
+
+<br/>
+        <!-- Main content -->
+<section class="container">
+  <div class="col-md-10">
+      <div class="box">
+          <div class="box-body">
+            <!-- <div class="form-group">
+              <label for="portName">Select Port Name</label>
+                <select class="form-control" onClick="displayNone();" id="port_list">
+                  <option value=0>Select Port Name</option>
+                  <option value="Load Port">Load Port</option>
+                  <option value="Discharge Port">Discharge Port</option>
+                </select>
+            </div> -->
+            <div class="form-group">
+              <label for="portname">Port Name</label>
+              <input type="text" class="form-control" id="portname" onClick="displayNone();" placeholder="Port Name">
+            </div>
+            <div class="form-group">
+             <label for="countryName">Select Country Name</label>
+                <select class="form-control chosen-select" id="country_list">
+                <option value=0>Select Country Name</option>
+                {%for c in country_list%}
+                <option value={{c.id}}>{{c.country_name}}</option>
+                {%endfor%}
+              </select>
+            </div>
+           <i style="display:none">Important: Don't use <strong>"&"</strong><br> Use <strong>"/"</strong> instead of <b>&</b> Example: <strong>AA/BB"</strong></i>
+          </div>
+
+          <div class="box-footer">
+            <button type="submit" id="port-submit" class="btn btn-primary">Submit</button>
+          </div>
+      </div>
+
+      <div class="col-md-7" style="display:none;" id="entry_good">
+        <div class="alert alert-success alert-dismissable">
+          <h4>  <i class="icon fa fa-check"></i> Success! New Port entered.</h4>
+        </div>
+      </div>
+      <div class="col-md-7" style="display:none;" id="entry_bad">
+        <div class="alert alert-warning alert-dismissable">
+          <h4 ><i class="icon fa fa-warning" id="err_text" ></i></h4>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-11">
+      <div class="box">
+        <div class="box-header">
+          <h3 class="box-title">Port List</h3>
+        </div><!-- /.box-header -->
+        <div class="box-body">
+          <table id="voyage-manager-table" class="table table-bordered table-striped">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Port Name</th>
+                <!-- <th>Lat</th>
+                <th>Lon</th> -->
+               <!--  <th>Source</th> -->
+                <th>Country Name</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for pm in port_list %}
+              <tr>
+                <td class="id">{{ pm.id }}</td>
+                <td class="port_name">{{ pm.port_name}}</td>
+                <!-- <td class="lat">{{ pm.lat}}</td>
+                <td class="lon">{{ pm.lon}}</td> -->
+               <!--  <td class="source">{{ pm.source}}</td> -->
+                <td class="source">{{ pm.country.country_name}}</td>
+                <td><button type="button" class="edit" data-toggle="modal" data-target="#myModal">Edit</button></td>
+              </tr>
+              {% endfor %}
+            </tbody>
+           <!--  <tfoot>
+              <tr>
+                 <th>Voyage Manager ID</th>
+                <th>Voyage Manager Name</th>
+                <th>Client Name</th>
+              </tr>
+            </tfoot> -->
+          </table>
+        </div><!-- /.box-body -->
+    </div>
+  </div>
+</section>
+
+<div id="myModal" class="modal fade" role="dialog">
+  <div class="modal-dialog">
+    <!-- Modal content-->
+    <div class="modal-content">
+      <div class="modal-header">
+        <button type="button" class="close" data-dismiss="modal">&times;</button>
+        <h4 class="modal-title">Port Details</h4>
+      </div>
+      <div class="modal-body">
+       <div class="form-group">
+      <label>Port Name</label>
+      <input type="text" class="form-control" id="e_port_name" placeholder="Enter Port name...">
+    </div>
+
+   <!--  <div class="form-group">
+      <label>Source</label>
+      <select class="form-control" onClick="displayNone();" id="e_source">
+      <option value=0>Select Port Name</option>
+      <option value="Load Port">Load Port</option>
+      <option value="Discharge Port">Discharge Port</option>
+    </select>
+    </div> -->
+
+    <div class="form-group">
+     <label for="countryName">Select Country Name</label>
+        <select class="form-control chosen-select" id="e_country_list">
+        <option value=0>Select Country Name</option>
+        {%for c in country_list%}
+        <option value={{c.id}}>{{c.country_name}}</option>
+        {%endfor%}
+      </select>
+    </div>
+
+    <div class="form-group">
+    <button type="button" class="btn btn-primary" id="update">Update</button>
+    </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+
+$('#port-submit').click(function(){
+  var selected_port     = $('#port_list').val()
+  var selected_country  = $('#country_list').val()
+  var portname          = $('#portname').val()
+  if (selected_port==0)
+  {
+    $('#entry_bad').css("display", "");
+    $('#err_text').text(" Please Select Port");
+    $('#entry_good').css("display", "none");
+    return;
+  }
+  else if (portname==""){
+    $('#entry_bad').css("display", "");
+    $('#err_text').text(" Please Enter Port Name");
+    $('#entry_good').css("display", "none");
+    return;
+  }
+
+  $.ajax({
+    url      : '/hb/submit_port',
+    type     : 'GET',
+    datatype : 'JSON',
+    data: {
+      'selected_port'    : selected_port,
+      'portname'         : portname,
+      'selected_country' : selected_country,
+    },
+    success: function(obj){
+      /*$('#entry_good').css("display", "");
+      $('#entry_bad').css("display", "none");*/
+       obj=JSON.parse(obj);
+      if (obj=="Port successfully inserted")
+        {
+          $("#entry_good").css('display','');
+          $("#entry_good").removeClass("alert-error");
+          $("#entry_good").addClass("alert-success");
+          $("#entry_good").empty();
+          $("#entry_good").html("<h4> <i class='icon fa fa-check'></i>" +obj+"</h4>");
+
+        }
+
+      else
+        {
+          $("#entry_good").css('display','');
+          $("#entry_good").addClass("alert-error");
+          $("#entry_good").removeClass("alert-success");
+          $("#entry_good").empty();
+          $("#entry_good").html("<h4> <i class='icon fa fa-times'></i>" +obj+"</h4>");
+        }
+
+    },
+    error: function(err){
+      alert(JSON.stringify(err,null,4));
+    }
+  });
+});
+
+function displayNone(){
+  $('#entry_bad').css("display", "none");
+  $('#entry_good').css("display", "none");
+}
+
+function validateEmail(email) {
+    var re = /^([\w-]+(?:\.[\w-]+)*)@((?:[\w-]+\.)*\w[\w-]{0,66})\.([a-z]{2,6}(?:\.[a-z]{2})?)$/i;
+    return re.test(email);
+}
+var selected_port=0
+var selected_country=0
+
+function get_port_details(id,port_name,country_id){
+  selected_id = id;
+  $("#e_port_name").val(port_name);
+  $("#pool_list").val(selected_port);
+  //$("#e_source").val(source);
+  $("#e_country_list").val(selected_country);
+
+
+
+}
+
+$("#update").click(function(){
+  $.ajax({
+    url      : "/hb/update_port",
+    type     : 'GET',
+    datatype : 'JSON',
+    data:
+    {
+      'id'        : selected_id,
+      'port_name' : $("#e_port_name").val(),
+      //'source'    : $("#e_source").val(),
+      'country_id'    : $("#e_country_list").val(),
+    },
+    success:function(obj){
+      alert("Port Updated");
+      window.location.href=window.location.href;
+    },
+    error:function(err){
+      alert(JSON.stringify(err,null,4));
+    }
+  });
+});
+
+$(".edit").click(function() {
+  var $id        = $(this).closest("tr").find(".id").text();
+  var $port_name = $(this).closest("tr").find(".port_name").text();
+  //var $source    = $(this).closest("tr").find(".source").text();
+  var $country_id    = $(this).closest("tr").find(".country_id").text();
+  get_port_details($id,$port_name,$country_id);
+});
+
+</script>
+
+{% endblock %}

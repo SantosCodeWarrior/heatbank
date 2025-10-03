@@ -1,0 +1,435 @@
+{% extends "base2.html" %}
+{% block content %}
+<!-- <link rel="stylesheet" href="http://cdn.datatables.net/1.10.2/css/jquery.dataTables.min.css"></style>
+<script type="text/javascript" src="http://cdn.datatables.net/1.10.2/js/jquery.dataTables.min.js"></script> -->
+<link rel="stylesheet" href="http://cdn.datatables.net/1.10.2/css/jquery.dataTables.min.css"></style>
+<script type="text/javascript" src="https://cdn.datatables.net/1.10.12/js/jquery.dataTables.min.js"></script>
+<!-- <script type="text/javascript" src="https://cdn.datatables.net/select/1.2.0/css/select.dataTables.min.css"></script>
+<script type="text/javascript" src="https://cdn.datatables.net/1.10.12/css/jquery.dataTables.min.css"></script> -->
+
+<style type="text/css">
+  .dataTables_info{
+  display: none;
+}
+.dataTables_paginate{
+  display: none;
+  }
+.dataTables_paging_simple_numbers{
+  display: none;
+}
+
+.dataTables_length{
+  display: none;
+}
+
+
+  .dataTable thead th{
+    text-align: center;
+    color : white;
+    background-color : #99d6F0;
+    font-size:1.1em;
+
+
+  }
+  .datatable td{
+      font-size: 1.1em;
+  }
+
+
+.datatable {
+
+    font-family: Arial, Helvetica, sans-serif;
+     border-color: transparent;
+
+}
+
+/* .sorting_asc, .sorting_desc {
+    width : 1px;
+}*/
+
+table.dataTable thead .sorting_asc {
+  background: url("http://cdn.datatables.net/1.10.0/images/sort_asc.png") no-repeat center right;
+  background-color: #f2f2f2;
+}
+table.dataTable thead .sorting_desc {
+  background: url("http://cdn.datatables.net/1.10.0/images/sort_desc.png") no-repeat center right;
+}
+table.dataTable thead .sorting {
+  background: url("http://cdn.datatables.net/1.10.0/images/sort_both.png") no-repeat center right;
+}
+</style>
+
+<style>
+::-webkit-scrollbar {
+    width: 5px;
+}
+::-webkit-scrollbar-track {
+    -webkit-box-shadow: inset 0 0 6px rgba(0,0,0,0.3);
+    border-radius: 5px;
+}
+::-webkit-scrollbar-thumb {
+    border-radius: 5px;
+    -webkit-box-shadow: inset 0 0 6px rgba(0,0,0,0.5);
+}
+
+#loaders
+{
+    position:fixed;
+    left:56%;
+    top:64%;
+    overflow: initial;
+}
+</style>
+
+<h5>>>> <a href="/champ/current_voyage">Home</a> >> Performance Reports >> <a href="/champ/voyage_manager_details">Voyage Perf.Indicator</a> >>
+<a href="/champ/vessel_performance"><b><font color="orange">Vessel Performance</font></b></a> </h5>
+<div id="container" style="min-width: 310px; height: 400px; margin: 0 auto"></div>
+<button class="btn btn-primary" style="margin-top:6px" id="export" onclick="download()"><span class="glyphicon glyphicon-download"></span> Export</button>
+<div class="row">
+  <table id="vessel_performance" class="table table-striped table-bordered bootstrap-datatable datatable responsive">
+        <thead>
+        <tr style="font-family: Verdana, sans-serif;">
+          <th style="background-color:#033c73"><font color="white"></font></th>
+          <th style="background-color:#033c73"><font color="white">S.No</font></th>
+          <th style="background-color:#033c73"><font color="white">Ship Name</font></th>
+          <th style="background-color:#033c73"><font color="white">Total Voyages</font></th>
+          <th style="background-color:#033c73"><font color="white">Act.FO (MT)</font></th>
+          <th style="background-color:#033c73"><font color="white">Proj.FO (MT)</font></th>
+          <th style="background-color:#033c73"><font color="white">AVG PI</font></th>
+
+        </tr>
+      </thead>
+      <tbody>
+        {% for c in ship_wise %}
+        <tr>
+          <td style="width:1%"><center><input type="checkbox" id="{{c.ship_id}}" class="select_voyage glyphicon glyphicon-unchecked" name="ship" value="{{c.ship_id}}" style="width:1%"></center></td>
+          <td style="width:1%"><center>{{forloop.counter}}</center></td>
+          <!--<td style="width:10%"><center><u class="shipID" id="{{c.ship_id}}" style="cursor:pointer;">{{c.ship_name}}</u></center></td>-->
+          <td style="width:10%"><center>{{c.ship_name}}</center></td>
+          <td style="width:2%"><center>{%if c.pi == 0%} {%else%}{{c.total_voyages}}{%endif%}</center></td>
+          <td style="width:3%"><center>{%if c.pi == 0%} {%else%}{{c.actual}}{%endif%}</center></td>
+          <td style="width:3%"><center>{%if c.pi == 0%} {%else%}{{c.projected}}{%endif%}</center></td>
+          <td style="width:1%"><center>{%if c.pi == 0%} {%else%}{{c.pi|floatformat:"1"}}{%endif%}</center></td>
+          {% endfor%}
+        </tr>
+      </table>
+</div>
+
+
+<div class="modal fade" id="vp">
+<div class="modal-dialog" >
+      <div class="modal-content">
+        <div class="modal-header" >
+           <button type="button" class="close" data-dismiss="modal" aria-hidden="true">×</button>
+           <center><h2 class="modal-title" id="ship_name"></h2></center>
+           <!-- <div id="container" style="width: 100%; height: 300px; margin: 0 auto"></div> -->
+        </div>
+        <div class="modal-body">
+          <table id="vp_table" class="table table-striped table-bordered bootstrap-datatable datatable responsive">
+              <thead>
+                <tr>
+                  <th style="background-color:#99d6F0;"><font color="white">Voyage No</font></th>
+                  <th style="background-color:#99d6F0;"><font color="white">Act.FO (MT)</font></th>
+                  <th style="background-color:#99d6F0;"><font color="white">Proj.FO (MT)</font></th>
+                  <th style="background-color:#99d6F0;"><font color="white">PI</font></th>
+                </tr>
+              </thead>
+              <tbody id="vp_details"></tbody>
+          </table>
+
+    </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-default " data-dismiss="modal">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<div id="log" style="display:none">{{client}}</div>
+
+<center><i id="loaders" class="fa fa-gear fa-spin fa-4x" style="color:orange;display:none;"></i></center>
+<script type="text/javascript">
+$(document).ready(function() {
+    var table = $('#vessel_performance').DataTable({
+      scrollY          : '200px',
+      "scrollCollapse" : true,
+      "paging"         : false,
+      "orderClasses"   : false,
+
+    });
+      $(".dataTable").css("margin-bottom","0px");
+      $("tr:odd .sorting_1").css("background-color","#f9f9f9");
+      $("tr:even .sorting_1").css("background-color", "#def0f9");
+      $("tr:even").css("background-color", "#def0f9");
+      $("tr:odd").css("background-color", "#def0f9");
+
+});
+</script>
+
+<style type="text/css">
+
+.dlySlsFcstDay {
+  min-width: 1px;
+}
+</style>
+
+<script>
+
+  var manual_act  = []
+  var manual_proj = []
+  var manual_both = []
+  var manual_vessel_id =[]
+  $('.select_voyage').change(function(){
+  var id = $(this).attr('id');
+  if ($(this).is(':checked'))
+  {
+    var index_of_checked_ship=vessel_id.indexOf(parseFloat(id));
+    if (index_of_checked_ship!=-1)
+    {
+      manual_both.push(both[index_of_checked_ship]);
+      manual_vessel_id.push(vessel_id[index_of_checked_ship]);
+      manual_act.push(actual[index_of_checked_ship]);
+      manual_proj.push(proj[index_of_checked_ship]);
+      create_graph(manual_both,manual_act,manual_proj);
+    }
+  }
+  else{
+    var index_of_unchecked_ship=manual_vessel_id.indexOf(parseFloat(id));
+    if(index_of_unchecked_ship!=-1)
+    {
+      manual_both.splice(index_of_unchecked_ship,1)
+      manual_vessel_id.splice(index_of_unchecked_ship,1)
+      manual_act.splice(index_of_unchecked_ship,1)
+      manual_proj.splice(index_of_unchecked_ship,1)
+      create_graph(manual_both,manual_act,manual_proj);
+     }
+
+    if(manual_vessel_id.length==0)
+    {
+      create_graph(both,actual,proj);
+    }
+  }
+});
+
+
+var ship_details = (("{{ship_details}}").replace(/&(l|g|quo)t;/g, function(a,b){
+      return {
+          l   : '<',
+          g   : '>',
+          quo : '"'
+      }[b];
+}));
+
+ship_details = JSON.parse(ship_details);
+var actual    = [];
+var proj      = [];
+var vess_name = [];
+var both      = [];
+var vessel_id   = [];
+for(key in ship_details)
+{
+  actual.push(ship_details[key]["actual"]);
+  proj.push(ship_details[key]["projected"]);
+  vess_name.push(ship_details[key]["ship_name"]);
+  both.push(ship_details[key]["both"]);
+  vessel_id.push(ship_details[key]['ship_id']);
+}
+
+create_graph(both,actual,proj);
+
+function create_graph(both,actual,proj){
+$(function () {
+    $('#container').highcharts({
+        chart: {
+            type: 'column',
+            zoomType: 'x'
+        },
+        title: {
+            text: 'Vessel Performance (Actual Vs Projected Cons in MT)'
+        },
+        xAxis: {
+            categories: both
+        },
+        yAxis: {
+            min: 0,
+            title: {
+                text: 'Consumptions (MT)'
+            },
+            stackLabels: {
+                enabled: false,
+                style: {
+                    fontWeight: 'bold',
+                    color: (Highcharts.theme && Highcharts.theme.textColor) || 'orange'
+                }
+            }
+        },
+        legend: {
+            align: 'right',
+            x: -30,
+            verticalAlign: 'top',
+            y: 25,
+            floating: true,
+            backgroundColor: (Highcharts.theme && Highcharts.theme.background2) || 'white',
+            borderColor: '#CCC',
+            borderWidth: 1,
+            shadow: false
+        },
+        tooltip: {
+            headerFormat: '<b>{point.x}</b><br/>',
+            pointFormat: '{series.name}: {point.y}<br/>Total: {point.stackTotal}'
+        },
+        plotOptions: {
+            column: {
+                stacking: 'normal',
+                dataLabels: {
+                    enabled: true,
+                    color: (Highcharts.theme && Highcharts.theme.dataLabelsColor) || 'white',
+                    style: {
+                        textShadow: '0 0 3px black'
+                    }
+                }
+            }
+        },
+        series: [{
+            name: 'Actual FO (MT)',
+            data: actual
+        }, {
+            name: 'Proj.FO (MT)',
+            data: proj
+        }]
+    });
+});
+}
+
+</script>
+
+<script type="text/javascript">
+$(".shipID").click(function(){
+  shipID = $(this).attr('id')
+  $("#vp").modal('show')
+  $("#shipID_modal_id").html(shipID);
+  $.ajax({
+      url      : "/champ/get_ship_details",
+      type     : 'GET',
+      dataType : 'JSON',
+      data :
+      {
+        'shipID' : shipID,
+      },
+      success:function(obj){
+        $("#vp_details").empty();
+        for (var i=0;i<obj.length;i++)
+        {
+          var name = obj[0]['ship_name'];
+          $("#ship_name").html(name);
+          $("#vp_details").append('<tr><td><a href="/champ/PV_View/?voy_id='+obj[i]['voyage_id']+'" target="_blank"><center><u>'+obj[i]['voyage_no']+'</u></center></a></td><td><center>'+obj[i]['act_foc']+'</center></td><td><center>'+obj[i]['proj_foc']+'</center></td><td><center>'+obj[i]['pi_list']+'</center></td></tr>')
+        }
+      },
+      error:function(err){
+
+      }
+  });
+});
+
+</script>
+
+<script type="text/javascript">
+function getCheckedCheckboxesFor(checkboxName) {
+  var checkboxes = document.querySelectorAll('input[name="' + checkboxName + '"]:checked'), values = [];
+  Array.prototype.forEach.call(checkboxes,function(el){
+    values=(el.value);
+  });
+  return values;
+}
+
+</script>
+
+<style type="text/css">
+.glyphicon:before {
+ visibility: visible;
+}
+.glyphicon.glyphicon-unchecked:checked:before {
+   content: "\e013";
+
+}
+input[type=checkbox].glyphicon{
+    visibility: hidden;
+    text-align: center;
+}
+</style>
+
+<script src="/static/js/jquery.tabletojson.min.js"></script>
+<script type="text/javascript">
+
+function load_xlsx(){
+   var  perf = $('#vessel_performance').tableToJSON();
+    var client = $('#log').text();
+    //alert(JSON.stringify(perf,null,4));
+    $.ajax({
+      url      : "/champ/export_vessel_performance/",
+      type     : 'POST',
+      dataType : 'JSON',
+      data :
+      {
+        'perf' : JSON.stringify(perf),
+        'client': client,
+      },
+      success:function(obj){
+           $("#loaders").css('display','none');
+        location.href = "/champ/perf_download/?client="+client;
+
+      },
+      error:function(err){
+
+      }
+  });
+
+}
+
+$('#export').click(function(){
+    $("#loaders").css('display','block');
+    load_xlsx();
+  })
+
+// $(document).ready(function(){
+//   load_xlsx();
+// })
+
+
+
+function download(){
+   var client = $('#log').text();
+   $("#loaders").css('display','block');
+  //location.href = "/champ/perf_download/?client="+client;
+  $.ajax({
+      url:'/champ/perf_download/?client='+client,
+      type:'GET',
+      dataType:'JSON',
+      data:
+      {
+        'client' : client,
+      },
+
+      success:function(obj)
+      {
+         $("#loaders").css('display','none');
+      },
+      error:function(err)
+      {
+
+      }
+  });
+}
+
+
+
+
+</script>
+
+{% endblock %}
+
+
+
+
+
+

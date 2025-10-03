@@ -1,0 +1,58 @@
+{% extends "admin.html" %}
+{% block content %}
+<script src="/static/js/chosen.jquery.js" type="text/javascript"></script>
+<script src="/static/datetimepicker/js/bootstrap-datetimepicker.min.js"></script>
+<link href="/static/datetimepicker/css/bootstrap-datetimepicker.min.css" rel="stylesheet"/>
+<link href="/static/style/chosen.css" rel="stylesheet"/>
+<html>
+	<head>
+		<title>Technical. Specification</title>
+	</head>
+	<body>
+		<!-- Upload form. Note enctype attribute! -->
+		<h3>Upload Monthly/Quarterly/Annual Report</h3>
+		<form action="{% url "list" %}" method="post" enctype="multipart/form-data">
+			{% csrf_token %}
+			<select class="form-control chosen-select" id="ship_list" name="ship_list">
+              <option value=0>Select Client Name</option>
+              {% for sh in client_list %}
+                <option value="{{sh.id}}">{{sh.client_name}}</option>
+              {% endfor %}
+            </select>
+            <select class="form-control chosen-select" id="plan_list" name="plan_list">
+              <option value=0></option>
+                <option value="MR">Monthly Report</option>
+                <option value="QR">Quarterly Report</option>
+                <option value="AR">Annual Report</option>
+            </select>
+            <input type="date" id="upload_date" name="upload_date" class="form-control">
+			<p>{{ form.non_field_errors }}</p>
+			<p>{{ form.docfile.label_tag }} {{ form.docfile.help_text }}</p>
+			<p>
+				{{ form.docfile.errors }}
+				{{ form.docfile }}
+			</p>
+			<p><input type="submit" value="Upload" /></p>
+		</form>
+
+	</body>
+	<script type="text/javascript">
+    var config = {
+        '.chosen-select': {},
+        '.chosen-select-deselect': { allow_single_deselect: true },
+        '.chosen-select-no-single': { disable_search_threshold: 10 },
+        '.chosen-select-no-results': { no_results_text: 'Oops, nothing found!' },
+        '.chosen-select-width': { width: "95%" }
+    }
+    for (var selector in config) {
+        $(selector).chosen(config[selector]);
+    }
+</script>
+</html>
+
+
+<script type="text/javascript">
+
+</script>
+
+{% endblock %}

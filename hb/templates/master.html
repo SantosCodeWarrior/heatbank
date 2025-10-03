@@ -1,0 +1,281 @@
+{% extends "base.html" %}
+{% block content %}
+<script src="/static/star/star-rating.js"></script>
+<link href="/static/star/star-rating.css" rel="stylesheet"/>
+<script>
+
+      $(function () {
+        $("#voyage-manager-table").dataTable();
+        $('#example2').dataTable({
+          "bPaginate": true,
+          "bLengthChange": false,
+          "bFilter": false,
+          "bSort": true,
+          "bInfo": true,
+          "bAutoWidth": false
+        });
+      });
+
+</script>
+<section class="content-header">
+  <h1>
+  Master
+    <small>Enter new Master Here</small>
+  </h1>
+</section>
+
+<br/>
+        <!-- Main content -->
+<section class="container">
+  <div class="col-md-10">
+      <div class="box">
+          <div class="box-body">
+            <div class="form-group">
+              <label for="customerName">Select Client Name</label>
+                <select class="form-control" onClick="displayNone();" id="client_list">
+              <option value=0>Select Client Name</option>
+              {%for cl in client_list%}
+              <option value={{cl.id}}>{{cl.client_name}}</option>
+              {%endfor%}
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="voyageManger">Voyage Master Name</label>
+              <input type="text" class="form-control" id="master" onClick="displayNone();" placeholder="Voyage Master">
+            </div>
+             <div class="form-group">
+              <label for="voyageManger">Rating</label>
+              <input id="rating-input" class="rating-input1" type="number" value="0"/>
+            </div>
+             
+           
+          </div><!-- /.box-body -->
+
+          <div class="box-footer">
+            <button type="submit" id="voyage-manager-submit" class="btn btn-primary">Submit</button>
+          </div>
+      </div>
+
+      <div class="col-md-7" style="display:none;" id="entry_good">
+        <div class="alert alert-success alert-dismissable">
+          <h4>  <i class="icon fa fa-check"></i> Success! New Master entered.</h4>
+        </div>
+      </div>
+      <div class="col-md-7" style="display:none;" id="entry_bad">
+        <div class="alert alert-warning alert-dismissable">
+          <h4 ><i class="icon fa fa-warning" id="err_text" ></i></h4>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-11">
+      <div class="box">
+        <div class="box-header">
+          <h3 class="box-title">Master List</h3>
+        </div><!-- /.box-header -->
+        <div class="box-body">
+          <table id="voyage-manager-table" class="table table-bordered table-striped">
+            <thead>
+              <tr>
+                <th> ID</th>
+                <th>Master Name</th>
+                <th>Client Name</th>
+                <th>Rating</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for ml in ml_data %}
+              <tr>
+                <td class="id">{{ ml.ml_id }}</td>
+                <td class="manager_name">{{ ml.ml_name}}</td>
+                <td class="client">{{ ml.client_name }}</td>
+                <td class="rate"><input id="rating-input" class="rating-input" type="number" value="{{ml.rate}}"/></td>
+                <td><button type="button" class="edit btn btn-success" data-toggle="modal" data-target="#myModal">Edit</button></td>
+              </tr>
+              {% endfor %}
+            </tbody>
+            <tfoot>
+              <tr>
+                <th>ID</th>
+                <th>Master Name</th>
+                <th>Client Name</th>
+                <th>Rating</th>
+                <th></th>
+              </tr>
+            </tfoot>
+          </table>
+        </div><!-- /.box-body -->
+    </div>
+  </div>
+</section>
+
+<div id="myModal" class="modal fade" role="dialog">
+  <div class="modal-dialog">
+
+    <!-- Modal content-->
+    <div class="modal-content">
+      <div class="modal-header">
+        <button type="button" class="close" data-dismiss="modal">&times;</button>
+        <h4 class="modal-title">Voyage Manager Details</h4>
+      </div>
+      <div class="modal-body">
+       <div class="form-group">
+      <label>Manager Name</label>
+      <input type="text" class="form-control" id="e_manager_name" placeholder="Enter VOyage Manager name...">
+    </div>
+    <div class="form-group">
+    <button type="button" class="btn btn-primary" id="update">Update</button>
+    </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+
+$('#voyage-manager-submit').click(function(){
+  var client_name = $('#client_list').val()
+  var voyage_manager = $('#master').val()
+  var rating=$("#rating-input").val()
+  if (voyage_manager==""){
+    $('#entry_bad').css("display", "");
+    $('#err_text').text(" Please Enter Master Name");
+    $('#entry_good').css("display", "none");
+    return;
+  }
+  else if (client_name==0)
+  {
+    $('#entry_bad').css("display", "");
+    $('#err_text').text(" Please Select Client Name");
+    $('#entry_good').css("display", "none");
+    return;
+
+  }
+  
+  $.ajax({
+    url: '/hb/captain_entry',
+    type: 'GET',
+    datatype: 'JSON',
+    data: {
+      'client' :  $('#client_list').val(),
+      'm_name' : $("#master").val(),
+      'rate'  :   rating,
+    },
+    success: function(obj){
+       obj=JSON.parse(obj);     
+      if(obj=="already"){
+        var btn = "button";
+        swal({
+         title : "<b>Already inserted..</b>",
+         text  : '<button type="' + btn + '" id="btnA" >OK</button> ',
+         html  : true,
+         showConfirmButton: false
+        });
+        $(document).on('click', "#btnA", function(){
+            window.location.href=window.location.href;
+          });        
+      }
+      else if (obj=='done'){ 
+        var btn = "button";
+        swal({
+         title : "<b>Voyage Master inserted</b>",
+         text  : '<button type="' + btn + '" id="btnA" >OK</button> ',
+         html  : true,
+         showConfirmButton: false
+        });
+        $(document).on('click', "#btnA", function(){
+            window.location.href=window.location.href;
+          });
+      }     
+    },
+    error: function(err){
+      alert(JSON.stringify(err,null,4));
+    }
+  });
+});
+
+function displayNone(){
+  $('#entry_bad').css("display", "none");
+  $('#entry_good').css("display", "none");
+}
+
+function validateEmail(email) {
+    var re = /^([\w-]+(?:\.[\w-]+)*)@((?:[\w-]+\.)*\w[\w-]{0,66})\.([a-z]{2,6}(?:\.[a-z]{2})?)$/i;
+    return re.test(email);
+}
+var selected_manager=0
+
+function get_manager_details(id,manager_name){
+  selected_manager=id;
+  $("#e_manager_name").val(manager_name);
+ 
+}
+
+$("#update").click(function(){
+  $.ajax({
+    url:"/hb/update_master",
+    type:'GET',
+    datatype:'JSON',
+    data:{'id':selected_manager,
+      'vm_name':$("#e_manager_name").val(),
+    },
+    success:function(obj){      
+      swal("Success","Master updated..","success")
+    },
+    error:function(err){
+      console.log(JSON.stringify(err,null,4));
+    }
+  });
+});
+
+$(".edit").click(function() {
+  var $id = $(this).closest("tr").find(".id").text();
+  var $manager_name = $(this).closest("tr").find(".manager_name").text();
+  
+  
+  get_manager_details($id,$manager_name);
+});
+
+$('.rating-input').rating({
+            min: 0,
+            max: 5,
+            step: 1,
+            size: 'lg',
+            showClear: false
+         });
+$('.rating-input1').rating({
+            min: 0,
+            max: 5,
+            step: 1,
+            size: 'lg',
+            showClear: false
+         });
+$('.rating-input').on('rating.change', function() {
+           rating=$(this).val();
+           master_id=$(this).closest("tr").find(".id").text()
+          
+           $.ajax({
+            url             :       '/hb/update_rate',
+            datatype        :        'json', 
+            type            :        'GET',
+            data            :  
+            {
+                'master_id'     : master_id,
+                'rating'        :  rating
+            },
+            success:function(obj){
+               //alert(obj);
+            },
+            error:function(err){
+                console.log(JSON.stringify(err,null,4));
+            }
+           })
+        });
+</script>
+
+{% endblock %}

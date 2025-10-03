@@ -1,0 +1,239 @@
+{% extends "base.html" %}
+{% block content %}
+<script src="/static/js/chosen.jquery.js" type="text/javascript"></script>
+<script src="/static/datetimepicker/js/bootstrap-datetimepicker.min.js"></script>
+<link href="/static/datetimepicker/css/bootstrap-datetimepicker.min.css" rel="stylesheet"/>
+<link href="/static/style/chosen.css" rel="stylesheet"/>
+
+<script src="/static/datetimepicker/js/bootstrap-datetimepicker.min.js"></script>
+<link href="/static/datetimepicker/css/bootstrap-datetimepicker.min.css" rel="stylesheet"/>
+<script src="/static/fixedTable/dataTables.fixedColumns.js"></script>
+<script src="/static/fixedTable/dataTables.bootstrap.js"></script>
+<link href="/static/fixedTable/dataTables.bootstrap.css" rel="stylesheet"/>
+<script src = "/static/js/jquery.tabletojson.min.js"></script>
+<style type="text/css">
+.right{
+    color:green;
+}
+.wrong{
+    color:red;
+ }
+}
+
+div.dataTables_length select{
+	display: none;
+}
+</style>
+<html>
+	<head>
+		<title>Master List</title>
+	</head>
+	<body>
+		<!-- Upload form. Note enctype attribute! -->
+
+		<!-- <form action="" method="post" enctype="multipart/form-data">
+			{% csrf_token %}
+			<select class="form-control chosen-select" id="ship_list" name="ship_list">
+              <option value=0>Select Ship Name</option>
+              {% for sh in ship_list %}
+                <option value="{{sh.id}}">{{sh.ship_name}}</option>
+              {% endfor %}
+            </select>
+
+
+		</form> -->
+
+	</body>
+	<script type="text/javascript">
+    var config = {
+        '.chosen-select': {},
+        '.chosen-select-deselect': { allow_single_deselect: true },
+        '.chosen-select-no-single': { disable_search_threshold: 10 },
+        '.chosen-select-no-results': { no_results_text: 'Oops, nothing found!' },
+        '.chosen-select-width': { width: "95%" }
+    }
+    for (var selector in config) {
+        $(selector).chosen(config[selector]);
+    }
+
+</script>
+
+<script>
+$(function () {
+
+
+});
+
+
+</script>
+<!-- <div style="width:100%; float:left; overflow:scroll; overflow-x:  scroll;overflow-y:  scroll; width:92%; height:400px;"> -->
+<section class="container">
+  <div class="col-md-10">
+    <div class="box">
+    	<h3>Master List of Technical Specification</h3>
+        <div class="box-body">
+			<label>Client</label>
+			<select class="form-control chosen-select" id="cl_list">
+			  <option value=0>Select Client Name</option>
+			  {%for pl in cl_list%}
+			    <option value="{{pl.id}}">{{pl.client_name}}</option>
+			  {%endfor%}
+			</select>
+			<center><i id="loader" class="fa fa-spinner fa-spin fa-3x" style="color:red;display:none;"></i></center>
+			<table id="table-1" class = "table table-bordered">
+			    <thead style="background-color:#3c8dbc;color:white">
+			        <th>S.No</th>
+			        <th>SHIP ID</th>
+			        <th>Vessel Name</th>
+			        <th><center>Q88</center></th>
+			        <th><center>Capacity Plan</center></th>
+			        <th><center>Heat Charts</center></th>
+			        <th><center>Others</center></th>
+			        <th>Others Doc</th>
+			    </thead>
+          <tbody id="get_spec_list"></tbody>
+	    </table>
+
+	</div>
+</div>
+</div>
+</section>
+    <div id="myModal" class="modal fade" role="dialog">
+          <div class="modal-dialog">
+            <!-- Modal content-->
+            <div class="modal-content">
+              <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal">&times;</button>
+                <h4 class="modal-title">Others Documents List</h4>
+              </div>
+              <div class="modal-body">
+                <h3></h3>
+                <div class="form-group" id="body_mod">
+
+                </div>
+              </div>
+              <div class="modal-footer">
+                <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+              </div>
+            </div>
+
+          </div>
+        </div>
+</html>
+
+<script type="text/javascript">
+$(document).on('click','.view_other',function(){
+ id=$(this).parent().prev().prev().prev().prev().prev().prev().text();
+
+  $.ajax({
+    url      : '/hb/other_list',
+    type     : 'GET',
+    dataType : 'json',
+    data:
+    {
+      'id' : id
+    },
+    success:function(obj)
+    {
+        $("#body_mod").empty();
+        if(obj.length==0)
+        {
+
+            $("#body_mod").append('<h4>No DOC Available</h4>')
+        }
+        else
+        {
+            for(var i=0;i<obj.length;i++)
+            {
+                $("#body_mod").append('<p class="form-control"><a href="'+obj[i]['doc']+'" target="blank">'+obj[i]['doc_name']+'</a></p><p><button type="button" id='+obj[i]['id']+' name='+obj[i]['id']+' class="btn btn-danger delete_other">Delete</button></p>')
+            }
+        }
+        $('#myModal').modal('show');
+    },
+    error:function(err)
+    {
+
+    }
+  });
+});
+
+$(document).on('click','.delete_other',function(){
+     del_id=$(this).attr('id');
+     $.ajax({
+        url   :     '/hb/del_other',
+        dataType    : 'json',
+        type:'get',
+        data:{
+            'del_id'        :  del_id
+        },
+        success:function(obj){
+            alert(obj);
+            window.location.href=window.location.href;
+        },
+        error:function(err){
+            alert(JOSN.stringify(err,null,4));
+        }
+
+     })
+});
+
+$(document).on('change', '#cl_list', function(){
+    id = $(this).val();
+    $('#loader').css('display','');
+    $.ajax({
+        url   :     '/hb/call_client_list/',
+        dataType    : 'json',
+        type:'get',
+        data:{
+            'client' : id,
+        },
+        success:function(obj){
+          $('#get_spec_list').empty();
+          $('#loader').css('display','none');
+          for(var i=0;i<obj.length;i++){
+          $('#get_spec_list').append('<tr><td>'+obj[i]['s_no']+'</td><td><a href="/hb/list" target="_blank">'+obj[i]['s_id']+'</a></td><td><a href="/hb/list" target="_blank">'+obj[i]['ship_name']+'</a></td><td class='+obj[i]['logo']+'><a href='+obj[i]['link_only_q88']+' target="_blank"><center><i class="fa fa-check-circle-o fa-1x"></i></center></a></td><td class='+obj[i]['logo']+'><a href='+obj[i]['link_only_cap']+' target="_blank"><center>'+obj[i]['tag']+'</center></a></td><td class='+obj[i]['logo']+'><a href='+obj[i]['link_only_heat']+' target="_blank"><center>'+obj[i]['tag']+'</center></a></td><td class='+obj[i]['logo']+'><a href='+obj[i]['link_only_other']+' target="_blank"><center>'+obj[i]['tag']+'</center></a></td><td class='+obj[i]['logo']+'><button type="button" class="view_other btn btn-info btn-xs">Click</button></td></tr>')
+        }
+
+
+        if (!$.fn.DataTable.isDataTable('#table-1')){
+        var table       = $('#table-1').DataTable({
+        scrollY:        "1000px",
+        scrollX:        true,
+        scrollCollapse: true,
+        paging:         false,
+        retrieve: true,
+
+        });
+      }
+
+
+      /*  $('#table-1').dataTable({
+          "bPaginate": true,
+          "bLengthChange": true,
+          "bFilter": true,
+          "bSort": true,
+          "bInfo": true,
+          "bAutoWidth": false
+        });
+          */
+            //alert(obj);
+            //window.location.href=window.location.href;
+           // window.location.href="/hb/all_doc/?client="+id;
+
+        },
+        error:function(err){
+            alert(JOSN.stringify(err,null,4));
+        }
+
+     })
+});
+
+
+
+
+
+
+</script>
+
+
+{% endblock %}

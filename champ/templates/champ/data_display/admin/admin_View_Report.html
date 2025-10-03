@@ -1,0 +1,86 @@
+{% extends "champ/admin.html" %}
+{% block content %}
+<script src="/static/js/chosen.jquery.js" type="text/javascript"></script>
+<script src="/static/datetimepicker/js/bootstrap-datetimepicker.min.js"></script>
+<link href="/static/datetimepicker/css/bootstrap-datetimepicker.min.css" rel="stylesheet"/>
+<link href="/static/style/chosen.css" rel="stylesheet"/>
+
+<script src="/static/datetimepicker/js/bootstrap-datetimepicker.min.js"></script>
+<link href="/static/datetimepicker/css/bootstrap-datetimepicker.min.css" rel="stylesheet"/>
+<!-- <script src="/static/fixedTable/dataTables.fixedColumns.js"></script>
+<script src="/static/fixedTable/dataTables.bootstrap.js"></script>
+<link href="/static/fixedTable/dataTables.bootstrap.css" rel="stylesheet"/> -->
+<script src = "/static/js/jquery.tabletojson.min.js"></script>
+<style type="text/css">
+.right{
+    color:green;
+}
+.wrong{
+    color:red;
+ }
+}
+</style>
+<html>
+	<head>
+		<title>Master List</title>
+	</head>
+	<body>
+		<!-- Upload form. Note enctype attribute! -->
+		<h3>View Report</h3>
+		<form action="" method="post" enctype="multipart/form-data">
+			<!-- {% csrf_token %}
+			<select class="form-control chosen-select" id="ship_list" name="ship_list">
+              <option value=0>Select Ship Name</option>
+              {% for sh in ship_list %}
+                <option value="{{sh.id}}">{{sh.ship_name}}</option>
+              {% endfor %}
+            </select> -->
+
+
+		</form>
+
+	</body>
+	<script type="text/javascript">
+    var config = {
+        '.chosen-select': {},
+        '.chosen-select-deselect': { allow_single_deselect: true },
+        '.chosen-select-no-single': { disable_search_threshold: 10 },
+        '.chosen-select-no-results': { no_results_text: 'Oops, nothing found!' },
+        '.chosen-select-width': { width: "95%" }
+    }
+    for (var selector in config) {
+        $(selector).chosen(config[selector]);
+    }
+</script>
+
+
+<div class="col-md-4">
+<table class = "table table-bordered">
+<thead style="background-color:#3c8dbc">
+    <th><center><font color="white">Quarterly Report</font></center></th>
+
+</thead>
+    {% for p in view_rt1 %}
+    <tr style="border 1px solid black">
+       <td><center><a href="/static/documents/{{p.QR_URL}}" target="_blank"><font color="green"><i class="glyphicon glyphicon-check"></i> {{p.QR}}</a></center></td>
+    {% endfor %}
+    </tr>
+</table>
+</div>
+
+<div class="col-md-4">
+<table class = "table table-bordered">
+    <thead style="background-color:#3c8dbc">
+        <th><center><font color="white">Annual Report</font></center></th>
+    </thead>
+         {% for a in view_rt2 %}
+        <tr style="border 1px solid black">
+           <td><center><a href="/static/documents/{{a.AR_URL}}" target="_blank"><font color="green"><i class="glyphicon glyphicon-check"></i> {{a.AR}} </a></center></td>
+
+        {% endfor %}
+    </tr>
+</table>
+</div>
+
+</html>
+{% endblock %}

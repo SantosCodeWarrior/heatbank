@@ -1,0 +1,783 @@
+{% extends "base.html" %}
+{% block content %}
+<script src="/static/jquery.tabletojson.min.js"></script>
+<link rel="stylesheet" media="screen" href="/static/handsontable-master/dist/handsontable.full.css">
+<script src="/static/handsontable.full.js"></script>
+
+<link href="/static/js/select2/select2.css" rel="stylesheet"/>
+<script src="/static/js/select2/select2.full.js"></script>
+<script src="/static/js/select2/select2.js"></script>
+<script src="/static/js/chosen.jquery.js" type="text/javascript"></script>
+<link href="/static/style/chosen.css" rel="stylesheet"/>
+<style type="text/css">
+tr, th {
+    padding: 10px;
+}
+
+#loader {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 1;
+  width: 150px;
+  height: 150px;
+  margin: -75px 0 0 -75px;
+  border: 16px solid #f3f3f3;
+  border-radius: 50%;
+  border-top: 16px solid #3498db;
+  width: 120px;
+  height: 120px;
+  -webkit-animation: spin 2s linear infinite;
+  animation: spin 2s linear infinite;
+}
+
+@-webkit-keyframes spin {
+  0% { -webkit-transform: rotate(0deg); }
+  100% { -webkit-transform: rotate(360deg); }
+}
+
+.table-responsive {
+  min-height: 0px;
+  overflow-x: visible;
+ }
+</style>
+
+
+<script type="text/javascript">
+$(document).on('change', '#pool_list', function(){
+        id = $('#pool_list').val();
+        $.ajax({
+            url:'/hb/pool_handler',
+            dataType:'json',
+            type:'get',
+            data:
+            {
+            	'id' : id
+        	},
+            success : function(obj){
+            	alert('dfdf')
+                $('#pool').empty();
+                $('#pool').append('<option value ="0">Select Pool</option>')
+                for(var i = 0; i <obj['pool_list'].length; i++){
+                    $('#pool').append('<option value ="'+obj['pool_list'][i]['pool_id']+'"">'+obj['pool_list'][i]['pool_name']+'</option>')
+                }
+            },
+            error : function(){
+
+            }
+        });
+    });
+
+    $(document).on('change', '#pool_list', function(){
+        pl_id = $(this).val();
+        $.ajax({
+            url         : '/hb/ship_handler',
+            dataType    : 'json',
+            type        : 'get',
+            data        :
+            {
+                'id' : pl_id
+            },
+            success : function(obj){
+                ///alert(JSON.stringify(obj));
+                $('#ship_list').empty();
+                $('#ship_list').append('<option value ="0">Select Ship</option>')
+                for(var i = 0; i < obj.length; i++){
+                    $('#ship_list').append('<option value ="'+obj[i]['ship_id']+'"">'+obj[i]['ship_name']+'</option>')
+                }
+            },
+            error : function(){
+
+            }
+        });
+    });
+
+
+$(document).on('change','#ship_list',function(){
+    id = $('#ship_list').val();
+    //alert(id);
+    $.ajax({
+        url         :'/hb/voyage_handler',
+        type        :'GET',
+        dataType    :'json',
+        data        :
+        {
+            'id':id
+        },
+        success:function(obj)
+        {
+            //console.log(obj);
+            $("#voyage_list").empty();
+            $("#voyage_list").append('<option value=0>Select Voyage No.</option>');
+            for (var i=0;i<obj.length;i++)
+            {
+                $("#voyage_list").append('<option value='+obj[i]['id']+'>'+obj[i]['voyage_no']+'</option>');
+            }
+
+        },
+        error:function(err)
+        {
+
+        }
+    });
+});
+</script>
+<div class = "table-responsive"> <!-- style="height:150px;"> -->
+    <div class="col-md-4"><!--  style="margin-left:-240px"> -->
+        <div class = "form-group">
+            <label>Ship Name</label>
+            <!-- <select class="form-control chosen-select" id="pool_list">
+              <option value=0>Select Pool Name</option>
+              {%for pl in pool_list%}
+              <option value={{pl.id}}>{{pl.pool_name}}</option>
+              {%endfor%}
+            </select> -->
+             <select class="form-control chosen-select" id="ship_list_array">
+                  <option value=0>Select Ship Name</option>
+                  {%for sh in ship_list%}
+                    <option value={{sh.id}}>{{sh.ship_name}} -- {{sh.pool_name}}</option>
+                  {%endfor%}
+                </select>
+        </div>
+    </div>
+
+   <!--  <div class="col-md-4" style="margin-left:-24px">
+        <div class="form-group">
+          <label>Select Ship Name</label>
+          <select class="form-control" id="ship_list">
+          </select>
+        </div>
+    </div> -->
+
+    <div class="col-md-3">
+        <div class="form-group">
+          <label>Select Voyage No.</label>
+           <select class="form-control" id="voyage_list">
+          </select>
+        </div>
+    </div>
+    <div class="col-md-12">
+        <div class="form-group">
+          <label>Split Factor</label>
+          <label id="split_factor"></label>
+          <div id="cost_clausx"></div>
+          <a id="view_ir" style="cursor: pointer" target="_blank">VIEW IR</a>
+        </div>
+    </div>
+
+</div>
+
+<!--  <div class="col-md-4">
+ <div id="">For Apportionment - C/p Clause for Heating Cost</div>
+ </div> -->
+
+<script type="text/javascript">
+  var config = {
+    '.chosen-select' : {},
+    '.chosen-select-deselect'   : { allow_single_deselect: true },
+    '.chosen-select-no-single'  : { disable_search_threshold: 10 },
+    '.chosen-select-no-results' : { no_results_text: 'Oops, nothing found!' },
+    '.chosen-select-width'      : { width: "95%" }
+  }
+
+  for (var selector in config)
+  {
+    $(selector).chosen(config[selector]);
+  }
+  $("#ship_list").select2();
+
+
+
+
+
+    $(document).on('change','#ship_list_array',function(){
+	 id = $('#ship_list_array').val();
+	  $.ajax({
+	    url         :'/hb/voyage_handler',
+	    type        :'GET',
+	    dataType    :'json',
+	    data        :
+	    {
+	      'id':id
+	    },
+	    success:function(obj)
+	    {
+	      $("#voyage_list").empty();
+	      $("#voyage_list").append('<option value=0>Select Voyage No.</option>');
+	      for (var i=0;i<obj.length;i++)
+	      {
+	        $("#voyage_list").append('<option value='+obj[i]['id']+'>'+obj[i]['voyage_no']+'</option>');
+	      }
+
+
+	      /*if(first_time == 1){
+	        $('#voyage_list').val('{{ ship_list_details.0.id }}').trigger('chosen:updated');
+	          first_time = 0;
+	      }*/
+	    },
+	    error:function(err)
+	    {
+
+	    }
+	  });
+	});
+</script>
+
+<input type="submit" class="btn btn-primary" id="click_it" style="margin-left:20px;margin-top: 23px;"></input>
+<input type="submit" class="btn btn-primary" id="save" style="margin-left:20px;margin-top: 23px;" value="Save Apportion Log"/></input><i id="loaderx" class="fa fa-spinner fa-spin fa-2x" style="color:red;display:none;"></i>
+
+<br>
+<div class='handsontable' id='hands_on_div'>
+</div>
+<br>
+<div id="loader" style="display:none">
+</div>
+<div id='handson_buttons'>
+</div>
+<input class="btn btn-primary" id="chk_grade_controller" type="button" value="Remark grades" style="display:none"></input>
+<!-- <input class="btn btn-primary" id="export" type="button" value="export" style="display:none"></input> -->
+
+<div id='hands_on'>
+</div>
+<div id="check_it" class="table-responsive" style="">
+</div>
+
+<div class="modal fullscreen-modal fade" id="final_table_modal" tabindex="1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-hidden="true">×</button>
+            </div>
+            <div class="modal-body" >
+                <h3>FINAL TABLE</h3>
+				<input class="btn btn-primary export" id="export_teekay" type="button" value="export(teekay)"></input>
+				<input class="btn btn-primary export" id="export_other" type="button" value="export(other)"></input>
+
+                <div class="table-responsive" id="final_table_div">
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+
+
+$(document).on('click',"#click_it",function(){
+
+	$('loader').css('display','')
+    var voyage_id = $("#voyage_list").val();
+    var tot_ch    = 0;
+    var tot_owner = 0;
+    $('#cost_clausx').empty();
+
+   // console.log("clicked")
+	// voyage_id=$("#input_it").val()
+			$.ajax({
+				url:'/hb/apportionment_details',
+				type: 'GET',
+				datatype: 'JSON',
+				data:{
+					voyage_id:voyage_id
+				},
+			success: function(obj){
+				$('loader').css('display','none')
+				json = eval("(" + obj + ")");
+				//console.log(json)
+				jQuery('#check_it').html('');
+				n=json["grades"].length
+				str="<table style='border-color:black;' border='2' id='apportionment_table'><thead><tr id='head_row1'><th colspan='1' rowspan='3'>date</th><th rowspan='1' colspan="+n+">avg_temp</th>"
+				str+="<th colspan='1' rowspan='3'>FOC</th></tr><tr id='head_row2'>"
+				for(var i=0;i<json["grades"].length;i++){
+					// json['grades'][i] = json['grades'][i].trim();
+					var g = json["grades"][i]
+								// if (g.length>7){
+								// 	g=g.substring(0,7).split(" ").join("_")
+								// }
+					str+="<th rowspan='2' colspan='1' class="+json['grades'][i]+">"+g+"</th>"
+				}
+				str+="<tr id='head_row3'></tr></thead><tbody>"
+
+				for(day=0;day<(json["dates"].length);day++){
+					str+="<tr id = "+json["dates"][day]+"><td>"+json["dates"][day]+"</td>"
+					for(var i=0;i<json['grades'].length;i++){
+						gr=json["dates"][day]+"|"+String(json["grades"][i])
+						gr=gr.replace(" ","_")
+						// console.log(gr)
+						str+="<td bgcolor='#f5f5f0'><center>"+json["grade_wise_temp"][json["dates"][day]][json["grades"][i]]+" <input type='checkbox' class='chk_grade' name='check' value="+gr+"></center></td>"
+					}
+					str+="<td bgcolor='#e0e0d1'>"+json['avg_foc'][day]+"</td>"
+					str+="</tr>"
+				}
+				str+="</tbody></table>"
+
+				for(var i=0;i<json['grades'].length;i++){
+					str+=json['grades_id_name'][json['grades'][i]]
+					gr=(json['grades'][i])//.split(" ")).join("_")
+					valu_day=json['grades_last'][i]
+					//console.log(gr)
+					str+="<input type='text' class='user_input' value='"+valu_day+"' id='"+gr+"'><br/>"
+				}
+				str+="<input type='button' id='grades_selected' class='user_input' value='submit grades'>"
+				str+="<input type='button' id='rst' value='reset'>"
+				$("#check_it").append(str)
+				var grades_today;
+				$("#grades_selected").on("click",function(){
+
+					$('#loader').css('display','')
+					var grades_today='';
+					days_prior ={}
+					for(var i=0;i<json['grades'].length;i++){
+						gr=(json['grades'][i])//.split(" ")).join("_")
+						ind = $("#"+gr).val()
+						if (ind==''){
+							ind=0
+						}
+						days_prior[String(json['grades'][i])]=ind
+					}
+					//console.log("final = ",days_prior)
+					$('input[type=checkbox]:checked').each(function(){
+						var checkedValue = $(this).val();
+						grades_today+=checkedValue+';'
+					});
+					var no_of_days=json['dates'].length
+					//console.log(JSON.stringify(days_prior))
+
+
+
+					$.ajax({
+						url:'/hb/apportionment_grade_details',
+						type: 'GET',
+						datatype: 'json',
+						data:{
+							'voyage_id':voyage_id,
+							'grades'   :grades_today,
+							'days'	   : no_of_days,
+							'days_prior': JSON.stringify(days_prior)
+						},
+						success: function(obj2){
+  							//var checked = document.getElementById("cost_clausx").checked;
+							// Set state manually (change actual state)
+
+
+
+
+							$('#loader').css('display','none')
+
+							$(".chk_grade").css('display','none');
+							$('.user_input').css('display','none')
+
+							$("#chk_grade_controller").css('display','');
+							$("#export").css('display','');
+							json2 = eval("(" + obj2 + ")");
+							if('date' in json2){
+								alert("temp set '0' for date = "+json2['date'])
+								return
+							}
+							$("#split_factor").html(json2['ah3'])
+							$('#cost_clausx').html(json2['tag_name'])
+							$("#split_factor").css('font-weight','bold')
+							$("#split_factor").css('color','#386dff')
+							$('#tag').html(json2['tag'])
+							var flagx = json2['tag'];
+							//$('#view_ir').html(json2['link_view_ir']);
+
+							a = document.getElementById('view_ir');
+							a.setAttribute("href", json2['link_view_ir']);
+							//console.log(json2['morr_det'])
+							// console.log("json2 = ",json2)
+							str2=''
+							//appends quantity and avg_temp in the header
+							$('#head_row1').append("<th rowspan='3' colspan='1'>amb</th>")
+							$('#head_row1').append("<th rowspan='1' colspan="+n+">quantity</th>")
+							for(var i=0;i<json["grades"].length;i++){
+								var g = json["grades"][i]
+								$('#head_row2').append("<th colspan='1' rowspan='2'>"+g+"</th>")
+							}
+							//appends gradewise foc distribution in the header
+							$('#head_row1').append("<th rowspan='1' colspan="+n+">foc</th>")
+							for(var i=0;i<json["grades"].length;i++){
+								var g = json["grades"][i]
+								$('#head_row2').append("<th colspan='1' rowspan='2'>"+g+"</th>")
+							}
+							//appends malt or raise details in the header
+							$('#head_row1').append("<th rowspan='1' colspan="+n+">m/r</th>")
+							for(var i=0;i<(json["grades"].length);i++){
+								var g = json["grades"][i]
+								$('#head_row2').append("<th rowspan='2'>"+g+"</th>")
+							}
+							$('#head_row1').append("<th rowspan='3' bgcolor='000000'></th>")
+							//appends proportionate charter and owner distribution in the header
+							$('#head_row1').append("<th rowspan='1' colspan="+(2*n)+">proportionate</th>")
+							for(var i=0;i<(json["grades"].length);i++){
+								var g = json["grades"][i]
+								gr=(String(json["grades"][i])+'|p')//.split(" ")).join("_")
+								gr_name=(json["grades"][i])//.split(" ")).join("_")
+								// $('#head_row2').append("<th>"+g+"(c)</th>")
+								$('#head_row2').append("<th colspan='2' rowspan='1'>"+g+"<input type='radio' name="+gr_name+" class='all' value="+gr+"></center></th>")
+								$('#head_row3').append("<th>charter</th><th>owner</th>")
+							}
+							$('#head_row1').append("<th rowspan='3' bgcolor='000000'></th>")
+							//appends charter friendly values in the header
+							$('#head_row1').append("<th rowspan='1' colspan="+(2*n)+">charter_friendly</th>")
+							for(var i=0;i<(json["grades"].length);i++){
+								var g = json["grades"][i]
+								gr=(String(json["grades"][i])+'|c')//.split(" ")).join("_")
+								gr44 =(String(json["grades"][i])+'|o')
+								gr_name=(json["grades"][i])//.split(" ")).join("_")
+								// $('#head_row2').append("<th>"+g+"(c)</th>")
+
+								$('#head_row2').append("<th colspan='2' rowspan='1'>"+g+"<input type='radio' name="+gr_name+" class='all' value="+gr+"></center></th>")
+								$('#head_row3').append("<th>charter</th><th>owner</th>")
+							}
+							$('#head_row1').append("<th rowspan='3' bgcolor='000000'></th>")
+							//appends owner friendly data in the header
+							$('#head_row1').append("<th rowspan='1' colspan="+(2*n)+">owner_friendly</th>")
+							for(var i=0;i<(json["grades"].length);i++){
+								var g = json["grades"][i]
+								gr=(String(json["grades"][i])+'|o')//.split(" ")).join("_")
+								gr_name=(json["grades"][i])//.split(" ")).join("_")
+								// $('#head_row2').append("<th>"+g+"(c)</th>")
+								$('#head_row2').append("<th colspan='2'>"+g+"<input type='radio' name="+gr_name+" class='all' value="+gr+"></center></th>")
+								$('#head_row3').append("<th>charter</th><th>owner</th>")
+							}
+							//appends quantity and avg_temp in the body
+							for(var day=0;day<(json["dates"].length);day++){
+								$("#"+json['dates'][day]).append("<td bgcolor='ccccb3'>"+json2['amb_temp'][json['dates'][day]]+"</td>")
+								for(var i=0;i<json["grades"].length;i++){
+									$("#"+json['dates'][day]).append("<td bgcolor='b8b894'>"+json2['quantity'][json['dates'][day]][json["grades"][i]]+"</td>")
+								}
+							}
+							//appends gradewise foc distribution in the body
+							for(day=0;day<(json["dates"].length);day++){
+								for(var i=0;i<json["grades"].length;i++){
+									$("#"+json['dates'][day]).append("<td bgcolor='a3a375'>"+json2['calc'][json['dates'][day]][json["grades"][i]]+"</td>")
+								}
+							}
+							//appends malt or raise details in the body
+							for(var day=0;day<(json["dates"].length);day++){
+								for(var i=0;i<(json["grades"].length);i++){
+									$("#"+json['dates'][day]).append("<td>"+json2['morr_det'][json['dates'][day]][String(json['grades'][i])]+"</td>")
+								}
+							}
+							$("#"+json['dates'][0]).append("<td rowspan = '"+(json["dates"].length)+"' bgcolor='000000'></td>")
+							//appends charter and owner distribution in the body
+							for(var day=0;day<(json["dates"].length);day++){
+								for(var i=0;i<(json["grades"].length);i++){
+									$("#"+json['dates'][day]).append("<td bgcolor='ff4000'>"+json2['bench'][json['dates'][day]][String(json['grades'][i])]['c']+"</td>")
+									gr_c=String(json["dates"][day])+"|"+String(json["grades"][i])
+									// gr_c=gr_c.split(" ").join("_")
+									gr_v=gr_c+"|"+String(json2['bench'][json['dates'][day]][String(json['grades'][i])]['c'])+','+String(json2['bench'][json['dates'][day]][String(json['grades'][i])]['o'])
+									$("#"+json['dates'][day]).append("<td bgcolor='ff4000'>"+json2['bench'][json['dates'][day]][String(json['grades'][i])]['o']+" <input type='radio' name="+gr_c+" class="+gr_c+" value="+gr_v+"></center></td>")
+								}
+							}
+							$("#"+json['dates'][0]).append("<td rowspan = '"+(json["dates"].length)+"' bgcolor='000000'></td>")
+							//appends charter friendly values in the body
+
+							for(var day=0;day<(json["dates"].length);day++){
+								for(var i=0;i<(json["grades"].length);i++){
+									//alert(flags)
+									if(flagx=='charter'){
+										var tot_ch = parseFloat(json2['charter'][json['dates'][day]][String(json['grades'][i])]['c'])+parseFloat(json2['charter'][json['dates'][day]][String(json['grades'][i])]['o'])
+										$("#"+json['dates'][day]).append("<td bgcolor='1a8cff'>"+tot_ch+"</td>")
+										gr_c=0.0//json["dates"][day]+"|"+String(json["grades"][i])
+										gr_v=0.0//gr_c+"|"+String(json2['charter'][json['dates'][day]][String(json['grades'][i])]['c'])+','+String(json2['charter'][json['dates'][day]][String(json['grades'][i])]['o'])
+										$("#"+json['dates'][day]).append("<td bgcolor='1a8cff'>0 <input type='radio' name="+gr_c+" class="+gr_c+" value="+gr_v+"></center></td>")
+										//"+json2['charter'][json['dates'][day]][String(json['grades'][i])]['o']+"
+									} else if (flagx=='ownerx'){
+										var tot_ch = parseFloat(json2['charter'][json['dates'][day]][String(json['grades'][i])]['c'])+parseFloat(json2['charter'][json['dates'][day]][String(json['grades'][i])]['o'])
+										$("#"+json['dates'][day]).append("<td bgcolor='1a8cff'>0</td>")
+										gr_c=0.0//json["dates"][day]+"|"+String(json["grades"][i])
+										gr_v=0.0//gr_c+"|"+String(json2['charter'][json['dates'][day]][String(json['grades'][i])]['c'])+','+String(json2['charter'][json['dates'][day]][String(json['grades'][i])]['o'])
+										$("#"+json['dates'][day]).append("<td bgcolor='1a8cff'>"+tot_ch+" <input type='radio' name="+gr_c+" class="+gr_c+" value="+gr_v+"></center></td>")
+									}
+									else{
+										$("#"+json['dates'][day]).append("<td bgcolor='1a8cff'>"+json2['charter'][json['dates'][day]][String(json['grades'][i])]['c']+"</td>")
+										gr_c=json["dates"][day]+"|"+String(json["grades"][i])
+										gr_v=gr_c+"|"+String(json2['charter'][json['dates'][day]][String(json['grades'][i])]['c'])+','+String(json2['charter'][json['dates'][day]][String(json['grades'][i])]['o'])
+										$("#"+json['dates'][day]).append("<td bgcolor='1a8cff'>"+json2['charter'][json['dates'][day]][String(json['grades'][i])]['o']+" <input type='radio' name="+gr_c+" class="+gr_c+" value="+gr_v+"></center></td>")
+									}
+									// gr_c=gr_c.split(" ").join("_")
+								}
+							}
+							$("#"+json['dates'][0]).append("<td rowspan = '"+(json["dates"].length)+"' bgcolor='000000'></td>")
+
+
+							//appends owner friendly values in the body
+
+							for(var day=0;day<(json["dates"].length);day++){
+								for(var i=0;i<(json["grades"].length);i++){
+									if(flagx=='ownerx'){
+										var tot_owner = parseFloat(json2['owner'][json['dates'][day]][String(json['grades'][i])]['c'])+parseFloat(json2['owner'][json['dates'][day]][String(json['grades'][i])]['o']);
+										$("#"+json['dates'][day]).append("<td bgcolor='80ff80'>0</td>")
+										//$("#"+json['dates'][day]).append("<td bgcolor='80ff80'>"+json2['owner'][json['dates'][day]][String(json['grades'][i])]['c']+"</td>")
+										gr_c=0//json["dates"][day]+"|"+json["grades"][i]
+										gr_v=0//gr_c+"|"+String(json2['owner'][json['dates'][day]][String(json['grades'][i])]['c'])+','+String(json2['owner'][json['dates'][day]][String(json['grades'][i])]['o'])
+										$("#"+json['dates'][day]).append("<td bgcolor='80ff80'>"+tot_owner+"  <input type='radio' name="+gr_c+" class="+gr_c+" name='check' value="+gr_v+"></center></td>")
+										//+json2['owner'][json['dates'][day]][String(json['grades'][i])]['o']+"
+									}
+									else if (flagx=='charter'){
+										var tot_owner = parseFloat(json2['owner'][json['dates'][day]][String(json['grades'][i])]['c']) + parseFloat(json2['owner'][json['dates'][day]][String(json['grades'][i])]['o'])
+										$("#"+json['dates'][day]).append("<td bgcolor='80ff80'>"+tot_owner+"</td>")
+										//$("#"+json['dates'][day]).append("<td bgcolor='80ff80'>"+json2['owner'][json['dates'][day]][String(json['grades'][i])]['c']+"</td>")
+										gr_c=0//json["dates"][day]+"|"+json["grades"][i]
+										gr_v=0//gr_c+"|"+String(json2['owner'][json['dates'][day]][String(json['grades'][i])]['c'])+','+String(json2['owner'][json['dates'][day]][String(json['grades'][i])]['o'])
+										$("#"+json['dates'][day]).append("<td bgcolor='80ff80'>0 <input type='radio' name="+gr_c+" class="+gr_c+" name='check' value="+gr_v+"></center></td>")
+										//$("#"+json['dates'][day]).append("<td bgcolor='80ff80'>+json2['owner'][json['dates'][day]][String(json['grades'][i])]['o']+" <input type='radio' name="+gr_c+" class="+gr_c+" name='check' value="+gr_v+"></center></td>")
+									}
+									else{
+										//var tot_owner = parseFloat(json2['owner'][json['dates'][day]][String(json['grades'][i])]['c']) + parseFloat(json2['owner'][json['dates'][day]][String(json['grades'][i])]['o'])
+										//$("#"+json['dates'][day]).append("<td bgcolor='80ff80'>"+json2['owner'][json['dates'][day]][String(json['grades'][i])]['c']+"</td>")
+										$("#"+json['dates'][day]).append("<td bgcolor='80ff80'>"+json2['owner'][json['dates'][day]][String(json['grades'][i])]['c']+"</td>")
+										gr_c=json["dates"][day]+"|"+json["grades"][i]
+										gr_v=gr_c+"|"+String(json2['owner'][json['dates'][day]][String(json['grades'][i])]['c'])+','+String(json2['owner'][json['dates'][day]][String(json['grades'][i])]['o'])
+										//$("#"+json['dates'][day]).append("<td bgcolor='80ff80'>0 <input type='radio' name="+gr_c+" class="+gr_c+" name='check' value="+gr_v+"></center></td>")
+										$("#"+json['dates'][day]).append("<td bgcolor='80ff80'>"+json2['owner'][json['dates'][day]][String(json['grades'][i])]['o']+" <input type='radio' name="+gr_c+" class="+gr_c+" name='check' value="+gr_v+"></center></td>")
+									}
+
+								}
+							}
+							//console.log("--------------------->"+JSON.stringify(json2['bench']));
+							//console.log("--------------------->"+JSON.stringify(json2['charter']));
+							//console.log("--------------------->"+JSON.stringify(json2['owner']));
+							$('#check_it').append("<input type='button' id='plan_selected' value='DONE'>")
+						},
+						error: function(err){
+							$('#loader').css('display','none')
+							alert(JSON.stringify(err,null,4));
+
+						}
+					});
+
+		});
+	},
+	error: function(err){
+		alert(JSON.stringify(err,null,4));
+	}
+})
+
+});
+
+$(document).on("click","#rst",function(){
+	jQuery('#check_it').html('');
+});
+
+$(document).on("click","#chk_grade_controller",function(){
+	$(".chk_grade").css('display','');
+});
+
+function store(final_dict, type, dict, grade){
+	//console.log("final_dict = ",final_dict)
+	//console.log("type = ",type)
+	//console.log("dict = ",dict)
+	//console.log("grade = ",grade)
+	for(date in dict){
+		if(date in final_dict){
+			final_dict[date][grade]={}
+			final_dict[date][grade]['c']=dict[date][grade]['c']
+			final_dict[date][grade]['o']=dict[date][grade]['o']
+		}
+		else{
+			final_dict[date]={}
+			final_dict[date][grade]={}
+			final_dict[date][grade]['c']=dict[date][grade]['c']
+			final_dict[date][grade]['o']=dict[date][grade]['o']
+		}
+	}
+	console.log("in store, final_dict = ",final_dict)
+	return final_dict
+}
+
+
+$(document).on("click","#plan_selected",function(){
+	var grades_voyage=''
+	$('input[type=radio]:checked').each(function(){
+		var checkedValue = $(this).val();
+		grades_voyage+=checkedValue+';'
+	});
+	//console.log("*********************************")
+	//console.log(grades_voyage)
+	//console.log("*********************************")
+	// console.log(json['grades'])
+	var plans = grades_voyage.split(";")
+	//console.log("plans = ",plans)
+	no_of_comp_grades=0
+	final_dict={}
+	comp_grade_name=[]
+	$('#final_table_modal').modal('show')
+	if(plans.length != 1){ //none selected
+		for(plan=0;plan<((plans.length)-1);plan++){
+			console.log("plan = ",plans[plan])
+			var temp = plans[plan].split("|")
+			console.log("temp = ",temp)
+			if(temp.length == 2){ //entire plan selected
+				console.log("comp;ete for ",temp[0])
+				no_of_comp_grades+=1
+				grade_name_temp=(temp[0].split("_")).join(" ")
+				comp_grade_name.push(grade_name_temp)
+				if (temp[1]=='p'){
+					final_dict = store(final_dict, temp[1], json2['bench'], grade_name_temp)
+				}
+				else{
+					if (temp[1]=='c'){
+						final_dict = store(final_dict, temp[1], json2['charter'], grade_name_temp)
+					}
+					else{
+							final_dict = store(final_dict, temp[1], json2['owner'], grade_name_temp)
+
+					}
+				}
+			}
+			else{ //single day selected
+				grade_name_temp=(temp[1].split("_")).join(" ")
+				if(temp[0] in final_dict){ //date in final dict
+					if([grade_name_temp] in final_dict[temp[0]]){ //grade not in the date in final_dict
+						alert("wrong selection")
+					}
+					else{ //grade not in date in final_dict
+						values=(temp[2].split(","))
+						final_dict[temp[0]][grade_name_temp]={}
+						final_dict[temp[0]][grade_name_temp]['c']=values[0]
+						final_dict[temp[0]][grade_name_temp]['o']=values[1]
+					}
+				}
+				else{ //date not in final_dict
+					values=(temp[2].split(","))
+					final_dict[temp[0]]={}
+					final_dict[temp[0]][grade_name_temp]={}
+					final_dict[temp[0]][grade_name_temp]['c']=values[0]
+					final_dict[temp[0]][grade_name_temp]['o']=values[1]
+				}
+			}
+		}
+	}
+	//console.log("before : ",final_dict)
+	var no_of_days=json['dates'].length
+	var no_of_grades=json['grades'].length
+	//console.log(comp_grade_name)
+	// jQuery('#check_it').html('');
+	$('#final_table_div').html('<table border="2" id="final_table"><thead><tr id="final_head_row1"><th rowspan ="3">date</tr><tr id="final_head_row2"></tr><tr id="final_head_row3"></tr></thead><tbody id="final_table_body"></tbody></table>')
+	for(days=0;days<no_of_days;days++){
+		if(json['dates'][days] in final_dict){
+			for(grade=0;grade<no_of_grades;grade++){
+				if (!(json['grades'][grade] in final_dict[json['dates'][days]])){
+					final_dict[json['dates'][days]][String(json['grades'][grade])]={}
+					final_dict[json['dates'][days]][String(json['grades'][grade])]['c']=json2['bench'][json['dates'][days]][String(json['grades'][grade])]['c']
+					final_dict[json['dates'][days]][String(json['grades'][grade])]['o']=json2['bench'][json['dates'][days]][String(json['grades'][grade])]['o']
+					console.log('===================....mm',json2['bench'][json['dates'][days]][String(json['grades'][grade])]['c'])
+				}
+			}
+		}
+		else{
+			final_dict[json['dates'][days]]={}
+			for(grade=0;grade<no_of_grades;grade++){
+				final_dict[json['dates'][days]][String(json['grades'][grade])]={}
+				final_dict[json['dates'][days]][String(json['grades'][grade])]['c']=json2['bench'][json['dates'][days]][String(json['grades'][grade])]['c']
+				final_dict[json['dates'][days]][String(json['grades'][grade])]['o']=json2['bench'][json['dates'][days]][String(json['grades'][grade])]['o']
+			}
+		}
+	}
+	//console.log("final_dict = ",final_dict)
+	$('#final_head_row1').append("<th colspan="+(2*no_of_grades)+" rowspan='1'>final table</th>")
+	for (grade in json['grades']){
+		console.log("grade = ",json['grades'][grade])
+		$('#final_head_row2').append("<th colspan='2' rowspan='1'>"+json['grades'][grade]+"</th>")
+		$('#final_head_row3').append("<th colspan='1' rowspan='1'>charter</th><th colspan='1' rowspan='1'>owner</th>")
+	}
+	str=''
+	for(days=0;days<no_of_days;days++){
+		str += "<tr id="+json['dates'][days]+"><td>"+json['dates'][days]+"</td>"
+		for(grade in json['grades']){
+			str+="<td>"+final_dict[json['dates'][days]][String(json['grades'][grade])]['c']+"</td><td>"+final_dict[json['dates'][days]][String(json['grades'][grade])]['o']+"</td>"
+		}
+			str+="</tr>"
+	}
+	console.log("str = ",str)
+	$('#final_table_body').append(str)
+});
+
+$(document).on("click",".export",function(){
+	var button=$(this).val()
+    var voyage_id = $("#voyage_list").val();
+	$('loader').css('display','')
+	var alpha=new Array();
+	for (var i = 65; i <= 90; i++) {
+		alpha.push(String.fromCharCode(i));
+	}
+	for (var i=65;i<=90;i++)
+	{
+		alpha.push('A'+String.fromCharCode(i));
+	}
+		var table = $('#final_table').tableToJSON({
+			headings: alpha
+		});
+		//console.log(JSON.stringify(table));
+		var tablef=[]
+		for(var i=0;i<table.length;i++)
+		{
+			tablef.push(table[i])
+		}
+		if(tablef.length<1){
+			window.alert('click done to export the final table');return;
+		}
+	// }
+	$.ajax({
+		url         :   '/hb/import_into_xl/',
+		dataType    :   'JSON',
+		type        :   'POST',
+		data:{
+			'appo_data':JSON.stringify(tablef),
+			'grades'   :JSON.stringify(json['grades_id_name']),
+			'voyage_id':voyage_id,
+			'export_type': button
+		},
+		success:function(obj){
+			$('loader').css('display','none')
+			alert("done")
+			obj=obj.replace(/\"/g, "")
+			window.location.href="/hb/download_report?file_name="+obj+"";
+		},
+		error:function(err){
+			console.log(JSON.stringify(err,null,4));
+		}
+	})
+});
+
+$(document).on("click","#save",function(){
+		var element = $('#cost_clausx').html();
+		$('#loaderx').css('display','');
+		//var cons    = element.parentNode.removeChild(element);
+
+	// var result = confirm("Are you sure to Generate?");
+ //    if (result==true)
+ //    {
+
+ //       var result2 = confirm("Confirm to generate?");
+ //       if (result2==true)
+ //       {
+			$.ajax({
+				url         :   '/hb/save_in_db/',
+				dataType    :   'JSON',
+				type        :   'POST',
+				data:{
+					'proportion' : JSON.stringify(json2['bench']),
+					'owner'      : JSON.stringify(json2['owner']),
+					'charter'	 : JSON.stringify(json2['charter']),
+					'calc'	     : JSON.stringify(json2['calc']),
+					'voyage_id'  : $("#voyage_list").val(),
+					'cons_elem'  : JSON.stringify(element),
+				},
+				success:function(obj){
+					alert("Done")
+					$('#loaderx').css('display','none');
+				},
+				error:function(err){
+					alert(JSON.stringify(err,null,4))
+				}
+			})
+		//}
+	//}
+});
+
+</script>
+
+{% endblock %}

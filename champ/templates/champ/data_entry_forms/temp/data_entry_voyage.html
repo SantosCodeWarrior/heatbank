@@ -1,0 +1,42 @@
+{% extends "data_entry_forms/base2.html" %}
+{% block content %}
+<h2>Enter Voyage Details</h2>
+<form role = "form" class = "form-horizontal" action = "/vast/data_entry_voyage/" method = "post">
+	<div class = "form-group">
+		<label class = "col-sm-2">Ship</label>	
+		<select class = "col-sm-4" name = "ship">
+			{% for ship in ship_list %}
+			<option value = {{ ship.id }}>{{ ship.ship_name }}</option>
+			{% endfor %}
+		</select>
+	</div>
+	<div class = "form-group">
+		<label class = "col-sm-2">Voyage No.</label>
+		<input type = "text" class = "col-sm-4" name = "voyage_no"></input>
+	</div>
+	<div class = "form-group">
+		<label class = "col-sm-2">Load Port</label>
+		<input type = "text" class = "col-sm-4" name = "load_port"></input>
+	</div>
+	<div class = "form-group">
+		<label class = "col-sm-2">Discharge Port</label>
+		<input type = "text" class = "col-sm-4" name = "discharge_port"></input>
+	</div>
+	<div class = "form-group">
+		<label class = "col-sm-2">Distance</label>
+		<input type = "text" class = "col-sm-4" name = "distance"></input>
+	</div>
+	<div class = "form-group">
+		<label class = "col-sm-2">ETD Load Port</label>
+		<input type = "date" class = "col-sm-4" name = "etd_load_port"></input>
+	</div>
+	<div class = "form-group">
+		<label class = "col-sm-2">ETA Discharge Port</label>
+		<input type = "date" class = "col-sm-4" name = "eta_discharge_port"></input>
+	</div>
+	<div class = "form-group">
+		<input type="submit" value="Submit" class = "btn btn-primary col-sm-offset-3" >
+	</div>
+	{% csrf_token %}
+</form>
+{% endblock %}

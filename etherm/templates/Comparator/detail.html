@@ -1,0 +1,135 @@
+{% extends "base1.html" %}
+{% block content %}
+<link href="/static/fixedTable/dataTables.bootstrap.css" rel="stylesheet"/>
+<script src="/static/js/chosen.jquery.js" type="text/javascript"></script>
+<script src="/static/datetimepicker/js/bootstrap-datetimepicker.min.js"></script>
+<link href="/static/datetimepicker/css/bootstrap-datetimepicker.min.css" rel="stylesheet"/>
+<link href="/static/style/chosen.css" rel="stylesheet"/>
+<div class="box">
+  <div class="box-body">
+    {% csrf_token %}
+<div style="width:100%; float:left; overflow:scroll; overflow-x:  scroll;overflow-y:  scroll; width:100%; height:520px;">
+    <table id="chp_details" class="table table-bordered table-primary cell-border" width="150%">
+      <thead id="chp_table_head">
+        <tr style="background-color:#d3d3d3">
+        <th rowspan="2">Date</th>
+        <th rowspan="2">Total Cargo MT</th>
+        <th colspan="{{grades}}">Estimated cargo temp.</th>
+        <th rowspan="2">Total hours</th>
+        <th colspan="{{grades}}">FOC per grade MT</th>
+        <th rowspan="2">Total FOC</th>
+        <th rowspan="2">Air Temp.</th>
+        <th rowspan="2">Sea Temp.</th>
+     
+       
+      </tr>
+      <tr style="background-color:#d3d3d3">
+       {%for i in grade_list %}
+        <th>{{ i }}</th>
+        
+       {% endfor %}
+       {%for i in grade_list %}
+        <th>{{ i }}</th>
+        
+       {% endfor %}
+       
+       <!--  <th>From</th>
+        <th>To</th> -->
+        
+       
+
+      </tr>
+      </thead>
+      <tbody id="chp_table_body">
+      {%for d in plan1.detailed%}
+        <tr>
+          <td>{{d.date|date:"d M Y"}}</td>
+          <td>{{d.total_cargo_mt|floatformat:"0"}}</td>
+          {%for key,value in d.grade_wise_details.items%}
+          <td>{{value.avg_temp|floatformat:"1"}}</td>
+         {%endfor%}
+         <td>{{d.total_heating_hours}}</td>
+          <!--  {%for key,value in d.grade_wise_details.items%}
+          <td>{{value.avg_temp|floatformat:"1"}}</td>
+         {%endfor%} -->
+           {%for key,value in d.grade_wise_details.items%}
+          <td>{{value.foc_per_cargo|floatformat:"1"}}</td>
+         {%endfor%}
+
+          <td>{{d.foc}}</td>
+          <td>{{d.air_temp}}</td>
+          <td>{{d.sea_temp}}</td>
+        </tr>
+        {%endfor%}
+      </tbody>
+      <tfoot id="chp_table_foot">
+
+      <tfoot id="chp_table_foc">
+
+      </tfoot>
+    </table>
+    <button class="col-lg-12 btn-primary btn" id="save_plan">Save Plan</button>
+
+  </div>
+  </div>
+</div>
+<script>  
+
+function gup(name) {
+  url = location.href;
+  name = name.replace(/[\[]/,"\\\[").replace(/[\]]/,"\\\]");
+  var regexS = "[\\?&]"+name+"=([^&#]*)";
+  var regex = new RegExp( regexS );
+  var results = regex.exec( url );
+  return results == null ? null : results[1];
+}
+
+$("#save_plan").click(function(){
+  swal({  title: "Are you sure you want to save?",   
+    text: "Your submission saved the detailed CHP and delete the existing CHP of the voyage from database..",  
+    type: "warning",
+    showCancelButton: true,   
+    confirmButtonColor: "#DD6B55",  
+    confirmButtonText: "Yes, Submit it!",   
+    cancelButtonText: "No, I have to recheck!",  
+    showLoaderOnConfirm: true, 
+    closeOnConfirm: false,   
+    closeOnCancel: false }, 
+    function(isConfirm){  
+     if (isConfirm){
+         voyage_id=gup("voyage_id");
+          plan_type=gup("plan_type");
+
+          data={
+            voyage_id:voyage_id,
+            plan_type:plan_type,
+            csrf_token:'{{csrf_token}}'
+          }
+               $.ajax({
+        url:'/etherm/save_detailed_chp/',
+        dataType:'json',
+        type:'POST',
+        data:data,
+        success:function(obj){
+          console.log(JSON.stringify(obj,null,4));
+          swal("Submitted!", "CHP saved successfully", "success");
+        },
+        error:function(err)
+        {
+          console.log(JSON.stringify(err,null,4));
+          swal("Error", "Something went wrong!! To know that thing contact developer..", "error");   
+        }
+      }); 
+      }
+    else{
+         swal("Cancelled", "Lets Check it Again!!!", "error");   
+     } 
+
+    });
+ 
+
+});
+
+
+</script>
+{% endblock %}

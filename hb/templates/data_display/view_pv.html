@@ -1,0 +1,678 @@
+{% extends "base.html" %}
+{% block content %}
+{% load mathfilters %}
+
+
+<style type="text/css">
+#dht_trans_data  thead th{
+    text-align: center;
+}
+
+#customers td, th {
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+
+</style>
+<script>
+var first_time = 1;
+$(document).ready(function(){
+$(".actual_bench").each(function(){
+    $(this).change(function(){
+        //alert($(this).val());
+    });
+  });
+
+});
+
+$('#pool_list').val('{{ voyage_header_data.pool_id }}').trigger('chosen:updated').trigger('change');
+
+</script>
+
+<script type="text/javascript">
+/*$(document).on('change','#ship_list',function(){
+    var id=$("#ship_list").val();
+    $.ajax({
+        url:'/hb/voyage_selecthandler/',
+        type:'GET',
+        dataType:'json',
+        data:{'id':id},
+        success:function(obj)
+        {
+            $("#voyage_list").empty();
+            $("#voyage_list").append('<option value=0>Select Voyage No.</option>');
+            for (var i=0;i<obj.length;i++)
+                {
+                    $("#voyage_list").append('<option value='+obj[i]['id']+'>'+obj[i]['voyage_no']+'</option>');
+                }
+
+        },
+        error:function(err)
+        {
+
+        }
+    });
+});*/
+
+$(document).on('change', '#pool_list', function(){
+        id = $(this).val();
+        //alert(id);
+        $.ajax({
+            url : '/hb/pool_handler',
+            dataType : 'json',
+            type : 'get',
+            data : { 'id' : id },
+            success : function(obj){
+                $('#pool').empty();
+                $('#pool').append('<option value ="0">Select Pool</option>')
+                for(var i = 0; i < obj['pool_list'].length; i++){
+                    $('#pool').append('<option value ="'+obj['pool_list'][i]['pool_id']+'"">'+obj['pool_list'][i]['pool_name']+'</option>')
+                }
+            },
+            error : function(){
+
+            }
+        });
+    });
+
+    $(document).on('change', '#pool_list', function(){
+        pl_id = $(this).val();
+        $.ajax({
+            url         : '/hb/ship_handler',
+            dataType    : 'json',
+            type        : 'get',
+            data        :
+            {
+                'id' : pl_id
+            },
+            success : function(obj){
+                ///alert(JSON.stringify(obj));
+                $('#ship_list').empty();
+                $('#ship_list').append('<option value ="0">Select Ship</option>')
+                for(var i = 0; i < obj.length; i++){
+                    $('#ship_list').append('<option value ="'+obj[i]['ship_id']+'"">'+obj[i]['ship_name']+'</option>')
+                }
+                if(first_time == 1){
+                    $('#ship_list').val('{{ voyage_header_data.ship_id }}').trigger('chosen:updated').trigger('change');
+                }
+            },
+            error : function(){
+
+            }
+        });
+    });
+
+
+
+$(document).on('change','#ship_list',function(){
+    id = $('#ship_list').val();
+    //alert(id);
+    $.ajax({
+        url         :'/hb/voyage_handler',
+        type        :'GET',
+        dataType    :'json',
+        data        :
+        {
+            'id':id
+        },
+        success:function(obj)
+        {
+            console.log(obj);
+            $("#voyage_list").empty();
+            $("#voyage_list").append('<option value=0>Select Voyage No.</option>');
+            for (var i=0;i<obj.length;i++)
+            {
+                $("#voyage_list").append('<option value='+obj[i]['id']+'>'+obj[i]['voyage_no']+'</option>');
+            }
+            if(first_time == 1){
+                    $('#voyage_list').val('{{ voyage_header_data.voyage_id }}').trigger('chosen:updated');
+                    first_time = 0;
+                }
+
+        },
+        error:function(err)
+        {
+
+        }
+    });
+});
+
+/*function maintain(sel) {
+    var value = sel.value; */
+$(document).on('click','#submit',function(){
+    total_bench=$('#total_bench').val();
+    pv_date=$('#pv_complete_date').val();
+    maintain=$('#maintain').val();
+    var write_up  = $('#write_up_pv').val();
+    var curr_url = window.location.href
+    var voyage= parseURLParams(curr_url)['voyage']
+    //remark_for_pv=$('#remark_for_pv').val();
+    remark_for_pv=$('#summernote').summernote('code');
+    v_id=getQueryVariable("voyage");
+    $.ajax({
+        url:'/hb/update_bench/',
+        type:'POST',
+        dataType:'json',
+        data:{
+            'total_bench':total_bench,
+            'pv_date':pv_date,
+            'maintain':'MUL',//maintain,
+            'voyage':v_id,
+            'remark_for_pv':remark_for_pv,
+            'write_up': write_up
+        },
+         success:function(obj)
+        {
+           //alert("done");
+           swal('Success','PV successfully generated','success')
+
+        },
+        error:function(err)
+        {
+            alert(err);
+        }
+    });
+});
+
+</script>
+<!-- <script src="http://code.highcharts.com/highcharts.js"></script>
+<script src="https://code.highcharts.com/modules/exporting.js"></script> -->
+<script src="/static/js/highcharts.js"></script>
+<script src="/static/js/exporting.js"></script>
+<script src="/static/fixedTable/jquery.dataTables.js"></script>
+<script src="/static/fixedTable/dataTables.fixedColumns.js"></script>
+<script src="/static/fixedTable/dataTables.bootstrap.js"></script>
+<link href="/static/fixedTable/dataTables.bootstrap.css" rel="stylesheet"/>
+
+
+  <!--<script src="http://cdnjs.cloudflare.com/ajax/libs/jquery/3.2.1/jquery.js"></script>-->
+  <script src="https://netdna.bootstrapcdn.com/bootstrap/3.3.5/js/bootstrap.js"></script>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/summernote/0.8.9/summernote.css" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/summernote/0.8.9/summernote.js"></script>
+
+<!--<link href="http://cdnjs.cloudflare.com/ajax/libs/summernote/0.8.1/summernote.css" rel="stylesheet">-->
+<!--<script src="http://cdnjs.cloudflare.com/ajax/libs/summernote/0.8.1/summernote.js"></script>-->
+
+<script src="/static/js/chosen.jquery.js" type="text/javascript"></script>
+<script src="/static/datetimepicker/js/bootstrap-datetimepicker.min.js"></script>
+<link href="/static/datetimepicker/css/bootstrap-datetimepicker.min.css" rel="stylesheet"/>
+<link href="/static/style/chosen.css" rel="stylesheet"/>
+
+<link href="/static/js/select2/select2.css" rel="stylesheet"/>
+<script src="/static/js/select2/select2.full.js"></script>
+<script src="/static/js/select2/select2.js"></script>
+<!-- <form action=""  method="get"> -->
+
+<div class="container">
+<div class="box box-success">
+    <div class="box-header with-border">
+    <h3 >View Post Voyage (PV)</h3>
+      <div class = "">
+        <div class="col-md-3" style="margin-left:-24px">
+            <div class = "form-group">
+                <label>Select Ship Name</label>
+                <select class="form-control chosen-select" id="ship_list_array">
+                  <option value=0>Select Ship Name</option>
+                  {%for sh in ship_list%}
+                    <option value={{sh.id}}>{{sh.ship_name}} -- {{sh.pool_name}}</option>
+                  {%endfor%}
+                </select>
+            </div>
+        </div>
+
+        <!--<div class="col-md-3" style="margin-left:-24px">
+            <div class="form-group">
+              <label>Select Ship Name</label>
+              <select class="form-control" id="ship_list">
+              </select>
+            </div>
+        </div>-->
+
+        <div class="col-md-3">
+            <div class="form-group">
+              <label>Select Voyage No.</label>
+               <select class="form-control" id="voyage_list">
+              </select>
+            </div>
+        </div>
+        <div class="col-md-2" style="margin-top: 24px;">
+            <button id="find_pv" class="btn btn-primary">Find PV</button>
+            <button id="pv_report" class="btn btn-warning">Report</button>
+        </div>
+      </div>
+    </div>
+</div>
+</div>
+
+<div class="box box-success">
+    <div class="box-header with-border">
+        <h3>Remark</h3>
+        <div id="summernote">{{remark_for_pv|safe}}</div>
+    </div>
+</div>
+
+<script type="text/javascript">
+    var config = {
+        '.chosen-select': {},
+        '.chosen-select-deselect': { allow_single_deselect: true },
+        '.chosen-select-no-single': { disable_search_threshold: 10 },
+        '.chosen-select-no-results': { no_results_text: 'Oops, nothing found!' },
+        '.chosen-select-width': { width: "95%" }
+    }
+    for (var selector in config) {
+        $(selector).chosen(config[selector]);
+    }
+
+    $("#ship_list").select2();
+</script>
+<div class = "box box-success">
+    <div class="box-header with-border">
+    <h3 class="box-title">Post Voyages (PV)</h3>
+     <div class = "box-body table-responsive">
+        <table class = "table table-bordered">
+            <thead>
+                <th>Vessel Name</th>
+                <th>Voy No</th>
+                <th>Client</th>
+                <th>PV Date</th>
+                <th>Total Bench Mark</th>
+                <th style="display:none">Maintain</th>
+            </thead>
+            <tr>
+                <td>{{voyage_header_data.ship_name}}</td>
+                <td>{{voyage_header_data.voyage_no}}</td>
+                <td>{{voyage_header_data.client}}</td>
+                <td><input type="date" value="{{pv_date|date:'Y-m-d'}}" id="pv_complete_date" name="pv_complete_date"></td>
+                <td><input type="text" value="{{total_bench|floatformat:2}}" id="total_bench" name="total_bench"></td>
+
+                <td style="display:none"><select name="maintain" id="maintain" class="form-control" onchange="maintain(this)">
+                        <option value="MUL">MUL</option>
+                        <option value="AVG">AVG</option>
+                </select>
+                </td>
+                <td><input type="button" class="btn btn-info" name="submit" value="Submit" id="submit"></td>
+            </tr>
+        </table>
+         <table class="table table-bordered">
+            <label>Write up PV (Column B) <font color="grey"><i style="color:grey">for Reliance,BP and Ultranav (CHAMP)</i></font></label>
+            <tr>
+                <td><input type="text" class="form-control" id="write_up_pv" value="{{column_for_pv|default_if_none:""}}"></td>
+            </tr>
+        </table>
+
+     </div>
+    </div>
+
+<div class="box box-success">
+     <div class="box-header with-border">
+        <h3 class="box-title">Projected FOC</h3>
+         <div class = "box-body table-responsive">
+         <table class="table table-bordered">
+          <thead style="background-color: #28b779;color:white">
+            <th class="tg-0pky" colspan="7" style="text-align: center">Boiler for Heating (MT)</th>
+            <th class="tg-0pky" colspan="7" style="text-align: center">AE/Recirculation for Heating (MT)</th>
+            <th class="tg-0pky" rowspan="2">Total</th>
+          </thead>
+          <tr style="background-color: #28b779;color:white">
+            <td class="tg-0pky">FO</td>
+            <td class="tg-0pky">LSFO</td>
+            <td class="tg-0pky">VLSFO</td>
+            <td class="tg-0pky">ULSFO</td>
+            <td class="tg-0pky">MGO</td>
+            <td class="tg-0pky">LSMGO</td>
+            <td class="tg-0pky">LSMDO</td>
+
+            <td class="tg-0pky">FO</td>
+            <td class="tg-0pky">LSFO</td>
+            <td class="tg-0pky">VLSFO</td>
+            <td class="tg-0pky">ULSFO</td>
+            <td class="tg-0pky">MGO</td>
+            <td class="tg-0pky">LSMGO</td>
+            <td class="tg-0pky">LSMDO</td>
+            <td class="tg-0pky" rowspan="2"></td>
+          </tr>
+
+            <tbody>
+                <tr>
+                    <td>{{chp_fo|floatformat:2}}</td>
+                    <td>{{chp_lsfo|floatformat:2}}</td>
+                    <td>{{chp_vlsfo|floatformat:2}}</td>
+                    <td>{{chp_ulsfo|floatformat:2}}</td>
+                    <td>{{chp_mgo|floatformat:2}}</td>
+                    <td>{{chp_lsmgo|floatformat:2}}</td>
+                    <td>{{chp_lsmdo|floatformat:2}}</td>
+
+                    <td>{{chp_fo_pck|floatformat:2}}</td>
+                    <td>{{chp_lsfo_pck|floatformat:2}}</td>
+                    <td>{{chp_vlsfo_pck|floatformat:2}}</td>
+                    <td>{{chp_ulsfo_pck|floatformat:2}}</td>
+                    <td>{{chp_mgo_pck|floatformat:2}}</td>
+                    <td>{{chp_lsmgo_pck|floatformat:2}}</td>
+                    <td>{{chp_lsmdo_pck|floatformat:2}}</td>
+                    <td><b>{{total_foc|floatformat:2}}</b></td>
+                </tr>
+            </tbody>
+        </table>
+      </div>
+    </div>
+</div>
+
+
+
+<center>
+    <a href = "{{ir}}" target="_blank"><input type="button" class="btn btn-primary" name="IR"
+    value="&nbsp;&nbsp;&nbsp;IR &nbsp;&nbsp;&nbsp;&nbsp;"></a>&nbsp;
+    <a href = "{{hla}}" target="_blank"><input type="button" class ="btn btn-info" name="HLA" value="HLA"></a>&nbsp;
+    <a href = "{{eeoi}}" target="_blank"><input type="button" class ="btn btn-success" name="EEOI" value="EEOI"></a>&nbsp;
+    <a href = "{{view_chp}}" target="_blank"><input type="button" class ="btn btn-warning" name="CHP" value="CHP"></a>
+</center>
+
+</div>
+
+
+<div class="box box-success">
+    <div class="box-header with-border">
+    <div class = "table-responsive box box-success">
+        <table id="customers" class = "table table-bordered">
+            <thead class = "btn-primary">
+                <th>Grade</th>
+                <th><center>Qty</center></th>
+                <th><center>Load Temp</center></th>
+                <th><center>Trans Temp</center></th>
+                <th><center>Disch Temp</center></th>
+                <th><center>Date Loaded</center></th>
+                <th><center>Date Disch</center></th>
+                <th><center>Proj FO</center></th>
+                <th><center>Start Date</center></th>
+                <th><center>End Date</center></th>
+                <th><center>Days Act</center></th>
+                <th><center>Days CHP</center></th>
+                <th><center>Actual Raised FO</center></th>
+                <th><center>CHP Maint</center></th>
+                <th><center>CTM</center></th>
+                <th><center>CTM * Act Days</center></th>
+                <th><center>Factor</center></th>
+                <th><center>Bench Mark</center></th>
+                <th><center>Act.B'Mark</center></th>
+            </thead>
+            {% ifnotequal ir_details 0 %}
+            {% for ir in ir_details %}
+            <tr>
+                <td>{{ir.cargo_grade}}</td>
+                <td><center>{{ir.quantity}}</center></td>
+                <td><center>{{ir.load_temp}}</center></td>
+                <td><center>{{ir.trans_temp}}</center></td>
+                <td><center>{{ir.discharge_temp}}</center></td>
+                <td><center>{{ir.etd_load_port|date:"d-M-Y" }}</center></td>
+                <td><center>{{ir.etd_discharge_port|date:"d-M-Y"}}</center></td>
+                <td><center><b>{{ir.foc|floatformat:1}}</b></center></td>
+                <td><center>{{ir.chp_start_from|date:"d-M-Y" }}</center></td>
+                <td><center>{{ir.chp_end_to|date:"d-M-Y" }}</center></td>
+                <td><center>{{ir.date_wise}}</center></td>
+                <td><center>{{ir.chp_date_wise}}</center></td>
+                <td><center>{{ir.pv_calc_fields.actual_raised|floatformat:2}}</center></td>
+                <td><center>{{ir.pv_calc_fields.CHP_Maintain|floatformat:1}}</center></td>
+                <td><center>{{ir.pv_calc_fields.CTM|floatformat:1}}</center></td>
+                <td><center>{{ir.pv_calc_fields.ctm_act_days|floatformat:1}}</center></td>
+                <td><center>{{ir.factor|floatformat:3}}</center></td>
+                <td><center>{{ir.pv_cal|floatformat:2}}</center></td>
+                <td>
+                    <center>
+                        <input type="text" value="{{ir.pv|floatformat:4}}" class="edit_pv" name="edit_pv">
+                        <input type="text" value="{{ir.grade_no}}" class="grade_no" name="grade_no">
+                    </center>
+                </td>
+            </tr>
+             {% endfor %}
+             {% endifnotequal %}
+             <tr class = "btn-success">
+                <td><center></center></td>
+                <td><center><b>{{qty}}</b></center></td>
+                <td colspan = 5><center></center></td>
+                <td><center><b>{{total_foc|floatformat:1}}</b></center></td>
+                <td colspan="4"><center></center></td>
+                <td><center><b>{{sum_cargo_heating|floatformat:2}}</b></center></td>
+                <td><center><b>{{ctm_days_sum |floatformat:2}}</b></center></td>
+                <td colspan="5"><center></center></td>
+            </tr>
+            <tr>
+                <td colspan = 6><center></center></td>
+                <td align="right"><b>Total CHP FO</b></td>
+                <td><center><b>{{additional_FO|floatformat:2}}</b></center></td>
+                <td colspan="6"><center></center></td>
+            </tr>
+            <tr>
+                <td colspan = 6><center></center></td>
+                <td align="right"><b>New Proj. To Maintenance</b></td>
+                <td><center><b>{{total_maintain|floatformat:2}}</b></center></td>
+                <td colspan="12"><center></center></td>
+            </tr>
+        </table>
+    </div>
+    </div>
+</div>
+
+
+<div class="box box-success">
+<div class="box-header with-border">
+<div class = "table-responsive box box-success">
+<table id="customers" class = "table table-bordered">
+<thead class = "btn-primary">
+    <th rowspan="3">Cargo Grade</th>
+    <th rowspan="2">Quantity MT</th>
+    <th colspan="3">Cargo Temperature</th>
+    <th rowspan="2">Laden Days</th>
+    <th colspan="3"><center>Actual FO Cons MT</center></th>
+    <th>MT/Day</th>
+    <th></th>
+    <th></th>
+</thead>
+<thead class = "btn-primary">
+<th></th>
+<th></th>
+<th>Load</th>
+<th>Trans</th>
+<th>Disch</th>
+<th></th>
+<th>To Maintain</th>
+<th>To Raise</th>
+<th>Total</th>
+<th>Actual</th>
+<th>New Maintanance</th>
+<th>Total New Proj.</th>
+</thead>
+{% ifnotequal ir_details 0 %}
+{% for ir in ir_details %}
+<tr>
+    <td>{{ir.cargo_grade}}</td>
+    <td>{{ir.quantity}}</td>
+    <td>{{ir.load_temp}}</td>
+    <td>{{ir.trans_temp}}</td>
+    <td>{{ir.discharge_temp}}</td>
+    <td><center>{{ir.date_wise}}</center></td>
+    <td><center>{{ir.raise_maintain|floatformat:2}}</center></td>
+    <td><center>{{ir.pv_calc_fields.actual_raised |floatformat:2}}</center></td>
+    <td><center>{{ir.total_actual |floatformat:2}}</center></td>
+    <td><center>{{ir.actual_per_day |floatformat:2}}</center></td>
+    <td><center>{{ir.new_maintain|floatformat:2}}</center></td>
+    <td><center>{{ir.total_new_proj |floatformat:2}}</center></td>
+</tr>
+{% endfor %}
+{% endifnotequal %}
+<tr class = "btn-success">
+    <td colspan="6"></td>
+    <td><center><b id="sum_of_raise" value="{{diff_raise}}">{{diff_raise|floatformat:2}}</b></center></td>
+    <td><center><b id="sum_of_cargo" value="{{sum_cargo_heating}}">{{sum_cargo_heating|floatformat:2}}</b></center></td>
+    <td><center><b id="total_sum_of_cons"></b></center></td>
+    <td colspan="4"></td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+<!-- </form> -->
+<script type="text/javascript">
+$(document).on('change','#ship_list_array',function(){
+ id = $('#ship_list_array').val();
+  $.ajax({
+    url         :'/hb/voyage_handler',
+    type        :'GET',
+    dataType    :'json',
+    data        :
+    {
+      'id':id
+    },
+    success:function(obj)
+    {
+      $("#voyage_list").empty();
+      $("#voyage_list").append('<option value=0>Select Voyage No.</option>');
+      for (var i=0;i<obj.length;i++)
+      {
+        $("#voyage_list").append('<option value='+obj[i]['id']+'>'+obj[i]['voyage_no']+'</option>');
+      }
+
+
+      /*if(first_time == 1){
+        $('#voyage_list').val('{{ ship_list_details.0.id }}').trigger('chosen:updated');
+          first_time = 0;
+      }*/
+    },
+    error:function(err)
+    {
+
+    }
+  });
+});
+
+
+
+
+
+
+function getQueryVariable(variable) {
+  var query = window.location.search.substring(1);
+  var vars = query.split("&");
+  for (var i=0;i<vars.length;i++) {
+    var pair = vars[i].split("=");
+    if (pair[0] == variable) {
+      return pair[1];
+    }
+  }
+}
+$(document).ready(function(){
+
+ $('#summernote').summernote();
+// alert(voy_id);
+$("#find_pv").click(function(){
+    var voy_id = $("#voyage_list").val();
+    if(voy_id!=0)
+    {
+        window.location.href="/hb/view_pv?voyage="+voy_id;
+    }
+
+    else
+    {
+        alert("please select voyage no.");
+
+    }
+});
+
+var sum_raisex = $('#sum_of_raise').html();
+var sum_cons   = $('#sum_of_cargo').html();
+
+var tot_consz = parseFloat(sum_raisex)+parseFloat(sum_cons);
+//{{sum_cargo|floatformat:2}}
+var bg_tag = '{{bp_flag}}'
+//alert(tot_consz)
+if(bg_tag==0){
+    $('#total_sum_of_cons').html('{{sum_cargo}}');
+}else{
+    $('#total_sum_of_cons').html(tot_consz.toFixed(1));
+  }
+
+
+$("#voyage_list").change(function(){
+    var voy_id = $("#voyage_list").val();
+    if(voy_id!=0)
+    {
+        window.location.href="/hb/view_pv?voyage="+voy_id;
+    }
+
+    else
+    {
+        alert("please select voyage no.");
+
+    }
+});
+});
+
+function parseURLParams(url) {
+    var queryStart = url.indexOf("?") + 1,
+        queryEnd   = url.indexOf("#") + 1 || url.length + 1,
+        query = url.slice(queryStart, queryEnd - 1),
+        pairs = query.replace(/\+/g, " ").split("&"),
+        parms = {}, i, n, v, nv;
+
+    if (query === url || query === "") {
+        return;
+    }
+
+    for (i = 0; i < pairs.length; i++) {
+        nv = pairs[i].split("=");
+        n = decodeURIComponent(nv[0]);
+        v = decodeURIComponent(nv[1]);
+        if (!parms.hasOwnProperty(n)) {
+            parms[n] = [];
+        }
+        parms[n].push(nv.length === 2 ? v : null);
+    }
+    return parms;
+}
+
+$('#pv_report').click(function(){
+    var curr_url = window.location.href
+    var voyage= parseURLParams(curr_url)['voyage']
+    window.location.href="/hb/post_voyage?voyage="+voyage;
+
+})
+
+$(".edit_pv").each(function(){
+    $(this).change(function(){
+        pv=$(this).val();
+        id=$(this).next().val();
+        v_id=getQueryVariable("voyage");
+        $.ajax({
+            url:'/hb/update_pv',
+            type:'GET',
+            dataType:'json',
+            data:{
+                'voyage':v_id,
+                'id':id,
+                'pv':pv
+            },
+             success:function(obj)
+            {
+               alert("done");
+
+            },
+            error:function(err)
+            {
+                alert(err);
+            }
+
+
+        });
+    });
+  });
+
+$(".total_bench").each(function(){
+    $(this).change(function(){
+
+    });
+  });
+
+
+
+</script>
+{% endblock %}

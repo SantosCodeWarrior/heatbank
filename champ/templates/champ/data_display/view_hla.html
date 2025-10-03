@@ -1,0 +1,1113 @@
+{% extends "base2.html" %}
+{% block content %}
+<style type="text/css">
+#daily_data td, th {
+  white-space: nowrap;
+  overflow: hidden;
+}
+.fullscreen-modal .modal-dialog {
+  margin: 0;
+  margin-right: auto;
+  margin-left: auto;
+  width: 70%;
+}
+@media (min-width: 768px) {
+  .fullscreen-modal .modal-dialog {
+    width: 50px;
+  }
+}
+@media (min-width: 992px) {
+  .fullscreen-modal .modal-dialog {
+    width: 70px;
+  }
+}
+@media (min-width: 1200px) {
+  .fullscreen-modal .modal-dialog {
+     width: 900px;
+
+  }
+}
+</style>
+<!-- <script src="http://code.highcharts.com/highcharts.js"></script>
+<script src="http://code.highcharts.com/modules/exporting.js"></script> -->
+<script src="/static/js/highcharts.js"></script>
+<script src="/static/js/exporting.js"></script>
+<script src="/static/fixedTable/jquery.dataTables.js"></script>
+<script src="/static/fixedTable/dataTables.fixedColumns.js"></script>
+<script src="/static/fixedTable/dataTables.bootstrap.js"></script>
+<link href="/static/fixedTable/dataTables.bootstrap.css" rel="stylesheet"/>
+
+<script src="/static/js/chosen.jquery.js" type="text/javascript"></script>
+<script src="/static/datetimepicker/js/bootstrap-datetimepicker.min.js"></script>
+<link href="/static/datetimepicker/css/bootstrap-datetimepicker.min.css" rel="stylesheet"/>
+<link href="/static/style/chosen.css" rel="stylesheet"/>
+
+
+<script language="JavaScript" type="text/javascript">
+function Pops(url, win)
+{
+   var pr = window.open(url, win,'width=620,height=550,top=0,left=0');
+   return false;
+}
+
+</script>
+
+<style>
+    .dataTables_info { display: none; }
+</style>
+
+<style type="text/css">
+.led {
+    margin: 20px auto;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background-color: rgba(255, 255, 255, 0.25);
+    box-shadow: #000 0 -1px 6px 1px;
+}
+.led-green {
+    background-color: #80FF00;
+    /*box-shadow: #000 0 -1px 6px 1px, inset #460 0 -1px 8px, #80FF00 0 3px 11px;*/
+    cursor:pointer;
+}
+.led-red {
+    background-color: #F00;
+    /*box-shadow: #000 0 -1px 6px 1px, inset #600 0 -1px 8px, #F00 0 3px 11px;*/
+    cursor:pointer;
+}
+
+.led-yellow {
+    background-color: #FFD700;
+    /*box-shadow: #000 0 -1px 6px 1px, inset #600 0 -1px 8px, #F00 0 3px 11px;*/
+    cursor:pointer;
+}
+
+#loader
+{
+    position:relative;
+    left:40%;
+    top:50%;
+}
+
+#design{
+    font-size: 10px;
+}
+</style>
+
+<div class="row">
+    {% ifnotequal voyage_header_data 0  %}
+    <h4>Total Proj. FO consumption as per Initial Estimation : {{chpdata.total_foc| floatformat:"1"}}</h4>
+    {% endifnotequal %}
+</div>
+
+<img src="/static/img/squares.gif" id="loader" style="display:none;">
+<div class = "box box-success">
+    <div class="box-header with-border">
+        <div class = "box-body table-responsive">
+        <table id="header"border="1">
+                <thead style="background-color:#3c8dbc;color:white;">
+                    <th>Vessel Name</th>
+                    <th>Voy No</th>
+                    <th>Total Proj.FO Cons til date (MT)</th>
+                    <th>Total Act FO Cons till date (MT)</th>
+                    <th>Additional FO Cons</th>
+                    <!--<th>Heating System</th>-->
+                    <th>Client Name</th>
+                </thead>
+                <tr>
+
+                    {% ifnotequal voyage_header_data 0  %}
+                    <td>{{ voyage_header_data.ship_name }}</td>
+                    <td>{{ voyage_header_data.voyage_no }}</td>
+                    <td>{{ till_date_proj_foc| floatformat:"1" }}</td>
+                    <!--   <td>{{ total_actual_foc| floatformat:"1" }}</td> -->
+                    <td>{{ total_boiler_cargo_heating_foc| floatformat:"1" }}</td>
+                    <td>{% if chpdata.add_foc == 0 or chpdata.add_foc < 0 %} {{''}}  {% else %}{{ chpdata.add_foc | floatformat:"1"}}{% endif %}</td>
+                    <!--<td>{{ voyage_header_data.heating_system }}</td>-->
+                    <td>{{ voyage_header_data.client }}</td>
+                    {% endifnotequal %}
+                </tr>
+            </table>
+        </div>
+    </div>
+</div>
+
+<br>
+<br>
+<br>
+
+<div class = "box box-success">
+    <div class="box-header with-border">
+    <div class = "box-body table-responsive">
+        <table id = "grade_data" class = "table table-bordered">
+            <thead style="background-color: #3c8dbc;color:white">
+                <th>Cargo Grade</th>
+                <th>Load Port</th>
+                <th>ETB Load Port</th>
+                <th>ETD Load Port</th>
+                <th>Disch Port</th>
+                <th>ETA Disch. Port</th>
+                <th>ETD Disch. Port</th>
+                <th>Distance</th>
+                <th>Quantity</th>
+                <th>API/SG</th>
+                <th>Melting/PourPoint</th>
+                <th>Cloud Point</th>
+                <th>Load Temp</th>
+                <th>Transit Temp</th>
+                <th>Disch Temp</th>
+            </thead>
+
+            <tbody>
+                {% ifnotequal grades_IR 0  %}
+                {% for grade in grades_IR %}
+                <tr>
+                    <td style="background-color : white;">{{ grade.cargo_grade_name }}</td>
+                    <td>{{ grade.loading_port }}</td>
+                    <td>{{ grade.etb_load_port |date:"d-M-Y" }}</td>
+                    <td>{{ grade.etd_load_port |date:"d-M-Y" }}</td>
+                    <td>{{ grade.discharging_port |default_if_none:""}}</td>
+                    <td>{{ grade.eta_discharge_port |date:"d-M-Y" }}</td>
+                    <td>{{ grade.etd_discharge_port |date:"d-M-Y" }}</td>
+                    <td>{{ grade.laden_leg_distance|default_if_none:"" }}</td>
+                    <td>{{ grade.quantity |default_if_none:""}}</td>
+                    <td>{{ grade.specific_gravity |default_if_none:""}}</td>
+                    <td>{{ grade.pour_point |default_if_none:""}}</td>
+                    <td>{{ grade.cloud_point|default_if_none:"" }}</td>
+                    <td>{{ grade.load_temp |default_if_none:""}}</td>
+                    <td>{{ grade.trans_temp |default_if_none:""}}</td>
+                    <td>{{ grade.discharge_temp |default_if_none:""}}</td>
+                </tr>
+                {% endfor %}
+                {% endifnotequal %}
+            </tbody>
+        </table>
+     </div>
+    </div>
+</div>
+<div style="margin-top:{{voyage_header_data.total_grades}}cm"></div>
+<br><br>
+<div>
+    <table style="margin-top:{{voyage_header_data.total_grades}}px"><tr><td><div class="led led-green" style="pointer-events: none;"></div></td><td>ROB matched</td><td><div class="led led-red" style="pointer-events: none;"></div></td><td>ROB mis-match</td><td><div class="led led-yellow" style="pointer-events: none;"></div></td><td>Bunkering</td></tr></table>
+</div>
+<center><img id="fuel_loader" style="display:none;" src="/static/img/meter.gif"/></center>
+<div class = "box box-success">
+    <div class="box-header with-border">
+      <div class = "box-body table-responsive">
+        <table id = "daily_data" class="table table-striped table-bordered" cellspacing="0" width="100%">
+            <thead style="background-color:#3c8dbc">
+
+                <th>Date</th>
+                {% for rec in daily_data %}
+                    <th><font color="white">
+                        {{ rec.date |date:"d-M" }}</font></th>
+                {% endfor %}
+            </thead>
+
+            <tbody>
+
+               <tr class = "grade{{forloop.counter}}">
+                    <td><font color="black"><b>Fuel Indicator</b></font></td>
+                    {% for v in daily_data %}
+                    <td>
+
+                       {% if v.valid == '2' %}
+                        <div id="{{v.id}};{{v.date|date:"d-M"}}" class="background-color:white"  >NA</div>
+                       {% elif v.valid == 0 %}
+                        <div id="{{v.id}};{{v.date|date:"d-M"}}" data="{{v.date|date:"d-M"}}" class="led led-red"  ></div>
+                        {% elif v.valid == 3 %}
+                        <div id="{{v.id}};{{v.date|date:"d-M"}}" class="led led-yellow" data="{{v.date|date:"d-M"}}"  ></div>
+                        {% else %}
+                        <div id="{{v.id}};{{v.date|date:"d-M"}}" class="led led-green" data="{{v.date|date:"d-M"}}" ></div>
+                       {%endif%}
+                    </td>
+                    {% endfor %}
+                </tr>
+
+                {% for grade in daily_grade_data %}
+                <tr class = "grade{{forloop.counter}}">
+
+                    <!-- <td rowspan="3">
+                        Grade {{ forloop.counter }}
+                    </td> -->
+
+                    <td><font color="black"><b>Grade {{ forloop.counter }}</b></font>&nbsp;&nbsp;&nbsp;AVG Temp</td>
+
+                    {% for day in grade %}
+                    <td>
+                     {% if day.avg_temp == 0 %} {{''}}  {% else %}{{ day.avg_temp | floatformat:"1"}}{% endif %}
+                     <!-- {{ day.avg_temp | floatformat:"1"}} -->
+                    </td>
+                    {% endfor %}
+                </tr>
+                <!--<tr class = "grade{{forloop.counter}}">
+                    <td><font color="black"><b>Grade {{ forloop.counter }}</b></font>&nbsp;&nbsp;&nbsp;Min Temp</td>
+
+                    {% for day in grade %}
+                    <td>
+                        <font color="black">{{ day.min_temp | floatformat:"1"}}
+                    </td>
+                    {% endfor %}
+                </tr>-->
+                <tr class = "grade{{forloop.counter}}" style="background-color:#d3d3d3">
+                    <td><font color="black"><b>Grade {{ forloop.counter }}</b></font>&nbsp;&nbsp;&nbsp;Proj Temp</td>
+                    {% for day in grade %}
+                    <td>
+                        <b>{% if day.proj_temp == 0 %} {{''}}  {% else %}{{ day.proj_temp | floatformat:"1"}}{% endif %}</b>
+                    </td>
+                    {% endfor %}
+                </tr>
+               {% endfor %}
+
+               <tr style="background-color:#FFB888; display:{{display}}">
+                    <td style="background-color:#FFB888"><b>B'Mark Cons. as per Blue Water</b></td>
+                    {% for rec in daily_data %}
+                        <td>{{ rec.benchmark | floatformat:"2"}}</td>
+                    {% endfor %}
+                </tr>
+
+                <tr style="background-color:#FFB888; display:{{display}}">
+                    <td style="background-color:#FFB888"><b>Total B'Mark till date</b></td>
+                    {% for rec in daily_data %}
+                        <td>{{ rec.total_bench_till_date | floatformat:"2"}}</td>
+                    {% endfor %}
+                </tr>
+                 <tr style="background-color:#FFB878; display:{{display}}">
+                    <td style="background-color:#FFB878"><b>B'Mark Cons. as per V/L Past Exp.</b></td>
+                    {% for rec in daily_data %}
+                        <td>{{ rec.benchmark_vef | floatformat:"2"}}</td>
+                    {% endfor %}
+                </tr>
+
+                <tr style="background-color:#FFB878; display:{{display}}">
+                    <td style="background-color:#FFB878"><b>Total Past Experience B'Mark till date</b></td>
+                    {% for rec in daily_data %}
+                        <td>{{ rec.total_bench_vef_till_date | floatformat:"2"}}</td>
+                    {% endfor %}
+                </tr>
+
+
+
+
+
+                <tr style="background-color:#FF99CC;">
+                    <td style="background-color:#FF99CC"><b>Actual Heating Hours</b></td>
+                    {% for rec in daily_data %}
+                        <td>{% if rec.heating_hours == 0 %} {{''}}  {% else %}{{ rec.heating_hours | floatformat:"0"}}{% endif %}</td>
+                    {% endfor %}
+                </tr>
+                <tr>
+                    <td style="background-color:#d3d3d3;"><b>Projected Heating Hours</b></td>
+                    {% for rec in daily_data %}
+                        <td style="background-color:#d3d3d3;">{% if rec.proj_heating_hours == 0 %} {{''}}  {% else %}{{ rec.proj_heating_hours | floatformat:"0"}}{% endif %}</td>
+                    {% endfor %}
+                </tr>
+                <tr>
+                    <td style="background-color:#d3d3d3;"><b>Actual FO</b></td>
+                    {% for rec in daily_data %}
+                        <td>{% if rec.boiler_cargo_heating_foc == 0 %} {{''}}  {% else %}{{ rec.boiler_cargo_heating_foc | floatformat:"1"}}{% endif %}</td>
+                    {% endfor %}
+                </tr>
+                <tr>
+                    <td style="background-color:#d3d3d3;"><b>Total Actual FO till date</b></td>
+                    {% for rec in daily_data %}
+                        <td>{% if rec.total_foc_till_date == 0 %} {{''}}  {% else %}{{ rec.total_foc_till_date | floatformat:"1"}}{% endif %}</td>
+                    {% endfor %}
+                </tr>
+                <tr>
+                    <td style="background-color:#d3d3d3;"><b>Proj. FO</b></td>
+                    {% for rec in daily_data %}
+                        <td style="background-color:#d3d3d3;">{% if rec.proj_foc == 0 %} {{''}}  {% else %}{{ rec.proj_foc | floatformat:"1"}}{% endif %}</td>
+                    {% endfor %}
+                </tr>
+                <tr>
+                    <td style="background-color:#d3d3d3;"><b>Total Proj FO till date</b></td>
+                    {% for rec in daily_data %}
+                        <td>{% if rec.total_foc_till_date_proj == 0 %} {{''}}  {% else %}{{ rec.total_foc_till_date_proj | floatformat:"1"}}{% endif %}</td>
+                    {% endfor %}
+                </tr>
+               <!-- <tr>
+                    <td style="background-color:#d3d3d3;"><b>Boiler Cons Cargo Heating</b></td>
+                    {% for rec in daily_data %}
+                        <td>{{ rec.boiler_cargo_heating_foc | floatformat:"1"}}</td>
+                    {% endfor %}
+                </tr>
+                <tr>
+                    <td style="background-color:#d3d3d3;"><b>Boiler Cons Non Cargo Heating</b></td>
+                    {% for rec in daily_data %}
+                        <td>{{ rec.boiler_non_cargo_heating_foc | floatformat:"1"}}</td>
+                    {% endfor %}
+                </tr>-->
+                <!--<tr>
+                    <td style="background-color:#d3d3d3;"><b>FOC from ME and AUX</b></td>
+                    {% for rec in daily_data %}
+                        <td>{{ rec.foc_me_aux | floatformat:"1"}}</td>
+                    {% endfor %}
+                </tr>-->
+                <tr style = "background-color : #d3d3d3;">
+                    <td><b>Sea Temp</b></td>
+                    {% for rec in daily_data %}
+                        <td>{% if rec.sea_temp == 0 %} {{''}}  {% else %}{{ rec.sea_temp | floatformat:"1"}}{% endif %}</td>
+                    {% endfor %}
+                </tr>
+
+                <tr style = "background-color : #FFB888;" class = "ambient {{forloop.counter}} ambient_hide">
+                    <td><b>Proj.Sea Temp</b></td>
+                    {% for rec in daily_data %}
+                        <td><b>{% if rec.proj_sea_temp == 0 %} {{''}}  {% else %}{{ rec.proj_sea_temp | floatformat:"1"}}{% endif %}</b></td>
+                    {% endfor %}
+                </tr>
+
+                <tr style = "background-color : #d3d3d3;">
+                    <td><b>Air Temp</b></td>
+                    {% for rec in daily_data %}
+                        <td>{% if rec.air_temp == 0 %} {{''}}  {% else %}{{ rec.air_temp | floatformat:"1"}}{% endif %}</td>
+                    {% endfor %}
+                </tr>
+
+                 <tr style = "background-color : #FFB888;" class = "ambient {{forloop.counter}} ambient_hide">
+                    <td><b>Proj.Air Temp</b></td>
+                    {% for rec in daily_data %}
+                        <td><b>{% if rec.proj_air_temp == 0 %} {{''}}  {% else %}{{ rec.proj_air_temp | floatformat:"1"}}{% endif %}</b></td>
+                    {% endfor %}
+                </tr>
+
+                <tr style = "background-color : #99CCFF;">
+                    <td><b>Wind Force</b></td>
+                    {% for rec in daily_data %}
+                        <td>{% if rec.wind_force == 0 %} {{''}}  {% else %}{{ rec.wind_force | floatformat:"1"}}{% endif %}</td>
+                    {% endfor %}
+                </tr>
+
+                <tr style = "background-color : #FFB888;" class = "ambient {{forloop.counter}} ambient_hide">
+                    <td><b>Proj.Wind Force</b></td>
+                    {% for rec in daily_data %}
+                        <td><b>{% if rec.proj_wind_force == 0 %} {{''}}  {% else %}{{ rec.proj_wind_force | floatformat:"1"}}{% endif %}</b></td>
+                    {% endfor %}
+                </tr>
+
+                 <tr style = "background-color : #FFB888;">
+                    <td><b>Wind Dir</b></td>
+                    {% for rec in daily_data %}
+                        <td>{{ rec.wind_direction | floatformat:"1"}}</td>
+                    {% endfor %}
+                </tr>
+
+                <tr style = "background-color : #FFB888;" class = "ambient {{forloop.counter}} ambient_hide">
+                    <td><b>Proj.Wind Dir</b></td>
+                    {% for rec in daily_data %}
+                        <td><b>{% if rec.proj_wind_dir == 0 %} {{''}}  {% else %}{{ rec.proj_wind_dir | floatformat:"1"}}{% endif %}</b></td>
+                    {% endfor %}
+                </tr>
+
+                <tr style = "background-color : #FFCCFF;">
+                    <td><b>Deck Wetness</b></td>
+                    {% for rec in daily_data %}
+                        <td>{% if rec.deck_wetness == 0 %} {{''}}  {% else %}{{ rec.deck_wetness | floatformat:"1"}}{% endif %}</td>
+                    {% endfor %}
+                </tr>
+
+
+                <!--<tr>
+                    <td style="background-color:#d3d3d3;"><b>FO ROB</b></td>
+                    {% for rec in daily_data %}
+                        <td>{{ rec.fo_rob | floatformat:"1"}}</td>
+                    {% endfor %}
+                </tr>-->
+                <!--<tr>
+                    <td style="background-color:#d3d3d3;"><b>Deck Cond. Temp</b></td>
+                    {% for rec in daily_data %}
+                        <td>{{ rec.condensate_temp_dm | floatformat:"1"}}</td>
+                    {% endfor %}
+                </tr>
+                <tr>
+                    <td style="background-color:#d3d3d3;"><b>Deck Main Steam Temp</b></td>
+                    {% for rec in daily_data %}
+                        <td>{{ rec.steam_temp_dm | floatformat:"1"}}</td>
+                    {% endfor %}
+                </tr>-->
+                <tr>
+                    <td style="background-color:#d3d3d3;"><b>Latitude</b></td>
+                    {% for rec in daily_data %}
+                        <td>{% if rec.lon == '0' %} {{''}}  {% else %}{{rec.lat|default_if_none:""}}{% endif %}</td>
+                    {% endfor %}
+                </tr>
+                <tr>
+                    <td style="background-color:#d3d3d3;"><b>Longitude</b></td>
+                    {% for rec in daily_data %}
+                        <td>{% if rec.lon == '0' %} {{''}}  {% else %}{{ rec.lon|default_if_none:""}} {% endif %}</td>
+                    {% endfor %}
+                </tr>
+                <tr>
+                    <td style="background-color:#d3d3d3;"><b>AVG Speed</b></td>
+                    {% for rec in daily_data %}
+                        <td>{% if rec.vessel_speed == 0 %} {{''}}  {% else %}{{ rec.vessel_speed | floatformat:"1"}}{% endif %}</td>
+                    {% endfor %}
+                </tr>
+                <!--<tr>
+                    <td style="background-color:#d3d3d3;"><b>Deck Steam Pressure</b></td>
+                    {% for rec in daily_data %}
+                        <td>{{ rec.steam_pressure_dm | floatformat:"1"}}</td>
+                    {% endfor %}
+                </tr>-->
+                <tr>
+                    <td style="background-color:#d3d3d3;"><b>Next Port</b></td>
+                    {% for rec in daily_data %}
+                        <td title="{{rec.port_next}}">{% if rec.port_next == '0' %} {{''}}  {% else %}{{ rec.port_next|default_if_none:""|stringformat:".10s" }}{% endif %}</td>
+                    {% endfor %}
+                </tr>
+                <!--<tr>
+                    <td style="background-color:#d3d3d3;"><b>ETA Disch Port</b></td>
+                    {% for rec in daily_data %}
+                        <td>{{ rec.eta_next_port|date:"m-d-Y"}}</td>
+                    {% endfor %}
+                </tr>-->
+                <!--<tr>
+                    <td style="background-color:#d3d3d3;"><b>Remark</b></td>
+                    {% for rec in daily_data %}
+                        <td><textarea value="" cols="12" rows="8">{{ rec.remark|default_if_none:""}}</textarea></td>
+                    {% endfor %}
+                </tr>-->
+            </tbody>
+        </table>
+
+     </div>
+    </div>
+</div>
+
+<div class = "box box-success">
+<div class="modal fullscreen-modal fade" id="fuel" tabindex="1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-hidden="true">×</button>
+                <h4 class="modal-title" id="myModalLabel">ROB Details</h4>
+            </div>
+            <div class="modal-body">
+                <!--<center><img id="fuel_loader" style="display:none;" src="/static/img/squares.gif"/></center>-->
+                <h4>Consumption Details : <b id="c_date"></b></h4>
+                <div class="table-responsive">
+                    <table class="table table-bordered" id="design">
+                      <thead style="background-color : #d3d3d3;">
+                        <th></th>
+                        <th>M/E</th>
+                        <th>A/E</th>
+                        <th>Tank <br/>Cleaning</th>
+                        <th>Cargo <br/>Heating</th>
+                        <th>Other</th>
+                        <th>Boiler<br>Other</th>
+                        <th>Total</th>
+                      </thead>
+                        <tbody id="design">
+                            <tr>
+                            </tr>
+                            <tr id="fuel_hsfo">
+                                <th>HSFO</th>
+                            </tr>
+                            <tr id="fuel_lsfo">
+                                <th>LSFO</th>
+                            </tr>
+                            <tr id="fuel_mgo">
+                                <th>MGO</th>
+                            </tr>
+                            <tr id="fuel_lsmgo">
+                                <th>LSMGO</th>
+                            </tr>
+                            <tr id="fuel_mdo">
+                                <th>MDO</th>
+                            </tr>
+
+                        </tbody>
+
+                    </table>
+                </div>
+                 <h4>Bunkering Details</h4>
+                <div class="table-responsive">
+                    <table class="table table-bordered" id="design">
+                        <thead style="background-color : #E0E0E0;">
+                            <th style="width: 30px;">Date</th>
+                            <th style="width: 20px;">HSFO</th>
+                            <th style="width: 20px;">LSFO</th>
+                            <th style="width: 20px;">MGO</th>
+                            <th style="width: 20px;">LSMGO</th>
+                            <th style="width: 20px;">MDO</th>
+
+
+                        </thead>
+                        <tbody id="bunker_details">
+                        </tbody>
+
+                    </table>
+                </div>
+                <h4>Fuel Details : <b id="date"></b></h4>
+                <div class="table-responsive" style="overflow:auto">
+                  <table class="table table-bordered" id="design">
+                      <thead>
+                        <tr >
+                          <th style="border:1px solid #979797" rowspan="3"></th>
+                          <th colspan="3" style="background-color:#E0E0E0;border:1px solid #979797"><center>Actual (MT)</center></th>
+                          <th colspan="4" style="background-color:#E8E8E8;border:1px solid #979797"><center>As per Blue Water Benchmark (MT)</center></th>
+                          <th colspan="4" style="background-color:#F0F0F0;border:1px solid #979797"><center>As per Vessel Past Experience (MT)</center></th>
+                          <th style="background-color:#CCCCFF;border:1px solid #ACACF3"></th>
+                        </tr>
+                        <tr>
+                          <!-- <td style="background-color:#d3d3d3;border:1px solid #979797"></td> -->
+                          <td style="background-color:#E0E0E0;border:1px solid #979797">ROB Previous Day</td>
+                          <td style="background-color:#E0E0E0;border:1px solid #979797">Current ROB</td>
+                          <td style="background-color:#E0E0E0;border:1px solid #979797">Cargo Heating Cons.</td>
+                          <td style="background-color:#E8E8E8;border:1px solid #979797">Previous ROB</td>
+                          <td style="background-color:#E8E8E8;border:1px solid #979797">Current ROB</td>
+                          <td style="background-color:#E8E8E8;border:1px solid #979797">Cargo Heating Cons.</td>
+                          <td style="background-color:#E8E8E8;border:1px solid #979797">Virtual Saving</td>
+                          <td style="background-color:#F0F0F0;border:1px solid #979797">Previous ROB</td>
+                          <td style="background-color:#F0F0F0;border:1px solid #979797">Current ROB</td>
+                          <td style="background-color:#F0F0F0;border:1px solid #979797">Cargo Heating Cons.</td>
+                          <td style="background-color:#F0F0F0;border:1px solid #979797">Saving as per<br> V/L Experience</td>
+                          <td style="background-color:#CCCCFF;border:1px solid #ACACF3">Difference<br></td>
+                        </tr>
+                        <tr>
+                          <!-- <td style="background-color:#d3d3d3;border:1px solid #979797"></td> -->
+                          <td style="background-color:#E0E0E0;border:1px solid #979797"><center>A</center></td>
+                          <td style="background-color:#E0E0E0;border:1px solid #979797"><center>B</center></td>
+                          <td style="background-color:#E0E0E0;border:1px solid #979797"><center>C</center></td>
+                          <td style="background-color:#E8E8E8;border:1px solid #979797"><center>D</center></td>
+                          <td style="background-color:#E8E8E8;border:1px solid #979797"><center>E</center></td>
+                          <td style="background-color:#E8E8E8;border:1px solid #979797"><center>F</center></td>
+                          <td style="background-color:#E8E8E8;border:1px solid #979797"><center>(B-E)</center></td>
+                          <td style="background-color:#F0F0F0;border:1px solid #979797"><center>H</center></td>
+                          <td style="background-color:#F0F0F0;border:1px solid #979797"><center>I</center></td>
+                          <td style="background-color:#F0F0F0;border:1px solid #979797"><center>J</center></td>
+                          <td style="background-color:#F0F0F0;border:1px solid #979797"><center>(B-I)</center></td>
+                          <td style="background-color:#CCCCFF;border:1px solid #ACACF3"><center>(A-(C+B))</center></td>
+                        </tr>
+                        <!-- <thead style="background-color : #d3d3d3;">
+                            <th style="width: 30px;"></th>
+                            <th style="width: 20px;">Previous <br>Reported ROB(A)</th>
+                            <th style="width: 20px;">Reported <br>Cons.(B)</th>
+                            <th style="width: 20px;">Reported<br> ROB(C)</th>
+                            <th style="width: 20px;">Previous <br>Benchmark ROB(A)</th>
+                            <th style="width: 20px;">Benchmark Cons.(B)</th>
+                            <th style="width: 20px;"><br> Benchmark ROB(C)</th>
+                            <th style="width: 20px;"><br> Virtual Saving<br> till date (MT)</th>
+                            <th style="width: 20px;">Previous VEF <br>Benchmark ROB(A)</th>
+                            <th style="width: 20px;">Benchmark VEF Cons.(B)</th>
+                            <th style="width: 20px;"><br> Benchmark VEF ROB(C)</th>
+                            <th style="width: 20px;"><br> Saving<br> till date (MT)</th>
+                            <th style="width: 20px;">Difference<br>(A-(C+B))</th>
+
+                        </thead> -->
+                        <tbody>
+                            <tr id="design">
+                            </tr>
+                            <tr id="total_hsfo">
+                                <th>HSFO</th>
+                            </tr>
+                            <tr id="total_lsfo">
+                                <th>LSFO</th>
+                            </tr>
+                            <tr id="total_mgo">
+                                <th>MGO</th>
+                            </tr>
+                            <tr id="total_lsmgo">
+                                <th>LSMGO</th>
+                            </tr>
+                            <tr id="total_mdo">
+                                <th>MDO</th>
+                            </tr>
+                        </tbody>
+
+                    </table>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script type="text/javascript">
+$(document).on('click', '.led', function(){
+    $('#fuel_loader').css('display','');
+    ids      = this.id;
+    ids=ids.split(';')
+    dht_id=ids[0];
+    curr_date=ids[1];
+    $("#date").html(curr_date)
+     $("#c_date").html(curr_date)
+    prev_dht_id = $(this).parent().prev().children().attr('id').split(';')[0];
+    voyage="{{voyage_header_data.id}}";
+    $.ajax({
+        url:'/champ/get_fuel_detail',
+        type:'get',
+        dataType:'json',
+        data:{
+          'current_id'  : dht_id,
+          'prev_dht_id' : prev_dht_id,
+          'voyage_id'   : voyage,
+        },
+
+        // success:function(obj){
+        //     $("#fuel_hsfo").empty();
+        //     $("#fuel_lsfo").empty();
+        //     $("#fuel_mgo").empty();
+        //     $("#fuel_lsmgo").empty();
+        //     $("#fuel_mdo").empty();
+        //     $("#total_hsfo").empty();
+        //     $("#total_mgo").empty();
+        //     $("#total_lsmgo").empty();
+        //     $("#total_mdo").empty();
+        //     $("#total_lsfo").empty();
+
+        //     bunker_details=obj['bunker_details'];
+        //     $("#bunker_details").empty()
+        //     for(i=0;i<bunker_details.length;i++)
+        //     {
+        //         $("#bunker_details").append('<tr><td><center>'+bunker_details[i]['date']+'</center></td><td><center>'+bunker_details[i]['hsfo']+'</center></td><td><center>'+bunker_details[i]['lsfo']+'</center></td><td><center>'+bunker_details[i]['mgo']+'</center></td><td><center>'+bunker_details[i]['lsmgo']+'</center></td><td><center>'+bunker_details[i]['mdo']+'</center></td></tr>')
+        //     }
+        //     total_hsfo  = obj['me_hsfo']+obj['ae_hsfo']+obj['tank_hsfo']+obj['blst_hsfo']+obj['cargo_hsfo']+obj['boiler_other_hsfo'];
+        //     total_lsfo  = obj['me_lsfo']+obj['ae_lsfo']+obj['tank_lsfo']+obj['blst_lsfo']+obj['cargo_lsfo']+obj['boiler_other_lsfo'];
+        //     total_lsmgo = obj['me_lsmgo']+obj['ae_lsmgo']+obj['tank_lsmgo']+obj['blst_lsmgo']+obj['cargo_lsmgo']+obj['boiler_other_lsmgo'];
+        //     total_mgo   = obj['me_mgo']+obj['ae_mgo']+obj['tank_mgo']+obj['blst_mgo']+obj['cargo_mgo']+obj['boiler_other_mgo'];
+        //     total_mdo   = obj['me_mdo']+obj['ae_mdo']+obj['tank_mdo']+obj['blst_mdo']+obj['cargo_mdo']+obj['boiler_other_mdo'];
+
+        //     $("#fuel_hsfo").append('<th>HSFO</th><td><center>'+obj['me_hsfo']+'</center></td><td><center>'+obj['ae_hsfo']+'</center></td><td><center>'+obj['tank_hsfo']+'</center></td><td><center>'+obj['cargo_hsfo']+'</center></td><td><center>'+obj['blst_hsfo']+'</center></td><td><center>'+obj['boiler_other_hsfo']+'</center></td><td><center>'+total_hsfo.toFixed(1)+'</center></td>');
+        //     $("#fuel_lsfo").append('<th>LSFO</th><td><center>'+obj['me_lsfo']+'</center></td><td><center>'+obj['ae_lsfo']+'</center></td><td><center>'+obj['tank_lsfo']+'</center></td><td><center>'+obj['cargo_lsfo']+'</center></td><td><center>'+obj['blst_lsfo']+'</center></td><td><center>'+obj['boiler_other_lsfo']+'</center></td><td><center>'+total_lsfo.toFixed(1)+'</center></td>');
+        //     $("#fuel_mgo").append('<th>MGO</th><td><center>'+obj['me_mgo']+'</center></td><td><center>'+obj['ae_mgo']+'</center></td><td><center>'+obj['tank_mgo']+'</center></td><td><center>'+obj['cargo_mgo']+'</center></td><td><center>'+obj['blst_mgo']+'</center></td><td><center>'+obj['boiler_other_mgo']+'</center></td><td><center>'+total_mgo.toFixed(1)+'</center></td>');
+        //     $("#fuel_lsmgo").append('<th>LSMGO</th><td><center>'+obj['me_lsmgo']+'</center></td><td><center>'+obj['ae_lsmgo']+'</center></td><td><center>'+obj['tank_lsmgo']+'</center></td><td><center>'+obj['cargo_lsmgo']+'</center></td><td><center>'+obj['blst_lsmgo']+'</center></td><td><center>'+obj['boiler_other_lsmgo']+'</center></td><td><center>'+total_lsmgo.toFixed(1)+'</center></td>');
+        //     $("#fuel_mdo").append('<th>MDO</th><td><center>'+obj['me_mdo']+'</center></td><td><center>'+obj['ae_mdo']+'</center></td><td><center>'+obj['tank_mdo']+'</center></td><td><center>'+obj['cargo_mdo']+'</center></td><td><center>'+obj['blst_mdo']+'</center></td><td><center>'+obj['boiler_other_mdo']+'</center></td><td><center>'+total_mdo.toFixed(1)+'</center></td>');
+
+        //     $("#total_hsfo").append('<th>HSFO</th><td>'+obj['hsfo_rob_prev']+'</td>');
+        //     $("#total_lsfo").append('<th>LSFO</th><td>'+obj['lsfo_rob_prev']+'</td>');
+        //     $("#total_mgo").append('<th>MGO</th><td>'+obj['mgo_rob_prev']+'</td>');
+        //     $("#total_lsmgo").append('<th>LSMGO</th><td>'+obj['lsmgo_rob_prev']+'</td>');
+        //     $("#total_mdo").append('<th>MDO</th><td>'+obj['mdo_rob_prev']+'</td>');
+
+        //     $("#total_hsfo").append('<td>'+obj['hsfo_total_now']+'</td>');
+        //     $("#total_lsfo").append('<td>'+obj['lsfo_total_now']+'</td>');
+        //     $("#total_mgo").append('<td>'+obj['mgo_total_now']+'</td>');
+        //     $("#total_lsmgo").append('<td>'+obj['lsmgo_total_now']+'</td>');
+        //     $("#total_mdo").append('<td>'+obj['mdo_total_now']+'</td>');
+        //     ///ROB(C)
+        //     $("#total_hsfo").append('<td>'+obj['hsfo_rob_now']+'</td>');
+        //     $("#total_lsfo").append('<td>'+obj['lsfo_rob_now']+'</td>');
+        //     $("#total_mgo").append('<td>'+obj['mgo_rob_now']+'</td>');
+        //     $("#total_lsmgo").append('<td>'+obj['lsmgo_rob_now']+'</td>');
+        //     $("#total_mdo").append('<td>'+obj['mdo_rob_now']+'</td>');
+
+        //     $("#total_hsfo").append('<td>'+obj['hsfo_rob_prev_bench'].toFixed(1)+'</td>');
+        //     $("#total_lsfo").append('<td>'+obj['lsfo_rob_prev_bench'].toFixed(1)+'</td>');
+        //     $("#total_mgo").append('<td>'+obj['lsmgo_rob_prev_bench'].toFixed(1)+'</td>');
+        //     $("#total_lsmgo").append('<td>'+obj['mgo_rob_prev_bench'].toFixed(1)+'</td>');
+        //     $("#total_mdo").append('<td>'+obj['mdo_rob_prev_bench'].toFixed(1)+'</td>');
+
+        //     $("#total_hsfo").append('<td>'+obj['hsfo_bench_now'].toFixed(1)+'</td>');
+        //     $("#total_lsfo").append('<td>'+obj['lsfo_bench_now'].toFixed(1)+'</td>');
+        //     $("#total_mgo").append('<td>'+obj['lsmgo_bench_now'].toFixed(1)+'</td>');
+        //     $("#total_lsmgo").append('<td>'+obj['mgo_bench_now'].toFixed(1)+'</td>');
+        //     $("#total_mdo").append('<td>'+obj['mdo_bench_now'].toFixed(1)+'</td>');
+
+        //     ///Benchmark ROB(C)
+        //     $("#total_hsfo").append('<td>'+obj['current_hsfo_bench_rob'].toFixed(1)+'</td>');
+        //     $("#total_lsfo").append('<td>'+obj['current_lsfo_bench_rob'].toFixed(1)+'</td>');
+        //     $("#total_mgo").append('<td>'+obj['current_lsmgo_bench_rob'].toFixed(1)+'</td>');
+        //     $("#total_lsmgo").append('<td>'+obj['current_mgo_bench_rob'].toFixed(1)+'</td>');
+        //     $("#total_mdo").append('<td>'+obj['current_mdo_bench_rob'].toFixed(1)+'</td>');
+
+        //     ///////////////////////////////////
+        //     diff_hsfo_rob = (obj['hsfo_rob_now']-obj['current_hsfo_bench_rob']);
+        //     diff_lsfo_rob = (obj['lsfo_rob_now']-obj['current_lsfo_bench_rob']);
+        //     diff_mgo_rob = (obj['mgo_rob_now']-obj['current_mgo_bench_rob']);
+        //     diff_lsmgo_rob = (obj['lsmgo_rob_now']-obj['current_lsmgo_bench_rob']);
+        //     diff_mdo_rob = (obj['mdo_rob_now']-obj['current_mdo_bench_rob']);
+        //     $("#total_hsfo").append('<td>'+diff_hsfo_rob.toFixed(1)+'</td>');
+        //     $("#total_lsfo").append('<td>'+diff_lsfo_rob.toFixed(1)+'</td>');
+        //     $("#total_mgo").append('<td>'+diff_mgo_rob.toFixed(1)+'</td>');
+        //     $("#total_lsmgo").append('<td>'+diff_lsmgo_rob.toFixed(1)+'</td>');
+        //     $("#total_mdo").append('<td>'+diff_mdo_rob.toFixed(1)+'</td>');
+
+
+        //     $("#total_hsfo").append('<td>'+obj['diff_hsfo']+'</td>');
+        //     $("#total_lsfo").append('<td>'+obj['diff_lsfo']+'</td>');
+        //     $("#total_mgo").append('<td>'+obj['diff_mgo']+'</td>');
+        //     $("#total_lsmgo").append('<td>'+obj['diff_lsmgo']+'</td>');
+        //     $("#total_mdo").append('<td>'+obj['diff_mdo']+'</td>');
+
+
+        // },
+        success:function(obj){
+            $("#fuel_hsfo").empty();
+            $("#fuel_lsfo").empty();
+            $("#fuel_mgo").empty();
+            $("#fuel_lsmgo").empty();
+            $("#fuel_mdo").empty();
+            $("#total_hsfo").empty();
+            $("#total_mgo").empty();
+            $("#total_lsmgo").empty();
+            $("#total_mdo").empty();
+            $("#total_lsfo").empty();
+            bunker_details = obj['bunker_details'];
+            $('#fuel_loader').css('display','none')
+
+            $("#bunker_details").empty()
+            for(i=0;i<bunker_details.length;i++)
+            {
+                $("#bunker_details").append('<tr><td>'+bunker_details[i]['date']+'</td><td>'+bunker_details[i]['hsfo']+'</td><td>'+bunker_details[i]['lsfo']+'</td><td>'+bunker_details[i]['mgo']+'</td><td>'+bunker_details[i]['lsmgo']+'</td><td>'+bunker_details[i]['mdo']+'</td></tr>')
+            }
+            total_hsfo  = obj['me_hsfo']+obj['ae_hsfo']+obj['tank_hsfo']+obj['blst_hsfo']+obj['cargo_hsfo']+obj['boiler_other_hsfo'];
+            total_lsfo  = obj['me_lsfo']+obj['ae_lsfo']+obj['tank_lsfo']+obj['blst_lsfo']+obj['cargo_lsfo']+obj['boiler_other_lsfo'];
+            total_lsmgo = obj['me_lsmgo']+obj['ae_lsmgo']+obj['tank_lsmgo']+obj['blst_lsmgo']+obj['cargo_lsmgo']+obj['boiler_other_lsmgo'];
+            total_mgo   = obj['me_mgo']+obj['ae_mgo']+obj['tank_mgo']+obj['blst_mgo']+obj['cargo_mgo']+obj['boiler_other_mgo'];
+            total_mdo   = obj['me_mdo']+obj['ae_mdo']+obj['tank_mdo']+obj['blst_mdo']+obj['cargo_mdo']+obj['boiler_other_mdo'];
+
+            // $("#fuel_hsfo").append('<th>HSFO</th><td>'+obj['me_hsfo']+'</td><td>'+obj['ae_hsfo']+'</td><td>'+obj['tank_hsfo']+'</td><td>'+obj['cargo_hsfo']+'</td><td>'+obj['blst_hsfo']+'</td><td>'+obj['boiler_other_hsfo']+'</td><td>'+total_hsfo.toFixed(1)+'</td>');
+            // $("#fuel_lsfo").append('<th>LSFO</th><td>'+obj['me_lsfo']+'</td><td>'+obj['ae_lsfo']+'</td><td>'+obj['tank_lsfo']+'</td><td>'+obj['cargo_lsfo']+'</td><td>'+obj['blst_lsfo']+'</td><td>'+obj['boiler_other_lsfo']+'</td><td>'+total_lsfo.toFixed(1)+'</td>');
+            // $("#fuel_mgo").append('<th>MGO</th><td>'+obj['me_mgo']+'</td><td>'+obj['ae_mgo']+'</td><td>'+obj['tank_mgo']+'</td><td>'+obj['cargo_mgo']+'</td><td>'+obj['blst_mgo']+'</td><td>'+obj['boiler_other_mgo']+'</td><td>'+total_mgo.toFixed(1)+'</td>');
+            // $("#fuel_lsmgo").append('<th>LSMGO</th><td>'+obj['me_lsmgo']+'</td><td>'+obj['ae_lsmgo']+'</td><td>'+obj['tank_lsmgo']+'</td><td>'+obj['cargo_lsmgo']+'</td><td>'+obj['blst_lsmgo']+'</td><td>'+obj['boiler_other_lsmgo']+'</td><td>'+total_lsmgo.toFixed(1)+'</td>');
+            // $("#fuel_mdo").append('<th>MDO</th><td>'+obj['me_mdo']+'</td><td>'+obj['ae_mdo']+'</td><td>'+obj['tank_mdo']+'</td><td>'+obj['cargo_mdo']+'</td><td>'+obj['blst_mdo']+'</td><td>'+obj['boiler_other_mdo']+'</td><td>'+total_mdo.toFixed(1)+'</td>');
+            //
+            // $("#total_hsfo").append('<th>HSFO</th><td>'+obj['hsfo_rob_prev']+'</td>');
+            // $("#total_lsfo").append('<th>LSFO</th><td>'+obj['lsfo_rob_prev']+'</td>');
+            // $("#total_mgo").append('<th>MGO</th><td>'+obj['mgo_rob_prev']+'</td>');
+            // $("#total_lsmgo").append('<th>LSMGO</th><td>'+obj['lsmgo_rob_prev']+'</td>');
+            // $("#total_mdo").append('<th>MDO</th><td>'+obj['mdo_rob_prev']+'</td>');
+            //
+            // $("#total_hsfo").append('<td>'+obj['hsfo_total_now']+'</td>');
+            // $("#total_lsfo").append('<td>'+obj['lsfo_total_now']+'</td>');
+            // $("#total_mgo").append('<td>'+obj['mgo_total_now']+'</td>');
+            // $("#total_lsmgo").append('<td>'+obj['lsmgo_total_now']+'</td>');
+            // $("#total_mdo").append('<td>'+obj['mdo_total_now']+'</td>');
+            //
+            // $("#total_hsfo").append('<td>'+obj['hsfo_rob_now']+'</td>');
+            // $("#total_lsfo").append('<td>'+obj['lsfo_rob_now']+'</td>');
+            // $("#total_mgo").append('<td>'+obj['mgo_rob_now']+'</td>');
+            // $("#total_lsmgo").append('<td>'+obj['lsmgo_rob_now']+'</td>');
+            // $("#total_mdo").append('<td>'+obj['mdo_rob_now']+'</td>');
+            //
+            // $("#total_hsfo").append('<td>'+obj['hsfo_rob_prev_bench'].toFixed(1)+'</td>');
+            // $("#total_lsfo").append('<td>'+obj['lsfo_rob_prev_bench'].toFixed(1)+'</td>');
+            // $("#total_mgo").append('<td>'+obj['mgo_rob_prev_bench'].toFixed(1)+'</td>');
+            // $("#total_lsmgo").append('<td>'+obj['lsmgo_rob_prev_bench'].toFixed(1)+'</td>');
+            // $("#total_mdo").append('<td>'+obj['mdo_rob_prev_bench'].toFixed(1)+'</td>');
+            //
+            // $("#total_hsfo").append('<td>'+obj['hsfo_bench_now'].toFixed(1)+'</td>');
+            // $("#total_lsfo").append('<td>'+obj['lsfo_bench_now'].toFixed(1)+'</td>');
+            // $("#total_mgo").append('<td>'+obj['mgo_bench_now'].toFixed(1)+'</td>');
+            // $("#total_lsmgo").append('<td>'+obj['lsmgo_bench_now'].toFixed(1)+'</td>');
+            // $("#total_mdo").append('<td>'+obj['mdo_bench_now'].toFixed(1)+'</td>');
+            //
+            // $("#total_hsfo").append('<td>'+obj['current_hsfo_bench_rob'].toFixed(1)+'</td>');
+            // $("#total_lsfo").append('<td>'+obj['current_lsfo_bench_rob'].toFixed(1)+'</td>');
+            // $("#total_mgo").append('<td>'+obj['current_mgo_bench_rob'].toFixed(1)+'</td>');
+            // $("#total_lsmgo").append('<td>'+obj['current_lsmgo_bench_rob'].toFixed(1)+'</td>');
+            // $("#total_mdo").append('<td>'+obj['current_mdo_bench_rob'].toFixed(1)+'</td>');
+            //
+            // diff_hsfo_rob = (obj['hsfo_rob_now']-obj['current_hsfo_bench_rob']);
+            // diff_lsfo_rob = (obj['lsfo_rob_now']-obj['current_lsfo_bench_rob']);
+            // diff_mgo_rob = (obj['mgo_rob_now']-obj['current_mgo_bench_rob']);
+            // diff_lsmgo_rob = (obj['lsmgo_rob_now']-obj['current_lsmgo_bench_rob']);
+            // diff_mdo_rob = (obj['mdo_rob_now']-obj['current_mdo_bench_rob']);
+            // $("#total_hsfo").append('<td>'+diff_hsfo_rob.toFixed(1)+'</td>');
+            // $("#total_lsfo").append('<td>'+diff_lsfo_rob.toFixed(1)+'</td>');
+            // $("#total_mgo").append('<td>'+diff_mgo_rob.toFixed(1)+'</td>');
+            // $("#total_lsmgo").append('<td>'+diff_lsmgo_rob.toFixed(1)+'</td>');
+            // $("#total_mdo").append('<td>'+diff_mdo_rob.toFixed(1)+'</td>');
+            //
+            //
+            //
+            // $("#total_hsfo").append('<td>'+obj['hsfo_rob_prev_bench_vef'].toFixed(1)+'</td>');
+            // $("#total_lsfo").append('<td>'+obj['lsfo_rob_prev_bench_vef'].toFixed(1)+'</td>');
+            // $("#total_mgo").append('<td>'+obj['mgo_rob_prev_bench_vef'].toFixed(1)+'</td>');
+            // $("#total_lsmgo").append('<td>'+obj['lsmgo_rob_prev_bench_vef'].toFixed(1)+'</td>');
+            // $("#total_mdo").append('<td>'+obj['mdo_rob_prev_bench_vef'].toFixed(1)+'</td>');
+            //
+            // $("#total_hsfo").append('<td>'+obj['hsfo_bench_vef_now'].toFixed(1)+'</td>');
+            // $("#total_lsfo").append('<td>'+obj['lsfo_bench_vef_now'].toFixed(1)+'</td>');
+            // $("#total_mgo").append('<td>'+obj['mgo_bench_vef_now'].toFixed(1)+'</td>');
+            // $("#total_lsmgo").append('<td>'+obj['lsmgo_bench_vef_now'].toFixed(1)+'</td>');
+            // $("#total_mdo").append('<td>'+obj['mdo_bench_vef_now'].toFixed(1)+'</td>');
+            //
+            // $("#total_hsfo").append('<td>'+obj['current_hsfo_bench_vef_rob'].toFixed(1)+'</td>');
+            // $("#total_lsfo").append('<td>'+obj['current_lsfo_bench_vef_rob'].toFixed(1)+'</td>');
+            // $("#total_mgo").append('<td>'+obj['current_mgo_bench_vef_rob'].toFixed(1)+'</td>');
+            // $("#total_lsmgo").append('<td>'+obj['current_lsmgo_bench_vef_rob'].toFixed(1)+'</td>');
+            // $("#total_mdo").append('<td>'+obj['current_mdo_bench_vef_rob'].toFixed(1)+'</td>');
+            // diff_hsfo_rob_vef = (obj['hsfo_rob_now']-obj['current_hsfo_bench_vef_rob']);
+            // diff_lsfo_rob_vef = (obj['lsfo_rob_now']-obj['current_lsfo_bench_vef_rob']);
+            // diff_mgo_rob_vef = (obj['mgo_rob_now']-obj['current_mgo_bench_vef_rob']);
+            // diff_lsmgo_rob_vef = (obj['lsmgo_rob_now']-obj['current_lsmgo_bench_vef_rob']);
+            // diff_mdo_rob_vef = (obj['mdo_rob_now']-obj['current_mdo_bench_vef_rob']);
+            // $("#total_hsfo").append('<td>'+diff_hsfo_rob_vef.toFixed(1)+'</td>');
+            // $("#total_lsfo").append('<td>'+diff_lsfo_rob_vef.toFixed(1)+'</td>');
+            // $("#total_mgo").append('<td>'+diff_mgo_rob_vef.toFixed(1)+'</td>');
+            // $("#total_lsmgo").append('<td>'+diff_lsmgo_rob_vef.toFixed(1)+'</td>');
+            // $("#total_mdo").append('<td>'+diff_mdo_rob_vef.toFixed(1)+'</td>');
+            //
+            // $("#total_hsfo").append('<td>'+obj['diff_hsfo']+'</td>');
+            // $("#total_lsfo").append('<td>'+obj['diff_lsfo']+'</td>');
+            // $("#total_mgo").append('<td>'+obj['diff_mgo']+'</td>');
+            // $("#total_lsmgo").append('<td>'+obj['diff_lsmgo']+'</td>');
+            // $("#total_mdo").append('<td>'+obj['diff_mdo']+'</td>');
+            $("#fuel_hsfo").append('<th>HSFO</th><center><td>'+obj['me_hsfo']+'</center></td><td>'+obj['ae_hsfo']+'</td><td>'+obj['tank_hsfo']+'</td><td>'+obj['cargo_hsfo']+'</td><td>'+obj['blst_hsfo']+'</td><td>'+obj['boiler_other_hsfo']+'</td><td>'+total_hsfo.toFixed(1)+'</td>');
+            $("#fuel_lsfo").append('<th>LSFO</th><center><td>'+obj['me_lsfo']+'</center></td><td>'+obj['ae_lsfo']+'</td><td>'+obj['tank_lsfo']+'</td><td>'+obj['cargo_lsfo']+'</td><td>'+obj['blst_lsfo']+'</td><td>'+obj['boiler_other_lsfo']+'</td><td>'+total_lsfo.toFixed(1)+'</td>');
+            $("#fuel_mgo").append('<th>MGO</th><center><td>'+obj['me_mgo']+'</center></td><td>'+obj['ae_mgo']+'</td><td>'+obj['tank_mgo']+'</td><td>'+obj['cargo_mgo']+'</td><td>'+obj['blst_mgo']+'</td><td>'+obj['boiler_other_mgo']+'</td><td>'+total_mgo.toFixed(1)+'</td>');
+            $("#fuel_lsmgo").append('<th>LSMGO</th><center><td>'+obj['me_lsmgo']+'</center></td><td>'+obj['ae_lsmgo']+'</td><td>'+obj['tank_lsmgo']+'</td><td>'+obj['cargo_lsmgo']+'</td><td>'+obj['blst_lsmgo']+'</td><td>'+obj['boiler_other_lsmgo']+'</td><td>'+total_lsmgo.toFixed(1)+'</td>');
+            $("#fuel_mdo").append('<th>MDO</th><center><td>'+obj['me_mdo']+'</center></td><td>'+obj['ae_mdo']+'</td><td>'+obj['tank_mdo']+'</td><td>'+obj['cargo_mdo']+'</td><td>'+obj['blst_mdo']+'</td><td>'+obj['boiler_other_mdo']+'</td><td>'+total_mdo.toFixed(1)+'</td>');
+
+            $("#total_hsfo").append('<th style="border:1px solid #979797">HSFO</th><td style="background-color:#d3d3d3;;border:1px solid #979797"><center>'+obj['hsfo_rob_prev']+'</center></td>');
+            $("#total_lsfo").append('<th style="border:1px solid #979797">LSFO</th><td style="background-color:#d3d3d3;;border:1px solid #979797"><center>'+obj['lsfo_rob_prev']+'</center></td>');
+            $("#total_mgo").append('<th style="border:1px solid #979797">MGO</th><td style="background-color:#d3d3d3;;border:1px solid #979797"><center>'+obj['mgo_rob_prev']+'</center></td>');
+            $("#total_lsmgo").append('<th style="border:1px solid #979797">LSMGO</th><td style="background-color:#d3d3d3;;border:1px solid #979797"><center>'+obj['lsmgo_rob_prev']+'</center></td>');
+            $("#total_mdo").append('<th style="border:1px solid #979797">MDO</th><td style="background-color:#d3d3d3;;border:1px solid #979797"><center>'+obj['mdo_rob_prev']+'</center></td>');
+
+
+
+            $("#total_hsfo").append('<td style="background-color:#d3d3d3;border:1px solid #979797"><center>'+obj['hsfo_rob_now']+'</center></td>');
+            $("#total_lsfo").append('<td style="background-color:#d3d3d3;border:1px solid #979797"><center>'+obj['lsfo_rob_now']+'</center></td>');
+            $("#total_mgo").append('<td style="background-color:#d3d3d3;border:1px solid #979797"><center>'+obj['mgo_rob_now']+'</center></td>');
+            $("#total_lsmgo").append('<td style="background-color:#d3d3d3;border:1px solid #979797"><center>'+obj['lsmgo_rob_now']+'</center></td>');
+            $("#total_mdo").append('<td style="background-color:#d3d3d3;border:1px solid #979797"><center>'+obj['mdo_rob_now']+'</center></td>');
+
+            $("#total_hsfo").append('<td style="background-color:#d3d3d3;border:1px solid #979797"><center>'+obj['cargo_hsfo']+'</center></td>');
+            $("#total_lsfo").append('<td style="background-color:#d3d3d3;border:1px solid #979797"><center>'+obj['cargo_lsfo']+'</center></td>');
+            $("#total_mgo").append('<td style="background-color:#d3d3d3;border:1px solid #979797"><center>'+obj['cargo_mgo']+'</center></td>');
+            $("#total_lsmgo").append('<td style="background-color:#d3d3d3;border:1px solid #979797"><center>'+obj['cargo_lsmgo']+'</center></td>');
+            $("#total_mdo").append('<td style="background-color:#d3d3d3;border:1px solid #979797"><center>'+obj['cargo_mdo']+'</center></td>');
+
+            $("#total_hsfo").append('<td style="background-color:#CED9D8;border:1px solid #979797"><center>'+obj['hsfo_rob_prev_bench'].toFixed(1)+'</center></td>');
+            $("#total_lsfo").append('<td style="background-color:#CED9D8;border:1px solid #979797"><center>'+obj['lsfo_rob_prev_bench'].toFixed(1)+'</center></td>');
+            $("#total_mgo").append('<td style="background-color:#CED9D8;border:1px solid #979797"><center>'+obj['mgo_rob_prev_bench'].toFixed(1)+'</center></td>');
+            $("#total_lsmgo").append('<td style="background-color:#CED9D8;border:1px solid #979797"><center>'+obj['lsmgo_rob_prev_bench'].toFixed(1)+'</center></td>');
+            $("#total_mdo").append('<td style="background-color:#CED9D8;border:1px solid #979797"><center>'+obj['mdo_rob_prev_bench'].toFixed(1)+'</center></td>');
+
+
+
+            $("#total_hsfo").append('<td style="background-color:#CED9D8;border:1px solid #979797"><center>'+obj['current_hsfo_bench_rob'].toFixed(1)+'</center></td>');
+            $("#total_lsfo").append('<td style="background-color:#CED9D8;border:1px solid #979797"><center>'+obj['current_lsfo_bench_rob'].toFixed(1)+'</center></td>');
+            $("#total_mgo").append('<td style="background-color:#CED9D8;border:1px solid #979797"><center>'+obj['current_mgo_bench_rob'].toFixed(1)+'</center></td>');
+            $("#total_lsmgo").append('<td style="background-color:#CED9D8;border:1px solid #979797"><center>'+obj['current_lsmgo_bench_rob'].toFixed(1)+'</center></td>');
+            $("#total_mdo").append('<td style="background-color:#CED9D8;border:1px solid #979797"><center>'+obj['current_mdo_bench_rob'].toFixed(1)+'</center></td>');
+
+            $("#total_hsfo").append('<td style="background-color:#CED9D8;border:1px solid #979797"><center>'+obj['bench_today_hsfo'].toFixed(1)+'</center></td>');
+            $("#total_lsfo").append('<td style="background-color:#CED9D8;border:1px solid #979797"><center>'+obj['bench_today_lsfo'].toFixed(1)+'</center></td>');
+            $("#total_mgo").append('<td style="background-color:#CED9D8;border:1px solid #979797"><center>'+obj['bench_today_mgo'].toFixed(1)+'</center></td>');
+            $("#total_lsmgo").append('<td style="background-color:#CED9D8;border:1px solid #979797"><center>'+obj['bench_today_lsmgo'].toFixed(1)+'</center></td>');
+            $("#total_mdo").append('<td style="background-color:#CED9D8;border:1px solid #979797"><center>'+obj['bench_today_mdo'].toFixed(1)+'</center></td>');
+
+            diff_hsfo_rob  = (obj['hsfo_rob_now']-obj['current_hsfo_bench_rob']);
+            diff_lsfo_rob  = (obj['lsfo_rob_now']-obj['current_lsfo_bench_rob']);
+            diff_mgo_rob   = (obj['mgo_rob_now']-obj['current_mgo_bench_rob']);
+            diff_lsmgo_rob = (obj['lsmgo_rob_now']-obj['current_lsmgo_bench_rob']);
+            diff_mdo_rob   = (obj['mdo_rob_now']-obj['current_mdo_bench_rob']);
+            $("#total_hsfo").append('<td style="background-color:#CED9D8;border:1px solid #979797"><center>'+diff_hsfo_rob.toFixed(1)+'</center></td>');
+            $("#total_lsfo").append('<td style="background-color:#CED9D8;border:1px solid #979797"><center>'+diff_lsfo_rob.toFixed(1)+'</center></td>');
+            $("#total_mgo").append('<td style="background-color:#CED9D8;border:1px solid #979797"><center>'+diff_mgo_rob.toFixed(1)+'</center></td>');
+            $("#total_lsmgo").append('<td style="background-color:#CED9D8;border:1px solid #979797"><center>'+diff_lsmgo_rob.toFixed(1)+'</center></td>');
+            $("#total_mdo").append('<td style="background-color:#CED9D8;border:1px solid #979797"><center>'+diff_mdo_rob.toFixed(1)+'</center></td>');
+
+            $("#total_hsfo").append('<td style="background-color:#E0F0EE;border:1px solid #979797"><center>'+obj['hsfo_rob_prev_bench_vef'].toFixed(1)+'</center></td>');
+            $("#total_lsfo").append('<td style="background-color:#E0F0EE;border:1px solid #979797"><center>'+obj['lsfo_rob_prev_bench_vef'].toFixed(1)+'</center></td>');
+            $("#total_mgo").append('<td style="background-color:#E0F0EE;border:1px solid #979797"><center>'+obj['mgo_rob_prev_bench_vef'].toFixed(1)+'</center></td>');
+            $("#total_lsmgo").append('<td style="background-color:#E0F0EE;border:1px solid #979797"><center>'+obj['lsmgo_rob_prev_bench_vef'].toFixed(1)+'</center></td>');
+            $("#total_mdo").append('<td style="background-color:#E0F0EE;border:1px solid #979797"><center>'+obj['mdo_rob_prev_bench_vef'].toFixed(1)+'</center></td>');
+
+
+
+            $("#total_hsfo").append('<td style="background-color:#E0F0EE;border:1px solid #979797"><center>'+obj['current_hsfo_bench_vef_rob'].toFixed(1)+'</center></td>');
+            $("#total_lsfo").append('<td style="background-color:#E0F0EE;border:1px solid #979797"><center>'+obj['current_lsfo_bench_vef_rob'].toFixed(1)+'</center></td>');
+            $("#total_mgo").append('<td style="background-color:#E0F0EE;border:1px solid #979797"><center>'+obj['current_mgo_bench_vef_rob'].toFixed(1)+'</center></td>');
+            $("#total_lsmgo").append('<td style="background-color:#E0F0EE;border:1px solid #979797"><center>'+obj['current_lsmgo_bench_vef_rob'].toFixed(1)+'</center></td>');
+            $("#total_mdo").append('<td style="background-color:#E0F0EE;border:1px solid #979797"><center>'+obj['current_mdo_bench_vef_rob'].toFixed(1)+'</center></td>');
+
+            $("#total_hsfo").append('<td style="background-color:#E0F0EE;border:1px solid #979797"><center>'+obj['bench_today_vef_hsfo'].toFixed(1)+'</center></td>');
+            $("#total_lsfo").append('<td style="background-color:#E0F0EE;border:1px solid #979797"><center>'+obj['bench_today_vef_lsfo'].toFixed(1)+'</center></td>');
+            $("#total_mgo").append('<td style="background-color:#E0F0EE;border:1px solid #979797"><center>'+obj['bench_today_vef_mgo'].toFixed(1)+'</center></td>');
+            $("#total_lsmgo").append('<td style="background-color:#E0F0EE;border:1px solid #979797"><center>'+obj['bench_today_vef_lsmgo'].toFixed(1)+'</center></td>');
+            $("#total_mdo").append('<td style="background-color:#E0F0EE;border:1px solid #979797"><center>'+obj['bench_today_vef_mdo'].toFixed(1)+'</center></td>');
+
+            diff_hsfo_rob_vef = (obj['hsfo_rob_now']-obj['current_hsfo_bench_vef_rob']);
+            diff_lsfo_rob_vef = (obj['lsfo_rob_now']-obj['current_lsfo_bench_vef_rob']);
+            diff_mgo_rob_vef = (obj['mgo_rob_now']-obj['current_mgo_bench_vef_rob']);
+            diff_lsmgo_rob_vef = (obj['lsmgo_rob_now']-obj['current_lsmgo_bench_vef_rob']);
+            diff_mdo_rob_vef = (obj['mdo_rob_now']-obj['current_mdo_bench_vef_rob']);
+            $("#total_hsfo").append('<td style="background-color:#E0F0EE;border:1px solid #979797"><center>'+diff_hsfo_rob_vef.toFixed(1)+'</center></td>');
+            $("#total_lsfo").append('<td style="background-color:#E0F0EE;border:1px solid #979797"><center>'+diff_lsfo_rob_vef.toFixed(1)+'</center></td>');
+            $("#total_mgo").append('<td style="background-color:#E0F0EE;border:1px solid #979797"><center>'+diff_mgo_rob_vef.toFixed(1)+'</center></td>');
+            $("#total_lsmgo").append('<td style="background-color:#E0F0EE;border:1px solid #979797"><center>'+diff_lsmgo_rob_vef.toFixed(1)+'</center></td>');
+            $("#total_mdo").append('<td style="background-color:#E0F0EE;border:1px solid #979797"><center>'+diff_mdo_rob_vef.toFixed(1)+'</center></td>');
+
+            $("#total_hsfo").append('<td style="background-color:#B5F9C9;border:1px solid #70BD87"><center>'+obj['diff_hsfo']+'</center></td>');
+            $("#total_lsfo").append('<td style="background-color:#B5F9C9;border:1px solid #70BD87"><center>'+obj['diff_lsfo']+'</center></td>');
+            $("#total_mgo").append('<td style="background-color:#B5F9C9;border:1px solid #70BD87"><center>'+obj['diff_mgo']+'</center></td>');
+            $("#total_lsmgo").append('<td style="background-color:#B5F9C9;border:1px solid #70BD87"><center>'+obj['diff_lsmgo']+'</center></td>');
+            $("#total_mdo").append('<td style="background-color:#B5F9C9;border:1px solid #70BD87"><center>'+obj['diff_mdo']+'</center></td>');
+
+            $('#fuel').modal('show')
+
+
+
+
+        },
+        error:function(err){
+            console.log(JSON.stringify(err,null,4));
+        }
+    });
+});
+
+</script>
+<!-- <div class = "box box-success">
+    <div class="box-header with-border">
+     <h3 class="box-title">Temperature Variation</h3>
+     <div class = "box-body">
+       <div id = "tempGraph"></div>
+     </div>
+    </div>
+</div> -->
+
+<script type="text/javascript">
+    var table3 = $('#header').DataTable( {
+        scrollY:        "500px",
+        scrollX:        true,
+        scrollCollapse: true,
+        paging:         false,
+        ordering: false,
+        bFilter : false,
+        // "aoColumnDefs": [{ 'bSortable': false, 'aTargets': [ 0,7,9 ] }],
+        "sDom": '<"top"i>rt<"bottom"flp><"clear">'
+    } );
+
+
+    var table = $('#daily_data').DataTable( {
+        scrollY:        false,
+        scrollX:        true,
+        scrollCollapse: true,
+        paging:         false,
+        ordering: false,
+        bFilter : false,
+        // "aoColumnDefs": [{ 'bSortable': false, 'aTargets': [ 0,7,9 ] }],
+        "sDom": '<"top"i>rt<"bottom"flp><"clear">'
+    } );
+    new $.fn.dataTable.FixedColumns( table );
+
+    var table2 = $('#grade_data').DataTable( {
+        scrollY:        "500px",
+        scrollX:        true,
+        scrollCollapse: true,
+        paging:         false,
+        ordering: false,
+        bFilter : false,
+
+
+
+        bInfo:          false,
+        bPaginate: false,
+        // "aoColumnDefs": [{ 'bSortable': false, 'aTargets': [ 0,7,9 ] }],
+        "sDom": '<"top"i>rt<"bottom"flp><"clear">'
+    } );
+    // alert('{{voyage_header_data.total_grades}}');
+
+    colors = ['#b6e3f2', '#c0ebd2', '#e6bbad', '#d8e6ad', '#FFCCB2']
+    for(var i = '1'; i <= '{{voyage_header_data.total_grades}}'; i++){
+        // alert('.grade' + i);
+        $('.grade' + i).css('background-color', colors[(i-1) % colors.length]);
+    }
+    new $.fn.dataTable.FixedColumns( table2 );
+
+    var temp_data = JSON.parse((("{{json_temp}}").replace(/&(l|g|quo)t;/g, function(a,b){
+        return {
+            l   : '<',
+            g   : '>',
+            quo : '"'
+        }[b];
+    })));
+
+    var series = [];
+    // alert(temp_data[0   ].length);
+
+    // Date.UTC(sd.year(), sd.month(), sd.date())
+    var counter = 0;
+    for(var i = 0; i < temp_data.length; i++){
+        date = '{{ daily_data.0.date | date:"Y-m-d" }}';
+        var year = date.substring(0, 4);
+        var month = date.substring(5, 7);
+        var day = date.substring(8, 10);
+
+        // alert(day +" dsf " +year+ "fgsg"+month);
+        date = Date.UTC( parseInt(year), parseInt(month-1), parseInt(day) );
+        // alert(date);
+        series.push({
+            type : 'line',
+            name : "Grade " + (i+1) + " Act. Temp",
+            pointInterval : 24 * 3600 * 1000,
+            pointStart : date,
+            data :[]
+        });
+        var ac_counter = counter;
+        counter++;
+        series.push({
+            type : 'line',
+            name : "Grade " + (i+1) + " Proj. Temp",
+            pointInterval : 24 * 3600 * 1000,
+            pointStart : date,
+            data: []
+        });
+
+        var pj_counter = counter;
+        counter++;
+        var float_watt = new Array();
+        for(var j = 0; j < temp_data[i].length; j++){
+            //float_watt = parseFloat(temp_data[i][j]['avg_temp']).toFixed(2);
+            console.log(i);
+            series[ac_counter]['data'].push(temp_data[i][j]['avg_temp']);
+            series[pj_counter]['data'].push(temp_data[i][j]['proj_temp']);
+        }
+    }
+    // alert(JSON.stringify(series, null, 4));
+    makeGraph( '{{ daily_data.0.date | date:"Y-m-d"}}', series, 'tempGraph');
+
+    function makeGraph(sd, series, container){
+        // alert(sd);
+        // alert("hmm");
+        $('#'+container).highcharts({
+            chart: {
+                zoomType: 'x',
+                backgroundColor : '#fafafa',
+                polar : true
+            },
+              credits: {
+                          enabled: false
+                      },
+            title: {
+                    text : ''
+            },
+            subtitle: {
+                text: document.ontouchstart === undefined ?
+                        'Click and drag in the plot area to zoom in' :
+                        'Pinch the chart to zoom in'
+            },
+            xAxis: {
+                type: 'datetime',
+                minRange: 2 * 24 * 3600000 // fourteen days
+            },
+            yAxis: {
+                        title: {
+
+                        },
+                    },
+           tooltip: {
+                crosshairs: {
+                    color: 'green',
+                    dashStyle: 'solid'
+                },
+                valueDecimals: 2,
+                shared: true
+            },
+
+            series: series
+        });
+    }
+</script>
+
+
+{% endblock %}

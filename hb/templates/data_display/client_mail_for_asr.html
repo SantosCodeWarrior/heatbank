@@ -1,0 +1,507 @@
+{% extends "base.html" %}
+{% block content %}
+<style type="text/css">
+
+
+table.gradienttable {
+  font-family: verdana,arial,sans-serif;
+  font-size:10px;
+  color:black;
+  border-width: 1px;
+  border-color: grey;
+  border-collapse: collapse;
+}
+table.gradienttable th {
+  font-size:10px;
+  padding: 2px;
+  /*background: #d5e3e4;*/
+  border: 1px solid grey;
+}
+table.gradienttable .foc th {
+   font-size:10px;
+  padding: 2px;
+ /* background: #336b87;*/
+  border: 1px solid grey;
+  color:white;
+}
+table.gradienttable .head th {
+  font-size:10px;
+  padding: 2px;
+  background:grey;
+  border: 1px solid #999999;
+  color:white;
+
+}
+table.gradienttable td {
+  padding: 2px;
+  background: #ffffff;
+  border: 1px solid grey;
+}
+table.gradienttable th p{
+  margin:0px;
+  padding:2px;
+  border-top: 1px solid grey;
+  border-bottom:0px;
+  border-left: 1px solid grey;
+  border-right:0px;
+
+}
+table.gradienttable td p{
+  margin:0px;
+  padding:2px;
+  border-top: 1px solid grey;
+  border-bottom:0px;
+  border-left: 1px solid grey;
+  border-right:0px;
+}
+
+</style>
+
+
+<!-- <div class="col-md-12"> -->
+    <div class="box-body">
+      <div class="form-group">
+        <br>
+        <label>Select Client Name</label>
+        <select class="form-control" id="client-list">
+        <option value=0>Select Client Name</option>
+        {%for cl in client_list%}
+          <option value={{cl.id}}>{{cl.client_name}}</option>
+        {%endfor%}
+        </select>
+      </div>
+      <div class = "form-group">
+        <label>Pool</label>
+        <select class = "form-control" id = "pool">
+          <option value = "0">Select Pool</option>
+        </select>
+      </div>
+
+      <div class = "form-group">
+        <label>Ship</label>
+        <select class = "form-control" id = "ship">
+          <option value = "0">Select Ship Name</option>
+        </select>
+      </div>
+
+    </div>
+
+
+  <div class="col-md-12">
+    <label>SELECT ASR/CHP</label>
+    <select class="form-control" id="select_type">
+      <option value="0"></option>
+      <option value="ASR">ASR</option>
+      <option value="CHP">CHP</option>
+    </select>
+  </div>
+
+  <p>&nbsp;</p>
+
+  <div class="col-md-12">
+    <table class="gradienttable">
+      <tr>
+        <td><label>To</label></td><td><input type="text" id="mail_to" size="100%" placeholder="MAIL TO" value=""></td>
+      </tr>
+
+      <tr>
+        <td><label>Cc</label></td><td><input type="text" id="mail_cc" value="" size="100%" placeholder="MAIL CC"></td>
+      </tr>
+
+
+    </table>
+  </div>
+
+
+
+<p style="height: 53px">&nbsp;</p>
+<div class="col-md-12" id="send_msg">
+  <div class="box">
+  <center>
+    <button id="submit" class="btn btn-warning col-md-7" style="display:none">Send</button>
+    </center>
+  </div>
+</div>
+
+
+<p style="height: 53px">&nbsp;</p>
+<div class="box-body" style="overflow-y: scroll;height: 200px">
+  <div class="col-md-12">
+    <div id="table_body" class="gradienttable">
+      </div>
+    </div>
+</div>
+
+
+<script type="text/javascript">
+ $(document).on('change', '#select_type', function(){
+    var type = $(this).val();
+    client  = $('#client-list').val();
+    if(type=='CHP'){
+      var ship_id = $('#ship').val();
+      load_chp_data_on_table(client,ship_id)
+    }else if(type=='ASR'){
+      load_data_on_table(client,0)
+    }
+  });
+
+  $(document).on('change', '#ship', function(){
+    ship_id = $(this).val()
+    client  = $('#client-list').val();
+    $('#select_type').val('0');
+    load_data_on_table(client,ship_id)
+    load_chp_data_on_table(client,ship_id)
+  });
+$(document).on('change','#client-list', function(){
+    var id = $('#client-list').val();
+    cl_id  = $(this).val();
+
+    $.ajax({
+      url: '/hb/pool_selecthandler_ir',
+      dataType: 'json',
+      type: 'get',
+      data:
+      {
+        'id' : cl_id
+      },
+      success : function(obj){
+        $('#pool').empty();
+        $('#pool').append('<option value ="0">Select Pool</option>')
+        for(var i = 0; i < obj['pool_list'].length; i++){
+          $('#pool').append('<option value ="'+obj['pool_list'][i]['pool_id']+'"">'+obj['pool_list'][i]['pool_name']+'</option>')
+        }
+
+        $('#vm').empty();
+        $('#vm').append('<option value ="0">Select VM</option>')
+        for(var i = 0; i < obj['vm_list'].length; i++){
+          $('#vm').append('<option value ="'+obj['vm_list'][i]['vm_id']+'"">'+obj['vm_list'][i]['vm_name']+'</option>')
+        }
+        $('#master').empty();
+        $('#master').append('<option value ="0">Select Master</option>')
+        for(var i = 0; i < obj['master_list'].length; i++){
+          $('#master').append('<option value ="'+obj['master_list'][i]['m_id']+'"">'+obj['master_list'][i]['m_name']+'</option>')
+        }
+
+      },
+      error : function(){
+
+      }
+    });
+    $('#submit').css('display','');
+     var ship_id = $('#ship').val();
+    load_data_on_table(id,ship_id)
+    load_chp_data_on_table(id,ship_id)
+  });
+
+  function load_data_on_table(id,ship_id)
+  {
+    if (ship_id==0)
+    {
+      data={
+        'id':JSON.stringify(id)
+      }
+    }
+    else
+    {
+      data={
+        'id':JSON.stringify(id),
+        'ship_id':ship_id
+      }
+    }
+      $.ajax({
+          url      : "/hb/create_mail_for_asr",
+          type     : 'GET',
+          dataType : 'JSON',
+          data:data,
+          success:function(obj){
+            $('#table_body').empty();
+            var voyage_data = obj['voyage_data'];
+            var length      = voyage_data.length;
+            var total_rows  = 0;
+            for (var i=0; i<length; i++){
+            $('#table_body').append('<table width="60%"  border="0" class="gradienttable" cellspacing="0" cellpadding="0" id="table_details_'+voyage_data[i]['voyage_id']+'">'
+                +'<tr style="background-color:grey;" class="head" >'
+                  +'<th colspan="7" style="font-size:14px;background-color:grey;"><center><b>'+voyage_data[i]['ship_name']+"-"+voyage_data[i]['voyage_no']+'</b></center></th>'
+                +'</tr>'
+                 +'<tr >'
+                    +'<th rowspan="2" style="background-color:#EAE8EA;border:1px solid grey">Cargo Grade</th>'
+                    +'<th colspan="2" style="background-color:#EAE8EA;border:1px solid grey"><center>Discharge</center></th>'
+                    +'<th colspan="3" style="background-color:#EAE8EA;border:1px solid grey">Temp.(deg C)</th>'
+                    +'<th rowspan="2" style="background-color:#EAE8EA;border:1px solid grey">Variance</th>'
+                  +'</tr>'
+                  +'<tr>'
+                    +'<th style="align:left;background-color:#EAE8EA;border:1px solid grey">Port</th>'
+                    +'<th style="align:left;background-color:#EAE8EA;border:1px solid grey">ETA</th>'
+                    +'<th style="background-color:#EAE8EA;border:1px solid grey">Act.</th>'
+                    +'<th style="background-color:#EAE8EA;border:1px solid grey">Proj.</th>'
+                    +'<th style="background-color:#EAE8EA;border:1px solid grey">Disch. </th>'
+                  +'</tr>'
+              +'</table><br/>'
+            );
+
+                var g_len = voyage_data[i]['grade_data'].length
+                total_rows++;
+
+                for( var k=0; k<g_len; k++){
+                      $('#table_details_'+voyage_data[i]['voyage_id']+'').append('<tr >'
+                          +'<td bgcolor="#99d6F0" style="whitespace:nowrap;border:1px solid grey">'+voyage_data[i]['grade_data'][k]['cargo_grade_name']+'</td>'
+                          +'<td bgcolor="#99d6F0" style="whitespace:nowrap;border:1px solid grey">'+voyage_data[i]['grade_data'][k]['discharge_port_name']+'</td>'
+                          +'<td bgcolor="#99d6F0" style="whitespace:nowrap;border:1px solid grey">'+moment(voyage_data[i]['grade_data'][k]['discharge_port_eta'],"YYYY-MM-DD HH:mm:SS").format("DD-MM-YYYY").substring(0,10)+'</td>'
+                          +'<td bgcolor="#99d6F0" style="border:1px solid grey">'+voyage_data[i]['grade_data'][k]['temp_actual']+'</td>'
+                          +'<td bgcolor="#99d6F0" style="border:1px solid grey">'+voyage_data[i]['grade_data'][k]['temp_proj']+'</td>'
+                          +'<td bgcolor="#99d6F0" style="border:1px solid grey">'+voyage_data[i]['grade_data'][k]['discharge_temp']+'</td>'
+                          +'<td bgcolor="#99d6F0" style="border:1px solid grey">'+voyage_data[i]['grade_data'][k]['variance']+'</td>'
+                        +'</tr>'
+
+                );
+              }
+
+
+              $('#table_details_'+voyage_data[i]['voyage_id']+'').append('<tr class="foc" style="background-color:#EAE8EA;border:1px solid grey;color:black">'
+                    +' <th colspan="2" align="center" valign="middle" class="style1" background-color:#EAE8EA;border:1px solid grey;color:black"><b style="color:black">FO Cons.(MT) till date</b></th>'
+                    +'<th colspan="2" align="center" valign="middle" class="style1" background-color:#EAE8EA;border:1px solid grey;color:black"><div align="left" style="color:black"> Actual : '+voyage_data[i]['foc_total_actual']+' </div></th>'
+                    // +'<td align="center" valign="middle" class="style1"><div align="left"></div></td>'
+                    +'<th colspan="2" align="center" valign="middle" class="style1" background-color:#EAE8EA;border:1px solid grey;color:black"><div align="left" style="color:black"> Projected : '+voyage_data[i]['foc_total_proj']+'</div></th>'
+                    // +'<td align="center" valign="middle" class="style1"><div align="left"></div></td>'
+                    +'<th colspan="1" align="center" valign="middle" class="style1" background-color:#EAE8EA;border:1px solid grey;color:black"><div align="left" style="color:black"> Pro rated<sup style="font-size:10px;">*</sup>: '+voyage_data[i]['con_cal'].toFixed(1)+'</div></th>'
+                    // +'<td align="center" valign="middle" class="style1"><div align="left"></div></td>'
+                  +'</tr>'
+                  +'<tr>'
+                    +'<th colspan="7" align="center" valign="middle" class="style1" style="background-color:#EAE8EA;border:1px solid grey"><div align="left" style="font-size:9px;">*Anticipated Consumption for the voyage</div></th>'
+                  +'</tr>'
+                );
+
+
+                $('#table_details_'+voyage_data[i]['voyage_id']+'').append(
+                    '<tr>'
+                      +'<td colspan="7" bgcolor="#336b87"><span class="style1"><textarea class="remark_for_asr" id='+voyage_data[i]['voyage_id']+' style="background-color:#E8EDFF;border:none;width:100%;height:30px;color:black;resize:none;">'+voyage_data[i]['remark_for_asr']+'</textarea></span></td>'
+                    +'</tr>'
+              );
+            }
+
+
+
+            $('.remark_for_asr').change(function(){
+                 $(this).each(function(){
+                    var rem = $(this).val();
+                    var voy_id = $(this).attr('id');
+                    $.ajax({
+                      url      : "/hb/update_remark_details/",
+                      type     : 'GET',
+                      dataType : 'JSON',
+                      data:{
+                       'voy_id' : JSON.stringify(voy_id),
+                        'rem'   : JSON.stringify(rem),
+                      },
+                      success:function(obj){
+
+                      },
+                      error:function(err){
+
+                      }
+                 })
+                })
+            });
+
+          },
+          error:function(err){
+
+          }
+      });
+  }
+
+  function load_chp_data_on_table(id,ship_id)
+  {
+    if (ship_id==0)
+    {
+      data={
+        'id':JSON.stringify(id)
+      }
+    }
+    else
+    {
+      data={
+        'id':JSON.stringify(id),
+        'ship_id':ship_id
+      }
+    }
+      $.ajax({
+          url      : "/hb/create_mail_for_asr",
+          type     : 'GET',
+          dataType : 'JSON',
+          data:data,
+          success:function(obj){
+
+            $('#table_body').empty();
+            var voyage_data = obj['voyage_data'];
+            var length      = voyage_data.length;
+            var total_rows  = 0;
+            for (var i=0; i<length; i++){
+            $('#table_body').append('<table width="60%"  border="0" class="gradienttable" cellspacing="0" cellpadding="0" id="table_details_'+voyage_data[i]['voyage_id']+'">'
+                +'<tr style="background-color:grey;" class="head">'
+                  +'<th colspan="9" style="font-size:14px;background-color:grey;"><b style="float:left">Vessel :'+voyage_data[i]['ship_name']+"</b><div style='float:right'>Voyage No : <b>"+voyage_data[i]['voyage_no']+'</b></div></th>'
+                +'</tr>'
+
+                +'<tr>'
+                  +'<th rowspan="2" style="background-color:#EAE8EA;border:1px solid grey">Cargo Grade</th>'
+                  +'<th rowspan="2" style="background-color:#EAE8EA;border:1px solid grey"><center>Pour Point/<br>Melting Point</center></th>'
+                  +'<th rowspan="2" style="background-color:#EAE8EA;border:1px solid grey">Cloud<br>Point</th>'
+                  +'<th colspan="3" style="background-color:#EAE8EA;border:1px solid grey"><center>Temp.(<sup>o</sup>C)</center></th>'
+
+                  +'<th rowspan="2" style="background-color:#EAE8EA;border:1px solid grey">Load Port</th>'
+                  +'<th rowspan="2" style="background-color:#EAE8EA;border:1px solid grey">Disch.Port</th>'
+                  +'<th rowspan="2" style="background-color:#EAE8EA;border:1px solid grey">ETA Disch.Port</th>'
+                +'</tr>'
+
+                +'<tr>'
+                  +'<th style="background-color:#EAE8EA;border:1px solid grey">Load</th>'
+                  +'<th style="background-color:#EAE8EA;border:1px solid grey">Trans.</th>'
+                  +'<th style="background-color:#EAE8EA;border:1px solid grey">Disch.</th>'
+                +'</tr>'
+              +'</table><br/>'
+            );
+
+                var g_len = voyage_data[i]['grade_data'].length
+                total_rows++;
+
+                  for( var k=0; k<g_len; k++){
+                    if(voyage_data[i]['grade_data'][k]['pour_point']){
+                      pour_point = voyage_data[i]['grade_data'][k]['pour_point'].toFixed(1);
+                    }else{
+                      pour_point = 0.0;
+                    }
+                    if(voyage_data[i]['grade_data'][k]['load_temp']){
+                      load_tempx = voyage_data[i]['grade_data'][k]['load_temp'].toFixed(1);
+                    }else{
+                      load_tempx = 0.0;
+                    }
+                    if(voyage_data[i]['grade_data'][k]['trans_temp']){
+                      trans_tempx = voyage_data[i]['grade_data'][k]['trans_temp'].toFixed(1);
+                    }else{
+                      trans_tempx = 0.0;
+                    }
+                    if(voyage_data[i]['grade_data'][k]['discharge_temp']){
+                      disch_tempx = voyage_data[i]['grade_data'][k]['discharge_temp'].toFixed(1);
+                    }else{
+                      disch_tempx = 0.0;
+                    }
+
+                    $('#table_details_'+voyage_data[i]['voyage_id']+'').append('<tr style="text-align:center;border-left:1px solid #069">'
+                        +'<td bgcolor="#99d6F0" style="whitespace:nowrap;">'+voyage_data[i]['grade_data'][k]['cargo_grade_name']+'</td>'
+                        +'<td bgcolor="#99d6F0" style="whitespace:nowrap;border-right:1px solid grey">'+pour_point+'</td>'
+                        +'<td bgcolor="#99d6F0" style="whitespace:nowrap;border-right:1px solid grey">'+voyage_data[i]['grade_data'][k]['cloud_point']+'</td>'
+                        +'<td bgcolor="#99d6F0" style="border-right:1px solid grey">'+load_tempx+'</td>'
+                        +'<td bgcolor="#99d6F0" style="border-right:1px solid grey">'+trans_tempx+'</td>'
+                        +'<td bgcolor="#99d6F0" style="border-right:1px solid grey">'+disch_tempx+'</td>'
+                        +'<td bgcolor="#99d6F0" style="white-space:nowrap;border-right:1px solid grey">'+voyage_data[i]['grade_data'][k]['loading_port']+'</td>'
+                        +'<td bgcolor="#99d6F0" style="white-space:nowrap;border-right:1px solid grey">'+voyage_data[i]['grade_data'][k]['disch_port']+'</td>'
+                        +'<td bgcolor="#99d6F0" style="white-space:nowrap;border-right:1px solid grey">'+voyage_data[i]['grade_data'][k]['eta_disch_date']+'</td>'
+                      +'</tr>'
+                    );
+                  }
+
+                if(voyage_data[i]['heating_hours']){
+                  hours = voyage_data[i]['heating_hours'].toFixed(1);
+                }else{
+                  hours = 0.0
+                }
+
+              $('#table_details_'+voyage_data[i]['voyage_id']+'').append('<tr class="foc">'
+                  +'<th colspan="9" align="center" valign="middle" class="style1" style="background-color:grey"><div align="left">Total Proj.Cons (MT): '+voyage_data[i]['chp_foc_total']+'<b style="float:right">Total Cargo Heating (Hrs): '+hours+'</b></div></th>'
+                  +'</tr>'
+                );
+
+
+                $('#table_details_'+voyage_data[i]['voyage_id']+'').append(
+                  '<tr>'
+                    +'<td colspan="9" bgcolor="#FFFFF8"><span class="style1"><textarea class="remark_for_asr" id='+voyage_data[i]['voyage_id']+' style="background-color:#E8EDFF;border:none;width:100%;height:30px;color:black;resize:none;"></textarea></span></td>'
+                  +'</tr>'
+              );
+            }
+
+             $('.remark_for_asr').change(function(){
+                    //$(this).each(function(){
+                    var rem    = $(this).val();
+                    var voy_id = $(this).attr('id');
+                    $.ajax({
+                    url      : "/hb/update_remark_details/",
+                    type     : 'GET',
+                    dataType : 'JSON',
+                    data:{
+                      'voy_id' : JSON.stringify(voy_id),
+                      'rem'    : JSON.stringify(rem),
+                    },
+                    success:function(obj){
+                      $('.remark_for_asr').attr("placeholder", obj);
+                    },
+                    error:function(err){
+                      //console.log(JSON.stringify(err,null,4));
+                    }
+                  })
+               //})
+            });
+
+          },
+          error:function(err){
+            //console.log(JSON.stringify(err,null,4));
+          }
+      });
+  }
+
+
+  $(document).on('change', '#pool', function(){
+    pl_id = $(this).val();
+    $.ajax({
+      url : '/hb/ship_selecthandler_for_asr',
+      dataType : 'json',
+      type : 'get',
+      data : { 'id' : pl_id },
+      success : function(obj){
+        $('#ship').empty();
+        $('#ship').append('<option value ="0">Select Ship</option>')
+        for(var i = 0; i < obj.length; i++){
+          $('#ship').append('<option value ="'+obj[i]['ship_id']+'"">'+obj[i]['ship_name']+'</option>')
+        }
+      },
+      error : function(){
+
+      }
+    });
+  });
+</script>
+
+<script type="text/javascript">
+  $('#submit').click(function(){
+    var details   = document.getElementById('table_body').innerHTML;
+    var client_id = $('#client-list').val();
+    var typex     = $('#select_type').val();
+    var ship_id   = $('#ship').val();
+
+    if(client_id==0){
+      swal('Error',"Please Select Client to send",'error')
+    }
+    $.ajax({
+    url: "/hb/asr_sent/",
+    type: 'POST',
+    dataType: 'JSON',
+    data:{
+      'client'  : JSON.stringify(client_id),
+      'details' : JSON.stringify(details),
+      'mail_to' : $("#mail_to").val(),
+      'mail_cc' : $("#mail_cc").val(),
+      'typex'   : typex,
+      'ship_id' : ship_id
+    },
+    success:function(obj){
+      swal("Success","Mail sent succesfully","success");
+    },
+    error:function(err){
+      swal("Error","Something went wrong","error");
+      console.log(JSON.stringify(err,null,4));
+    }
+  });
+});
+</script>
+
+
+{% endblock %}

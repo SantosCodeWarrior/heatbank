@@ -1,0 +1,242 @@
+{% extends "base.html" %}
+{% block content %}
+<script>
+
+$(function () {
+  $("#customer-table").dataTable();
+  $('#example2').dataTable({
+    "bPaginate"     : true,
+    "bLengthChange" : false,
+    "bFilter"       : false,
+    "bSort"         : true,
+    "bInfo"         : true,
+    "bAutoWidth"    : false
+  });
+});
+function hide(){
+  $('#entry_good').hide();
+}
+</script>
+<section class="content-header">
+  <h1>
+   Pool Master
+    <small>Enter new Pool Here</small>
+  </h1>
+</section>
+
+<br/>
+
+<section class="container">
+  <div class="col-md-10">
+    <div class="box">
+        <div class="box-body">
+          <div class="form-group">
+          <label>Client</label>
+          <select class="form-control chosen-select" id="client_list" onclick="hide()">
+            <option value=0>Select Client Name</option>
+            {%for pl in client_list%}
+            <option value={{pl.id}}>{{pl.client_name}}</option>
+            {%endfor%}
+          </select>
+            <label for="poolname">Pool Name</label>
+            <input type="text" class="form-control" id="poolname" onClick="displayNone();" placeholder="Pool name...">
+          </div>          
+        </div>
+
+        <div class="box-footer">
+          <button type="submit" id="pool-submit" class="btn btn-primary">Submit</button>
+        </div>
+    </div>
+
+    <div class="col-md-5" style="display:none;" id="entry_good">
+      <div class="alert alert-success alert-dismissable">
+        <h4><i class="icon fa fa-check"></i> Success! New Pool entered.</h4>
+      </div>
+    </div>
+    <div class="col-md-5" style="display:none;" id="entry_bad">
+      <div class="alert alert-warning alert-dismissable">
+        <h4><i class="icon fa fa-warning"></i> Something is wrong!</h4>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-11">
+    <div class="box">
+      <div class="box-header">
+        <h3 class="box-title">Pool List</h3>
+      </div>
+      <div class="box-body">
+        <table id="customer-table" class="table table-bordered table-striped">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Client Name</th>
+              <th>Pool Name</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for pl in pool_list %}
+            <tr>
+            <td class="id">{{ pl.id }}</td>
+              <td class="client_name">{{ pl.client.client_name }}</td>
+              <td class="pool_name">{{ pl.pool_name}}</td>
+              <td><button type="button" class="edit" data-toggle="modal" data-target="#myModal">Edit</button></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+          <!-- <tfoot>
+            <tr>
+              <th>Client ID</th>
+              <th>Pool Name</th>
+            </tr>
+          </tfoot> -->
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div id="myModal" class="modal fade" role="dialog">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <button type="button" class="close" data-dismiss="modal">&times;</button>
+        <h4 class="modal-title">Edit Pool Details</h4>
+      </div>
+      <div class="modal-body">
+       <div class="form-group">
+      <label>Pool Name</label>
+      <input type="text" class="form-control" id="e_pool_name" placeholder="Enter Pool Name...">
+    </div>   
+    <div class="form-group">
+    <button type="button" class="btn btn-primary" id="update">Update</button>
+    </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+
+
+<script type="text/javascript">
+$(document).on('change','#client_list',function(){
+  var id = $("#client_list").val();    
+  $.ajax({
+    url      : '/hb/pool_master',
+    type     : 'GET',
+    dataType : 'json',
+    data:
+    {
+      'id' : id
+    },
+    success:function(obj)
+    {
+      $("#client_list").empty();
+      $("#client_list").append('<option id=0>Select Client</option>');
+      for (var i=0;i<obj.length;i++)
+        {
+          $("#client_list").append('<option value='+obj[i]['id']+'>'+obj[i]['client_name']+'</option>');
+        }
+    },
+    error:function(err)
+    {
+      //alert(JSON.stringify(err,null,4));
+    }
+  });
+});
+</script>
+
+<script type="text/javascript">
+  $('#pool-submit').click(function(){
+  var pool_name = $('#poolname').val();
+  var id        = $("#client_list").val(); 
+  $.ajax({
+    url      : '/hb/submit_pool',
+    type     : 'GET',
+    datatype : 'JSON',
+    data: {
+      'pool_name' : pool_name,
+      'client_id' : id,   
+    },
+
+    success: function(obj){
+      obj=JSON.parse(obj);
+      if (obj=="Pool successfully updated")
+        {
+          $("#entry_good").css('display','');
+          $("#entry_good").removeClass("alert-error");
+          $("#entry_good").addClass("alert-success");
+          $("#entry_good").empty();
+          $("#entry_good").html("<h4> <i class='icon fa fa-check'></i>" +obj+"</h4>");
+          
+        }
+
+      else
+        {
+          $("#entry_good").css('display','');
+          $("#entry_good").addClass("alert-error");
+          $("#entry_good").removeClass("alert-success");
+          $("#entry_good").empty();
+          $("#entry_good").html("<h4> <i class='icon fa fa-times'></i>" +obj+"</h4>");
+        }        
+      
+    },
+    error: function(err){
+      //alert(JSON.stringify(err,null,4));
+    }
+  });
+});
+
+
+var selected_client=0
+
+function get_client_details(id,pool_name){
+  selected_client=id;
+  $("#e_pool_name").val(pool_name);
+  
+}
+
+$("#update").click(function(){
+  var result = confirm("Are you want to Update?");
+    if (result==true)
+    {
+        var result2 = confirm("Are you want to Update?");
+        if (result2==true)
+        {
+          $.ajax({
+            url       : "/hb/update_pool",
+            type      : 'GET',
+            dataType  : 'JSON',
+            data:
+            {
+              'id'        : selected_client,
+              'pool_name' : $("#e_pool_name").val(),      
+            },
+            success:function(obj){      
+              alert('Done');
+              window.location.href=window.location.href;
+            },
+            error:function(err){
+              //console.log(JSON.stringify(err,null,4));
+            }
+          });
+        }
+      }
+    });
+
+    $(".edit").click(function() {
+      var $id = $(this).closest("tr").find(".id").text();
+      var $pool_name = $(this).closest("tr").find(".pool_name").text();
+      get_client_details($id,$pool_name);
+    });
+    //}
+</script>
+
+
+  
+{% endblock %}

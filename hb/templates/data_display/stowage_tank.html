@@ -1,0 +1,286 @@
+
+<script type="text/javascript" src="https://code.jquery.com/jquery.min.js"></script>
+<script src="https://cdn.datatables.net/1.10.12/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/1.10.9/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/responsive/1.0.7/js/dataTables.responsive.min.js"></script>
+<script src="https://cdn.datatables.net/fixedheader/3.0.0/js/dataTables.fixedHeader.min.js"></script>
+<style type="text/css">
+    html,body
+    {
+     /* background-image: url("/static/img/ocean.jpg"); */
+
+
+    }
+.container
+    {
+        width: 100%;
+        position: absolute;
+        padding-left: 0px;
+        padding-right: 0px;
+        -moz-box-sizing: border-box;
+        box-sizing: border-box;
+        height:100%;
+    }
+
+    .slider {
+        width: 50%;
+        height: 3em;
+        border: 3px solid #f90;
+        color: #000;
+        background-color: #fff;
+        text-align: center;
+    }
+
+
+     .row
+    {
+        height: 100%;
+        display: table-row;
+    }
+          header
+    {
+        background: green;
+        height: 50px;
+    }
+    td
+    {
+        padding:2px ! important;
+        font-size:12px ! important;
+    }
+    th
+    {
+        padding:2px ! important;
+        font-size:12px ! important;
+    }
+    .panel-heading{
+        font-size:12px ! important;
+    }
+    .panel-body{
+        font-size:12px ! important;
+    }
+
+
+
+    .sidenav {
+        height: 100%;
+        width: 0;
+        position: fixed;
+        z-index: 1;
+        top: 0;
+        left: 0;
+        background-color: #111;
+        overflow-x: hidden;
+        transition: 0.5s;
+        padding-top: 60px;
+    }
+
+   .class_two{
+     display:None;
+   }
+
+
+    #div_details
+    {
+        padding:0px;
+        text-align: right;
+        z-index:10;
+        float:right !important;
+        opacity:0.9;
+    }
+
+    #plan_details
+    {
+        width:119%;
+        padding:0px;
+        text-align: right;
+        position: relative;
+        overflow-y:scroll;
+        z-index:99 ! important;
+        float:right !important;
+    }
+    .nowrap{
+        white-space: nowrap;
+    }
+    .padding2{
+        padding:1px;
+    }
+    .nopadding{
+        padding:0px;
+    }
+     .header_boss{
+
+    font-size:13px;
+    text-align:center;
+    font-weight:bold;
+    font-family: Arial, 'Helvetica Neue', Helvetica, sans-serif;;
+   }
+
+  .dataTables_info{
+    display: none;
+  }
+
+   #tank_percentage td
+    {
+        padding:9px ! important;
+        font-size:12px ! important;
+    }
+
+.arrow-right {
+  width: 0;
+  height: 0;
+  border-top: 60px solid transparent;
+  border-bottom: 60px solid transparent;
+  border-left: 60px solid black;
+  transform: rotate(-90deg);
+  padding:100px ! important;
+  margin-top: -155px;
+}
+
+.arrow-top {
+  width: 0;
+  height: 0;
+  border-top: 60px solid transparent;
+  border-bottom: 60px solid transparent;
+  border-left: 60px solid black;
+  transform: rotate(90deg);
+  padding:100px ! important;
+  margin-top: -32px;
+}
+
+</style>
+
+
+<center>
+<section class="container">
+
+</section>
+</center>
+
+<br>
+<br>
+
+
+<center>
+<section class="container">
+  <div class="col-md-10">
+    <div class="col-md-12">
+      <div class="box">
+        <div class="box-body">
+         <table border='1' style="border-collapse: collapse;margin-top: -30px;" class="table table-striped table-bordered bootstrap-datatable datatable responsive" id="tank_percentage">
+          <tr >
+            <div class="arrow-right"></div>
+          </tr>
+          <tbody id="tank"></tbody>
+        </table>
+        <div class="arrow-top"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+</center>
+
+<!-- <div class="col-md-10">
+    <div class="col-md-12">
+      <div class="box">
+        <div class="box-body">
+         <table border='1' style="border-collapse: collapse; " class="table table-striped table-bordered bootstrap-datatable datatable responsive" id="TableCHPHeader">
+           <tr style="background-color:#32BEF4">
+             <td><center><font color="white">API</font></center></td>
+             <td><center><font color="white">Specific Gravity</font></center></td>
+             <td><center><font color="white">Pour Point (°C)</font></center></td>
+             <td><center><font color="white">Cloud Point (°C)</font></center></td>
+             <td><center><font color="white">Flash Point (°C)</font></center></td>
+           </tr>
+           <tbody id="ir"></tbody>
+         </table>
+        </div>
+      </div>
+    </div>
+  </div> -->
+
+
+
+<script type="text/javascript">
+$(document).ready(function() {
+    var url    = window.location.href
+    var voy_id = parseURLParams(url)['voy_id']
+    $.ajax({
+        url: '/hb/tank_details_percentage/',
+        type: "GET",
+        dataType: "JSON",
+        data:{
+          'voy_id' : JSON.stringify(voy_id),
+        },
+        success:function(obj){
+          for(var i = 0;i<obj.length;i++)
+          {
+            if (i!=0)
+            {
+              i=i+1
+            }
+            if(i>=obj.length)
+            {
+              return
+            }
+            $("#tank").append('<tr><td style="background-color:#D0D0D0;"><center><b><font color="red">'+obj[i]['tank_name']+' </font></b></center><center >Fill <b>'+obj[i]['percent'].toFixed(1)+'%'+'</center></b><br><b>CARGO <font color="blue">'+obj[i]['grade']+'</font></b><br>Quantity :<b> '+obj[i]['qty'].toFixed(1)+'MT</b>'+' <br><i>Pour.Pt</i> : <b>'+obj[i]['pp']+'  </b><br><i>Melting.Pt</i> : <b>'+obj[i]['mp']+'</b><br><i>Specific Gravity</i> : <b>'+obj[i]['sg']+'</b><br><i>Flash Pt.</i> : <b>'+obj[i]['ff']+'</b>  Cloud Pt. <b>'+obj[i]['cp']+'</b> </td><td style="background-color:#D0D0D0"><b><center><font color="red">'+obj[i+1]['tank_name']+'    </font></center></b><center >Fill <b>'+obj[i+1]['percent'].toFixed(1)+'%'+'</center></b> <br><b>CARGO <font color="blue">'+obj[i+1]['grade']+'</font></b><br> Quantity :<b> '+obj[i+1]['qty'].toFixed(1)+'MT</b>'+'       <br><i>Pour Pt.</i> : <b>'+obj[i+1]['pp']+'</b> <br><i>Melting Pt.</i> : <b>'+obj[i+1]['mp']+'</b><br><i>Specific Gravity </i> :<b>'+obj[i+1]['sg']+'</b><i><br>Flash Pt.</i> :<b>'+obj[i+1]['ff']+'</b> Cloud Pt. :<b>'+obj[i+1]['cp']+'</b></td></tr>')
+          }
+
+        },
+        error:function(err){
+
+        }
+      });
+    });
+
+  function parseURLParams(url) {
+    var queryStart = url.indexOf("?") + 1,
+    queryEnd   = url.indexOf("#") + 1 || url.length + 1,
+    query = url.slice(queryStart, queryEnd - 1),
+    pairs = query.replace(/\+/g, " ").split("&"),
+    parms = {}, i, n, v, nv;
+
+    if (query === url || query === "") {
+      return;
+    }
+
+    for (i = 0; i < pairs.length; i++) {
+        nv = pairs[i].split("=");
+        n = decodeURIComponent(nv[0]);
+        v = decodeURIComponent(nv[1]);
+
+        if (!parms.hasOwnProperty(n)) {
+          parms[n] = [];
+        }
+      parms[n].push(nv.length === 2 ? v : null);
+    }
+    return parms;
+}
+
+
+$(document).ready(function()
+{
+  var url    = window.location.href
+  var voy_id = parseURLParams(url)['voy_id']
+  $.ajax({
+      url: '/hb/ir_details/',
+      type: "GET",
+      dataType: "JSON",
+      data:
+      {
+        'voy_id' : JSON.stringify(voy_id),
+      },
+      success:function(obj){
+        for(var j = 0;j<obj.length;j++)
+        {
+          $("#ir").append('<tr><td><center>'+obj[j]['api']+'</center></td><td><center>'+obj[j]['sg']+'</center></td><td><center>'+obj[j]['pp']+'</center></td><td><center>'+obj[j]['cp']+'</center></td><td><center>'+obj[j]['fp']+'</center></td></tr>')
+        }
+      },
+      error:function(err)
+      {
+
+      }
+  });
+});
+</script>
+

@@ -1,0 +1,423 @@
+{% extends "base2.html" %}
+{% block content %}
+
+
+
+
+<link href="/static/style/chosen.css" rel="stylesheet"/>
+<script src="/static/js/chosen.jquery.js" type="text/javascript"></script>
+<script src="http://cdn.datatables.net/1.10.12/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/1.10.9/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/responsive/1.0.7/js/dataTables.responsive.min.js"></script>
+<script src="https://cdn.datatables.net/fixedheader/3.0.0/js/dataTables.fixedHeader.min.js"></script>
+
+<style type="text/css">
+
+.tab-content > .tab-pane,
+.pill-content > .pill-pane {
+    display: block;
+    height: 0;
+    overflow-y: hidden;
+}
+
+.tab-content > .active,
+.pill-content > .active {
+    height: auto;
+}
+
+#ir_details,#ir_details2,#ir_details3
+  {
+    margin-top: 20px;
+  }
+
+.chosen-container{
+
+  }
+.chosen-select{
+
+  }
+/*.highcharts-container{
+  width:90% ! important;
+}*/
+.div-table-content
+  {
+    height: 200px;
+    overflow-y:auto;
+    width: 90%;
+    margin-left: 50px;
+  }
+.nav-pills
+  {
+    margin: 15px auto;
+
+  }
+
+.dataTables_info{
+  display: none;
+}
+.dataTables_paginate{
+  display: none;
+  }
+.dataTables_paging_simple_numbers{
+  display: none;
+}
+
+.dataTables_length{
+  display: none;
+}
+
+.datatable {
+
+  font-family: Arial, Helvetica, sans-serif;
+  border-color: white;
+}
+
+</style>
+
+
+<script type="text/javascript">
+$(document).ready(function(){
+$("#cargo_list").change(function(){
+  id=$(this).val();
+  $("#main_table_ir").css("display",'')
+  //alert(id);
+  $.ajax({
+    url: '/champ/get_cargo_details',
+    dataType: 'json',
+    data:{
+      'grade_id': id,
+    },
+
+    success:function(obj){
+      if (obj!="no"){
+        $("#ir_details").empty();
+        $("#ir_details2").empty();
+        $("#ir_details3").empty();
+        $("#d_t").css('display','');
+        $("#t_t").css('display','');
+        $("#l_t").css('display','');
+        $("#loader").css('display','none');
+        $("#nav_pills").css('display','');
+
+        //$("#main_table_ir").empty();
+        //$("#main_table_ir2").empty();
+        //$("#main_table_ir3").empty();
+
+        discharge_temp_array  = new Array();
+        discharge_count_array = new Array()
+        trans_count_array     = new Array();
+        trans_temp_array      = new Array();
+        load_temp_array       = new Array();
+        load_count_array      = new Array();
+        avg_load_array  =  new Array();
+        avg_trans_array = new Array();
+        avg_disch_array = new Array();
+
+        for(i=0;i<obj['load_temp'].length;i++)
+        {
+          load_temp_array.push(obj['load_temp'][i]['load_temp']);
+          load_count_array.push(obj['load_temp'][i]['count']);
+        }
+
+        var new_dict = {};
+        for(i=0;i<load_temp_array.length;i++)
+        {
+          new_dict[load_temp_array[i]] = load_count_array[i];
+        }
+        max_value = 0;
+        min_value = 0;
+        for(key in new_dict)
+        {
+          if(new_dict[key] > max_value)
+          {
+            max_value = new_dict[key];
+            max_count_temp = key;
+          }
+        }
+        max_load_details = "Most recurring Loaded Temp: " + max_count_temp +'°C';
+
+
+        for(i=0;i<obj['trans_temp'].length;i++)
+        {
+          trans_temp_array.push(obj['trans_temp'][i]['trans_temp']);
+          trans_count_array.push(obj['trans_temp'][i]['count']);
+        }
+
+        var new_dict_trans = {};
+        for(i=0;i<trans_temp_array.length;i++)
+        {
+          new_dict_trans[trans_temp_array[i]] = trans_count_array[i];
+        }
+        trans_max_value = 0;
+        for(key in new_dict_trans)
+        {
+          if(new_dict_trans[key] > trans_max_value)
+          {
+            trans_max_value = new_dict_trans[key];
+            max_trans_count_temp = key;
+          }
+        }
+        max_trans_details = "Most recurring Trans.Temp: " + max_trans_count_temp +'°C';
+
+
+
+        for(i=0;i<obj['discharge_temp'].length;i++)
+        {
+          discharge_temp_array.push(obj['discharge_temp'][i]['discharge_temp']);
+          discharge_count_array.push(obj['discharge_temp'][i]['count']);
+        }
+
+        var new_dict_disch = {};
+        for(i=0;i<discharge_temp_array.length;i++)
+        {
+          new_dict_disch[discharge_temp_array[i]] = discharge_count_array[i];
+        }
+        disch_max_value = 0;
+        for(key in new_dict_disch)
+        {
+          if(new_dict_disch[key] > disch_max_value)
+          {
+            disch_max_value = new_dict_disch[key];
+            max_disch_count_temp = key;
+          }
+        }
+        max_disch_details = "Most recurring Disch.Temp: " + max_disch_count_temp +'°C';
+
+        make_table('ir_details',load_temp_array,load_count_array,obj);
+        make_table('ir_details2',trans_temp_array,trans_count_array,obj);
+        make_table('ir_details3',discharge_temp_array,discharge_count_array,obj);
+
+          // load_count_array_sorted = load_count_array.sort(function(a, b){return b-a});
+          // trans_count_array_sorted = trans_count_array.sort(function(a, b){return b-a});
+          // discharge_count_array_sorted = discharge_count_array.sort(function(a, b){return b-a});
+          // var minimum_1 = load_temp_array.sort()[0];
+          // make_graph('ir_details','container1','Load Temp',load_temp_array,load_count_array_sorted,obj);
+          make_graph('ir_details','container1','Load Temp',load_temp_array,load_count_array,obj,max_load_details);
+          // var minimum_2 = trans_temp_array.sort()[0];
+          // make_graph('ir_details2','container2','Trans Temp',trans_temp_array,trans_count_array_sorted,obj);
+          make_graph('ir_details2','container2','Trans Temp',trans_temp_array,trans_count_array,obj,max_trans_details);
+          // var minimum_3 = discharge_temp_array.sort()[0];
+          // make_graph('ir_details3','container3','Discharge Temp',discharge_temp_array,discharge_count_array_sorted,obj);
+          make_graph('ir_details3','container3','Discharge Temp',discharge_temp_array,discharge_count_array,obj,max_disch_details);
+
+
+    }
+    else{
+      swal('Error','No Data Available !!','error');
+      $("#d_t").css('display','none');
+      $("#t_t").css('display','none');
+      $("#l_t").css('display','none');
+      $("#loader").css('display','');
+      $("#nav_pills").css('display','none');
+
+    }
+
+    },
+    error:function(err){
+
+    }
+  });
+});
+
+});
+function make_table (id,temp_array,count_array,obj) {
+  $("#" + id).empty();
+  for(var i=0;i<temp_array.length;i++)
+  {
+    $('#'+ id).append('<tr><td>'+obj['grade_name']+'</td><td>'+temp_array[i]+'</td><td>'+count_array[i]+'</td></tr>');
+  }
+}
+function make_graph(table_id,id,text,temp_array,count_array,obj,string)
+{
+     //console.log(temp_array.length);
+      $(function () {
+          $('#'+ id).highcharts({
+              chart: {
+                  type: 'line',
+                  zoomType:'xy',
+                   // width: 1000,
+                   // height: 400,
+                  events:{
+                      selection: function (event)
+                      {
+                        var text;
+
+
+                        if (event.xAxis)
+                        {
+                          min = event.xAxis[0].min;
+                          max = event.xAxis[0].max;
+
+                         // console.log(min);
+                          //console.log(max);
+                          new_array = new Array();
+                          new_array_2 = new Array();
+                          for(i = parseInt(min);i <= parseInt(max); i++)
+                          {
+                              new_array.push(temp_array[i]);
+                              new_array_2.push(count_array[i]);
+
+
+                             // console.log(new_array.push(temp_array[i]));
+                          }
+                           // console.log(table_id);
+                            make_table(table_id,new_array,new_array_2,obj);
+
+                        }
+                        else
+                        {
+                          make_table(table_id,temp_array,count_array,obj);
+
+                        }
+                      }
+                  },
+              },
+              title: {
+                        text: text,
+              },
+                subtitle: {
+
+                    text : string,
+                    style: {
+                        paddingBottom: '100px',
+                        color : '#2fa4e7',
+                        align: 'right',
+                        fontSize: '20px'
+                      }
+
+          },
+              xAxis: {
+                 labels: {
+            format: '{value:.1f}'
+        },
+
+                  categories: temp_array
+
+              },
+              yAxis: {
+                tickInterval: 1,
+                  lineColor: '#FF0000',
+
+                  title: {
+                      text: 'Recurrence'
+                  }
+
+              },
+              tooltip: {
+                valueDecimals: 1,
+
+            },
+
+              series: [{
+                  name: text,
+                  data: count_array,
+
+
+              }],
+          });
+      });
+}
+
+</script>
+
+<h5>>>> <a href="/champ/current_voyage">Home</a> >> <a href="/champ/filter">Filter Voyages</a> >> <a href="/champ/bct"> Benchmark's Calculator</a> >> <b><a href="/champ/gradewise_graph"><font color="orange">Temp.Bank</font></a></b> </h5>
+
+  <div class="row">
+      <div class="col-lg-12" style="width: 40%;">
+      <label>Select Cargo for Temperature Statistics</label>
+        <select class = "form-control chosen-select" id = "cargo_list">
+          <option value =0>Select Cargo Grade Name</option>
+          {% for cl in grd%}
+          <option value="{{cl.id}}">{{cl.cargo_grade_name}}</option>
+          {%endfor%}
+        </select>
+      </div>
+    </div>
+
+
+<label style="padding-top:10px">Note:- This feature provides comprehensive temperature statistics for the selected cargo as per our database.</label>
+
+
+<div class="row">
+    <ul class="nav nav-pills" style="display:none" id="nav_pills">
+      <li class="active"><a data-toggle="pill" href="#l_t">Load Temp</a></li>
+      <li><a data-toggle="pill" href="#t_t">Trans Temp</a></li>
+      <li><a data-toggle="pill" href="#d_t">Discharge Temp</a></li>
+    </ul>
+
+
+    <div class="tab-content">
+      <div id="l_t" class="tab-pane fade in active" style="display:none">
+          <div class="col-md-12">
+
+            <div id='container1' class="col-md-12" style="height:400px"> </div>
+            <div class="div-table-content">
+            <table  class="table table-bordered table-striped" id="main_table_ir" style="display:none">
+            <thead><tr class="info"><th>Grade Name</th><th>Load Temp (°C)</th><th>Recurrence</th></tr></thead>
+            <tbody id="ir_details" class="table table-condensed"></tbody>
+            </table>
+            </div>
+          </div>
+
+      </div>
+      <div id="t_t" class="tab-pane fade ">
+          <div class="col-lg-12">
+              <div id='container2' class="col-md-12" style="height:400px"></div>
+              <div class="div-table-content" >
+              <table  class="table table-bordered table-striped" id="main_table_ir2" >
+              <thead><tr class="info"><th>Grade Name</th><th>Trans Temp (°C)</th><th>Recurrence</th></tr></thead>
+              <tbody id="ir_details2" class="table table-condensed"></tbody>
+              </table>
+              </div>
+          </div>
+
+      </div>
+      <div id="d_t" class="tab-pane fade">
+          <div class="col-lg-12">
+            <div id='container3' class="col-md-12" style="height:400px"></div>
+              <div class="div-table-content" >
+              <table  class="table table-bordered table-striped" id="main_table_ir3">
+                <thead><tr class="info"><th>Grade Name</th><th>Discharge temp (°C)</th><th>Recurrence</th></tr></thead>
+                <tbody id="ir_details3" class="table table-condensed"></tbody>
+              </table>
+              </div>
+          </div>
+
+      </div>
+    </div>
+</div>
+
+<script type="text/javascript">
+    var config = {
+        '.chosen-select': {},
+        '.chosen-select-deselect': { allow_single_deselect: true },
+        '.chosen-select-no-single': { disable_search_threshold: 10 },
+        '.chosen-select-no-results': { no_results_text: 'Oops, nothing found!' },
+        //'.chosen-select-width': { width: "95%" }
+    }
+    for (var selector in config) {
+        $(selector).chosen(config[selector]);
+    }
+</script>
+
+
+<script type="text/javascript">
+  $(document).ready(function() {
+      $('a[data-toggle="pill"]').on( 'shown.bs.tab', function (e) {
+        $.fn.dataTable.tables( {visible: true, api: true} ).columns.adjust();
+      });
+  });
+
+
+</script>
+
+
+
+
+{% endblock %}
+
+
+
+
+
+

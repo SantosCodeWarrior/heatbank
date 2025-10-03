@@ -1,0 +1,730 @@
+{% extends "base.html" %}
+{% block content %}
+
+<script src="/static/js/chosen.jquery.js" type="text/javascript"></script>
+<link href="/static/style/chosen.css" rel="stylesheet"/>
+<link href="/static/handsontable-master/dist/handsontable.css" rel="stylesheet"/>
+<script src="/static/handsontable-master/dist/handsontable.full.js"></script>
+<script type="text/javascript">
+
+</script>
+<div style="padding-left:20px;">
+<div class="row">
+	 	<div class="col-lg-6">
+    	       <h1 class="page-header">Excels Mapping</h1>
+ 		</div>
+</div>
+
+<div class="row">
+		<div class="col-sm-3">
+	 		<div class="form-group">
+					<label>Select Ship</label>
+					<select id="s_id" class="form-control chosen-select" name = "ship">
+					<option value=0>Select Ship</option>
+					{% for sh in ship %}
+					<option value = {{ sh.id}}>{{ sh.ship_name }}</option>
+					{% endfor %}
+				</select>
+	 		</div>
+		 </div>
+		<!--  <div class="col-sm-4">
+		 		<div class="form-group">
+						<label>Select Voyage No</label>
+					<select id="v_id" class="form-control" name = "voyage">
+					</select>
+		 		</div>
+		 </div> -->
+		  <div class="col-sm-2">
+		 		<div class="form-group">
+						<label>Footer Blank Row</label>
+					<input type="text" id="blank_row" class="form-control" ></input>
+		 		</div>
+		 </div>
+		  <div class="col-sm-2">
+		 		<div class="form-group">
+						<label>Tank Start Row</label>
+					<input type="text" id="start_row" class="form-control" ></input>
+		 		</div>
+		 </div>
+		  <div class="col-sm-2">
+		 		<div class="form-group">
+						<label>Tank End Row</label>
+					<input type="text" id="end_row" class="form-control" ></input>
+		 		</div>
+		 </div>
+		 <button class="btn btn-warning" style="margin-top: 24px;" id="for_clearing">Clear</button>
+</div>
+
+
+
+ <h4>DHT Cargo Mapping</h4>
+ <div class = 'handsontable' style="height: 80px; overflow: auto; margin-top : 10px;"
+ id = "VA_form_cargo" ></div>
+
+<h4>DHT Mapping</h4>
+ <div class = 'handsontable' style="height: 80px; overflow: auto; margin-top : 10px;"
+ id = "VA_form_dht" ></div>
+
+ <h4>DHT FOC Mapping</h4>
+ <div class = 'handsontable' style="height: 80px; overflow: auto; margin-top : 10px;"
+ id = "VA_form_foc" ></div>
+
+
+<h4>ROB Mapping</h4>
+<div class = 'handsontable' style="height: 80px; overflow: auto; margin-top : 10px;"
+ id = "VA_form" ></div>
+
+<div class="col-lg-12" style="padding-right:62px;">
+	<button class="btn btn-primary btn-lg btn-block" style = "margin : 20px" id = "sub_excel"
+	 onclick = "submitmapping()" data-loading-text="<i class='fa fa-spinner fa-spin'></i> Loading">Submit Excel Mapping
+	</button>
+</div>
+</div>
+<script type="text/javascript">
+    var config = {
+        '.chosen-select': {},
+        '.chosen-select-deselect': { allow_single_deselect: true },
+        '.chosen-select-no-single': { disable_search_threshold: 10 },
+        '.chosen-select-no-results': { no_results_text: 'Oops, nothing found!' },
+        '.chosen-select-width': { width: "95%" }
+    }
+    for (var selector in config) {
+        $(selector).chosen(config[selector]);
+    }
+</script>
+
+<script type="text/javascript">
+
+	var data = [
+	{
+		date	    		: '',
+		rob_hsfo			: '',
+		rob_lsfo			: '',
+		rob_mgo	    		: '',
+		rob_lsmgo			: '',
+		rob_lsmdo			: '',
+
+		ae_hsfo	    		: '',
+		ae_lsfo	    		: '',
+		ae_mgo	    		: '',
+		ae_lsmgo			: '',
+		ae_lsmdo			: '',
+
+		me_hsfo	    		: '',
+		me_lsfo	    		: '',
+		me_mgo	    		: '',
+		me_lsmgo			: '',
+		me_lsmdo			: '',
+
+		cargo_hsfo	    	: '',
+		cargo_lsfo	    	: '',
+		cargo_mgo	    	: '',
+		cargo_lsmgo	    	: '',
+		cargo_lsmdo	    	: '',
+
+		aux_heat_hsfo		: '',
+		aux_heat_lsfo		: '',
+		aux_heat_mgo		: '',
+		aux_heat_lsmgo		: '',
+		aux_heat_lsmdo		: '',
+
+		boiler_other_hsfo	: '',
+		boiler_other_lsfo	: '',
+		boiler_other_lsmgo	: '',
+		boiler_other_mgo	: '',
+		boiler_other_lsmdo	: '',
+
+		blst_hsfo			: '',
+		blst_lsfo			: '',
+		blst_lsmgo			: '',
+		blst_mgo			: '',
+		blst_lsmdo			: '',
+	}
+	];
+
+    container = document.getElementById('VA_form');
+	var VA_table = new Handsontable(container, {
+	data: data,
+	startRows: 1,
+    startCols: 1,
+	minSpareRows: 1,
+	maxRows: 1,
+	fillHandle: {
+		autoInsertRow: false,
+	},
+
+	colHeaders: true,
+	stretchH: 'all',
+	colHeaders: ['Date', 'ROB HSFO','ROB LSFO', 'ROB MGO','ROB LSMGO','ROB LSMDO','AE HSFO', 'AE LSFO', 'AE MGO',  'AE LSMGO', 'AE LSMDO','ME HSFO', 'ME LSFO','ME MGO', 'ME LSMGO' ,'ME LSMDO', 'HSFO Heating', 'LSFO Heating', 'MGO Heating', 'LSMGO Heating','LSMDO Heating', 'HSFO AE Heating', 'LSFO AE Heating', 'MGO AE Heating', 'LSMGO AE Heating','LSMDO AE Heating','HSFO Blr W/O Heating','LSFO Blr W/O Heating','MGO Blr W/O Heating','LSMGO Blr W/O Heating','LSMDO Blr W/O Heating','HSFO Other','LSFO Other','MGO Other','LSMGO Other','LSMDO Other'],
+	columns: [
+	  	{
+	  		data: 'date',
+	  		type: 'text',
+	  	},
+
+	  	{
+	  		data: 'rob_hsfo',
+	  		type: 'text',
+	  	},
+
+	  	{
+	    	data: 'rob_lsfo',
+	    	type: 'text',
+	    },
+
+		{
+			data: 'rob_mgo',
+			type: 'text',
+	    },
+
+	    {
+	    	data: 'rob_lsmgo',
+	    	type: 'text',
+	    },
+
+	    {
+	    	data: 'rob_lsmdo',
+	    	type: 'text',
+	    },
+
+	    {
+	    	data: 'ae_hsfo',
+	    	type: 'text',
+	    },
+
+	    {
+	    	data: 'ae_lsfo',
+	    	type: 'text',
+	    },
+
+	    {
+	    	data: 'ae_mgo',
+	    	type: 'text',
+	    },
+
+	    {
+	    	data: 'ae_lsmgo',
+	    	type: 'text',
+	    },
+
+	    {
+	    	data: 'ae_lsmdo',
+	    	type: 'text',
+	    },
+
+	    {
+	    	data: 'me_hsfo',
+	    	type: 'text',
+	    },
+
+	    {
+	    	data: 'me_lsfo',
+	   		type: 'text',
+	    },
+	    {
+	    	data: 'me_mgo',
+	    	type: 'text',
+	    },
+
+	    {
+	    	data: 'me_lsmgo',
+	    	type: 'text',
+	    },
+
+	    {
+	    	data: 'me_lsmdo',
+	    	type: 'text',
+	    },
+
+	    {
+	    	data: 'cargo_hsfo',
+	    	type: 'text',
+	    },
+
+	    {
+	    	data: 'cargo_lsfo',
+	    	type: 'text',
+	    },
+
+	    {
+	    	data: 'cargo_mgo',
+	    	type: 'text',
+	    },
+
+	    {
+	    	data: 'cargo_lsmgo',
+	    	type: 'text',
+	    },
+
+	    {
+	    	data: 'cargo_lsmdo',
+	    	type: 'text',
+	    },
+
+	    {
+	    	data: 'aux_heat_hsfo',
+	    	type: 'text',
+	    },
+	    {
+	    	data: 'aux_heat_lsfo',
+	    	type: 'text',
+	    },
+
+	    {
+	    	data: 'aux_heat_mgo',
+	    	type: 'text',
+	    },
+
+	    {
+	    	data: 'aux_heat_lsmgo',
+	    	type: 'text',
+	    },
+
+	    {
+	    	data: 'aux_heat_lsmdo',
+	    	type: 'text',
+	    },
+
+	    {
+	    	data: 'boiler_other_hsfo',
+	    	type: 'text',
+	    },
+
+	    {
+	    	data: 'boiler_other_lsfo',
+	    	type : 'text',
+	    },
+
+	    {
+	    	data: 'boiler_other_mgo',
+	    	type : 'text',
+	    },
+
+	    {
+	    	data: 'boiler_other_lsmgo',
+	    	type : 'text',
+	    },
+
+	    {
+	    	data: 'boiler_other_lsmdo',
+	    	type : 'text',
+	    },
+
+	    {
+	    	data: 'blst_hsfo',
+	    	type: 'text',
+	    },
+
+	    {
+	    	data: 'blst_lsfo',
+	    	type : 'text',
+	    },
+
+	    {
+	    	data: 'blst_mgo',
+	    	type : 'text',
+	    },
+
+	    {
+	    	data: 'blst_lsmgo',
+	    	type : 'text',
+	    },
+
+	    {
+	    	data: 'blst_lsmdo',
+	    	type : 'text',
+	    },
+	],
+	contextMenu: true,
+
+  });
+
+	var data = [
+	{
+		'date'						: '',
+		'time'						: '',
+		'vessel_name'				: '',
+		'voy_no'					: '',
+		'Time Of Observation'		: '',
+		'BC Cargo Heating'			: '',
+		'BC Non Cargo Heating'		: '',
+		'ME & Aux'					: '',
+		'Cargo Heating'				: '',
+		'Av SW Temp'				: '',
+		'Av Air Temp' 				: '',
+		'Wind Force'				: '',
+		'Rel Wind Dir'				: '',
+		'Deck Wetness'				: '',
+		'FO ROB'					: '',
+		'Deck Main Cond Temp'		: '',
+		'Deck Main Steam Temp'		: '',
+		'Latitude'					: '',
+		'Longitude'					: '',
+		'Av Vessel Speed'			: '',
+		'Deck Main Steam Pressure'	: '',
+		'Next Port'					: '',
+		'ETA Next Disch Port'		: '',
+		'Remark'					: '',
+		}
+	];
+
+    container = document.getElementById('VA_form_dht');
+	var VA_table_dht = new Handsontable(container, {
+	data: data,
+	startRows: 1,
+    startCols: 1,
+	minSpareRows: 1,
+	maxRows: 1,
+	 fillHandle: {
+			autoInsertRow: false,
+		},
+	colHeaders: true,
+	stretchH: 'all',
+	colHeaders: ['Date', 'Time','Vessel Name', 'Voyage No.','Time Of Observation','BC Cargo Heating', 'BC Non Cargo Heating', 'ME & Aux',  'Cargo Heating', 'Av SW Temp', 'Av Air Temp','Wind Force', 'Rel Wind Dir', 'Deck Wetness', 'FO ROB', 'Deck Main Cond Temp', 'Deck Main Steam Temp', 'Latitude', 'Longitude', 'Av Vessel Speed', 'Deck Main Steam Pressure','Next Port','ETA Next Disch Port','Remark'],
+	columns: [
+	  	{
+	  		data: 'date',
+	  		type: 'text',
+	  	},
+	  	{
+	  		data: 'time',
+	  		type: 'text',
+	  	},
+	  	{
+	    	data: 'vessel_name',
+	    	type: 'text',
+
+	    },
+		{
+			data: 'voy_no',
+			type: 'text',
+
+	    },
+
+	    {
+	    	data: 'Time Of Observation',
+	    	type: 'text',
+	    },
+	    {
+	    	data: 'BC Cargo Heating',
+	    	type: 'text',
+	    },
+	    {
+
+	    	data: 'BC Non Cargo Heating',
+	    	type: 'text',
+	    },
+	    {
+	    	data: 'ME & Aux',
+	    	type: 'text',
+	    },
+	    {
+	    	data: 'Cargo Heating',
+	    	type: 'text',
+	    },
+
+	    {
+	    	data: 'Av SW Temp',
+	    	type: 'text',
+	    },
+	    {
+	    	data: 'Av Air Temp',
+	   		type: 'text',
+	    },
+	    {
+	    	data: 'Wind Force',
+	    	type: 'text',
+	    },
+	    {
+	    	data: 'Rel Wind Dir',
+	    	type: 'text',
+	    },
+	    {
+	    	data: 'Deck Wetness',
+	    	type: 'text',
+	    },
+	    {
+	    	data: 'FO ROB',
+	    	type: 'text',
+	    },
+	    {
+	    	data: 'Deck Main Cond Temp',
+	    	type: 'text',
+	    },
+	    {
+	    	data: 'Deck Main Steam Temp',
+	    	type: 'text',
+	    },
+	    {
+	    	data: 'Latitude',
+	    	type: 'text',
+	    },
+	    {
+	    	data: 'Longitude',
+	    	type: 'text',
+	    },
+	    {
+	    	data: 'Av Vessel Speed',
+	    	type: 'text',
+	    },
+
+	    {
+	    	data: 'Deck Main Steam Pressure',
+	    	type: 'text',
+	    },
+
+	    {
+	    	data: 'Next Port',
+	    	type: 'text',
+	    },
+
+	    {
+	    	data: 'ETA Next Disch Port',
+	    	type: 'text',
+	    },
+
+	    {
+	    	data: 'Remark',
+	    	type: 'text',
+	    },
+	],
+	contextMenu: true,
+
+  });
+
+	var data = [
+	{
+		fo	    : '',
+		lsfo	: '',
+		mgo	    : '',
+		lsmgo	: '',
+		lsmdo	: '',
+		total	: '',
+	}
+	];
+
+    container = document.getElementById('VA_form_foc');
+	var VA_table_foc = new Handsontable(container, {
+	data: data,
+	startRows: 1,
+    startCols: 1,
+	minSpareRows: 1,
+	maxRows: 1,
+	fillHandle: {
+		autoInsertRow: false,
+	},
+
+	colHeaders: true,
+	stretchH: 'all',
+	colHeaders: ['FO', 'LSFO','MGO', 'LSMGO','LSMDO','Total'],
+	columns: [
+		  	{
+		  		data: 'fo',
+		  		type: 'text',
+		  	},
+
+		  	{
+		  		data: 'lsfo',
+		  		type: 'text',
+		  	},
+
+		  	{
+		    	data: 'mgo',
+		    	type: 'text',
+		    },
+
+			{
+				data: 'lsmgo',
+				type: 'text',
+		    },
+
+		    {
+				data: 'lsmdo',
+				type: 'text',
+		    },
+
+		    {
+		    	data: 'total',
+		    	type: 'text',
+		    },
+
+	  ],
+	contextMenu: true,
+
+  });
+
+
+	var data = [
+	{
+		tank	    	: '',
+		cargo_qty		: '',
+		cargo_id		: '',
+		cargo_grade		: '',
+		remote_top		: '',
+		remote_mid	 	: '',
+		remote_bottom	: '',
+		manual_top		: '',
+		manual_mid		: '',
+		manual_bottom	: '',
+		cond_temp		: '',
+	}
+	];
+
+    container = document.getElementById('VA_form_cargo');
+	var VA_table_cargo = new Handsontable(container, {
+	data: data,
+	startRows: 1,
+    startCols: 1,
+	minSpareRows: 1,
+	maxRows: 1,
+	fillHandle: {
+		autoInsertRow: false,
+	},
+	colHeaders: true,
+	stretchH: 'all',
+	colHeaders: ['Tank Name', 'Cargo Quantity','Cargo ID', 'Cargo Grade','Remote Top','Remote Mid','Remote Bottom','Manual Top','Manual Mid','Manual Bottom','Cond. Temp'],
+	columns: [
+		  	{
+		  		data: 'tank',
+		  		type: 'text',
+		  	},
+
+		  	{
+		  		data: 'cargo_qty',
+		  		type: 'text',
+		  	},
+
+		  	{
+		    	data: 'cargo_id',
+		    	type: 'text',
+		    },
+
+			{
+				data: 'cargo_grade',
+				type: 'text',
+		    },
+
+		    {
+		    	data: 'remote_top',
+		    	type: 'text',
+		    },
+		    {
+		    	data: 'remote_mid',
+		    	type: 'text',
+		    },
+
+		    {
+		    	data: 'remote_bottom',
+		    	type: 'text',
+		    },
+
+		    {
+		    	data: 'manual_top',
+		    	type: 'text',
+		    },
+
+		    {
+		    	data: 'manual_mid',
+		    	type: 'text',
+		    },
+
+		    {
+		    	data: 'manual_bottom',
+		    	type: 'text',
+		    },
+
+		    {
+		    	data: 'cond_temp',
+		    	type: 'text',
+		    },
+	  	],
+	contextMenu: true,
+  });
+
+
+$('#for_clearing').click(function(){
+	VA_table.alter('remove_row');
+	VA_table_dht.alter('remove_row');
+	VA_table_foc.alter('remove_row');
+	VA_table_cargo.alter('remove_row');
+	$('#blank_row').val('');
+	$('#start_row').val('');
+	$('#end_row').val('');
+
+})
+
+
+
+function submitmapping(){
+	$("#sub_excel").button('loading');
+	// alert($("#s_id").val())
+	data       = VA_table.getData()
+	data_dht   = VA_table_dht.getData()
+	data_foc   = VA_table_foc.getData()
+	data_cargo = VA_table_cargo.getData()
+	//console.log(JSON.stringify(data,null,4))
+	$.ajax({
+		url:'/hb/excel_mapping_function/',
+		type:'POST',
+		dataType:'json',
+		data:{
+			submit			 : 1,
+			ship_id 		 : $("#s_id").val(),
+			details			 : JSON.stringify(data),
+			details_dht		 : JSON.stringify(data_dht),
+			detail_dht_foc	 : JSON.stringify(data_foc),
+			detail_dht_cargo : JSON.stringify(data_cargo),
+			blank_row 		 : $("#blank_row").val(),
+			start_row 		 : $("#start_row").val(),
+			end_row 		 : $("#end_row").val(),
+			},
+		success:function(obj){
+			$("#sub_excel").button('reset');
+			alert("Done")
+			console.log(JSON.stringify(obj,null,4))
+		},
+		error:function(err){
+			$("#sub_excel").button('reset');
+			console.log(JSON.stringify(err,null,4))
+		}
+	})
+}
+
+
+$(document).on('change','#s_id',function(){
+	// VA_table.loadData(data)
+	// VA_table_dht.loadData(data)
+	// VA_table_foc.loadData(data)
+	// VA_table_cargo.loadData(data)
+	$("#blank_row").val('')
+	var selectedValue = this.value;
+	ship_id = selectedValue;
+
+	$.ajax({
+	   	'url'		: 		'/hb/get_excel_mapping',
+		'type'		: 		'GET',
+		'dataType'	: 		'json',
+		'data'		: 	{
+			ship_id 		: 	ship_id,
+		},
+		success:function(obj){
+			if(obj!=null)
+			{
+				console.log(obj['result'])
+				VA_table.loadData(obj['result'])
+				VA_table_dht.loadData(obj['dht_result'])
+				VA_table_foc.loadData(obj['dht_foc'])
+				VA_table_cargo.loadData(obj['dht_cargo'])
+				$("#blank_row").val(obj['footer_row'])
+				$("#start_row").val(obj['start_row'])
+				$("#end_row").val(obj['end_row'])
+			}
+			console.log(JSON.stringify(obj,null,4))
+		},
+		error:function(err){
+			console.log(JSON.stringify(err,null,4))
+		}
+  	});
+});
+</script>
+{% endblock %}

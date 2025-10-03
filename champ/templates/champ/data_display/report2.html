@@ -1,0 +1,1479 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<script src='/static/champ_static/bower_components/moment/min/moment.min.js'></script>
+<link href="http://netdna.bootstrapcdn.com/bootstrap/3.1.1/css/bootstrap.min.css" rel="stylesheet">
+
+<link href="/static/champ_static/report_template/css/bootstrap.min.css" rel="stylesheet" media="screen">
+<link href="/static/champ_static/report_template/css/scrolling-nav.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+
+
+
+<style type="text/css">
+.highcharts-credits{
+  display: none;
+}
+
+#trans{
+  background-color: transparent;
+  border: transparent;
+  color:black;
+}
+
+.progress{
+  background-color: yellow;
+
+}
+
+
+</style>
+
+<style type="text/css">
+      /*#vessel_details
+      {
+        height:500px;
+        left:0px;
+        position:fixed;
+        top:120px;
+        width:290px;
+        background-attachment: scroll;
+        background-color: transparent;
+        background-color: rgba(123,123,123,0.5);
+        background-repeat: no-repeat;
+        background-position: 0px 0px;
+        border-radius: 15px;
+        z-index: 1;
+
+      }
+      div#vessel_details:hover
+      {
+        background-color: rgba(123,123,123,0.5);
+        background-position:0px;
+      }
+      #vessel_details a
+      {
+        display:block;
+
+
+      }*/
+      .title_head{
+    font-size:20px;
+    font-weight:bold;
+    color:white;
+  }
+      #vessel_details
+      {
+        left:4px;
+        position:relative;
+        /*top:-621px;*/
+        background-attachment: scroll;
+        background-color: transparent;
+        background-color: rgba(123,123,123,0.5);
+        background-repeat: no-repeat;
+        background-position: 0px 0px;
+        /*border-top-right-radius: 20px;
+        border-bottom-right-radius: 20px;*/
+        border-radius:20px;
+      }
+      div#vessel_details:hover
+      {
+        background-color: rgba(123,123,123,0.5);
+        background-position:0px;
+      }
+      #vessel_details a
+      {
+        display:block;
+      }
+
+    </style>
+
+ <style>
+.datatable
+{
+    border:1px solid white;
+}
+.table>thead:first-child>tr:first-child>td
+{
+    padding:2px;
+}
+
+.table-bordered>tbody>tr>td
+{
+    padding:2px;
+}
+th
+{
+    font-size:12px;
+}
+td
+{
+    font-size:12px;
+}
+.table-bordered>thead>tr>td, .table-bordered>tbody>tr>td, .table-bordered>tfoot>tr>td
+{
+    padding:2px;
+}
+
+#loader
+{
+    position:relative;
+    left:40%;
+    top:50%;
+}
+</style>
+
+<style>
+  .dataTable thead th{
+    text-align: center;
+    color : white;
+    background-color : #033c73;
+
+  }
+
+
+@media print
+{
+   #printer
+    {
+        display: none !important;
+    }
+}
+
+
+</style>
+
+</head>
+
+<div id="printer">
+<a href="JavaScript:window.print();" class="back-to-top" style="display: inline;">
+  <font color="#6495ed"><i class="fa fa-print fa-2x"></i></font>
+</a>
+</div>
+
+
+<body id="page-top" data-spy="scroll" data-target=".navbar-fixed-top">
+
+
+
+    <div class="container">
+        <div class="row">
+            <div class="col-md-12" style="text-align:center;">
+                <div style=";background-color:grey;" ><div style="float:left;padding-left:15px"><img id="img"></div><div style="float:right;padding-right:15px"><img src="/static/champ_static/logo/bwlogo.png" id="bluewater" width="235" height="65"></div></div>
+                <a class=" page-scroll" href="#about1" id="trans"><font size="50"><b id="tag"></b></font></a>
+            </div>
+            </div>
+            <div class="row" style="padding-top:50px;padding-bottom:50px;">
+            <div class="col-md-12" id="vessel_details">
+              <div class="col-md-4">
+                <b>
+                  <i class="fa fa-ship fa-5x" aria-hidden="true" style="font-size:45px;color:white;"></i>
+                  <font color="white" size="9" font-family: 'Times New Roman' id="sum_no_top"></font>
+                  <p class="title_head">Voyages</p>
+                </b>
+              </div>
+              <div class="col-md-4">
+                <b>
+                  <i class="fa fa-tint fa-5x" aria-hidden="true" style="font-size:45px;color:white;"></i>
+                  <font color="white" size="9" font-family: 'Times New Roman' id="tot_save_top"></font>
+                  <p class="title_head">Fuel Saving (MT)</p>
+                </b>
+              </div>
+              <div class="col-md-4">
+              <b>
+                <i class="fa fa-line-chart fa-5x" aria-hidden="true" style="font-size:45px;color:white;"></i>
+                <font color="white" size="9" font-family: 'Times New Roman' id="avg_of_pi_top"></font>
+                <p class="title_head">Performance Indicator</p>
+              </b>
+              </div>
+            </div>
+        </div>
+    </div>
+
+
+    <div class="container">
+        <div class="row">
+            <div class="col-md-12">
+                <h1><b>Foreword</b></h1>
+                <div style="border-bottom: 3px solid #aaa;"><u></u></div>
+                <br>
+                 <div style="padding-left:0px;" id="foreword"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="row">
+            <div class="col-md-12">
+                <h1><b>Highlights</b></h1>
+                <div style="border-bottom: 3px solid #aaa;"><u></u></div>
+                <br>
+                <p>We are pleased to present the <b id="heading"></b> Quarterly report of heated cargo voyages, under Blue Water <b>Cargo Heating Management Service </b> for <b id="cl_name"></b>.</p>
+                <p>Total Fuel Savings on Cargo Heating: <b id="tota_saving"> MT </b></p>
+                <p>Bunker Cost Savings: $ <b id="sum_saving_usd"></b></p>
+                <h4>Statistical Highlight</h4>
+                <table id="highlist_table" class="table table-striped table-bordered bootstrap-datatable datatable responsive">
+                    <thead>
+                    <tr style="font-family: Verdana, sans-serif;">
+                      <th style="background-color:#033c73"><font color="white"><center>Month</center></font></th>
+                      <th style="background-color:#033c73"><font color="white"><center>No.of Voyages</center></font></th>
+                      <th style="background-color:#033c73"><font color="white"><center>Cargo Quantity</center></font></th>
+                      <th style="background-color:#033c73"><font color="white"><center>Savings</center></font></th>
+                      <th style="background-color:#033c73"><font color="white"><center>PI</center></font></th>
+                    </tr>
+                  </thead>
+                  <tbody id="highlight"></tbody>
+                   <!--  {% for c in monthly %}
+                    <tr>
+                      <td style="width:1%"><center>{{c.month_name}}</center></td>
+                      <td style="width:2%"><center>{% if c.net_saving != 0.0 %}{{c.total_voyages}}{% else %}{% endif %}</center></td>
+                      <td style="width:2%"><center>{% if c.net_saving != 0.0 %}{{c.net_saving}}{% else %}{% endif %}</center></td>
+                      <td style="width:3%"><center>{% if c.net_saving != 0.0 %}{{c.avg_pi}}{% else %}{% endif %}</center></td>
+                      {% endfor %}
+                    </tr>
+                    </tbody> -->
+                  </table>
+                  <table class="table table-striped table-bordered bootstrap-datatable datatable responsive" width="100px">
+                  <tr>
+                    <td><div id="pie_chart_details1" style="min-width: 60px; height: 400px; margin: 0 auto"></div></td>
+                    <td><div id="container421" style="min-width: 20px; height: 400px; margin: 0 auto"></div></td>
+                  </tr>
+                  <tr>
+                    <td><div id="pie_chart_details2" style="min-width: 60px; height: 400px; margin: 0 auto"></div></td>
+                    <td><div id="container_fuel" style="min-width: 20px; height: 400px; margin: 0 auto"></div></td>
+                  </tr>
+                  </table>
+            </div>
+
+
+        </div>
+    </div>
+
+
+        <div class="container">
+            <div class="row">
+                <div class="col-md-12">
+                   <table id="singapore_price" class="table table-striped table-bordered bootstrap-datatable datatable responsive">
+                    <tr>
+                        <th style="background-color:#033c73" rowspan="2"></th>
+                        <th style="background-color:#033c73" rowspan="2"><font color="white"><center>No.of<br> Voyages</center></font></th>
+                        <th style="background-color:#033c73" colspan="3"><font color="white"><center>Total FO Consumed MT</center></font></th>
+                        <th style="background-color:#033c73"><font color="white"><center>FO Savings MT</center></font></th>
+                        <th style="background-color:#033c73" rowspan="2"><font color="white"><center>S'pore<br> Bunker <br>USD/MT</center></font></th>
+                        <th style="background-color:#033c73" rowspan="2"><font color="white"><center>Net<br> Savings <br>(USD)</center></font></th>
+                      </r>
+                      <tr>
+                        <td style="background-color:#033c73"><font color="white"><center>Actual</center></font></td>
+                        <td style="background-color:#033c73"><font color="white"><center>Target</center></font></td>
+                        <td style="background-color:#033c73"><font color="white"><center>Benchmark</center></font></td>
+                        <td style="background-color:#033c73"><font color="white"><center>B/mark - Act<br></center></font></td>
+                      </tr>
+
+                      <tbody id="highlight_details"></tbody>
+                      <tbody id="highlight_details_head"></tbody>
+                       <!--  {% for x in monthly %}
+                        <tr>
+                          <td style="width:1%"><center>{{x.month_name}}</center></td>
+                          <td style="width:2%"><center>{% if x.net_saving != 0 %}{{x.total_voyages}}{% else %}{% endif %}</center></td>
+                          <td style="width:2%"><center>{% if x.net_saving != 0 %}{{x.act}}{% else %}{% endif %}</center></td>
+                          <td style="width:3%"><center>{% if x.net_saving != 0 %}{{x.proj}}{% else %}{% endif %}</center></td>
+                          <td style="width:3%"><center>{% if x.net_saving != 0 %}{{x.tot_cons}}{% else %}{% endif %}</center></td>
+                          <td style="width:3%"><center>{% if x.net_saving != 0 %}{{x.net_saving}}{% else %}{% endif %}</center></td>
+                          <td style="width:3%"><center>{% if x.net_saving != 0 %}{{x.bunker_rate}}{% else %}{% endif %}</center></td>
+                          <td style="width:3%"><center>{% if x.net_saving != 0 %}{{x.net_saving_usd}}{% else %}{% endif %}</center></td>
+                        {% endfor %}
+                        </tr> -->
+                       <!--  <tr>
+                            <th style="background-color:#033c73"><font color="white"><center></center></font></th>
+                            <th style="background-color:#033c73"><font color="white"><center>{{sum_no}}</center></font></th>
+                            <th style="background-color:#033c73"><font color="white"><center>{{sum_act}}</center></font></th>
+                            <th style="background-color:#033c73"><font color="white"><center>{{sum_proj}}</center></font></th>
+                            <th style="background-color:#033c73"><font color="white"><center>{{sum_cons}}</center></font></th>
+                            <th style="background-color:#033c73"><font color="white"><center>{{tot_save}}</center></font></th>
+                            <th style="background-color:#033c73"><font color="white"><center></center></font></th>
+                            <th style="background-color:#033c73"><font color="white"><center>{{sum_saving_usd}}</center></font></th>
+                        </tr>
+                        </tbody> -->
+                      </table>
+                </div>
+
+
+                <p style="text-align:left;margin-left:16px">A total of <b id="sum_qty"> MT</b> of heated cargo was carried during this period at a weighted average loaded
+                    temperature of <b id="avg_load_temp"> <sup>o</sup>C</b> and discharged at <b id="avg_disch_temp"> <sup>o</sup>C</b> as per charterers heating instructions.
+                    There were no claims or disputes, related to heated cargo, reported during this period.</p>
+
+                    <table class="table table-striped table-bordered bootstrap-datatable datatable responsive">
+                    <tr>
+                        <td style="width:1%;white-space:nowrap;text-align:left">Actual fuel consumption on cargo heating</th>
+                        <td style="width:1%;white-space:nowrap;text-align:left"><center><b id="sum_act_heading"> </b> <b>MT</b></center></td>
+
+                    </tr>
+                    <tr>
+                        <td style="width:1%;white-space:nowrap;text-align:left">Fuel consumed to heat up</td>
+                        <td style="width:1%;white-space:nowrap;text-align:left"><center><b id="sum_raise_heading"></b> <b>MT</b></center></td>
+
+                    </tr>
+                    <tr>
+                        <td style="width:1%;white-space:nowrap;text-align:left">Total fuel consumed to maintain cargo temp</td>
+                        <td style="width:1%;white-space:nowrap;text-align:left"><center><b id="sum_act_main_heading"></b> <b>MT</b></center></td>
+
+                    </tr>
+                    <tr>
+                        <td style="width:1%;white-space:nowrap;text-align:left">Giving average fuel consumption/day to maintain cargo temp</td>
+                        <td style="width:1%;white-space:nowrap;text-align:left"><center><b id="per_day_heading"></b>  <b>MT/Day</b></center></td>
+
+                    </tr>
+                </table>
+            </div>
+        </div>
+
+
+
+
+        <div class="container">
+            <div class="row">
+                <div class="col-md-12">
+                    <h1><font color="orange"><b id="prev_year"></b></font> Quarter <i id="counter_for_quarterly_first"></i> VS <font color="DeepSkyBlue"><b id="year"></b></font> Quarter <i id="counter_for_quarterly_second"></i></h1>
+                    <table id="vessel_performance" class="table table-striped table-bordered bootstrap-datatable datatable responsive">
+                    <tr>
+                        <th style="background-color:#033c73"><font color="white"><center>Month</center></font></th>
+                        <th style="background-color:#033c73"><font color="white"><center>No.of<br> Voyages</center></font></th>
+                        <th style="background-color:#033c73"><font color="white"><center>Actual<br> Cons.<br> MT</center></font></th>
+                        <th style="background-color:#033c73"><font color="white"><center>Projected<br> Cons.<br> MT</center></font></th>
+                         <th style="background-color:#033c73"><font color="white"><center>Benchmark<br> Cons.</center></font></th>
+                        <!--<th style="background-color:#033c73"><font color="white"><center>Avg.<br> Performance Indicator</center></font></th>-->
+                        <th style="background-color:#033c73"><font color="white"><center>Fuel Savings </center></font></th>
+                      </tr>
+
+                      <tbody id="compare_quarterly"></tbody>
+                        <!-- <tr>
+                          <td style="width:1%"><center style="white-space:nowrap">{% if head == 'Q1' %} 1<sup>st</sup> Quarter {{prev_year}} {% elif head == 'Q2' %} 2<sup>nd</sup> Quarter {{prev_year}} </center>{% endif %}</td>
+                          <td style="width:2%"><center>{{compare_array.0.sum_no1}}</center></td>
+                          <td style="width:2%"><center>{{compare_array.0.sum_act1}}</center></td>
+                          <td style="width:3%"><center>{{compare_array.0.sum_proj1}}</center></td>
+                          <td style="width:3%"><center>{{compare_array.0.sum_cons1}}</center></td>
+                          <td style="width:3%"><center>{{compare_array.0.tot_save1}}</center></td>
+
+                        </tr>
+                        <tr>
+                          <td style="width:1%"><center style="white-space:nowrap">{% if head == 'Q1' %} 1<sup>st</sup> Quarter {{year}} {% elif head == 'Q2' %} 2<sup>nd</sup> Quarter {{year}}  </center>{% endif %}</td>
+                          <td style="width:2%"><center>{{sum_no}}</center></td>
+                          <td style="width:2%"><center>{{sum_act}}</center></td>
+                          <td style="width:3%"><center>{{sum_proj}}</center></td>
+                          <td style="width:3%"><center>{{sum_cons}}</center></td>
+                          <td style="width:3%"><center>{{tot_save}}</center></td>
+
+                        </tr>
+                        </tbody> -->
+                      </table>
+                      <div id="container1" style="height: 400px"></div>
+                </div>
+            </div>
+        </div>
+
+
+
+    <div class="container">
+        <div class="row">
+            <div class="col-md-12" id="comparison">
+              <div style="padding-left:0px;" id="comparison"></div>
+            </div>
+        </div>
+    </div>
+
+
+        <div class="container">
+            <div class="row">
+                <div class="col-md-8">
+                  <h1><b id="performance_analytics">Performance Analytics</b></h1>
+                    <table id="vessel_performance" class="table table-striped table-bordered bootstrap-datatable datatable responsive">
+                    <tr>
+                        <th style="background-color:#033c73" rowspan="2"><font color="white"><center><b>Month</b></center></font></th>
+                        <th style="background-color:#033c73" rowspan="2"><font color="white"><center>No.of<br> Voyages</center></font></th>
+                        <th style="background-color:#033c73" colspan="3"><font color="white"><center>Total FO Consumed MT</center></font></th>
+                        <th style="background-color:#033c73" rowspan="3"><font color="white"><center>% Variance<br> Act Vs Projected</center></font></th>
+                        <th style="background-color:#033c73" rowspan="3"><font color="white"><center>PI<sup><font color="red">***</font></sup></center></font></th>
+
+                      </tr>
+                      <tr>
+                        <td style="background-color:#033c73"><font color="white"><center>Actual</center></font></td>
+                        <td style="background-color:#033c73"><font color="white"><center>Projected</center></font></td>
+                        <td style="background-color:#033c73"><font color="white"><center>B'mark</center></font></td>
+                      </tr>
+                      <tbody id="analytics"></tbody>
+                      <tbody id="analytics_details"></tbody>
+
+                      </table>
+                    <div id="container2" style="height:400px"></div>
+
+                </div>
+                <br><br><br>
+                <div class="col-md-4">
+                	<div id="variance_graph" style="height:400px"></div>
+                </div>
+
+                <div class="col-md-12" id="performance">
+                  <div style="float:left" id="perform"></div>
+                </div>
+
+            </div>
+
+
+        </div>
+
+        <!-- Performance Summary at Glance-->
+
+      <div class="container">
+          <div class="row">
+            <div class="col-md-12">
+            <div id="month_body"></div>
+            <div id="table_body"></div>
+              </div>
+            </div>
+          </div>
+
+
+
+        <div class="container">
+            <div class="row">
+                <div class="col-md-12">
+                    <h1 ><b>Carbon Footprint</b></h1>
+                    <table id="vessel_performance" class="table table-striped table-bordered bootstrap-datatable datatable responsive">
+                    <tr>
+                        <th style="background-color:#033c73"><font color="white"><center><b>Environment <br>Sustainability</b></center></font></th>
+                        <!-- <th style="background-color:#033c73"><font color="white"><center><b>Fuel <br>Savings (MT)</b></center></font></th> -->
+                        <th style="background-color:#033c73"><font color="white"><center>COX <br>(MT)</center></font></th>
+                        <th style="background-color:#033c73"><font color="white"><center>SOX <br>(MT)</center></font></th>
+                        <th style="background-color:#033c73"><font color="white"><center>NOX <br>(MT)</center></font></th>
+                      </tr>
+                      <tbody id="carbon"></tbody>
+                      </table>
+
+                      <center><div id="pie-chart" style="height:400px"></div></center>
+                </div>
+
+                <div id="fleet">
+                <center><p><i>Overall Performance of fleet over emission reduction <b>(KPI – Environment)</b></i></p></center><br>
+                <center>
+                <table id="vv" class="table table-striped table-bordered bootstrap-datatable datatable responsive" style="width:10%">
+                    <tr>
+                        <th style="background-color:#033c73"><font color="white"><center><b>CO<sup>x</sup></b></center></font></th><th><b id="per_cox_details"></b> %</th>
+                    </tr>
+
+                    <tr>
+                        <th style="background-color:#033c73"><font color="white"><center><b>SO<sup>x</sup></b></center></font></th><th><b id="per_sox_details"></b> %</th>
+                    </tr>
+
+                    <tr>
+                        <th style="background-color:#033c73"><font color="white"><center>NO<sup>x</sup></center></font></th> <th><b id="per_nox_details"></b> % </th>
+                    </tr>
+                </table>
+                </center>
+
+                <p style="text-align:left;padding-left:12px;padding-right:12px"><b>Internal Assessment of Key Performance Indicators</b></p>
+                <br>
+
+                <table class="table table-striped table-bordered bootstrap-datatable datatable responsive">
+                    <tr>
+                        <th style="background-color:#033c73"><font color="white"><b>KPI</b></font></th>
+                        <th style="background-color:#033c73"><font color="white"><center>OUR TARGET</center></font></th>
+                        <th style="background-color:#033c73"><font color="white"><center>ACTUAL</center></font></th>
+                    </tr>
+                    <tr>
+                        <td style="width:1%;white-space:nowrap;text-align:left">Heating Cargo Claims</td>
+                        <td style="width:1%;white-space:nowrap;text-align:left"><center>0</center></td>
+                        <td style="width:1%;white-space:nowrap;text-align:left"><center>0</center></td>
+                    </tr>
+                    <tr>
+                        <td style="width:1%;white-space:nowrap;text-align:left">% Variance in fuel consumption – Actual Vs Projected</td>
+                        <td style="width:1%;white-space:nowrap;text-align:left"><center id="target_details"></center></td>
+                         <td style="width:1%;white-space:nowrap;text-align:left"><center id="sum_of_variace_details"> %</center></td>
+                    </tr>
+                    <tr>
+                        <td style="width:1%;white-space:nowrap;text-align:left">Performance Indicator</td>
+                        <td style="width:1%;white-space:nowrap;text-align:left"><b><center>< 6.0</center></b></td>
+                        <td style="width:1%;white-space:nowrap;text-align:left"><b><center id="avg_of_pi_details"></center></b></td>
+                    </tr>
+                    <tr>
+                        <td style="width:1%;white-space:nowrap;text-align:left">Response time</td>
+                        <td style="width:1%;white-space:nowrap;text-align:left"><b><center>< 1 working day </center></b></td>
+                        <td style="width:1%;white-space:nowrap;text-align:left"><b><center>On target</center></b></td>
+                    </tr>
+                </table>
+
+
+                <div style='border: solid grey;' id="headline">
+                <h1 style="text-align:left;padding-left:12px;padding-right:12px"><b>Going Forward</b></h1><br>
+                <div style="padding-left:12px;text-align:justify;padding-right:12px;" id="going_forward"></div>
+
+                <br>
+                <p style="text-align:justify;padding-left:12px;padding-right:12px">Sincerely</p>
+                <br>
+                <p style="text-align:justify;padding-left:12px;padding-right:12px"><b>Heating Project Team</b></p>
+                </div>
+                <br>
+            </div>
+        </div>
+        </div>
+
+
+        <!--<div class="container">-->
+        <!--  <div class="row">-->
+        <!--  <center><h1><b>Summary Of Heated Cargo Voyages</b></h1></center>-->
+        <!--  </div>-->
+        <!--</div>-->
+
+        <div class="container">
+        <div class="row">
+          <center>
+
+              <!-- <a href="/hb/master_report/?report={{head}}" target="_blank"> -->
+                <h1><b><a id="link_master_report" href="">Summary Of Heated Cargo Voyages</a></b></h1>
+             <!--  </a> -->
+            </center>
+        </div>
+      </div>
+
+
+    <script src="/static/champ_static/report_template/js/jquery.js"></script>
+    <script src="/static/champ_static/report_template/js/bootstrap.min.js"></script>
+    <script src="/static/champ_static/report_template/js/jquery.easing.min.js"></script>
+    <script src="/static/champ_static/report_template/js/scrolling-nav.js"></script>
+</body>
+
+<style>
+    .div1 {
+    width: 300px;
+    height: 100px;
+    border: 1px solid blue;
+}
+
+</style>
+
+<div id="get_client" style="display:none"></div>
+</html>
+
+<script src="https://code.highcharts.com/highcharts.js"></script>
+<script src="https://code.highcharts.com/modules/exporting.js"></script>
+<script src="https://code.highcharts.com/highcharts-3d.js"></script>
+
+
+<script>
+function getParameterByName(name, url) {
+    if (!url) {
+      url = window.location.href;
+    }
+    name = name.replace(/[\[\]]/g, "\\$&");
+    var regex = new RegExp("[?&]" + name + "(=([^&#]*)|&|#|$)"),
+        results = regex.exec(url);
+    if (!results) return null;
+    if (!results[2]) return '';
+    return decodeURIComponent(results[2].replace(/\+/g, " "));
+}
+
+function create_graph_variace_details(pie_month,gph_avg_pii,total_avg){
+	Highcharts.chart('variance_graph',{
+    chart: {
+        plotBackgroundColor: null,
+        plotBorderWidth: 0,
+        plotShadow: true
+    },
+    title: {
+        text: total_avg +'%',
+        align: 'center',
+        verticalAlign: 'middle',
+        showInLegend: true,
+    },
+    subtitle: {
+        text: '% Variance Act. Vs Projected',
+        "bold": false,
+    },
+
+     tooltip: {
+        enabled: false,
+      },
+
+      plotOptions: {
+        pie: {
+          allowPointSelect: true,
+          cursor: "pointer",
+          dataLabels: {
+            enabled: true,
+            format: "<strong>{point.name}</strong><br>{point.y:.1f} %",
+            distance: -30,
+            color: "white",
+          }
+      },
+      series: {
+        allowPointSelect: true,
+        point: {
+            events: {
+              select: function() {}
+            }
+        }
+    }
+ },
+
+
+
+
+    series: [{
+        type: 'pie',
+        innerSize: '50%',
+        data: [
+            {
+              name: pie_month[0],
+              color: "#033c73",
+              y: gph_avg_pii[0],
+            },
+
+            {
+              name: pie_month[1],
+              color: "orange",
+              y: gph_avg_pii[1],
+            },
+
+            {
+              name: pie_month[2],
+              color: "green",
+              y: gph_avg_pii[2],
+            }
+          ]
+      }]
+  });
+
+}
+
+function create_fuel_oil_graph(net_saving,monthname){
+
+  $(function () {
+    Highcharts.chart('container_fuel', {
+    chart: {
+        type: 'column'
+    },
+    title: {
+        text: ''
+    },
+    subtitle: {
+        text: 'Fuel Oil Savings'
+    },
+    xAxis: {
+        categories: monthname,
+        crosshair: true
+    },
+    yAxis: {
+        type: 'logarithmic',
+        minorTickInterval: 0,
+
+        title: {
+            text: ''
+        }
+    },
+    tooltip: {
+        headerFormat: '<span style="font-size:10px">{point.key}</span><table>',
+        pointFormat: '<tr><td style="color:{series.color};padding:0">{series.name}: </td>' +
+            '<td style="padding:0"><b>{point.y:.1f} </b></td></tr>',
+        footerFormat: '</table>',
+        shared: true,
+        useHTML: true
+    },
+    plotOptions: {
+        column: {
+            pointPadding: 0.2,
+            borderWidth: 0,
+            dataLabels: {
+                enabled: true,
+                //format: '{point.y:.1f}%'
+            }
+        }
+    },
+
+    series: [{
+        name: 'Fuel Oil Savings',
+        color: 'green',
+        data: net_saving,
+        showInLegend: false,
+
+    }]
+  });
+});
+
+
+}
+
+
+  function  create_vessel_graph(total_avg_vessel_pg,avg_pi,pie_month){
+
+    Highcharts.chart('pie_chart_details2', {
+    chart: {
+        plotBackgroundColor: null,
+        plotBorderWidth: 0,
+        plotShadow: true
+    },
+    title: {
+        text: total_avg_vessel_pg,
+        align: 'center',
+        verticalAlign: 'middle',
+        showInLegend: true,
+       // y: 40
+    },
+    subtitle: {
+        text: 'Performance Indicator'
+    },
+
+     tooltip: {
+        enabled: false,
+      },
+
+      plotOptions: {
+          pie: {
+              allowPointSelect: true,
+              cursor: "pointer",
+              dataLabels: {
+                 enabled: true,
+                 format: "<strong>{point.name}</strong><br>{point.y:.1f}",
+                 distance: -30,
+                 color: "white",
+              }
+          },
+          series: {
+              allowPointSelect: true,
+              point: {
+                  events: {
+                      select: function() {}
+                  }
+              }
+          }
+      },
+
+
+
+
+    series: [{
+        type: 'pie',
+        innerSize: '50%',
+        data: [
+            {
+              name: pie_month[0],
+              color: "#38ACEC",
+              y: avg_pi[0],
+            },
+
+            {
+              name: pie_month[1],
+              color: "#FFDB58",
+              y: avg_pi[1],
+            },
+
+            {
+              name: pie_month[2],
+              color: "#F87431",
+              y: avg_pi[2],
+            }
+          ]
+      }]
+  });
+
+ }
+
+
+
+function create_pi_chart_graph(last_sum,total_voyages,month_name){
+  Highcharts.chart('pie_chart_details1', {
+    chart: {
+        plotBackgroundColor: null,
+        plotBorderWidth: 0,
+        plotShadow: true
+    },
+    title: {
+        text: last_sum,
+        align: 'center',
+        verticalAlign: 'middle',
+        showInLegend: true,
+       // y: 40
+    },
+    subtitle: {
+        text: 'No.of Voyages'
+    },
+
+     tooltip: {
+        enabled: false,
+      },
+
+      plotOptions: {
+          pie: {
+              allowPointSelect: true,
+              cursor: "pointer",
+              dataLabels: {
+                 enabled: true,
+                 format: "<strong>{point.name}</strong><br>{point.y:.0f}",
+                 distance: -30,
+                 color: "white",
+              }
+          },
+          series: {
+              allowPointSelect: true,
+              point: {
+                  events: {
+                      select: function() {}
+                  }
+              }
+          }
+      },
+
+
+
+
+    series: [{
+        type: 'pie',
+        innerSize: '50%',
+        data: [
+            {
+              name: month_name[0],
+              color: "#38ACEC",
+              y: total_voyages[0],
+            },
+
+            {
+              name: month_name[1],
+              color: "#FFDB58",
+              y: total_voyages[1],
+            },
+
+            {
+              name: month_name[2],
+              color: "#F87431",
+              y: total_voyages[2],
+            }
+          ]
+      }]
+  });
+}
+
+function create_highlight_graph(month_name,total_voyages,net_saving,avg_pi,qty){
+$(function () {
+    Highcharts.chart('container421', {
+    chart: {
+        type: 'column'
+    },
+    title: {
+        text: ''
+    },
+    subtitle: {
+        text: 'Cargo Quantity'
+    },
+    xAxis: {
+        categories: month_name,
+        crosshair: true
+    },
+    yAxis: {
+        type: 'logarithmic',
+        minorTickInterval: 0,
+
+        title: {
+            text: ''
+        }
+    },
+    tooltip: {
+        headerFormat: '<span style="font-size:10px">{point.key}</span><table>',
+        pointFormat: '<tr><td style="color:{series.color};padding:0">{series.name}: </td>' +
+            '<td style="padding:0"><b>{point.y:.1f} </b></td></tr>',
+        footerFormat: '</table>',
+        shared: true,
+        useHTML: true
+    },
+    plotOptions: {
+        column: {
+            pointPadding: 0.2,
+            borderWidth: 0,
+            dataLabels: {
+                enabled: true,
+                //format: '{point.y:.1f}%'
+            }
+        }
+    },
+
+    series: [{
+        name: 'Cargo Quantity',
+        color: 'orange',
+        data: qty,
+        showInLegend: false,
+
+    }]
+  });
+});
+}
+
+function create_compare_graph(prev_year,sum_no1,sum_act1,sum_proj1,sum_cons1,tot_save1,curr_year,sum_no,sum_act,sum_proj,sum_cons,tot_save){
+ //alert(curr_year);
+  Highcharts.chart('container1', {
+    chart: {
+        type: 'column'
+    },
+
+    title: {
+        text: ''
+    },
+    subtitle: {
+        text: ''
+    },
+    xAxis: {
+        categories: [prev_year,curr_year],
+        crosshair: true
+    },
+    yAxis: {
+        type: 'logarithmic',
+        minorTickInterval: 0,
+        title: {
+            text: ''
+        }
+    },
+    tooltip: {
+        headerFormat: '<span style="font-size:10px">{point.key}</span><table>',
+        pointFormat: '<tr><td style="color:{series.color};padding:0">{series.name}: </td>' +
+            '<td style="padding:0"><b>{point.y:.1f} </b></td></tr>',
+        footerFormat: '</table>',
+        shared: true,
+        useHTML: true
+    },
+    plotOptions: {
+        column: {
+            pointPadding: 0,
+            borderWidth: 0,
+            dataLabels: {
+                enabled: true,
+                //format: '{point.y:.1f}%'
+            }
+        }
+    },
+
+   series: [{
+    type: 'column',
+    name: 'No.of Voyages',
+    data: [sum_no1,sum_no]
+}, {
+    type: 'column',
+    name: 'Actual Cons.',
+    data: [sum_act1,sum_act]
+}, {
+    type: 'column',
+    name: 'Projected Cons',
+    data: [sum_proj1,sum_proj]
+},{
+    type: 'column',
+    name: 'Benchmark Cons.',
+    data: [sum_cons1,sum_cons]
+},
+{
+    type: 'column',
+    name: 'Saving',
+    data: [tot_save1,tot_save]
+}]
+
+});
+}
+
+function create_graph_for_analytics(month,act_fo,proj_fo,tot_cons){
+  Highcharts.chart('container2', {
+    chart: {
+        type: 'bar'
+    },
+    options3d: {
+            enabled: true,
+            alpha: 45,
+            beta: 0
+        },
+    title: {
+        text: ''
+    },
+    subtitle: {
+        text: ''
+    },
+    xAxis: {
+        categories: month,
+        crosshair: true
+    },
+    yAxis: {
+        type: 'logarithmic',
+        minorTickInterval: 0,
+        title: {
+            text: ''
+        }
+    },
+    tooltip: {
+        headerFormat: '<span style="font-size:10px">{point.key}</span><table>',
+        pointFormat: '<tr><td style="color:{series.color};padding:0">{series.name}: </td>' +
+            '<td style="padding:0"><b>{point.y:.1f} </b></td></tr>',
+        footerFormat: '</table>',
+        shared: true,
+        useHTML: true
+    },
+    plotOptions: {
+        column: {
+            pointPadding: 0,
+            borderWidth: 0,
+            dataLabels: {
+                enabled: true,
+                //format: '{point.y:.1f}%'
+            }
+        }
+    },
+
+   series: [{
+    type: 'column',
+    name: 'Act. FO',
+    data: act_fo,
+    color: 'Green'
+
+}, {
+    type: 'column',
+    name: 'Proj. Cons.',
+    data: proj_fo,
+    color: 'orange'
+}, {
+    type: 'column',
+    name: 'Benchmark Cons',
+    data: tot_cons,
+    color: '#033c73'
+}]
+});
+}
+
+function create_graph(month,cox,nox,sox,fuel_save){
+  $(function () {
+
+    Highcharts.chart('pie-chart', {
+    chart: {
+        type: 'column'
+    },
+    title: {
+        text: ''
+    },
+    subtitle: {
+        text: ''
+    },
+    xAxis: {
+        categories: month,
+        crosshair: true
+    },
+    yAxis: {
+        type: 'logarithmic',
+        minorTickInterval: 0,
+        title: {
+            text: ''
+        }
+    },
+    tooltip: {
+        headerFormat: '<span style="font-size:10px">{point.key}</span><table>',
+        pointFormat: '<tr><td style="color:{series.color};padding:0">{series.name}: </td>' +
+            '<td style="padding:0"><b>{point.y:.1f} </b></td></tr>',
+        footerFormat: '</table>',
+        shared: true,
+        useHTML: true
+    },
+    plotOptions: {
+        column: {
+            pointPadding: 0.2,
+            borderWidth: 0,
+            dataLabels: {
+                enabled: true,
+                //format: '{point.y:.1f}%'
+            }
+        }
+    },
+
+    series: [{
+
+        name: 'COX',
+        data: cox,
+        color: 'green'
+
+    }, {
+        name: 'SOX',
+        data: sox,
+         color: 'blue'
+
+    }, {
+        name: 'NOX',
+        data: nox,
+         color: 'orange'
+    }]
+
+});
+});
+
+}
+
+
+
+
+$(document).ready(function(){
+  var pool      = getParameterByName('quarterly_report',window.location.href);
+  var pool_id   = getParameterByName('pool',window.location.href);
+  var vm_id     = '{{vm_id}}';
+  var cl_id     = '{{cl_id}}';
+  if((cl_id)!=null){
+    client = cl_id
+  }
+  else if((vm_id)!=null){
+    client = vm_id
+  }
+
+  var user   = '{{user_type}}';
+  if(pool=='Q1'){
+    times = '03'
+  }else if(pool=='Q2'){
+    times = '06'
+  }else if(pool=='Q3'){
+    times = '09'
+  }
+
+
+  $.ajax({
+      url      : "/champ/summary_details/",
+      type     : 'GET',
+      dataType : 'JSON',
+      data :
+      {
+        'time'      : times,
+        'pool'      : pool_id,
+        'user_type' : user,
+        'client'    : client,
+        'vm_id'     : vm_id,
+      },
+      success:function(obj){
+      console.log(JSON.stringify(obj,null,4));
+       $('#summary_details').empty();
+       $('#table_body').empty();
+       $('#table_body').append('<h1><b id="performance_analytics">Performance Summary at Glance</b></h1>'
+       +'<table id="glance" class="table table-striped table-bordered bootstrap-datatable datatable responsive"> '
+       +'<tr>'
+          +'<td style="background-color:#033c73" rowspan="2"><font color="white"><center><b>S.No</b></center></font></td>'
+          +'<td style="background-color:#033c73" rowspan="2"><font color="white"><b><center>Vessel Name</b<center/></font></td>'
+          +'<td style="background-color:#033c73" rowspan="2"><font color="white"><b><center>Voyage No</b><center/></font></td>'
+          +'<td style="background-color:#033c73" colspan="3"><font color="white"><center>Fuel Oil Consumption</center></font></td>'
+          +'<td style="background-color:#033c73" rowspan="3"><font color="white"><center>Variance<br> Actual <br>VS<br> Projected</center></font></td>'
+          +'<td style="background-color:#033c73" rowspan="3"><font color="white"><center>PI</center></font></td>'
+        +'</tr>'
+        +'<tr>'
+          +'<td style="background-color:#033c73"><font color="white"><center>Actual</center></font></td>'
+          +'<td style="background-color:#033c73"><font color="white"><center>Projected</center></font></td>'
+          +'<td style="background-color:#033c73"><font color="white"><center>Bmark</center></font></td>'
+        +'</tr>'
+        +'<tbody id="summary_details"></tbody>'
+        +'</table>')
+
+       for(var i =0;i<obj['eeoi_array'].length;i++){
+        if (obj['eeoi_array'][i]['pi_total']>=6)
+        {
+          color = 'bg9';
+        }
+        else{
+          color = 'bg5';
+        }
+          $('#summary_details').append('<tr><td><center>'+obj['eeoi_array'][i]['s_no']+'</center></td><td><center>'+obj['eeoi_array'][i]['ship_name']+'</center></td><td><center>'+obj['eeoi_array'][i]['voyage_no']+'</center></td><td><center><div class="bg1" style="width: '+obj['eeoi_array'][i]['act_per_width']+'%"/>'+obj['eeoi_array'][i]['actual_total'].toFixed(2)+'</center></td><td><center><div class="bg2" style="width: '+obj['eeoi_array'][i]['proj_per_width']+'%"/>'+obj['eeoi_array'][i]['proj_total'].toFixed(2)+'</center></td><td><center><div class="bg3" style="width: '+obj['eeoi_array'][i]['bnch_per_width']+'%"/>'+obj['eeoi_array'][i]['bench_total'].toFixed(2)+'</center></td><td><center><div class="bg4" style="width: '+obj['eeoi_array'][i]['vari_per_width']+'%"/>'+obj['eeoi_array'][i]['per_variance'].toFixed(2)+' %</center></td><td><center><div class="'+color+'" style="width: '+obj['eeoi_array'][i]['pi_per_width']+'%"/>'+obj['eeoi_array'][i]['pi_total'].toFixed(2)+'</center></td></tr>')
+        }
+
+      },
+      error:function(err){
+
+      }
+  });
+})
+
+
+
+
+function getParameterByName(name, url) {
+    if (!url) {
+      url = window.location.href;
+    }
+    name = name.replace(/[\[\]]/g, "\\$&");
+    var regex = new RegExp("[?&]" + name + "(=([^&#]*)|&|#|$)"),
+        results = regex.exec(url);
+    if (!results) return null;
+    if (!results[2]) return '';
+    return decodeURIComponent(results[2].replace(/\+/g, " "));
+}
+
+
+$(document).ready(function(){
+  var quarterly_report  = getParameterByName('quarterly_report',window.location.href);
+  var user_type         = '{{user_type}}';
+  var vm_id             = '{{vm_id}}';
+  var cl_id             = '{{cl_id}}';
+  var pool_id           = '{{pool_id}}';
+
+  $.ajax({
+    url: "/champ/quarterwise_report_details/",
+    type: 'GET',
+    dataType: 'JSON',
+    data:
+    {
+      'qr'        : quarterly_report,
+      'user_type' : user_type,
+      'vm_id'     : vm_id,
+      'cl_id'     : cl_id,
+      'pool_id'   : pool_id,
+    },
+    success:function(obj){
+      var monthname     = [];
+      var total_voyages = [];
+      var net_saving    = [];
+      var avg_pi        = [];
+      var prev_year     = [];
+      var sum_no1       = [];
+      var sum_act1      = [];
+      var sum_proj1     = [];
+      var sum_cons1     = [];
+      var tot_save1     = [];
+      var curr_year     = [];
+      var sum_no        = [];
+      var sum_act       = [];
+      var sum_proj      = [];
+      var sum_cons      = [];
+      var tot_save      = [];
+      var month         = [];
+      var act_fo        = [];
+      var proj_fo       = [];
+      var tot_cons      = [];
+      var cox           = [];
+      var nox           = [];
+      var sox           = [];
+      var fuel_save     = [];
+      var last_sum      = [];
+      var qty           = [];
+      var pie_month     = [];
+      var gph_avg_pii   = [];
+      var total_avg     = [];
+      var total_avg_vessel_pg = [];
+
+
+
+      //console.log(JSON.stringify(obj,null,4));
+      $('#tag').html(obj['tag']);
+      $('#get_client').html(obj['user_type']);
+      $('#per_cox_details').html(obj['per_cox']);
+      $('#per_nox_details').html(obj['per_nox']);
+      $('#per_sox_details').html(obj['per_sox']);
+      $('#target_details').html(obj['target']);
+      $('#sum_of_variace_details').html(obj['sum_of_variace']);
+      $('#avg_of_pi_details').html(obj['avg_of_pi']);
+      $('#img').attr('src', obj['logo']);
+      $('#img').attr('width',obj['width']);
+      $('#img').attr('height',obj['height']);
+      $('#heading').html(obj['heading']);
+      $('#cl_name').html(obj['cl_name']);
+      $('#tota_saving').html(obj['tota_saving']);
+      $('#sum_saving_usd').html(obj['sum_saving_usd']);
+      $('#sum_qty').html(obj['sum_qty']);
+      $('#avg_load_temp').html(obj['avg_load_temp']);
+      $('#avg_disch_temp').html(obj['avg_disch_temp']);
+      $('#sum_act_heading').html(obj['sum_act']);
+      $('#sum_raise_heading').html(obj['sum_raise']);
+      $('#sum_act_main_heading').html(obj['sum_act_main']);
+      $('#per_day_heading').html(obj['per_day']);
+      $('#sum_no_top').html(obj['sum_no']);
+      $('#tot_save_top').html(obj['tot_save']);
+      $('#avg_of_pi_top').html(obj['avg_of_pi']);
+      $('#prev_year').html(obj['prev_year']);
+      $('#counter_for_quarterly_first').html(obj['counter_for_quarterly']);
+      $('#year').html(obj['year']);
+      $('#counter_for_quarterly_second').html(obj['counter_for_quarterly']);
+      $("#link_master_report").attr("href",'/champ/master_report/?report='+obj['head']).attr('target','_blank');
+
+      $('#foreword').html(obj['foreword']);
+      $('#comparison').html(obj['comparison']);
+      $('#perform').html(obj['perform']);
+      $('#going_forward').html(obj['going_forward']);
+
+      last_sum.push(obj['last_sum_voyage']);
+      total_avg_vessel_pg.push(obj['total_avg_vessel_pg']);
+      total_avg.push(obj['sum_of_variace']);
+      for (var i=0;i<obj['monthly'].length;i++){
+        $('#highlight').append('<tr><td style="white-space:nowrap;"><center>'+obj['monthly'][i]['month_name']+'</center></td><td style="white-space:nowrap;"><center>'+obj['monthly'][i]['total_voyages']+'</center></td><td style="white-space:nowrap;"><center>'+obj['monthly'][i]['qty'].toFixed(1)+'</center></td><td style="white-space:nowrap;"><center>'+obj['monthly'][i]['net_saving'].toFixed(1)+'</center></td><td style="white-space:nowrap;"><center>'+obj['monthly'][i]['gph_avg_pii'].toFixed(1)+'</center></td></tr>')
+          monthname.push(obj['monthly'][i]['month_name']);
+          total_voyages.push(obj['monthly'][i]['total_voyages']);
+          net_saving.push(obj['monthly'][i]['net_saving']);
+          avg_pi.push(obj['monthly'][i]['gph_avg_pii']);
+          qty.push(obj['monthly'][i]['qty']);
+          pie_month.push(obj['monthly'][i]['pie_month'])
+          create_highlight_graph(monthname,total_voyages,net_saving,avg_pi,qty)
+          ///////////////////////////////////////////////////////////////////
+          create_pi_chart_graph(last_sum,total_voyages,pie_month)
+          create_vessel_graph(total_avg_vessel_pg,avg_pi,pie_month)
+          create_fuel_oil_graph(net_saving,monthname)
+
+      }
+
+      for (var j=0;j<obj['monthly'].length;j++){
+        $('#highlight_details').append('<tr><td style="white-space:nowrap"><center>'+obj['monthly'][j]['month_name']+'</center></td><td style="white-space:nowrap"><center>'+obj['monthly'][j]['total_voyages']+'</center></td><td style="white-space:nowrap"><center>'+obj['monthly'][j]['act'].toFixed(1)+'</center></td><td style="white-space:nowrap"><center>'+obj['monthly'][j]['proj'].toFixed(1)+'</center></td><td style="white-space:nowrap"><center>'+obj['monthly'][j]['tot_cons'].toFixed(1)+'</center></td><td style="white-space:nowrap"><center>'+obj['monthly'][j]['net_saving'].toFixed(1)+'</center></td><td style="white-space:nowrap"><center>'+obj['monthly'][j]['bunker_rate'].toFixed(1)+'</center></td><td style="white-space:nowrap"><center>'+obj['monthly'][j]['net_saving_usd']+'</center></td></tr>')
+      }
+
+      $('#highlight_details_head').append('<tr><th style="background-color:#033c73"></th><th style="background-color:#033c73"><font color="white"><center>'+obj['sum_no']+'</center></font></th><th style="background-color:#033c73"><font color="white"><center>'+obj['sum_act']+'</center></font></th><th style="background-color:#033c73"><font color="white"><center>'+obj['sum_proj']+'</center></font></th><th style="background-color:#033c73"><font color="white"><center>'+obj['sum_cons']+'</center></font></th><th style="background-color:#033c73"><font color="white"><center>'+obj['tot_save']+'</center></font></th><th style="background-color:#033c73"><font color="white"><center>'+obj['net_rate']+'</center></font></th><th style="background-color:#033c73"><font color="white"><center>'+obj['sum_saving_usd']+'</center></font></th></tr>')
+
+        for( var k=0;k<obj['compare_array'].length;k++){
+          $('#compare_quarterly').append('<tr><td style="white-space:nowrap"><center>'+obj['compare_array'][k]['caption_prev']+'</center></td><td style="white-space:nowrap"><center>'+obj['compare_array'][k]['sum_no1']+'</center></td><td style="white-space:nowrap"><center>'+obj['compare_array'][k]['sum_act1'].toFixed(1)+'</center></td><td style="white-space:nowrap"><center>'+obj['compare_array'][k]['sum_proj1'].toFixed(1)+'</center></td><td style="white-space:nowrap"><center>'+obj['compare_array'][k]['sum_cons1'].toFixed(1)+'</center></td><td style="white-space:nowrap"><center>'+obj['compare_array'][k]['tot_save1'].toFixed(1)+'</center></td></tr>  <tr><td style="white-space:nowrap"><center>'+obj['compare_array'][k]['caption_curr']+'</center></td><td style="white-space:nowrap"><center>'+obj['compare_array'][k]['sum_no']+'</center></td><td style="white-space:nowrap"><center>'+obj['compare_array'][k]['sum_act']+'</center></td><td style="white-space:nowrap"><center>'+obj['compare_array'][k]['sum_proj']+'</center></td><td style="white-space:nowrap"><center>'+obj['compare_array'][k]['sum_cons']+'</center></td><td style="white-space:nowrap"><center>'+obj['compare_array'][k]['tot_save']+'</center></td></tr>')
+
+          prev_year.push(obj['compare_array'][k]['prev_year']);
+          sum_no1.push(obj['compare_array'][k]['sum_no1']);
+          sum_act1.push(obj['compare_array'][k]['sum_act1']);
+          sum_proj1.push(obj['compare_array'][k]['sum_proj1']);
+          sum_cons1.push(obj['compare_array'][k]['sum_cons1']);
+          tot_save1.push(obj['compare_array'][k]['tot_save1']);
+          curr_year.push(obj['compare_array'][k]['current_year']);
+          sum_no.push(obj['compare_array'][k]['sum_no']);
+          sum_act.push(obj['compare_array'][k]['sum_act']);
+          sum_proj.push(obj['compare_array'][k]['sum_proj']);
+          sum_cons.push(obj['compare_array'][k]['sum_cons']);
+          tot_save.push(obj['compare_array'][k]['tot_save']);
+          create_compare_graph(prev_year,sum_no1,sum_act1,sum_proj1,sum_cons1,tot_save1,curr_year,sum_no,sum_act,sum_proj,sum_cons,tot_save);
+        }
+
+        for(var j=0;j<obj['monthly'].length;j++){
+          $('#analytics').append('<tr><td style="white-space:nowrap"><center>'+obj['monthly'][j]['month_name']+'</center></td><td style="white-space:nowrap"><center>'+obj['monthly'][j]['total_voyages']+'</center></td><td style="white-space:nowrap"><center>'+obj['monthly'][j]['act'].toFixed(1)+'</center></td><td style="white-space:nowrap"><center>'+obj['monthly'][j]['proj'].toFixed(1)+'</center></td><td style="white-space:nowrap"><center>'+obj['monthly'][j]['tot_cons'].toFixed(1)+'</center></td><td style="white-space:nowrap"><center>'+obj['monthly'][j]['variance'].toFixed(1)+' %</center></td><td style="white-space:nowrap"><center>'+obj['monthly'][j]['gph_avg_pii'].toFixed(1)+'</center></td></tr>')
+          month.push(obj['monthly'][j]['month_name']);
+          act_fo.push(obj['monthly'][j]['act']);
+          proj_fo.push(obj['monthly'][j]['proj']);
+          tot_cons.push(obj['monthly'][j]['tot_cons']);
+          create_graph_for_analytics(month,act_fo,proj_fo,tot_cons)
+
+          //pie_month.push(obj['monthly'][j]['pie_month']);
+          gph_avg_pii.push(obj['monthly'][j]['variance']);
+
+          create_graph_variace_details(pie_month,gph_avg_pii,total_avg)
+        }
+        $('#analytics_details').append('<tr><th style="background-color:#033c73"><font color="white"><center><i>Total</i></center></font></th><th style="background-color:#033c73"><font color="white"><center>'+obj['sum_no']+'</center></font></th><th style="background-color:#033c73"><font color="white"><center>'+obj['sum_act']+'</center></font></th><th style="background-color:#033c73"><font color="white"><center>'+obj['sum_proj']+'</center></font></th><th style="background-color:#033c73"><font color="white"><center>'+obj['sum_cons']+'</center></font></th><th style="background-color:#033c73"><font color="white"><center>'+obj['sum_of_variace']+' %</center></font></th><th style="background-color:#033c73"><font color="white"><center>'+obj['avg_of_pi']+'</center></font></th></tr>')
+
+        for (var m=0;m<obj['monthly'].length;m++){
+          $('#carbon').append('<tr><td style="white-space:nowrap"><center>'+obj['monthly'][m]['month_name']+'</center></td><td style="white-space:nowrap"><center>'+obj['monthly'][m]['grph_cox'].toFixed(1)+'</center></td><td style="white-space:nowrap"><center>'+obj['monthly'][m]['grph_sox'].toFixed(1)+'</center></td><td style="white-space:nowrap"><center>'+obj['monthly'][m]['grph_nox'].toFixed(1)+'</center></td></tr>')
+          	//<td style="white-space:nowrap"><center>'+obj['monthly'][m]['net_saving']+'</center></td>
+          month.push(obj['monthly'][m]['month_name']);
+          cox.push(obj['monthly'][m]['grph_cox'])
+          nox.push(obj['monthly'][m]['grph_nox'])
+          sox.push(obj['monthly'][m]['grph_sox'])
+          fuel_save.push(obj['monthly'][m]['net_saving'])
+          create_graph(month,cox,nox,sox,fuel_save)
+        }
+
+    },
+    error:function(err){
+
+    }
+  });
+})
+
+
+</script>
+
+<script src="http://ajax.googleapis.com/ajax/libs/jquery/1.7.1/jquery.min.js"></script>
+<link rel="stylesheet" href="http://cdn.datatables.net/1.10.2/css/jquery.dataTables.min.css"></style>
+<script type="text/javascript" src="http://cdn.datatables.net/1.10.2/js/jquery.dataTables.min.js"></script>
+
+<style type="text/css">
+
+
+#glance {
+
+}
+#glance tr:nth-child(odd) {
+    background-color: #f8f8f8;
+}
+#glance td {
+
+}
+
+#glance td {
+    position: relative;
+}
+
+.bg1 {
+    background: -webkit-linear-gradient(right, rgba(255,140,0,0), rgba(255,140,0,1));
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+
+    /*background-color: #8ef;*/
+    /*z-index: -1;*/
+}
+
+.bg2 {
+    background: -webkit-linear-gradient(right, rgba(50,50,150,0), rgba(50,50,150,1));
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    /*background-color: #8ef;*/
+    /*z-index: -1;*/
+}
+
+.bg3 {
+    background: -webkit-linear-gradient(right, rgba(255,0,0,0), rgba(255,0,0,1));
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    /*background-color: #8ef;*/
+    /*z-index: -1;*/
+}
+
+.bg4 {
+    background: -webkit-linear-gradient(right, rgba(255,71,10,0), rgba(255,71,10,9));
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    /*background-color: #8ef;*/
+    /*z-index: -1;*/
+}
+
+.bg5 {
+    background: -webkit-linear-gradient(right, rgba(2,167,24,0), rgba(2,167,24,1));
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    /*background-color: #8ef;*/
+    /*z-index: -1;*/
+}
+
+.bg9 {
+    background: -webkit-linear-gradient(right, rgba(255,71,10,0), rgba(255,71,10,9));
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    /*background-color: #8ef;*/
+    /*z-index: -1;*/
+}
+</style>
+
+
+
+<script type="text/javascript">
+  $(document).ready(function(){
+    var quarterly_report  = getParameterByName('quarterly_report',window.location.href);
+    //alert(quarterly_report);
+    $.ajax({
+      url      : "/champ/report/",
+      type     : 'GET',
+      dataType : 'JSON',
+      data :
+      {
+        'rpt'   : quarterly_report,
+      },
+      success:function(obj){
+
+      },
+      error:function(err){
+
+      }
+  });
+  })
+</script>
+
+

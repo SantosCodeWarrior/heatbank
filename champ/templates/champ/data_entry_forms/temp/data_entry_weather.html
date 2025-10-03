@@ -1,0 +1,105 @@
+{% extends "data_entry_forms/base2.html" %}
+{% block content %}
+
+<script type="text/javascript">
+
+
+
+function isNumberKey(evt){
+    var charCode = (evt.which) ? evt.which : event.keyCode
+    if (charCode > 31 && (charCode != 45 && charCode !=46 && (charCode < 48 || charCode > 57)))
+        return false;
+    return true;
+}
+
+$(document).on('change','#s_id',function(){
+	var selectedValue = this.value;
+	$.ajax({
+	    url : "/vast/voyageid_selecthandler",
+	    type : "get",
+	    
+	    dataType : "json",
+	    data : { 
+	    	id : JSON.stringify(selectedValue) 
+	    },
+	    success : function(data){
+	    	obj_data = data['voyage_det'];
+			$('#v_id').empty();
+			for(var i = 0; i < obj_data.length; i++){
+				$('#v_id').append(
+					'<option value = '+ obj_data[i][0] +'>'
+					 + obj_data[i][1] + '</option>'
+				);
+			}
+
+	    },
+	    error	: function(err){
+			console.log(JSON.stringify(err,null,4));
+	    }
+  });
+});
+
+function getWeather(){
+	var voy_id = $('#v_id').val();
+	$.ajax({
+	    url : "/vast/get_weather_status",
+	    type : "get",
+	    
+	    dataType : "json",
+	    data : { 
+	    	id : JSON.stringify(voy_id) 
+	    },
+	    success : function(data){
+	    	alert(data);	
+	    },
+	    error	: function(err){
+			console.log(JSON.stringify(err,null,4));
+	    }
+  });
+}
+
+</script>
+</head>
+
+<div class="row">
+	 	<div class="col-lg-12">
+    	       <h1 class="page-header">Mark Voyage Path</h1>
+ 		</div>
+</div>
+
+<div class="row">
+		<div class="col-sm-4">
+	 		<div class="form-group">
+					<label>Select Ship</label>	
+				<select id="s_id" class="form-control" name = "ship">
+					<option value=0>Select Ship</option>
+					{% for ship in ship_list %}
+					<option value = {{ ship.id}}>{{ ship.ship_name }}</option>
+					{% endfor %}
+				</select>
+	 		</div>
+		 </div>
+		 <div class="col-sm-4">
+		 		<div class="form-group">
+						<label>Select Voyage No</label>	
+					<select id="v_id" class="form-control" name = "voyage">
+					</select>
+		 		</div>
+		 </div>
+		 <div class = "col-sm-4">
+		 	<div class = "form-group">
+		 		<label>Start From</label><br>
+		 		<input type = "date" id = "start_from"></input>
+		 	</div>
+		 </div>
+</div>
+
+
+<div class="col-lg-12">
+	<button class="btn btn-outline btn-primary btn-lg btn-block" style = "margin : 20px"
+	 onclick = "getWeather()">Get Weather!!
+	</button>
+</div>
+
+	
+{% endblock %}

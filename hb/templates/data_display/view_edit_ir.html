@@ -1,0 +1,1845 @@
+{% extends "base.html" %}
+{% block content %}
+<script src="/static/js/jquery.tabletojson.min.js"></script>
+<script src="/static/js/editabletable.js"></script>
+<script src="/static/fixedTable/jquery.dataTables.js"></script>
+<script src="/static/fixedTable/dataTables.fixedColumns.js"></script>
+<script src="/static/fixedTable/dataTables.bootstrap.js"></script>
+<link href="/static/fixedTable/dataTables.bootstrap.css" rel="stylesheet"/>
+<script src="/static/js/chosen.jquery.js" type="text/javascript"></script>
+<script src="/static/datetimepicker/js/bootstrap-datetimepicker.min.js"></script>
+<link href="/static/datetimepicker/css/bootstrap-datetimepicker.min.css" rel="stylesheet"/>
+<link href="/static/style/chosen.css" rel="stylesheet"/>
+
+<link href="/static/js/select2/select2.css" rel="stylesheet"/>
+<script src="/static/js/select2/select2.full.js"></script>
+<script src="/static/js/select2/select2.js"></script>
+
+<link href="https://gitcdn.github.io/bootstrap-toggle/2.2.2/css/bootstrap-toggle.min.css" rel="stylesheet">
+<script src="https://gitcdn.github.io/bootstrap-toggle/2.2.2/js/bootstrap-toggle.min.js"></script>
+
+<style type="text/css">
+#grade_data1 td, th {
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+#grade_data2 td, th {
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.checkbox label:after {
+  content: '';
+  display: table;
+  clear: both;
+}
+
+.checkbox .cr {
+  position: relative;
+  display: inline-block;
+  border: 1px solid #a9a9a9;
+  border-radius: .25em;
+  width: 1.3em;
+  height: 1.3em;
+  float: left;
+  margin-right: .5em;
+}
+
+.checkbox .cr .cr-icon {
+  position: absolute;
+  font-size: .8em;
+  line-height: 0;
+  top: 50%;
+  left: 15%;
+}
+
+.checkbox label input[type="checkbox"] {
+  display: none;
+}
+
+.checkbox label input[type="checkbox"]+.cr>.cr-icon {
+  opacity: 0;
+}
+
+.checkbox label input[type="checkbox"]:checked+.cr>.cr-icon {
+  opacity: 1;
+}
+
+.checkbox label input[type="checkbox"]:disabled+.cr {
+  opacity: .5;
+}
+
+</style>
+
+<script type="text/javascript">
+    $(function () {
+        $('.eta_discharge_port').datetimepicker();
+        $('.etd_discharge_port').datetimepicker();
+        $('.etb_load_port').datetimepicker();
+        $('.etd_load_port').datetimepicker();
+        $('.default_etd_load_port').datetimepicker();
+    });
+</script>
+
+<style>
+/* The container */
+.container {
+  display: block;
+  position: relative;
+  padding-left: 35px;
+  margin-bottom: 12px;
+  cursor: pointer;
+  font-size: 13px;
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+  user-select: none;
+}
+
+/* Hide the browser's default checkbox */
+.container input {
+  position: absolute;
+  opacity: 0;
+  cursor: pointer;
+  height: 0;
+  width: 0;
+}
+
+/* Create a custom checkbox */
+.checkmark {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 25px;
+  width: 25px;
+  background-color: #eee;
+}
+
+/* On mouse-over, add a grey background color */
+.container:hover input ~ .checkmark {
+  background-color: #ccc;
+}
+
+/* When the checkbox is checked, add a blue background */
+.container input:checked ~ .checkmark {
+  background-color: #2196F3;
+}
+
+/* Create the checkmark/indicator (hidden when not checked) */
+.checkmark:after {
+  content: "";
+  position: absolute;
+  display: none;
+}
+
+/* Show the checkmark when checked */
+.container input:checked ~ .checkmark:after {
+  display: block;
+}
+
+/* Style the checkmark/indicator */
+.container .checkmark:after {
+  left: 9px;
+  top: 5px;
+  width: 5px;
+  height: 10px;
+  border: solid white;
+  border-width: 0 3px 3px 0;
+  -webkit-transform: rotate(45deg);
+  -ms-transform: rotate(45deg);
+  transform: rotate(45deg);
+}
+</style>
+
+<script type="text/javascript">
+// $(document).on('change', '#pool_list', function(){
+//         id = $('#pool_list').val();
+//         //alert(id);
+//         $.ajax({
+//             url : '/hb/pool_handler',
+//             dataType : 'json',
+//             type : 'get',
+//             data : { 'id' : id },
+//             success : function(obj){
+//                 $('#pool').empty();
+//                 $('#pool').append('<option value ="0">Select Pool</option>')
+//                 for(var i = 0; i < obj['pool_list'].length; i++){
+//                     $('#pool').append('<option value ="'+obj['pool_list'][i]['pool_id']+'"">'+obj['pool_list'][i]['pool_name']+'</option>')
+//                 }
+//             },
+//             error : function(){
+
+//             }
+//         });
+//     });
+
+//     $(document).on('change', '#pool_list', function(){
+//         pl_id = $(this).val();
+//         $.ajax({
+//             url         : '/hb/ship_handler',
+//             dataType    : 'json',
+//             type        : 'get',
+//             data        :
+//             {
+//                 'id' : pl_id
+//             },
+//             success : function(obj){
+//                 ///alert(JSON.stringify(obj));
+//                 $('#ship_list').empty();
+//                 $('#ship_list').append('<option value ="0">Select Ship</option>')
+//                 for(var i = 0; i < obj.length; i++){
+//                     $('#ship_list').append('<option value ="'+obj[i]['ship_id']+'"">'+obj[i]['ship_name']+'</option>')
+//                 }
+//                 if(first_time == 1){
+//                     $('#ship_list').val('{{ voyage_header_data.ship_id }}').trigger('chosen:updated').trigger('change');
+//                 }
+//             },
+//             error : function(){
+
+//             }
+//         });
+//     });
+
+$(document).on('change','#ship_list_array',function(){
+    id = $('#ship_list_array').val();
+    $.ajax({
+        url         :'/hb/voyage_handler',
+        type        :'GET',
+        dataType    :'json',
+        data        :
+        {
+          'id':id
+        },
+        success:function(obj)
+        {
+          $("#voyage_list").empty();
+          $("#voyage_list").append('<option value=0>Select Voyage No.</option>');
+          
+          for (var i=0;i<obj.length;i++)
+          {
+            $("#voyage_list").append('<option value='+obj[i]['id']+'>'+obj[i]['voyage_no']+'</option>');
+          }
+
+          if(first_time == 1){
+            $('#voyage_list').val('{{ voyage_header_data.id }}').trigger('chosen:updated');
+              first_time = 0;
+          }
+        },
+        error:function(err)
+        {
+
+        }
+    });
+});
+
+
+$(document).on('change','#ship_list',function(){
+    id = $('#ship_list').val();
+    //alert(id);
+    $.ajax({
+        url         :'/hb/voyage_handler',
+        type        :'GET',
+        dataType    :'json',
+        data        :
+        {
+            'id':id
+        },
+        success:function(obj)
+        {
+            console.log(obj);
+            $("#voyage_list").empty();
+            $("#voyage_list").append('<option value=0>Select Voyage No.</option>');
+            for (var i=0;i<obj.length;i++)
+            {
+                $("#voyage_list").append('<option value='+obj[i]['id']+'>'+obj[i]['voyage_no']+'</option>');
+            }
+
+            if(first_time == 1){
+                    $('#voyage_list').val('{{ voyage_header_data.id }}').trigger('chosen:updated');
+                    first_time = 0;
+                }
+
+        },
+        error:function(err)
+        {
+
+        }
+    });
+});
+
+
+// $('#find_ir').click(function(){
+//     var v_id=$('#voyage_list').val();
+//     alert(v_id);
+// });
+
+var all_grades_data=0;
+</script>
+
+<style type="text/css">
+    /* The customcheck */
+.customcheck {
+    display: block;
+    position: relative;
+    padding-left: 35px;
+    margin-bottom: 12px;
+    cursor: pointer;
+    font-size: 22px;
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+    user-select: none;
+}
+
+/* Hide the browser's default checkbox */
+.customcheck input {
+    position: absolute;
+    opacity: 0;
+    cursor: pointer;
+}
+
+/* Create a custom checkbox */
+.checkmark {
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 25px;
+    width: 25px;
+    background-color: #eee;
+    border-radius: 5px;
+}
+
+/* On mouse-over, add a grey background color */
+.customcheck:hover input ~ .checkmark {
+    background-color: #ccc;
+}
+
+/* When the checkbox is checked, add a blue background */
+.customcheck input:checked ~ .checkmark {
+    background-color: #02cf32;
+    border-radius: 5px;
+}
+
+/* Create the checkmark/indicator (hidden when not checked) */
+.checkmark:after {
+    content: "";
+    position: absolute;
+    display: none;
+}
+
+/* Show the checkmark when checked */
+.customcheck input:checked ~ .checkmark:after {
+    display: block;
+}
+
+/* Style the checkmark/indicator */
+.customcheck .checkmark:after {
+    left: 9px;
+    top: 5px;
+    width: 5px;
+    height: 10px;
+    border: solid white;
+    border-width: 0 3px 3px 0;
+    -webkit-transform: rotate(45deg);
+    -ms-transform: rotate(45deg);
+    transform: rotate(45deg);
+}
+</style>
+
+<div class = "box box-success" >
+    <h3>&nbsp;&nbsp;View IR <div id="get_voyage_id" style="margin-top: -27px;margin-left: 102px;color:orange"><b>(Voyage ID: {{voyage_id}})</b></div></h3>
+    <div class="box-header with-border">
+
+     <!--  <div class = "box-body " style="height:150px;"> -->
+        <img src="{{voyage_header_data.label}}" width="50px" height="50px" style="transform: rotate(90deg);margin-top: -70px;margin-left: 0px;float:right;">
+
+     <!-- </div> -->
+        <table class="table table-striped table-responsive">
+        <thead>
+          <tr>
+            <th>Select Vessel</th>
+            <th>Select Voyage No.</th>
+            <th>Select Cost Clause [For Apportionment]</th>
+            <th><button id="find_ir" class="btn btn-primary" style="margin-top: 24px;">Find IR</button></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>
+                <select class="form-control chosen-select" id="ship_list_array">
+                  <option value=0>Select Ship Name</option>
+                  {%for sh in ship_list_details%}
+                    <option value={{sh.id}}>{{sh.ship_name}} -- {{sh.pool_name}}</option>
+                  {%endfor%}
+                </select>
+            </td>
+            <td  class="col-md-2">
+              <select class="form-control" id="voyage_list"></select>
+            </td>
+
+            <td>
+              <select class="form-control" id="cost_list"></select>
+            </td>
+
+            <td></td>
+          </tr>
+          <tr>
+            
+            <td class="col-md-2"><div class="checkbox">
+              <label>
+              <input type="checkbox" value="" {{voyage_header_data.oil_tag}} id="oil_tag_details">
+              <span class="cr"><i class="cr-icon glyphicon glyphicon-ok"></i></span>
+              Crude Oil Wash
+              </label>
+            </div></td>
+            <td style="white-space: nowrap;" class="col-md-3"><div class="checkbox">
+                <label>
+                  <input type="checkbox" value="" {{voyage_header_data.late_nomination}} id="late_nomination">
+                  <span class="cr"><i class="cr-icon glyphicon glyphicon-ok"></i></span>
+                  Late Nomination
+                </label>
+              </div></td>
+              <td class="col-md-2">PV Status : <input type="checkbox" id="g_pv_status" {{voyage_header_data.tag_pv_status}}></td>
+            <td style="white-space: nowrap;" class="col-md-3">
+              <div class="checkbox" style="margin-left: -481px;">
+                <label>
+                  <input type="checkbox" value="" {{voyage_header_data.bp_tag}} id="bp_formula">
+                  <span class="cr"><i class="cr-icon glyphicon glyphicon-ok"></i></span>
+                  PV as per BP Formula
+                  </label>
+              </div>
+            </td>
+            <td>
+              <br>
+
+            </td>
+
+          </tr>
+          <!-- <tr>
+            <td style="white-space: nowrap;display: none;">
+            Set Optimum Plan<input type="checkbox" id="optimum_plan_auto_manual" data-toggle="toggle" data-on="manual" data-off="auto">
+            Show/Hide Detail Plan<input type="checkbox" id="show_detail_plan" data-toggle="toggle" data-on="show" data-off="hide">
+          </td>
+          <td><b>ROB observed</b>:&nbsp;&nbsp;{{voyage_header_data.rob_observed|floatformat:1}}&nbsp;&nbsp;<b>&nbsp;&nbsp;ROB's remarks</b>: {{voyage_header_data.bunker_remarks}}</td>
+           <td>Appointment Date<br>(for billing): <input type="date" id="edit_nominated_date" value="{{voyage_header_data.nominated_date}}" disabled></td> 
+          
+          
+          </tr> -->
+          <tr style="width: 100%">
+            <td style="white-space: nowrap;display: none;">
+            Set Optimum Plan<input type="checkbox" id="optimum_plan_auto_manual" data-toggle="toggle" data-on="manual" data-off="auto">
+            Show/Hide Detail Plan<input type="checkbox" id="show_detail_plan" data-toggle="toggle" data-on="show" data-off="hide">
+          </td>
+          <td><b>ROB observed</b>:&nbsp;&nbsp;{{voyage_header_data.rob_observed|floatformat:1}}<br><b>ROB's remarks</b>: {{voyage_header_data.bunker_remarks}}</td>
+          <td>Appointment Date (for billing): <input type="date" id="edit_nominated_date" value="{{voyage_header_data.nominated_date}}"></td>
+
+          <td class="col-md-12">Operation Remarks: &nbsp;&nbsp;<input type="text" id="edit_operation_remarks" value="{{voyage_header_data.operation_remarks|default_if_none:''}}"></td>
+         
+          
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class = "box box-success" >        
+        <div class="box-header with-border">
+            <h4>Accounts Only</h4>
+            <table class="table" style="width: 100px;">
+                <tr>
+                <th>Reasons not for invoicing</th>
+                <th><input type="text" id="edit_reason" style="width: 250px;" value="{{voyage_header_data.edit_reason}}"></th>              
+                <th><b id="show_invoice_tag" style="cursor: pointer;">Billing Done ?</th>
+                <th><input type="checkbox" name="" style="display: none;" id="invoice_done" {{voyage_header_data.tag_invoice_status}} value="Done"></th>
+                </tr>
+            </table>
+          
+               
+           
+        </div>
+    </div>
+   
+
+<script type="text/javascript">
+
+    var config = {
+        '.chosen-select': {},
+        '.chosen-select-deselect': { allow_single_deselect: true },
+        '.chosen-select-no-single': { disable_search_threshold: 10 },
+        '.chosen-select-no-results': { no_results_text: 'Oops, nothing found!' },
+        '.chosen-select-width': { width: "95%" }
+    }
+    for (var selector in config) {
+        $(selector).chosen(config[selector]);
+    }
+
+    $("#ship_list").select2();
+
+
+     function isBackSlashKey(evt) {
+        var regex = new RegExp("^[a-zA-Z0-9_]");
+      var key = String.fromCharCode(!event.charCode ? event.which : event.charCode);
+      if (!regex.test(key)) {
+         event.preventDefault();
+         return false;
+      }
+    }
+</script>
+
+<div class = "box box-success">
+    <div class="box-header with-border">
+     <!-- <h3 class="box-title">Voyage Summary</h3> -->
+     <div class = "box-body table-responsive">
+        <div class="col-lg-6">
+            <label>Raise Control</label>
+            <input type="text" id="raise_factor_text" class="form-control" value='{{ voyage_header_data.raise_factor}}'/>
+        </div>
+        <div class="col-lg-6">
+            <label>VEF Control</label>
+            <input type="text" id="vef_factor_text" class="form-control" value='{{ voyage_header_data.vef_factor}}'/>
+        </div>
+        <div class="col-lg-6">
+            <button disabled="enabled">Max.Cargo temp. that can be raised as per coating specification :</button><input id="max_tempx" type="text" value="{{ voyage_header_data.max_temp|floatformat:"1"}}" autofocus="autofocus" style="width:98px;background-color: beige;">
+        </div>
+         <div class="col-lg-6">
+            <button disabled="enabled">Max.period to which such temp can be maintained :</button> <input id="no_of_dayx" type="text" value="{{ voyage_header_data.no_of_day|default_if_none:""}}" style="width:168px;background-color: beige;">
+        </div>
+        <p>&nbsp;</p>
+         <!-- <div class="col-lg-6">
+            <label>Heating Instruction</label>
+            <input type="text" id="edit_instruction" value="{{voyage_header_data.heating_instruction}}" class="form-control col-md-12" style="background-color: #E5E3E2;font-weight: bold;font-style: italic;color:brown">
+        </div> -->
+
+        <div class="">
+            <div class="row">
+                <div class="col-xs-6">
+                    <label>Heating Instruction</label>
+                    <input type="text" id="edit_instruction" value="{{voyage_header_data.heating_instruction}}" class="form-control col-md-12" style="background-color: #E5E3E2;font-weight: bold;font-style: italic;color:brown">
+                </div>
+                <div class="">
+                    <div class="row">
+                        <div class="col-xs-3">
+                            <label>Reference VDC/Entity</label>
+                            <input type="text" id="edit_reference" value="{{voyage_header_data.references|default_if_none:''}}" class="form-control" style="font-weight: bold;font-style:bold;color:green;text-transform: uppercase;" placeholder="Example : VDCVDH23_00293">
+                        </div>
+                        <div class="col-xs-2">
+                            <label></label>
+                            <input type="text" id="crude_fuel_list" class="form-control" placeholder="Fuel,Crude or London">
+                            <!-- <select class="form-control" id="crude_fuel_list">
+                                <option value="0"></option>
+                                <option value="Crude">Crude</option>
+                                <option value="Fuel">Fuel</option>
+                            </select> -->
+                        </div>
+                    </div>
+                </div>
+                <!-- <div class="col-xs-3">
+                  <label>Ref.(for Litasco)</label>
+                  <input type="text" id="edit_reference" value="{{voyage_header_data.references|default_if_none:''}}" class="form-control col-md-12" style="font-weight: bold;font-style:bold;color:green;text-transform: uppercase;" placeholder="Example : VDCVDH23_00293">
+                  <select class="form-control col-md-3">
+                    <option value="0"></option>
+                    <option value="crude">Crude</option>
+                    <option value="fuel">Fuel</option>
+                </select>
+                </div> -->
+            </div>
+        </div>
+
+
+
+        <table class = "table table-bordered" id = "voyage_header">
+            <thead>
+                <th>Vessel Name</th>
+                <th>Voy No</th>
+                <th>Client</th>
+                <th>Total Grades</th>
+                <th><button id="edit_voyage_manager" class="btn btn-warning">VM Edit</button></th>
+                <th><button id="edit_master" class="btn btn-small btn-primary">Master Edit</button></th>
+                <th><button id="edit_pool" class="btn btn-small btn-success">Pool Edit</button></th>
+                <th><CENTER><input type="checkbox" id="faren" name="faren"/> <label for="faren"><i><font color="red">Cancel Voyage</font></i></label></CENTER></th>
+            </thead>
+            <tr>
+                {% ifnotequal voyage_header_data 0 %}
+                <td>{{ voyage_header_data.ship_name }}</td>
+                <td id="edit_voyage_no">{{ voyage_header_data.voyage_no }}</td>
+                <td>{{ voyage_header_data.client }}</td>
+                <td>{{ voyage_header_data.total_grades }}</td>
+                <td>{{ voyage_header_data.vm }}</td>
+                <td>{{ voyage_header_data.voyage_master}}</td>
+                <td>{{ voyage_header_data.pool }}</td>
+                <td></td>
+                <td><font color="red">{{ voyage_header_data.close }}</font></td>
+                {% endifnotequal %}
+            </tr>
+        </table>
+     </div>
+    </div>
+</div>
+
+<div class = "box box-success">
+    <div class="box-header with-border">
+     <!-- <h3 class="box-title">Grade Details</h3> -->
+     <button id = "add_grade" class = "btn btn-success pull-right">Add Grade</button>
+     <div class = "box-body table-responsive">
+        <table id = "grade_data1" class = "table table-bordered">
+            <thead>
+                <th>Remove</th>
+                <th>Cargo Grade</th>
+                <th>Load Port</th>
+                <th>ETB Load Port</th>
+                <th style="display:none;">ETB format Load Port</th>
+                <th>ETD Load Port</th>
+                <th style="display:none;">ETD format Load Port</th>
+
+                <th>Default ETD Load Port</th>
+                <th style="display:none;">Default ETD format Load Port</th>
+
+                <th>Disch Port</th>
+                <th>ETA Disch. Port</th>
+                <th style="display:none;">ETA format Disch. Port</th>
+                <th>ETD Disch. Port</th>
+                <th style="display:none;">ETD format Disch. Port</th>
+
+            </thead>
+
+            <tbody id = "grades_body1">
+                {% ifnotequal grades_IR 0 %}
+                {% for grade in grades_IR %}
+                <tr>
+                 <td><button class = "btn btn-danger rm_grade" onClick="delete_grade(this.id)" id="{{grade.id}}">Remove</button></td>
+                    <td style = "background-color : white;  " class = "grn">
+                        <select class = "gradename">
+                        {% ifnotequal all_grades 0 %}
+                            {% for gd in all_grades %}
+                                {% if grade.cargo_grade_id == gd.1 %}
+                                <option value = "{{ gd.1 }}" selected = "selected">{{ gd.0 }}</option>
+                                {%else%}
+                                <option value = "{{ gd.1 }}">{{ gd.0 }}</option>
+                                {%endif%}
+                            {% endfor %}
+                         {% endifnotequal %}
+                        </select>
+                    </td>
+                    <td>
+                    <select class = "loadname">
+                        {% ifnotequal all_load_port 0 %}
+                            {% for lp in all_load_port %}
+                                {% if grade.load_port_id == lp.1 %}
+                                <option value = "{{ lp.1 }}" selected = "selected">{{ lp.0 }}</option>
+                                {%else%}
+                                <option value = "{{ lp.1 }}">{{ lp.0 }}</option>
+                                {%endif%}
+                            {% endfor %}
+                         {% endifnotequal %}
+                        </select>
+                    <!-- {{ grade.loading_port }} --></td>
+                    <td><input type="text" value="{{ grade.etb_load_port | date:"Y-m-d h:i"}}" class="etb_load_port"></td>
+                    <td style="display:none;" id="etb_load">{{ grade.etb_load_port | date:"Y-m-d h:i"}}</td>
+                    <td><input type="text" value="{{ grade.etd_load_port | date:"Y-m-d h:i"}}" class="etd_load_port"></td>
+                    <td style="display:none;" id="etd_load">{{ grade.etd_load_port | date:"Y-m-d h:i"}}</td>
+                    <td><input type="text" value="{{ grade.default_etd_load_port | date:"Y-m-d h:i"}}" class="default_etd_load_port"></td>
+                    <td style="display:none;" id="default_etd_load">{{ grade.default_etd_load_port | date:"Y-m-d h:i"}}</td>
+                    <td>
+                         <select class = "dischargename">
+                        {% ifnotequal all_disch_port 0 %}
+                            {% for dp in all_disch_port %}
+                                {% if grade.discharge_port_id == dp.1 %}
+                                <option value = "{{ dp.1 }}" selected = "selected">{{ dp.0 }}</option>
+                                {%else%}
+                                <option value = "{{ dp.1 }}">{{ dp.0 }}</option>
+                                {%endif%}
+                            {% endfor %}
+                         {% endifnotequal %}
+                        </select>
+                    <!-- {{ grade.discharging_port }} --></td>
+                    <td><input type="text" value="{{ grade.eta_discharge_port | date:"Y-m-d h:i"}}" class="eta_discharge_port"></td>
+                     <td style="display:none;" id="eta_disch">{{ grade.eta_discharge_port | date:"Y-m-d h:i"}}</td>
+                    <td><input type="text" value="{{ grade.etd_discharge_port | date:"Y-m-d h:i"}}" class="etd_discharge_port"></td>
+                    <td style="display:none;" id="etd_disch">{{ grade.etd_discharge_port | date:"Y-m-d h:i"}}</td>
+
+                    </tr>
+                {% endfor %}
+                {% endifnotequal %}
+            </tbody>
+
+        </table>
+     </div>
+    </div>
+</div>
+
+<div class = "box box-success">
+    <div class="box-header with-border">
+     <!-- <h3 class="box-title">Grade Details</h3> -->
+     <div class = "box-body table-responsive">
+        <table id = "grade_data2" class = "table table-bordered">
+            <thead>
+                <th>Quantity</th>
+                <!-- <th>API/SG</th> -->
+                <!-- <th>Melting/PourPoint</th> -->
+                <!-- <th>Cloud Point</th> -->
+                <div id="name">
+                <th>Load Temp</th>
+                <th>Transit Temp</th>
+                </div>
+                <th style="background-color: #F3F3F3;">Transit Temp LB</th>
+                <th style="background-color: #F3F3F3;">Transit Temp UB</th>
+
+                <th>Disch Temp</th>
+                <th>Disch Temp <i>for PV</i></th>
+                <th>Percent Factor</th>
+                <th>Distance</th>
+            </thead>
+
+            <tbody id = "grades_body2">
+                {% ifnotequal grades_IR 0 %}
+                {% for grade in grades_IR %}
+                <tr>
+                    {%if grade.quantity%}
+                        <td>{{ grade.quantity }}</td>
+                    {%else%}
+                        <td></td>
+                    {%endif%}
+
+                   <!--  {%if grade.specific_gravity%}
+                        <td>{{ grade.specific_gravity }}</td>
+                    {%else%}
+                        <td></td>
+                    {%endif%} -->
+                    <!-- {%if grade.pour_point%}
+                        <td>{{ grade.pour_point }}</td>
+                    {%else%}
+                        <td></td>
+                    {%endif%} -->
+
+                    <!-- {%if grade.cloud_point%}
+                        <td>{{ grade.cloud_point }}</td>
+                    {%else%}
+                        <td></td>
+                    {%endif%} -->
+
+                    {%if grade.load_temp%}
+                        <td>{{ grade.load_temp }}</td>
+                    {%else%}
+                        <td></td>
+                    {%endif%}
+                    {%if grade.trans_temp%}
+                        <td>{{ grade.trans_temp }}</td>
+                    {%else%}
+                        <td></td>
+                    {%endif%}
+                    {%if grade.transit_temp_lb%}
+                        <td style="background-color: #F3F3F3;">{{ grade.transit_temp_lb }}</td>
+                    {%else%}
+                        <td style="background-color: #F3F3F3;"></td>
+                    {%endif%}
+                    {%if grade.transit_temp_ub%}
+                        <td style="background-color: #F3F3F3;">{{ grade.transit_temp_ub }}</td>
+                    {%else%}
+                        <td style="background-color: #F3F3F3;"></td>
+                    {%endif%}
+                    {%if grade.discharge_temp%}
+                        <td>{{ grade.discharge_temp }}</td>
+                    {%else%}
+                        <td></td>
+                    {%endif%}
+
+                   {%if grade.discharge_temp_pv%}
+                        <td>{{ grade.discharge_temp_pv }}</td>
+                    {%else%}
+                        <td></td>
+                    {%endif%}
+
+                    {%if grade.percent_factor%}
+                        <td>{{ grade.percent_factor }}</td>
+                    {%else%}
+                        <td></td>
+                    {%endif%}
+
+                    <td>{%if grade.laden_leg_distance%} {{ grade.laden_leg_distance }}</td>
+                        {%else%}
+                        <td></td>
+                        {%endif%}
+
+                </tr>
+                {% endfor %}
+                {% endifnotequal %}
+            </tbody>
+
+        </table>
+     </div>
+    </div>
+</div>
+
+<div class = "box box-success">
+    <div class="box-header with-border">
+    <div class = "box-body table-responsive">
+        <table id = "grade_data5" class = "table table-bordered">
+            <thead>
+                <th>API</th>
+                <th>Specific Gravity</th>
+                <th>Melting Point</th>
+                <th>Pour Point</th>
+                <th>Cloud Point</th>
+                <th>Flash Point</th>
+            </thead>
+
+            <tbody id = "grades_body5">
+                {% ifnotequal grades_IR 0 %}
+                {% for grade in grades_IR %}
+                <tr>
+
+                    {%if grade.api%}
+                        <td>{{ grade.api }}</td>
+                    {%else%}
+                        <td></td>
+                    {%endif%}
+
+                    {%if grade.specific_gravity%}
+                        <td>{{ grade.specific_gravity }}</td>
+                    {%else%}
+                        <td></td>
+                    {%endif%}
+
+                    {%if grade.melting_point%}
+                        <td>{{ grade.melting_point }}</td>
+                    {%else%}
+                        <td></td>
+                    {%endif%}
+
+                    {%if grade.pour_point%}
+                        <td>{{ grade.pour_point }}</td>
+                    {%else%}
+                        <td></td>
+                    {%endif%}
+
+                    {%if grade.cloud_point%}
+                        <td>{{ grade.cloud_point }}</td>
+                    {%else%}
+                        <td></td>
+                    {%endif%}
+
+                    {%if grade.flash_point%}
+                        <td>{{ grade.flash_point }}</td>
+                    {%else%}
+                        <td></td>
+                    {%endif%}
+
+                </tr>
+                {% endfor %}
+                {% endifnotequal %}
+            </tbody>
+        </table>
+     </div>
+    </div>
+</div>
+
+<div class = "box box-success">
+    <div class="box-header with-border">
+     <!-- <h3 class="box-title">Grade Details</h3> -->
+     <div id="bench_details"></div>
+     <div id="apportionment"></div>
+     <div class = "box-body table-responsive">
+        <table id = "grade_data3" class = "table table-bordered">
+            <thead>
+                <th style="background-color: #F3F3F3;">Load Temp for Maintain</th>
+                <th style="background-color: #F3F3F3;">Trans Temp for Maintain</th>
+                <th style="background-color: #F3F3F3;">Disch Temp for Maintain</th>
+
+                <th style="background-color: #E2FCCB;">Trans Temp LB</th>
+                <th style="background-color: #E2FCCB;">Trans Temp UB</th>
+            </thead>
+
+            <tbody id = "grades_body3">
+                {% ifnotequal grades_IR 0 %}
+                {% for grade in grades_IR %}
+                <tr>
+                    {%if grade.load_temp_for_maintain%}
+                        <td style="background-color: #F3F3F3;">{{ grade.load_temp_for_maintain }}</td>
+                    {%else%}
+                        <td style="background-color: #F3F3F3;"></td>
+                    {%endif%}
+
+                    {%if grade.trans_temp_for_maintain%}
+                        <td style="background-color: #F3F3F3;">{{ grade.trans_temp_for_maintain }}</td>
+                    {%else%}
+                        <td style="background-color: #F3F3F3;"></td>
+                    {%endif%}
+
+                    {%if grade.disch_temp_for_maintain%}
+                        <td style="background-color: #F3F3F3;">{{ grade.disch_temp_for_maintain }}</td>
+                    {%else%}
+                        <td style="background-color: #F3F3F3;"></td>
+                    {%endif%}
+
+                    {%if grade.ir_trans_temp_lb%}
+                        <td style="background-color: #E2FCCB;">{{ grade.ir_trans_temp_lb }}</td>
+                    {%else%}
+                        <td style="background-color: #E2FCCB;"></td>
+                    {%endif%}
+
+                    {%if grade.ir_trans_temp_ub%}
+                        <td style="background-color: #E2FCCB;">{{ grade.ir_trans_temp_ub }}</td>
+                    {%else%}
+                        <td style="background-color: #E2FCCB;"></td>
+                    {%endif%}
+                </tr>
+                {% endfor %}
+                {% endifnotequal %}
+            </tbody>
+
+        </table>
+     </div>
+    </div>
+</div>
+
+<div id="entry_good" style="display:none;" class="alert alert-success alert-dismissable col-md-5">
+
+                </div>
+<div class = "row">
+    <button id = "submit_IR" class = "btn btn-primary col-md-12">Save IR</button>
+</div>
+<div id="myModal" class="modal fade" role="dialog">
+  <div class="modal-dialog">
+
+    <!-- Modal content-->
+    <div class="modal-content">
+      <div class="modal-header">
+        <button type="button" class="close" data-dismiss="modal">&times;</button>
+        <h4 class="modal-title">Master Details</h4>
+      </div>
+      <div class="modal-body">
+       <div class="form-group">
+      <label>Master Name</label>
+      <select class="form-control"  id="master_l">
+     </select>
+    </div>
+    <div class="form-group">
+    <button type="button" class="btn btn-primary" id="update">Update</button>
+    </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div id="myVM" class="modal fade" role="dialog">
+  <div class="modal-dialog">
+    <!-- Modal content-->
+    <div class="modal-content">
+      <div class="modal-header">
+        <button type="button" class="close" data-dismiss="modal">&times;</button>
+        <h4 class="modal-title">Voyage Manager Details</h4>
+      </div>
+      <div class="modal-body">
+       <div class="form-group">
+      <label>Voyage Manager Name</label>
+      <select class="form-control"  id="vm_l">
+     </select>
+    </div>
+    <div class="form-group">
+    <button type="button" class="btn btn-primary" id="vm_update">Update</button>
+    </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div id="myPool" class="modal fade" role="dialog">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <button type="button" class="close" data-dismiss="modal">&times;</button>
+        <h4 class="modal-title">Pool Details</h4>
+      </div>
+      <div class="modal-body">
+       <div class="form-group">
+        <label>Pool Name</label>
+            <select class="form-control"  id="pool_l"></select>
+        </div>
+        <div class="form-group">
+        <button type="button" class="btn btn-primary" id="pool_update">Update</button>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+<script>
+
+
+// $(document).on('click','#find_ir',function(){
+//     var v_id = $("#voyage_list").val();
+//     if(v_id!=0)
+//     {
+//         window.location.href="/hb/view_edit_ir/?voy_id="+v_id;
+//     }
+//     else
+//     {
+//         alert("please select voyage no.");
+//     }
+// });
+$(document).on('change','#voyage_list',function(){
+    var v_id = $("#voyage_list").val();
+    if(v_id!=0)
+    {
+        window.location.href="/hb/view_edit_ir/?voy_id="+v_id;
+    }
+    else
+    {
+        alert("please select voyage no.");
+    }
+});
+
+
+$(document).on('click','#rm_grade',function(){
+    var v_id = $("#rm_grade").val();
+    //alert(v_id);
+
+});
+
+if({{blank}}==1)
+{
+var all_grades_data = JSON.parse((("{{all_grades_json}}").replace(/&(l|g|quo)t;/g, function(a,b){
+        return {
+            l   : '<',
+            g   : '>',
+            quo : '"'
+        }[b];
+    })));
+}
+
+
+$('#voyage_header').editableTableWidget();
+//$('#grade_data1').editableTableWidget();
+$('#grades_body5').editableTableWidget();
+
+$('.grn').on('change', function(evt, newValue) {
+    return false; // reject change
+});
+var first_time = 1;
+$( document ).ready(function() {
+    $('#name').html("For Apportionment");
+    $("#name").css('margin-left','353px');
+    $('#name').css('font-weight','bold');
+    $('#bench_details').html("For Benchmark Calculation.");
+    $('#bench_details').css("margin-left","247px");
+    $('#bench_details').css('font-weight','bold');
+    $('#apportionment').html("For Etherm");
+    $('#apportionment').css("margin-left","824px");
+    $('#apportionment').css("margin-top","-22px");
+    $('#apportionment').css('font-weight','bold');
+    // alert('{{ voyage_header_data.pool_id }}')
+    var auto_man_optimum = '{{auto_manual_optimum}}';
+    if(auto_man_optimum == "manual"){
+      setTimeout(function(){
+                toggler = 1;
+                $('#optimum_plan_auto_manual').bootstrapToggle('toggle');
+              },100)
+    }
+
+    var show_hide_detail_plan = parseInt('{{voyage_header_data.detail_plan}}');
+
+     if (show_hide_detail_plan){
+        setTimeout(function(){
+                show_toggler = 1;
+                $('#show_detail_plan').bootstrapToggle('toggle');
+              },100)
+      }
+    $('#pool_list').val('{{ voyage_header_data.pool_id }}').trigger('chosen:updated').trigger('change');
+
+    $('#optimum_plan_auto_manual').bootstrapToggle({
+      on: 'manual',
+      off: 'auto'
+    });
+
+    $('#show_detail_plan').bootstrapToggle({
+      on: 'show',
+      off: 'hide'
+    });
+
+
+    var toggler = 0;
+
+    $(document).on('change','#optimum_plan_auto_manual',function(){
+
+        var voy_id = $("#voyage_list").val();
+
+        if(voy_id == null && toggler == 0){
+          setTimeout(function(){
+            toggler = 1;
+            $('#optimum_plan_auto_manual').bootstrapToggle('toggle');
+          },100)
+          alert("Please Select Voyage first");
+          return
+
+        }
+        if(toggler == 1){
+          toggler = 0;return;
+        }
+
+        var plan_type = $(this).prop('checked');
+
+        if(plan_type){
+          plan_type = "manual";
+        }
+        else{
+          plan_type = "auto";
+        }
+
+        $.ajax({
+
+          url:'/hb/set_optimum_plan',
+          type:'GET',
+          data:{'voy_id':voy_id,'plan_type':plan_type},
+          success:function(msg){
+            console.log("successfully switched plan type");
+          },
+          error:function(err){
+            alert("Some Error Occured");
+
+            console.log(JSON.stringify(err,4,4));
+
+            setTimeout(function(){
+                toggler = 1;
+                $('#optimum_plan_auto_manual').bootstrapToggle('toggle');
+              },100)
+          }
+
+        })
+
+    })
+
+    var show_toggler = 0;
+
+    $(document).on('change','#show_detail_plan',function(){
+
+        var voy_id = $("#voyage_list").val();
+
+        if(voy_id == null && show_toggler == 0){
+          setTimeout(function(){
+            show_toggler = 1;
+            $('#show_detail_plan').bootstrapToggle('toggle');
+          },100)
+          alert("Please Select Voyage first");
+          return
+
+        }
+        if(show_toggler == 1){
+          show_toggler = 0;return;
+        }
+
+        var show_hide = $(this).prop('checked');
+
+        if(show_hide){
+          show_hide = "show";
+        }
+        else{
+          show_hide = "hide";
+        }
+
+        $.ajax({
+
+          url:'/hb/show_hide_detail_plan',
+          type:'GET',
+          data:{'voy_id':voy_id,'show_hide':show_hide},
+          success:function(msg){
+            console.log("successfully switched show/hide detail plan");
+          },
+          error:function(err){
+            alert("Some Error Occured");
+
+            console.log(JSON.stringify(err,4,4));
+
+            setTimeout(function(){
+                show_toggler = 1;
+                $('#show_detail_plan').bootstrapToggle('toggle');
+              },100)
+          }
+
+        })
+
+    })
+
+})
+
+
+    $.ajax({
+        url : '/hb/cost_details/',
+        dataType:'json',
+        type:'get',
+        data : {
+            'voyIDx' : {{voyage_id}},
+        },
+        success:function(obj){
+            $("#cost_list").append('<option value = "'+obj[0]['cost_clause']+'">'+obj[0]['cost_clause']+'</option>'+
+            '<option value = "Default">Default</option>'+
+            '<option value = "All consumption on Charterers Account">All consumption on Charterers Account</option>'+
+            '<option value = "All consumption on Owners Account">All consumption on Owners Account</option>'+
+            '<option value = "Heating up to Required temp on Charterers Account and maintaining on owners account">Heating up to Required temp on Charterers Account and maintaining on owners account</option>'+
+            '<option value = "Maintaining loaded temperature on owners account and heating up and MALT on charterers account">Maintaining loaded temperature on owners account and heating up and MALT on charterers account</option>'
+            )
+        },
+        error:function(err){
+            //alert(JSON.stringify(err,null,4))
+        }
+    });
+
+
+$(document).on('keypress', '#raise_factor_text', function(){
+    var keycode = (event.keyCode ? event.keyCode : event.which);
+
+    if(keycode == 13)
+    {
+
+        $.ajax({
+            url : '/hb/update_raise_factor',
+            dataType:'json',
+            type:'get',
+            data : {
+                'voyage_id'    : {{voyage_id}},
+                'raise_factor' : parseFloat($(this).val())
+            },
+            success:function(obj){
+                alert(JSON.stringify(obj,null,4))
+            },
+            error:function(err){
+                alert(JSON.stringify(err,null,4))
+            }
+        });
+    }
+});
+
+$(document).on('keypress', '#vef_factor_text', function(){
+    var keycode = (event.keyCode ? event.keyCode : event.which);
+
+    if(keycode == 13)
+    {
+
+        $.ajax({
+            url : '/hb/update_vef_factor',
+            dataType:'json',
+            type:'get',
+            data : {
+                'voyage_id'        :  {{voyage_id}},
+                'vef_factor'        :  parseFloat($(this).val())
+            },
+            success:function(obj){
+                alert(JSON.stringify(obj,null,4))
+            },
+            error:function(err){
+                alert(JSON.stringify(err,null,4))
+            }
+        });
+    }
+});
+/*$('.loadname').on('change', function(evt, newValue) {
+    return false;
+});
+$('.dischargename').on('change', function(evt, newValue) {
+    return false;
+});*/
+
+$('#grade_data2').editableTableWidget();
+$('#grade_data3').editableTableWidget();
+$('#grade_data5').editableTableWidget();
+
+   $('.dischargename').select2();
+    $('.loadname').select2();
+    $('.gradename').select2()
+
+$(document).on( 'click', '#edit_master', function(){
+    var curr_url = window.location.href        
+    var voyage= parseURLParams(curr_url)['voy_id']
+    $.ajax({
+        url : '/hb/get_vmaster',
+        dataType:'json',
+        type:'get',
+        data : {
+            'voy_id'        :  {{voyage_id}}
+        },
+        success:function(obj){
+             $("#master_l").empty()
+             $("#master_l").append('<option value=0>Select Master</option>');
+             console.log(obj);
+            if(obj.length!=0)
+            {
+                for(var i=0;i<obj.length;i++)
+                {
+                $("#master_l").append('<option value='+obj[i]['id']+'>'+obj[i]['name']+'</option>')
+                }
+            }
+
+           $('#myModal').modal('show');
+        },
+        error:function(err){
+            alert(JSON.stringify(err,null,4))
+        }
+    });
+});
+
+$(document).on( 'click', '#edit_voyage_manager', function(){
+    var curr_url = window.location.href
+    var voyage= parseURLParams(curr_url)['voy_id']
+    $.ajax({
+        url : '/hb/get_voyage_manager',
+        dataType:'json',
+        type:'get',
+        data : {
+            'voy_id'        :  {{voyage_id}}
+        },
+        success:function(obj){
+             $("#vm_l").empty()
+             $("#vm_l").append('<option value=0>Select Voyage Manager</option>');
+             console.log(obj);
+            if(obj.length!=0)
+            {
+                for(var i=0;i<obj.length;i++)
+                {
+                $("#vm_l").append('<option value='+obj[i]['id']+'>'+obj[i]['name']+'</option>')
+                }
+            }
+
+           $('#myVM').modal('show');
+        },
+        error:function(err){
+            alert(JSON.stringify(err,null,4))
+        }
+    });
+});
+
+$(document).on( 'click', '#edit_pool', function(){
+    var curr_url = window.location.href
+    var voyage= parseURLParams(curr_url)['voy_id']
+    $.ajax({
+        url : '/hb/get_pool_details',
+        dataType:'json',
+        type:'get',
+        data : {
+            'voy_id'        :  {{voyage_id}}
+        },
+        success:function(obj){
+            $("#pool_l").empty()
+            $("#pool_l").append('<option value=0>Select Pool</option>');
+
+            if(obj.length!=0)
+            {
+                for(var i=0;i<obj.length;i++)
+                {
+                $("#pool_l").append('<option value='+obj[i]['id']+'>'+obj[i]['name']+'</option>')
+                }
+            }
+
+           $('#myPool').modal('show');
+        },
+        error:function(err){
+            alert(JSON.stringify(err,null,4))
+        }
+    });
+});
+
+
+
+$(document).on( 'click', '#update', function(){
+    var curr_url = window.location.href
+    $.ajax({
+        url : '/hb/get_update_vmaster',
+        dataType:'json',
+        type:'get',
+        data : {
+            'voy_id'        :  {{voyage_id}},
+            'master'        :  $("#master_l").val()
+        },
+        success:function(obj){
+            alert(JSON.stringify(obj,null,4))
+        },
+        error:function(err){
+            alert(JSON.stringify(err,null,4))
+        }
+    });
+});
+
+$(document).on( 'click', '#vm_update', function(){
+    var curr_url = window.location.href
+    $.ajax({
+        url : '/hb/get_update_vm',
+        dataType:'json',
+        type:'get',
+        data : {
+            'voy_id' : {{voyage_id}},
+            'vm'     : $("#vm_l").val()
+        },
+        success:function(obj){
+            alert(JSON.stringify(obj,null,4))
+        },
+        error:function(err){
+            alert(JSON.stringify(err,null,4))
+        }
+    });
+});
+
+$(document).on( 'click', '#pool_update', function(){
+    var curr_url = window.location.href
+    $.ajax({
+        url : '/hb/get_update_pool',
+        dataType:'json',
+        type:'get',
+        data : {
+            'voy_id' : {{voyage_id}},
+            'pool'   : $("#pool_l").val()
+        },
+        success:function(obj){
+            alert(JSON.stringify(obj,null,4))
+            location.reload();
+        },
+        error:function(err){
+            alert(JSON.stringify(err,null,4))
+        }
+    });
+});
+
+$('edit_voyage_no').on('keypress', function (event) {
+    var regex = new RegExp("^[a-zA-Z0-9_]");
+    var key = String.fromCharCode(!event.charCode ? event.which : event.charCode);
+    if (!regex.test(key)) {
+       event.preventDefault();
+       return false;
+    }
+});
+
+
+$('#show_invoice_tag').click(function(){
+  $('#invoice_done').css('display','');
+  let person = prompt("Password");  
+  if (person == "******") {
+    //alert('matched');
+    $('#invoice_done').css('display','');
+    $('#show_invoice_tag').css('display','none');
+    $('#invoice_done').css('float','right');
+  } else {
+    alert('You have entered an invalid password. Sorry try again.');
+    $('#invoice_done').css('display','none');
+    $('#show_invoice_tag').css('display','');
+  }
+})
+
+
+$(document).on( 'click', '#submit_IR', function(){
+    var voy_nox = $('#edit_voyage_no').html();
+
+    var voyage_header = $('#voyage_header').tableToJSON();
+    var gd1 = $('#grade_data1').tableToJSON({
+        'ignoreColumns' : [0,1,2,9],
+    });
+
+    var grades_data = []
+    $('.gradename').each(function(){
+        grades_data.push($(this).val());
+        //alert(grades_data);
+    });
+
+    var loadname = []
+    $('.loadname').each(function(){
+        loadname.push($(this).val());
+        //alert(loadname);
+    });
+
+     var dischargename = []
+    $('.dischargename').each(function(){
+        dischargename.push($(this).val());
+        //alert(dischargename);
+    });
+
+  
+    var nominated_date    = $('#edit_nominated_date').val();
+    var edit_oper_remarks = $('#edit_operation_remarks').val();
+    //alert(nominated_date);
+   
+
+    var gd2                 = $('#grade_data2').tableToJSON();
+    var gd3                 = $('#grade_data3').tableToJSON();
+    var gd5                 = $('#grade_data5').tableToJSON();
+    var edit_instruction    = $('#edit_instruction').val();
+    var edit_reference      = $('#edit_reference').val();
+    var crude_fuel_list     = $('#crude_fuel_list').val();
+
+    var curr_url = window.location.href
+    var voy_id   = parseURLParams(curr_url)['voy_id']
+
+    if($('#faren').is(":checked"))
+    {
+        faren=1;
+    }
+    else
+    {
+        faren=0;
+    }
+
+    //console.log(JSON.stringify(gd1,null,4));
+
+    var mt = $('#max_tempx').val();
+    var nd = $('#no_of_dayx').val();
+    var cost_list = $('#cost_list').val();
+
+    if ($('#chk_bp_formula').is(":checked"))
+    {
+      var for_bp = 1;
+    }else{
+        var for_bp = 0;
+    }
+
+     if($('#late_nomination').is(":checked"))
+    {
+      late_tag_details=1;
+    }
+    else
+    {
+      late_tag_details=0;
+    }
+
+     if($('#g_pv_status').is(":checked"))
+    {
+      tag_pv_status=1;
+    }
+    else
+    {
+      tag_pv_status=null;
+    }
+
+    
+
+    if($('#oil_tag_details').is(":checked"))
+    {
+      oil_tag_details=1;
+    }
+    else
+    {
+      oil_tag_details=0;
+    }
+
+    if($('#invoice_done').is(":checked"))
+    {
+      invoice_done_tag=1;
+    }
+    else
+    {
+      invoice_done_tag=0;
+    }
+
+    var edit_reason = $('#edit_reason').val();
+    //alert(for_bp)
+//alert(late_tag_details)
+    $.ajax({
+        url : '/hb/update_ir/',
+        data : {
+            'voy_id'            : JSON.stringify(voy_id),
+            'voyage_header'     : JSON.stringify(voyage_header),
+            'gd1'               : JSON.stringify(gd1),
+            'gd2'               : JSON.stringify(gd2), //percent_factor
+            'gd3'               : JSON.stringify(gd3), //Load,Trans and Disch for maintain
+            'gd5'               : JSON.stringify(gd5), //API,specific_gravity,flash_point
+            'grades_data'       : JSON.stringify(grades_data),
+            'faren'             : JSON.stringify(faren),
+            'load_data'         : JSON.stringify(loadname),
+            'disch_data'        : JSON.stringify(dischargename),
+            'edit_instruction'  : JSON.stringify(edit_instruction),
+            'edit_voyage_no'    : JSON.stringify(voy_nox),
+            'get_max_temp'      : JSON.stringify(mt),
+            'get_no_day'        : JSON.stringify(nd),
+            'cost_data'         : JSON.stringify(cost_list),
+            'for_bp'            : JSON.stringify(for_bp),
+            'late_tag'          : JSON.stringify(late_tag_details),
+            'oil_tag'           : JSON.stringify(oil_tag_details),
+            'edit_reference'    : JSON.stringify(edit_reference),
+            'nominated_date'    : JSON.stringify(nominated_date),
+            'crude_fuel_list'   : JSON.stringify(crude_fuel_list),
+            'tag_pv_status'     : JSON.stringify(tag_pv_status),
+            'edit_reason'       : JSON.stringify(edit_reason),
+            'invoice_done_tag'  : JSON.stringify(invoice_done_tag),
+            'edit_oper_remarks' : JSON.stringify(edit_oper_remarks),
+        },
+        dataType : 'json',
+        type : 'POST',
+        success : function(obj){
+            if(obj=="done")
+            {
+                $("#entry_good").css('display','');
+                $("#entry_good").removeClass("alert-error");
+                $("#entry_good").addClass("alert-success");
+                $("#entry_good").empty();
+                $("#entry_good").html("<h4> <i class='icon fa fa-check'></i> Success! IR updated.</h4>");
+                window.location.href=window.location.href;
+            }
+            else
+            {
+                $("#entry_good").css('display','');
+                $("#entry_good").addClass("alert-error");
+                $("#entry_good").removeClass("alert-success");
+                $("#entry_good").empty();
+                $("#entry_good").html("<h4> <i class='icon fa fa-check'></i> Error! Please contact Mr. Santosh Tiwari.</h4>");
+            }
+            if(obj=='alert'){
+              $("#entry_good").css('display','');
+              $("#entry_good").addClass("alert-error");
+              $("#entry_good").removeClass("alert-success");
+              $("#entry_good").empty();
+              $("#entry_good").html("<h4> <i class='icon fa fa-check'></i> Error! Please fill up the Distance, otherwise PV and EEOI will not properly generate.Contact Mr. Santosh Tiwari</h4>");
+            }
+        },
+        error : function(err){
+            console.log(JSON.stringify(err));
+        }
+
+    });
+});
+
+
+//yaha h add_grade
+$(document).on( 'click', '#add_grade', function(){
+    /*alert("here");*/
+    $('#grades_body1').append('<tr>'
+           +'<td></td>'
+            +'<td style = "background-color : white" class = "grn">'
+            +'<select class = "gradename">'
+            +'{% ifnotequal all_grades 0  %}'
+                +'{% for grade in all_grades %}'
+                    +'<option value = "{{ grade.1 }}">{{ grade.0 }}</option>'
+                +'{% endfor %}'
+                 +'{% endifnotequal %}'
+            +'</select>'
+            +'</td>'
+            +'<td style = "background-color : white" class = "load_name">'
+            +'<select class = "loadname">'
+            +'{% ifnotequal all_load_port 0  %}'
+                +'{% for lp in all_load_port %}<option value = "{{ lp.1 }}">{{ lp.0 }}</option>'
+                +'{% endfor %}'
+                 +'{% endifnotequal %}'
+            +'</select>'
+            +'</td>'
+          //  +'<td><input type="text" value="{{ grade.etb_load_port | date:"Y-m-d h:i"}}" class="etb_load_port"></td><td style="display:none;" ></td> <td><input type="text"  class="etd_load_port"></td><td style="display:none;"></td>'
+            +'<td><input type="text" value="{{ grade.etb_load_port | date:"Y-m-d h:i"}}" class="etb_load_port"></td><td style="display:none;" ></td> <td><input type="text"  class="etd_load_port"></td><td style="display:none;"></td><td><input type="text"  value="{{ grade.default_etd_load_port | date:"Y-m-d h:i"}}" class="default_etd_load_port"></td><td style="display:none;"></td>'
+            +'<td style = "background-color : white" class = "discharge_name">'
+            +'<select class = "dischargename">'
+            +'{% ifnotequal all_disch_port 0  %}'
+                +'{% for dp in all_disch_port %}<option value = "{{ dp.1 }}">{{ dp.0 }}</option>'
+                +'{% endfor %}'
+                 +'{% endifnotequal %}'
+            +'</select>'
+            +'</td>'
+            +'<td><input type="text"  class="eta_discharge_port"></td> <td style="display:none;"></td><td><input type="text"  class="etd_discharge_port"></td><td style="display:none;"></td> <td></td><td></td></tr>');
+
+        $('.eta_discharge_port').datetimepicker();
+        $('.etd_discharge_port').datetimepicker();
+        $('.etb_load_port').datetimepicker();
+        $('.etd_load_port').datetimepicker();
+        $('.default_etd_load_port').datetimepicker();
+
+
+    $('#grades_body2').append('<tr><td>0</td> <td>0</td> <td>0</td> <td>0</td> <td>0</td> <td>0</td> <td>0</td><td>0</td><td></td><td></td><td></td></tr>');
+    $('#grades_body3').append('<tr> <td>0</td> <td>0</td> <td>0</td> <td>0</td> <td>0</td> </tr>');
+    $('#grades_body5').append('<tr> <td>0</td> <td>0</td> <td>0</td> <td>0</td> <td>0</td><td>0</td> </tr>');
+
+    //$('#grade_data1').editableTableWidget();
+    $('#grade_data2').editableTableWidget();
+    $('#grade_data3').editableTableWidget();
+    $('#grade_data5').editableTableWidget();
+
+       $('.dischargename').select2();
+    $('.loadname').select2();
+    $('.gradename').select2()
+
+    $('.grn').on('change', function(evt, newValue) {
+        return false; // reject change
+    });
+
+    $('.loadname').on('change', function(evt, newValue) {
+        return false; // reject change
+    });
+
+    $('.dischargename').on('change', function(evt, newValue) {
+        return false; // reject change
+    });
+
+    gradeChangeEvent();
+    $(".etb_load_port").change(function(){
+    $(this).parent().next().html($(this).val());
+});
+$(".etd_load_port").change(function(){
+    $(this).parent().next().html($(this).val());
+});
+$(".eta_discharge_port").change(function(){
+    $(this).parent().next().html($(this).val());
+});
+$(".etd_discharge_port").change(function(){
+    $(this).parent().next().html($(this).val());
+});
+
+});
+$(".etb_load_port").change(function(){
+    $(this).parent().next().html($(this).val());
+});
+$(".etd_load_port").change(function(){
+    $(this).parent().next().html($(this).val());
+});
+$(".eta_discharge_port").change(function(){
+    $(this).parent().next().html($(this).val());
+});
+$(".etd_discharge_port").change(function(){
+    $(this).parent().next().html($(this).val());
+});
+
+$(".default_etd_load_port").change(function(){
+   $(this).parent().next().html($(this).val());
+});
+
+// $(document).on('click', '.rm_grade', function(){
+//   $(this).parent().parent().remove();
+// });
+
+function gradeChangeEvent(){
+    $('.gradename').change(function(){
+        var id = $(this).val();
+        var api,sg, pp, cp,fp, mp;
+        console.log( $(this).parent().parent().index());
+        for(var i=0;i< all_grades_data.length; i++){
+            if(id == all_grades_data[i][1]){
+                sg  = all_grades_data[i][2];
+                mp  = all_grades_data[i][7];
+                pp  = all_grades_data[i][3];
+                cp  = all_grades_data[i][4];
+                api = all_grades_data[i][5];
+                fp  = all_grades_data[i][6];
+                //console.log(JSON.stringify(all_grades_data,null,4));
+            }
+        }
+        ri = $(this).parent().parent().index();
+        var rows = $('tr','#grade_data5');
+        rows.eq( ri + 1 ).children()[0].innerHTML = api;
+        rows.eq( ri + 1 ).children()[1].innerHTML = sg;
+        rows.eq( ri + 1 ).children()[2].innerHTML = mp;
+        rows.eq( ri + 1 ).children()[3].innerHTML = pp;
+        rows.eq( ri + 1 ).children()[4].innerHTML = cp;
+        rows.eq( ri + 1 ).children()[5].innerHTML = fp;
+
+    });
+}
+
+function delete_grade(grade_id)
+{
+    var result = confirm("Want to delete?");
+    if (result==true)
+    {
+        var result2 = confirm("Want to delete?");
+        if (result2==true)
+        {
+            $.ajax({
+            url:'/hb/del_gradewise_ir',
+            dataType:'json',
+            data:{
+                'grade_id': grade_id
+            },
+            type:'GET',
+            success:function(obj)
+            {
+
+                if(obj=="ok")
+                {
+                    $("#entry_good").css('display','');
+                    $("#entry_good").removeClass("alert-error");
+                    $("#entry_good").addClass("alert-success");
+                    $("#entry_good").empty();
+                    $("#entry_good").html("<h4> <i class='icon fa fa-check'></i>Deleted successfully</h4>");
+                    window.location.href=window.location.href;
+                }
+                else
+                {
+                    $("#entry_good").css('display','');
+                    $("#entry_good").addClass("alert-error");
+                    $("#entry_good").removeClass("alert-success");
+                    $("#entry_good").empty();
+                    $("#entry_good").html("<h4> <i class='icon fa fa-check'></i> </h4>");
+                }
+                console.log(JSON.stringify(obj,null,4));
+
+            },
+            error:function(err)
+            {
+                console.log(JSON.stringify(err,null,4));
+                $("#entry_good").css('display','');
+                $("#entry_good").addClass("alert-error");
+                $("#entry_good").removeClass("alert-success");
+                $("#entry_good").empty();
+                $("#entry_good").html("<h4> <i class='icon fa fa-check'></i> वेसल पूरा हो गया है </h4>");
+            }
+        });
+
+        }
+    }
+     //alert(grade_id);
+}
+function parseURLParams(url) {
+    var queryStart = url.indexOf("?") + 1,
+        queryEnd   = url.indexOf("#") + 1 || url.length + 1,
+        query = url.slice(queryStart, queryEnd - 1),
+        pairs = query.replace(/\+/g, " ").split("&"),
+        parms = {}, i, n, v, nv;
+
+    if (query === url || query === "") {
+        return;
+    }
+
+    for (i = 0; i < pairs.length; i++) {
+        nv = pairs[i].split("=");
+        n = decodeURIComponent(nv[0]);
+        v = decodeURIComponent(nv[1]);
+        if (!parms.hasOwnProperty(n)) {
+            parms[n] = [];
+        }
+        parms[n].push(nv.length === 2 ? v : null);
+    }
+    return parms;
+}
+
+
+$('#edit_reference').change(function(){
+  var curr_url = window.location.href
+  var voyage     = parseURLParams(curr_url)['voy_id']
+  var book_name  = $(this).val();
+  //alert(book_name)
+  $.ajax({
+        url : '/hb/alert_duplicate_list/',
+        data : {
+            'voy_id'      : JSON.stringify(voyage),
+            'book_name'   : JSON.stringify(book_name),
+            
+        },
+        dataType : 'json',
+        type : 'GET',
+        success : function(obj){
+            //alert(obj)
+            if(obj!=''){
+               alert('Already ho rakha hai, Kindly Check your query from E-Mails for checking Book Name')
+            }
+        },
+        error : function(err){
+            console.log(JSON.stringify(err));
+        }
+
+    });
+})
+
+
+
+$('#crude_fuel_list').val('{{voyage_header_data.crude_fuel}}')
+</script>
+
+{% endblock %}

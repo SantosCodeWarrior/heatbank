@@ -1,0 +1,415 @@
+{% extends "base2.html" %}
+{% block content %}
+
+<!-- <script src="/static/handsontable-master/dist/handsontable.full.js"></script>
+<link rel="stylesheet" type="text/css" href="/static/css/handsontable.full.min.css"> -->
+<script src="http://cdn.datatables.net/1.10.12/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/1.10.9/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/responsive/1.0.7/js/dataTables.responsive.min.js"></script>
+<script src="https://cdn.datatables.net/fixedheader/3.0.0/js/dataTables.fixedHeader.min.js"></script>
+<div class="row">
+<button class="btn btn-info" style="float:right;margin-top:6px;margin-left:8px" id="export" onclick="download()"><span class="glyphicon glyphicon-download"></span> Export</button>
+</div>
+<style type="text/css">
+  .dataTables_info{
+  display: none;
+}
+.dataTables_paginate{
+  display: none;
+  }
+.dataTables_paging_simple_numbers{
+  display: none;
+}
+
+.dataTables_length{
+  display: none;
+}
+
+
+  .dataTable thead th{
+    text-align: center;
+    color : white;
+    background-color : #99d6F0;
+    font-size:1.1em;
+
+
+  }
+  .datatable td{
+      font-size: 1.1em;
+  }
+
+
+.datatable {
+
+    font-family: Arial, Helvetica, sans-serif;
+     border-color: transparent;
+
+}
+
+table.dataTable thead .sorting_asc {
+  background: url("http://cdn.datatables.net/1.10.0/images/sort_asc.png") no-repeat center right;
+  background-color: #f2f2f2;
+}
+table.dataTable thead .sorting_desc {
+  background: url("http://cdn.datatables.net/1.10.0/images/sort_desc.png") no-repeat center right;
+}
+table.dataTable thead .sorting {
+  background: url("http://cdn.datatables.net/1.10.0/images/sort_both.png") no-repeat center right;
+}
+</style>
+
+<style>
+::-webkit-scrollbar {
+  width: 5px;
+}
+::-webkit-scrollbar-track {
+  -webkit-box-shadow: inset 0 0 6px rgba(0,0,0,0.3);
+  border-radius: 5px;
+}
+::-webkit-scrollbar-thumb {
+  border-radius: 5px;
+  -webkit-box-shadow: inset 0 0 6px rgba(0,0,0,0.5);
+}
+
+.highcharts-credits{
+  display: none;
+}
+</style>
+</head>
+
+
+
+<div id="log" style="display:none"></div>
+
+<div class="row">
+  <div class="col-md-4"><h4 id="ship_name"></h4></div>
+  <div class="col-md-7"><h4 id="voyage_no"></h4> </div>
+</div>
+
+
+<div class="row">
+   <div class='col-md-12'>
+      <table id="vp_table" class="table table-striped table-bordered bootstrap-datatable datatable responsive">
+        <thead>
+          <tr>
+            <th style="background-color : #99d6F0;" rowspan="2"><font color="white">Date</font></th>
+            <th style="background-color : #99d6F0;" rowspan="2"><font color="white">Cons.</font></th>
+            <th style="background-color : #99d6F0;" rowspan="2"><font color="white">Air Temp</font></th>
+            <th style="background-color : #99d6F0;" rowspan="2"><font color="white">Sea Temp</font></th>
+            <th style="background-color : #99d6F0;" colspan="14"><font color="white"></font></th>
+
+          </tr>
+
+          <th style="background-color : #99d6F0;" id="tank_0"><font color="white">1P</font></th>
+          <th style="background-color : #99d6F0;" id="tank_1"><font color="white">1S</font></th>
+          <th style="background-color : #99d6F0;" id="tank_2"><font color="white">2P</font></th>
+          <th style="background-color : #99d6F0;" id="tank_3"><font color="white">2S</font></th>
+          <th style="background-color : #99d6F0;" id="tank_4"><font color="white">3P</font></th>
+          <th style="background-color : #99d6F0;" id="tank_5"><font color="white">3S</font></th>
+          <th style="background-color : #99d6F0;" id="tank_6"><font color="white">4P</font></th>
+          <th style="background-color : #99d6F0;" id="tank_7"><font color="white">4S</font></th>
+          <th style="background-color : #99d6F0;" id="tank_8"><font color="white">5P</font></th>
+          <th style="background-color : #99d6F0;" id="tank_9"><font color="white">5S</font></th>
+          <th style="background-color : #99d6F0;" id="tank_10"><font color="white">6P</font></th>
+          <th style="background-color : #99d6F0;" id="tank_11"><font color="white">6S</font></th>
+          <th style="background-color : #99d6F0;" id="tank_12"><font color="white">7P</font></th>
+          <th style="background-color : #99d6F0;" id="tank_13"><font color="white">7S</font></th>
+
+
+        </thead>
+        <tbody id="vp_details"></tbody>
+      </table>
+    </div>
+</div>
+
+<center>
+<img src="/static/img/squares.gif" id="loader" style="display:none;"></center>
+<script type="text/javascript">
+function parseURLParams(url) {
+    var queryStart = url.indexOf("?") + 1,
+    queryEnd   = url.indexOf("#") + 1 || url.length + 1,
+    query = url.slice(queryStart, queryEnd - 1),
+    pairs = query.replace(/\+/g, " ").split("&"),
+    parms = {}, i, n, v, nv;
+
+    if (query === url || query === "") {
+      return;
+    }
+
+    for (i = 0; i < pairs.length; i++) {
+        nv = pairs[i].split("=");
+        n = decodeURIComponent(nv[0]);
+        v = decodeURIComponent(nv[1]);
+        if (!parms.hasOwnProperty(n)) {
+            parms[n] = [];
+        }
+        parms[n].push(nv.length === 2 ? v : null);
+    }
+    return parms;
+}
+</script>
+
+<center><i id="loaders" class="fa fa-gear fa-spin fa-4x" style="color:orange;display:none;"></i></center>
+<script type="text/javascript">
+var dynamic_rows=0;
+$(document).ready(function(){
+
+  var curr_url   = window.location.href
+  var voyage_id  = parseURLParams(curr_url)['voyage_id']
+  $.ajax({
+      url:"/champ/tank_details/",
+      type:'GET',
+      dataType:'JSON',
+      data :
+      {
+        'voyage_id' : JSON.stringify(voyage_id),
+      },
+      success:function(obj)
+      {
+
+        $('#ship_name').html(obj['ship_name'])
+        $('#voyage_no').html(obj['voyage_no'])
+        $('#log').html(obj['log'])
+      },
+      error:function(err){
+
+      }
+  });
+})
+
+
+$(document).ready(function(){
+ $("#loader").css("display", "");
+  var curr_url   = window.location.href
+  var voyage_id  = parseURLParams(curr_url)['voyage_id']
+  $.ajax({
+      url      : "/champ/get_log_details/",
+      type     : 'GET',
+      dataType : 'JSON',
+      data :
+      {
+        'voyage_id' : JSON.stringify(voyage_id),
+      },
+      success:function(obj){
+          $('#loader').css("display", "none");
+        //console.log(obj,null,4);
+
+        for (var i=0;i<obj.length;i++)
+        {
+          if (obj[i]['7S']==undefined)
+          {
+            seven_s = '-';
+          }
+          else{
+            seven_s = obj[i]['7S'];
+          }
+
+          if (obj[i]['1P']==undefined)
+          {
+            one_p = '-';
+          }
+          else{
+            one_p = obj[i]['1P'];
+          }
+
+          if (obj[i]['1S']==undefined)
+          {
+            one_s = '-';
+          }
+          else{
+            one_s = obj[i]['1S'];
+          }
+
+          if (obj[i]['2P']==undefined)
+          {
+            two_p = '-';
+          }
+          else{
+            two_p = obj[i]['2P'];
+          }
+
+          if (obj[i]['2S']==undefined)
+          {
+            two_s = '-';
+          }
+          else{
+            two_s = obj[i]['2S'];
+          }
+
+          if (obj[i]['3P']==undefined)
+          {
+            three_p = '-';
+          }
+          else{
+            three_p = obj[i]['3P'];
+          }
+
+          if (obj[i]['3S']==undefined)
+          {
+            three_s = '-';
+          }
+          else{
+            three_s = obj[i]['3S'];
+          }
+
+          if (obj[i]['4P']==undefined)
+          {
+            four_p = '-';
+          }
+          else{
+            four_p = obj[i]['4P'];
+          }
+
+          if (obj[i]['4S']==undefined)
+          {
+            four_s = '-';
+          }
+          else{
+            four_s = obj[i]['4S'];
+          }
+
+          if (obj[i]['5P']==undefined)
+          {
+            five_p = '-';
+          }
+          else{
+            five_p = obj[i]['5P'];
+          }
+
+          if (obj[i]['5S']==undefined)
+          {
+            five_s = '-';
+          }
+          else{
+            five_s = obj[i]['5S'];
+          }
+
+          if (obj[i]['6P']==undefined)
+          {
+            six_p = '-';
+          }
+          else{
+            six_p = obj[i]['6P'];
+          }
+
+          if (obj[i]['6S']==undefined)
+          {
+            six_s = '-';
+          }
+          else{
+            six_s = obj[i]['6S'];
+          }
+
+          if (obj[i]['7P']==undefined)
+          {
+            seven_p = '-';
+          }
+          else{
+            seven_p = obj[i]['7P'];
+          }
+
+          $('#vp_details').append('<tr><td><center>'+obj[i]['date']+'</center></td><td><center>'+obj[i]['cons']+'</center></td><td><center>'+obj[i]['air_temp']+'</center></td><td><center>'+obj[i]['sea_temp']+'</center></td><td><center>'+one_p+'</center></td><td><center>'+one_s+'</center></td><td><center>'+two_p+'</center></td><td><center>'+two_s+'</center></td><td><center>'+three_p+'</center></td><td><center>'+three_s+'</center></td><td><center>'+four_p+'</center></td><td><center>'+four_s+'</center></td><td><center>'+five_p+'</center></td><td><center>'+five_s+'</center></td><td><center>'+six_p+'</center></td><td><center>'+six_s+'</center></td><td><center>'+seven_p+'</center></td><td><center>'+seven_s+'</center></td></tr>')
+        }
+      },
+      error:function(err){
+
+      }
+  });
+ });
+
+</script>
+
+<script src="/static/js/jquery.tabletojson.min.js"></script>
+<script type="text/javascript">
+// function load_xlsx(){
+//     var  vp_table = $('#vp_details').tableToJSON();
+//     alert(vp_table);
+//     var client    = $('#log').text();
+//     var ship_name = $('#ship_name').text();
+
+//     $.ajax({
+//       url      : "/champ/export_log_details/",
+//       type     : 'GET',
+//       dataType : 'JSON',
+//       data :
+//       {
+//         'vp_table'  : JSON.stringify(vp_table),
+//         'client'    : client,
+//         'ship_name' : ship_name,
+//       },
+//       success:function(obj){
+//        location.href = "/champ/log_download/?ship_name="+ship_name
+
+//       },
+//       error:function(err){
+
+//       }
+//   });
+
+// }
+
+// function create_xlsx(){
+//     var  vp_table = $('#vp_table').tableToJSON();
+//     var client    = $('#log').text();
+//     var ship_name = $('#ship_name').text();
+
+//     $.ajax({
+//       url      : "/champ/export_log_details/",
+//       type     : 'GET',
+//       dataType : 'JSON',
+//       data :
+//       {
+//         'vp_table'  : JSON.stringify(vp_table),
+//         'client'    : client,
+//         'ship_name' : ship_name,
+//       },
+//       success:function(obj){
+//         location.href = "/champ/log_download/?ship_name="+ship_name
+//       },
+//       error:function(err){
+
+//       }
+//   });
+
+// }
+
+
+// $('#export').click(function(){
+//     create_xlsx();
+//   })
+
+
+function download(){
+  $("#loaders").css('display','block');
+  var client    = $('#log').text();
+  var ship_name = $('#ship_name').text();
+  location.href = "/champ/log_download/?client="+client
+
+  $("#loaders").css('display','none');
+  $.ajax({
+      url:'/champ/log_download/?ship_name='+ship_name,
+      type:'GET',
+      dataType:'JSON',
+      data:
+      {
+        'client'    : client,
+        'ship_name' : ship_name,
+      },
+
+      success:function(obj)
+      {
+
+        location.href = "/champ/log_download/?client="+client
+      },
+      error:function(err)
+      {
+
+      }
+  });
+}
+
+
+</script>
+{% endblock %}
+
+

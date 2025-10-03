@@ -1,0 +1,1084 @@
+<!DOCTYPE html>
+<html lang='en'>
+
+<head>
+
+    <meta charset='utf-8'>
+    <meta http-equiv='X-UA-Compatible' content='IE=edge'>
+    <meta name='viewport' content='width=device-width, initial-scale=1'>
+    <meta name='description' content=''>
+    <meta name='author' content=''>
+
+    <title>Cargo Heating Plan: Option - No Heating in Transit</title>
+
+    <!-- Bootstrap Core CSS -->
+    <link href='../vendor/bootstrap/css/bootstrap.min.css' rel='stylesheet'>
+
+    <!-- MetisMenu CSS -->
+    <link href='../vendor/metisMenu/metisMenu.min.css' rel='stylesheet'>
+
+    <!-- Custom CSS -->
+    <link href='../dist/css/sb-admin-2.css' rel='stylesheet'>
+
+    <!-- Custom Fonts -->
+    <link href='../vendor/font-awesome/css/font-awesome.min.css' rel='stylesheet' type='text/css'>
+
+     <!-- <link href='FR/jquery-ui.css' rel='stylesheet'> -->
+     <link href='FR/dataTables.jqueryui.min.css' rel='stylesheet'>
+     <link href='FR/fixedColumns.jqueryui.min.css' rel='stylesheet'>
+
+    
+
+    <!-- HTML5 Shim and Respond.js IE8 support of HTML5 elements and media queries -->
+    <!-- WARNING: Respond.js doesn't work if you view the page via file:// -->
+    <!--[if lt IE 9]>
+        <script src='https://oss.maxcdn.com/libs/html5shiv/3.7.0/html5shiv.js'></script>
+        <script src='https://oss.maxcdn.com/libs/respond.js/1.4.2/respond.min.js'></script>
+    <![endif]-->
+
+<style>
+	
+
+table { border-collapse:collapse; border-spacing:0;border-top: 1px solid #bfbfbf; }
+td, th {
+            
+            border:1px solid #bfbfbf;
+            
+            white-space:nowrap;
+            background: #ffffff;
+            border-top-width:0px;
+            font-size: 11px;
+            
+	margin-right: 0px;
+	margin-left: 0px;
+	margin-top: 0px;
+	margin-bottom: 0px;
+	padding-top: 0px;
+	padding-left: 0px;
+	padding-right: 0px;
+	padding-bottom: 0px;
+
+}
+
+th, td { white-space: nowrap; }
+
+
+    
+div.dataTables_wrapper {
+    	/*padding: 1px;*/
+    	/*margin: 1px;*/
+    	line-height: 1.1
+        /*width: 800px;*/
+        margin: 0 auto;
+    }
+
+table.dataTable tbody th, table.dataTable tbody td {
+    padding: 8px 10px;
+    padding-top: 1px;
+    padding-right: 10px;
+    padding-bottom: 1px;
+    padding-left: 10px;
+    margin-right: 0px;
+    margin-left: 0px;
+    margin-top: 0px;
+    margin-bottom: 0px;
+    
+}
+
+table.dataTable thead th, table.dataTable thead td {
+    padding: 8px 10px;
+    padding-top: 1px;
+    padding-right: 10px;
+    padding-bottom: 1px;
+    padding-left: 10px;
+    margin-right: 0px;
+    margin-left: 0px;
+    margin-top: 0px;
+    margin-bottom: 0px;
+    
+}
+
+.dataTables_wrapper .ui-toolbar {
+    padding-top: 1px;
+    padding-bottom: 1px;
+}
+
+.capt{
+text-align: left;
+background-color: #e6e6e6; 
+font-weight: bold;
+}
+
+.temperature
+{
+    color:#0409c7;
+    background-color: #dbe5f1;
+
+}
+
+.temperature2
+{
+	color:#0409c7;
+	background-color:#b8cce4;
+}
+
+
+.qty
+{
+    color: #f75002;
+    background-color: #fde9d9;
+
+}
+
+.schdate
+{
+color:#9900cc;
+background-color: #ffffcc;
+}
+.schtime
+{
+    color:#9900cc;
+background-color: #ffffe6;
+}
+
+.ambient{
+    background-color: #f2ffe6;
+}
+
+
+td{
+text-align: center;
+}
+
+
+</style>
+
+
+
+
+
+
+
+
+
+</head>
+
+<body>
+
+    <div id='wrapper'>
+
+        <!-- Navigation -->
+        <nav class='navbar navbar-default navbar-static-top' role='navigation' style='margin-bottom: 0'>
+            <div class='navbar-header'>
+                <button type='button' class='navbar-toggle' data-toggle='collapse' data-target='.navbar-collapse'>
+                    <span class='sr-only'>Toggle navigation</span>
+                    <span class='icon-bar'></span>
+                    <span class='icon-bar'></span>
+                    <span class='icon-bar'></span>
+                </button>
+                <a class='navbar-brand' href='index.html'>Thermorator - Heating Plan</a>
+            </div>
+            <!-- /.navbar-header -->
+
+            <ul class='nav navbar-top-links navbar-right'>
+                <li class='dropdown'>
+                    <a class='dropdown-toggle' data-toggle='dropdown' href='#'>
+                        <i class='fa fa-envelope fa-fw'></i> <i class='fa fa-caret-down'></i>
+                    </a>
+                    <ul class='dropdown-menu dropdown-messages'>
+                        <li>
+                            <a href='#'>
+                                <div>
+                                    <strong>John Smith</strong>
+                                    <span class='pull-right text-muted'>
+                                        <em>Yesterday</em>
+                                    </span>
+                                </div>
+                                <div>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Pellentesque eleifend...</div>
+                            </a>
+                        </li>
+                        <li class='divider'></li>
+                        <li>
+                            <a href='#'>
+                                <div>
+                                    <strong>John Smith</strong>
+                                    <span class='pull-right text-muted'>
+                                        <em>Yesterday</em>
+                                    </span>
+                                </div>
+                                <div>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Pellentesque eleifend...</div>
+                            </a>
+                        </li>
+                        <li class='divider'></li>
+                        <li>
+                            <a href='#'>
+                                <div>
+                                    <strong>John Smith</strong>
+                                    <span class='pull-right text-muted'>
+                                        <em>Yesterday</em>
+                                    </span>
+                                </div>
+                                <div>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Pellentesque eleifend...</div>
+                            </a>
+                        </li>
+                        <li class='divider'></li>
+                        <li>
+                            <a class='text-center' href='#'>
+                                <strong>Read All Messages</strong>
+                                <i class='fa fa-angle-right'></i>
+                            </a>
+                        </li>
+                    </ul>
+                    <!-- /.dropdown-messages -->
+                </li>
+                <!-- /.dropdown -->
+                <li class='dropdown'>
+                    <a class='dropdown-toggle' data-toggle='dropdown' href='#'>
+                        <i class='fa fa-tasks fa-fw'></i> <i class='fa fa-caret-down'></i>
+                    </a>
+                    <ul class='dropdown-menu dropdown-tasks'>
+                        <li>
+                            <a href='#'>
+                                <div>
+                                    <p>
+                                        <strong>Task 1</strong>
+                                        <span class='pull-right text-muted'>40% Complete</span>
+                                    </p>
+                                    <div class='progress progress-striped active'>
+                                        <div class='progress-bar progress-bar-success' role='progressbar' aria-valuenow='40' aria-valuemin='0' aria-valuemax='100' style='width: 40%'>
+                                            <span class='sr-only'>40% Complete (success)</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </a>
+                        </li>
+                        <li class='divider'></li>
+                        <li>
+                            <a href='#'>
+                                <div>
+                                    <p>
+                                        <strong>Task 2</strong>
+                                        <span class='pull-right text-muted'>20% Complete</span>
+                                    </p>
+                                    <div class='progress progress-striped active'>
+                                        <div class='progress-bar progress-bar-info' role='progressbar' aria-valuenow='20' aria-valuemin='0' aria-valuemax='100' style='width: 20%'>
+                                            <span class='sr-only'>20% Complete</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </a>
+                        </li>
+                        <li class='divider'></li>
+                        <li>
+                            <a href='#'>
+                                <div>
+                                    <p>
+                                        <strong>Task 3</strong>
+                                        <span class='pull-right text-muted'>60% Complete</span>
+                                    </p>
+                                    <div class='progress progress-striped active'>
+                                        <div class='progress-bar progress-bar-warning' role='progressbar' aria-valuenow='60' aria-valuemin='0' aria-valuemax='100' style='width: 60%'>
+                                            <span class='sr-only'>60% Complete (warning)</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </a>
+                        </li>
+                        <li class='divider'></li>
+                        <li>
+                            <a href='#'>
+                                <div>
+                                    <p>
+                                        <strong>Task 4</strong>
+                                        <span class='pull-right text-muted'>80% Complete</span>
+                                    </p>
+                                    <div class='progress progress-striped active'>
+                                        <div class='progress-bar progress-bar-danger' role='progressbar' aria-valuenow='80' aria-valuemin='0' aria-valuemax='100' style='width: 80%'>
+                                            <span class='sr-only'>80% Complete (danger)</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </a>
+                        </li>
+                        <li class='divider'></li>
+                        <li>
+                            <a class='text-center' href='#'>
+                                <strong>See All Tasks</strong>
+                                <i class='fa fa-angle-right'></i>
+                            </a>
+                        </li>
+                    </ul>
+                    <!-- /.dropdown-tasks -->
+                </li>
+                <!-- /.dropdown -->
+                <li class='dropdown'>
+                    <a class='dropdown-toggle' data-toggle='dropdown' href='#'>
+                        <i class='fa fa-bell fa-fw'></i> <i class='fa fa-caret-down'></i>
+                    </a>
+                    <ul class='dropdown-menu dropdown-alerts'>
+                        <li>
+                            <a href='#'>
+                                <div>
+                                    <i class='fa fa-comment fa-fw'></i> New Comment
+                                    <span class='pull-right text-muted small'>4 minutes ago</span>
+                                </div>
+                            </a>
+                        </li>
+                        <li class='divider'></li>
+                        <li>
+                            <a href='#'>
+                                <div>
+                                    <i class='fa fa-twitter fa-fw'></i> 3 New Followers
+                                    <span class='pull-right text-muted small'>12 minutes ago</span>
+                                </div>
+                            </a>
+                        </li>
+                        <li class='divider'></li>
+                        <li>
+                            <a href='#'>
+                                <div>
+                                    <i class='fa fa-envelope fa-fw'></i> Message Sent
+                                    <span class='pull-right text-muted small'>4 minutes ago</span>
+                                </div>
+                            </a>
+                        </li>
+                        <li class='divider'></li>
+                        <li>
+                            <a href='#'>
+                                <div>
+                                    <i class='fa fa-tasks fa-fw'></i> New Task
+                                    <span class='pull-right text-muted small'>4 minutes ago</span>
+                                </div>
+                            </a>
+                        </li>
+                        <li class='divider'></li>
+                        <li>
+                            <a href='#'>
+                                <div>
+                                    <i class='fa fa-upload fa-fw'></i> Server Rebooted
+                                    <span class='pull-right text-muted small'>4 minutes ago</span>
+                                </div>
+                            </a>
+                        </li>
+                        <li class='divider'></li>
+                        <li>
+                            <a class='text-center' href='#'>
+                                <strong>See All Alerts</strong>
+                                <i class='fa fa-angle-right'></i>
+                            </a>
+                        </li>
+                    </ul>
+                    <!-- /.dropdown-alerts -->
+                </li>
+                <!-- /.dropdown -->
+                <li class='dropdown'>
+                    <a class='dropdown-toggle' data-toggle='dropdown' href='#'>
+                        <i class='fa fa-user fa-fw'></i> <i class='fa fa-caret-down'></i>
+                    </a>
+                    <ul class='dropdown-menu dropdown-user'>
+                        <li><a href='#'><i class='fa fa-user fa-fw'></i> User Profile</a>
+                        </li>
+                        <li><a href='#'><i class='fa fa-gear fa-fw'></i> Settings</a>
+                        </li>
+                        <li class='divider'></li>
+                        <li><a href='login.html'><i class='fa fa-sign-out fa-fw'></i> Logout</a>
+                        </li>
+                    </ul>
+                    <!-- /.dropdown-user -->
+                </li>
+                <!-- /.dropdown -->
+            </ul>
+            <!-- /.navbar-top-links -->
+
+            <div class='navbar-default sidebar' role='navigation'>
+                <div class='sidebar-nav navbar-collapse'>
+                    <ul class='nav' id='side-menu'>
+                        <li class='sidebar-search'>
+                            <div class='input-group custom-search-form'>
+                                <input type='text' class='form-control' placeholder='Search...'>
+                                <span class='input-group-btn'>
+                                    <button class='btn btn-default' type='button'>
+                                        <i class='fa fa-search'></i>
+                                    </button>
+                                </span>
+                            </div>
+                            <!-- /input-group -->
+                        </li>
+                        <li>
+                            <a href='index.html'><i class='fa fa-dashboard fa-fw'></i> Dashboard</a>
+                        </li>
+                        <li>
+                            <a href='#'><i class='fa fa-bar-chart-o fa-fw'></i> Charts<span class='fa arrow'></span></a>
+                            <ul class='nav nav-second-level'>
+                                <li>
+                                    <a href='flot.html'>Flot Charts</a>
+                                </li>
+                                <li>
+                                    <a href='morris.html'>Morris.js Charts</a>
+                                </li>
+                            </ul>
+                            <!-- /.nav-second-level -->
+                        </li>
+                        <li>
+                            <a href='tables.html'><i class='fa fa-table fa-fw'></i> Tables</a>
+                        </li>
+                        <li>
+                            <a href='forms.html'><i class='fa fa-edit fa-fw'></i> Forms</a>
+                        </li>
+                        <li>
+                            <a href='#'><i class='fa fa-wrench fa-fw'></i> UI Elements<span class='fa arrow'></span></a>
+                            <ul class='nav nav-second-level'>
+                                <li>
+                                    <a href='panels-wells.html'>Panels and Wells</a>
+                                </li>
+                                <li>
+                                    <a href='buttons.html'>Buttons</a>
+                                </li>
+                                <li>
+                                    <a href='notifications.html'>Notifications</a>
+                                </li>
+                                <li>
+                                    <a href='typography.html'>Typography</a>
+                                </li>
+                                <li>
+                                    <a href='icons.html'> Icons</a>
+                                </li>
+                                <li>
+                                    <a href='grid.html'>Grid</a>
+                                </li>
+                            </ul>
+                            <!-- /.nav-second-level -->
+                        </li>
+                        <li>
+                            <a href='#'><i class='fa fa-sitemap fa-fw'></i> Multi-Level Dropdown<span class='fa arrow'></span></a>
+                            <ul class='nav nav-second-level'>
+                                <li>
+                                    <a href='#'>Second Level Item</a>
+                                </li>
+                                <li>
+                                    <a href='#'>Second Level Item</a>
+                                </li>
+                                <li>
+                                    <a href='#'>Third Level <span class='fa arrow'></span></a>
+                                    <ul class='nav nav-third-level'>
+                                        <li>
+                                            <a href='#'>Third Level Item</a>
+                                        </li>
+                                        <li>
+                                            <a href='#'>Third Level Item</a>
+                                        </li>
+                                        <li>
+                                            <a href='#'>Third Level Item</a>
+                                        </li>
+                                        <li>
+                                            <a href='#'>Third Level Item</a>
+                                        </li>
+                                    </ul>
+                                    <!-- /.nav-third-level -->
+                                </li>
+                            </ul>
+                            <!-- /.nav-second-level -->
+                        </li>
+                        <li class='active'>
+                            <a href='#'><i class='fa fa-files-o fa-fw'></i> Sample Pages<span class='fa arrow'></span></a>
+                            <ul class='nav nav-second-level'>
+                                <li>
+                                    <a class='active' href='blank.html'>Blank Page</a>
+                                </li>
+                                <li>
+                                    <a href='login.html'>Login Page</a>
+                                </li>
+                            </ul>
+                            <!-- /.nav-second-level -->
+                        </li>
+                    </ul>
+                </div>
+                <!-- /.sidebar-collapse -->
+            </div>
+            <!-- /.navbar-static-side -->
+        </nav>
+
+        <!-- Page Content -->
+        <div id='page-wrapper'>
+            <div class='container-fluid'>
+                <div class='row'>
+
+					<!-- Heading-->
+                    <div class='col-lg-12'>
+                        <h4 class='page-header' style="font-size:15px;margin-bottom: 6px;margin-top: 6px;">Heating Plan <span style='font-size:15px;color: #000066 '>[Option: No Heat in Transit]</span></h4>
+                    </div>
+                    <!-- /.Heading-->
+
+					<!-- Detailed Plan TO BE APPENDED FROM BACK END-->
+					<div id='tablediv' class='col-lg-12 '>
+                        <table id='dtable' class='order-column' cellspacing='0' cellpadding='0'>
+							  <thead>
+									<tr >
+									    
+									    <th class='capt'></th>
+								     <!-- {% for date in plan_list %}-->
+										    <th style='' >6-Mar</th> 
+										    <th style='' >7-Mar</th>
+										    <th style='' >8-Mar</th>
+										    <th style='' >9-Mar</th>
+										    <th style=''  >10-Mar</th>
+										    <th style='' >6-Mar</th> 
+										    <th style='' >7-Mar</th>
+										    <th style='' >8-Mar</th>
+										    <th style='' >9-Mar</th>
+										    <th style=''  >10-Mar</th>
+										    <th style='' >6-Mar</th> 
+										    <th style='' >7-Mar</th>
+										    <th style='' >8-Mar</th>
+										    <th style='' >9-Mar</th>
+										    <th style=''  >10-Mar</th>
+										     <th style='' >6-Mar</th> 
+										    <th style='' >7-Mar</th>
+										    <th style='' >8-Mar</th>
+										    <th style='' >9-Mar</th>
+										    <th style=''  >10-Mar</th>
+
+
+
+
+								    <!-- {% endfor %}-->
+								  </tr>
+							</thead>
+							<tbody>
+									<tr>
+ 									
+										    <td  class='capt'  style='background-color: #d7ffbc' >Ambient</td> 
+										    <!-- {% for date in plan_list %}  INSERT BLANK CELL-->
+										    <td style='' ></td>
+										    <td style='' ></td>
+										    <td style='' ></td>
+										    <td style='' ></td>
+										    <td style='' ></td>
+										    <td style='' ></td>
+										    <td style='' ></td>
+										    <td style='' ></td>
+										    <td style='' ></td>
+										    <td style='' ></td>
+										    <td style='' ></td>
+										    <td style='' ></td>
+										    <td style='' ></td>
+										    <td style='' ></td>
+										    <td style='' ></td>
+										    <td style='' ></td>
+										    <td style='' ></td>
+										    <td style='' ></td>
+										    <td style='' ></td>
+										     <td style='' ></td>
+								    		<!-- {% endfor %}-->
+
+									</tr>
+
+  									<tr>
+									    <!-- <td class='capt' style='border-bottom: none;background-color: #d7ffbc'>Ambient</td> -->
+									    <td   style='background-color: #d7ffbc;text-align: left;'>Air Temp ( &#8451; )</td>
+										<!-- {% for Air Temp in plan_list %}-->
+											<td class='ambient'>25</td>
+											<td class='ambient'>26</td>
+											<td class='ambient'>27</td>
+											<td class='ambient'>26</td>
+											<td class='ambient'>27</td>
+																						<td class='ambient'>25</td>
+											<td class='ambient'>26</td>
+											<td class='ambient'>27</td>
+											<td class='ambient'>26</td>
+											<td class='ambient'>27</td>
+																						<td class='ambient'>25</td>
+											<td class='ambient'>26</td>
+											<td class='ambient'>27</td>
+											<td class='ambient'>26</td>
+											<td class='ambient'>27</td>
+																						<td class='ambient'>25</td>
+											<td class='ambient'>26</td>
+											<td class='ambient'>27</td>
+											<td class='ambient'>26</td>
+											<td class='ambient'>27</td>
+										<!-- {% endfor %}-->
+  									</tr>
+  									<tr>
+  										<!-- <td class='capt'  style='border-bottom: none;background-color: #d7ffbc'></td> -->
+    									<td    style='background-color: #d7ffbc;text-align: left;'  >SW    Temp ( &#8451; )</td>
+    								<!-- {% for SW Temp in plan_list %}-->
+										    <td class='ambient'>27</td>
+										    <td class='ambient'>25</td>
+										    <td class='ambient'>26</td>
+										    <td class='ambient'>26</td>
+										    <td class='ambient'>27</td>
+										    <td class='ambient'>27</td>
+										    <td class='ambient'>25</td>
+										    <td class='ambient'>26</td>
+										    <td class='ambient'>26</td>
+										    <td class='ambient'>27</td>
+										    <td class='ambient'>27</td>
+										    <td class='ambient'>25</td>
+										    <td class='ambient'>26</td>
+										    <td class='ambient'>26</td>
+										    <td class='ambient'>27</td>
+										    <td class='ambient'>27</td>
+										    <td class='ambient'>25</td>
+										    <td class='ambient'>26</td>
+										    <td class='ambient'>26</td>
+										    <td class='ambient'>27</td>
+ 										<!-- {% endfor %}-->
+ 									</tr>
+ 									<tr>
+									    <!-- <td  class='capt' style='background-color: #d7ffbc'>&nbsp;</td> -->
+									    <td   style='background-color: #d7ffbc;text-align: left;'>Wind Force (Bft.)</td>
+									<!-- {% for Wind-Dire in plan_list %}-->
+											<td class='ambient'>2</td>
+											<td class='ambient'>2</td>
+											<td class='ambient'>2</td>
+											<td class='ambient'>3</td>
+											<td class='ambient'>1</td>
+												<td class='ambient'>2</td>
+											<td class='ambient'>2</td>
+											<td class='ambient'>2</td>
+											<td class='ambient'>3</td>
+											<td class='ambient'>1</td>
+																						<td class='ambient'>2</td>
+											<td class='ambient'>2</td>
+											<td class='ambient'>2</td>
+											<td class='ambient'>3</td>
+											<td class='ambient'>1</td>
+																						<td class='ambient'>2</td>
+											<td class='ambient'>2</td>
+											<td class='ambient'>2</td>
+											<td class='ambient'>3</td>
+											<td class='ambient'>1</td>										
+									<!-- {% endfor %}-->		
+									</tr>
+ 									<tr>
+									    <!-- <td  class='capt' style='background-color: #d7ffbc'>&nbsp;</td> -->
+									    <td  style='background-color: #d7ffbc;text-align: left;'>Wind    Dir (True)</td>
+									<!-- {% for Wind-Dire in plan_list %}-->
+											<td class='ambient'>69</td>
+											<td class='ambient'>69</td>
+											<td class='ambient'>96</td>
+											<td class='ambient'>319</td>
+											<td class='ambient'>141</td>
+																						<td class='ambient'>69</td>
+											<td class='ambient'>69</td>
+											<td class='ambient'>96</td>
+											<td class='ambient'>319</td>
+											<td class='ambient'>141</td>
+																						<td class='ambient'>69</td>
+											<td class='ambient'>69</td>
+											<td class='ambient'>96</td>
+											<td class='ambient'>319</td>
+											<td class='ambient'>141</td>
+																						<td class='ambient'>69</td>
+											<td class='ambient'>69</td>
+											<td class='ambient'>96</td>
+											<td class='ambient'>319</td>
+											<td class='ambient'>141</td>
+									<!-- {% endfor %}-->		
+									</tr>
+
+
+
+
+									<tr>
+										
+										<td  class='capt'  style='background-color: #fde9d9'>Cargo    Qty (MT)</td>
+									<!-- {% for SW Temp in plan_list %}-->
+											<td class="qty">40287.0</td>
+											<td class="qty">40287.0</td>
+											<td class="qty">40287.0</td>
+											<td class="qty">40287.0</td>
+											<td class="qty">0.0</td>
+											<td class="qty">40287.0</td>
+											<td class="qty">40287.0</td>
+											<td class="qty">40287.0</td>
+											<td class="qty">40287.0</td>
+											<td class="qty">0.0</td>
+											<td class="qty">40287.0</td>
+											<td class="qty">40287.0</td>
+											<td class="qty">40287.0</td>
+											<td class="qty">40287.0</td>
+											<td class="qty">0.0</td>
+											<td class="qty">40287.0</td>
+											<td class="qty">40287.0</td>
+											<td class="qty">40287.0</td>
+											<td class="qty">40287.0</td>
+											<td class="qty">0.0</td>
+									<!-- {% endfor %}-->
+									</tr>
+
+
+									<tr>
+ 											<td  class='capt'  style='border-bottom: none;background-color: #dbe5f1;'>Cargo Temp ( &#8451; ) </td>
+										    <!-- {% for date in plan_list %}-->
+										    <td style='border-bottom: none;background-color: #dbe5f1;' ></td>
+										    <td style='border-bottom: none;background-color: #dbe5f1;' ></td>
+										    <td style='border-bottom: none;background-color: #dbe5f1;' ></td>
+										    <td style='border-bottom: none;background-color: #dbe5f1;' ></td>
+										    <td style='border-bottom: none;background-color: #dbe5f1;' ></td>
+										    <td style='border-bottom: none;background-color: #dbe5f1;' ></td>
+										    <td style='border-bottom: none;background-color: #dbe5f1;' ></td>
+										    <td style='border-bottom: none;background-color: #dbe5f1;' ></td>
+										    <td style='border-bottom: none;background-color: #dbe5f1;' ></td>
+										    <td style='border-bottom: none;background-color: #dbe5f1;' ></td>
+										    <td style='border-bottom: none;background-color: #dbe5f1;' ></td>
+										    <td style='border-bottom: none;background-color: #dbe5f1;' ></td>
+										    <td style='border-bottom: none;background-color: #dbe5f1;' ></td>
+										    <td style='border-bottom: none;background-color: #dbe5f1;' ></td>
+										    <td style='border-bottom: none;background-color: #dbe5f1;' ></td>
+										    <td style='border-bottom: none;background-color: #dbe5f1;' ></td>
+										    <td style='border-bottom: none;background-color: #dbe5f1;' ></td>
+										    <td style='border-bottom: none;background-color: #dbe5f1;' ></td>
+										    <td style='border-bottom: none;background-color: #dbe5f1;' ></td>
+										     <td style='border-bottom: none;background-color: #dbe5f1;' ></td>
+								    		<!-- {% endfor %}-->
+								    </tr>
+									
+									<!-- {% for Number of grades in plan_list %}-->
+  									<tr>
+  										
+    									
+    										<td   style='background-color: #dbe5f1;;text-align: left;'>Grade {{Grade_No}}</td>
+    										<!-- {% for Grade1_Cargo_Temp1 in plan_list %}-->
+												    <td class='temperature'>37.8</td>
+												    <td class='temperature'>37.6</td>
+												    <td class='temperature'>37.4</td>
+												    <td class='temperature'>37.2</td>
+												    <td class='temperature'>37.1</td>
+												    <td class='temperature'>37.8</td>
+												    <td class='temperature'>37.6</td>
+												    <td class='temperature'>37.4</td>
+												    <td class='temperature'>37.2</td>
+												    <td class='temperature'>37.1</td>
+												    <td class='temperature'>37.8</td>
+												    <td class='temperature'>37.6</td>
+												    <td class='temperature'>37.4</td>
+												    <td class='temperature'>37.2</td>
+												    <td class='temperature'>37.1</td>
+												    <td class='temperature'>37.8</td>
+												    <td class='temperature'>37.6</td>
+												    <td class='temperature'>37.4</td>
+												    <td class='temperature'>37.2</td>
+												    <td class='temperature'>37.1</td>
+ 											<!-- {% endfor %}-->
+  									</tr>
+  									<!-- {% endfor %}-->
+
+									<tr>
+ 											<td  class='capt'  style='border-bottom: none;'>Heating Schedule </td>
+										    <!-- {% for date in plan_list %}-->
+										    <td class='capt' style='border-bottom: none;' ></td>
+										    <td class='capt' style='border-bottom: none;' ></td>
+										    <td class='capt' style='border-bottom: none;' ></td>
+										    <td class='capt' style='border-bottom: none;' ></td>
+										    <td class='capt' style='border-bottom: none;' ></td>
+										    <td class='capt' style='border-bottom: none;' ></td>
+										    <td class='capt' style='border-bottom: none;' ></td>
+										    <td  class='capt' style='border-bottom: none;' ></td>
+										    <td class='capt' style='border-bottom: none;' ></td>
+										    <td class='capt' style='border-bottom: none;' ></td>
+										    <td class='capt' style='border-bottom: none;' ></td>
+										    <td class='capt' style='border-bottom: none;' ></td>
+										    <td class='capt' style='border-bottom: none;' ></td>
+										    <td class='capt' style='border-bottom: none;' ></td>
+										    <td class='capt' style='border-bottom: none;' ></td>
+										    <td class='capt' style='border-bottom: none;' ></td>
+										    <td class='capt' style='border-bottom: none;' ></td>
+										    <td class='capt' style='border-bottom: none;' ></td>
+										    <td class='capt' style='border-bottom: none;' ></td>
+										    <td class='capt' style='border-bottom: none;' ></td>
+								    		<!-- {% endfor %}-->
+								    </tr>
+
+
+									<tr   >
+																					
+											<td  class='schdate' style='text-align: left;' >From    (Date)</td>
+											<!-- {% for date_daily_heat_hours in plan_list %}-->
+													<td class='schdate'>&nbsp;</td>
+													<td class='schdate'>&nbsp;</td>
+													<td class='schdate'>&nbsp;</td>
+													<td class='schdate'>&nbsp;</td>
+													<td class='schdate'>&nbsp;</td>
+													<td class='schdate'>&nbsp;</td>
+													<td class='schdate'>&nbsp;</td>
+													<td class='schdate'>&nbsp;</td>
+													<td class='schdate'>&nbsp;</td>
+													<td class='schdate'>&nbsp;</td>
+													<td class='schdate'>&nbsp;</td>
+													<td class='schdate'>&nbsp;</td>
+													<td class='schdate'>&nbsp;</td>
+													<td class='schdate'>&nbsp;</td>
+													<td class='schdate'>&nbsp;</td>
+													<td class='schdate'>&nbsp;</td>
+													<td class='schdate'>&nbsp;</td>
+													<td class='schdate'>&nbsp;</td>
+													<td class='schdate'>&nbsp;</td>
+													<td class='schdate'>&nbsp;</td>
+											<!-- {% endfor %}-->
+									</tr>
+									<tr>
+																					
+											<td    class='schdate' style='text-align: left;' >(Time)</td>
+											<!-- {% for time_daily_heat_hours in plan_list %}-->		
+													<td class='schtime'>&nbsp;</td>
+													<td class='schtime'>&nbsp;</td>
+													<td class='schtime'>&nbsp;</td>
+													<td class='schtime'>&nbsp;</td>
+													<td class='schtime'>&nbsp;</td>
+													<td class='schtime'>&nbsp;</td>
+													<td class='schtime'>&nbsp;</td>
+													<td class='schtime'>&nbsp;</td>
+													<td class='schtime'>&nbsp;</td>
+													<td class='schtime'>&nbsp;</td>
+													<td class='schtime'>&nbsp;</td>
+													<td class='schtime'>&nbsp;</td>
+													<td class='schtime'>&nbsp;</td>
+													<td class='schtime'>&nbsp;</td>
+													<td class='schtime'>&nbsp;</td>
+													<td class='schtime'>&nbsp;</td>
+													<td class='schtime'>&nbsp;</td>
+													<td class='schtime'>&nbsp;</td>
+													<td class='schtime'>&nbsp;</td>
+													<td class='schtime'>&nbsp;</td>
+		 									<!-- {% endfor %}-->
+  									</tr>
+									<tr>
+											
+											<td    class='schdate' style='text-align: left;' >To    (Date)</td>
+											<!-- {% for date_daily_heat_hours in plan_list %}-->
+													<td class='schdate'>&nbsp;</td>
+													<td class='schdate'>&nbsp;</td>
+													<td class='schdate'>&nbsp;</td>
+													<td class='schdate'>&nbsp;</td>
+													<td class='schdate'>&nbsp;</td>
+													<td class='schdate'>&nbsp;</td>
+													<td class='schdate'>&nbsp;</td>
+													<td class='schdate'>&nbsp;</td>
+													<td class='schdate'>&nbsp;</td>
+													<td class='schdate'>&nbsp;</td>
+													<td class='schdate'>&nbsp;</td>
+													<td class='schdate'>&nbsp;</td>
+													<td class='schdate'>&nbsp;</td>
+													<td class='schdate'>&nbsp;</td>
+													<td class='schdate'>&nbsp;</td>
+													<td class='schdate'>&nbsp;</td>
+													<td class='schdate'>&nbsp;</td>
+													<td class='schdate'>&nbsp;</td>
+													<td class='schdate'>&nbsp;</td>
+													<td class='schdate'>&nbsp;</td>
+											<!-- {% endfor %}-->
+  									</tr>
+  									<tr>
+  											
+  											<td    class='schdate' style='text-align: left;'>(Time)</td>
+										<!-- {% for time_daily_heat_hours in plan_list %}-->
+  													<td class='schtime'>&nbsp;</td>
+  													<td class='schtime'>&nbsp;</td>
+  													<td class='schtime'>&nbsp;</td>
+  													<td class='schtime'>&nbsp;</td>
+  													<td class='schtime'>&nbsp;</td>
+  													<td class='schtime'>&nbsp;</td>
+  													<td class='schtime'>&nbsp;</td>
+  													<td class='schtime'>&nbsp;</td>
+  													<td class='schtime'>&nbsp;</td>
+  													<td class='schtime'>&nbsp;</td>
+  													<td class='schtime'>&nbsp;</td>
+  													<td class='schtime'>&nbsp;</td>
+  													<td class='schtime'>&nbsp;</td>
+  													<td class='schtime'>&nbsp;</td>
+  													<td class='schtime'>&nbsp;</td>
+  													<td class='schtime'>&nbsp;</td>
+  													<td class='schtime'>&nbsp;</td>
+  													<td class='schtime'>&nbsp;</td>
+  													<td class='schtime'>&nbsp;</td>
+  													<td class='schtime'>&nbsp;</td>
+  											<!-- {% endfor %}-->	
+									</tr>
+  									<tr>
+    										
+    										<td  class='capt'>Total Heating Hrs</td>
+    									<!-- {% for total_daily_heat_hours in plan_list %}-->
+    												<td class='schdate' style='background-color: #ffff99;font-weight: bold;'>24.0</td>
+    												<td class='schdate' style='background-color: #ffff99;font-weight: bold;'>24.0</td>
+    												<td class='schdate' style='background-color: #ffff99;font-weight: bold;'>24.0</td>
+    												<td class='schdate' style='background-color: #ffff99;font-weight: bold;'>24.0</td>
+    												<td class='schdate' style='background-color: #ffff99;font-weight: bold;'>24.0</td>
+    												<td class='schdate' style='background-color: #ffff99;font-weight: bold;'>24.0</td>
+    												<td class='schdate' style='background-color: #ffff99;font-weight: bold;'>24.0</td>
+    												<td class='schdate' style='background-color: #ffff99;font-weight: bold;'>24.0</td>
+    												<td class='schdate' style='background-color: #ffff99;font-weight: bold;'>24.0</td>
+    												<td class='schdate' style='background-color: #ffff99;font-weight: bold;'>24.0</td>
+    												<td class='schdate' style='background-color: #ffff99;font-weight: bold;'>24.0</td>
+    												<td class='schdate' style='background-color: #ffff99;font-weight: bold;'>24.0</td>
+    												<td class='schdate' style='background-color: #ffff99;font-weight: bold;'>24.0</td>
+    												<td class='schdate' style='background-color: #ffff99;font-weight: bold;'>24.0</td>
+    												<td class='schdate' style='background-color: #ffff99;font-weight: bold;'>24.0</td>
+    												<td class='schdate' style='background-color: #ffff99;font-weight: bold;'>24.0</td>
+    												<td class='schdate' style='background-color: #ffff99;font-weight: bold;'>24.0</td>
+    												<td class='schdate' style='background-color: #ffff99;font-weight: bold;'>24.0</td>
+    												<td class='schdate' style='background-color: #ffff99;font-weight: bold;'>24.0</td>
+    												<td class='schdate' style='background-color: #ffff99;font-weight: bold;'>24.0</td>
+    									<!-- {% endfor %}-->
+   									</tr>
+  									
+
+
+									<tr>
+ 											<td  class='capt'  style='border-bottom: none;background-color: #dbe5f1;'>FO Cons. (MT) </td>
+										    <!-- {% for date in plan_list %}-->
+										    <td style='border-bottom: none;background-color: #dbe5f1;' ></td>
+										    <td style='border-bottom: none;background-color: #dbe5f1;' ></td>
+										    <td style='border-bottom: none;background-color: #dbe5f1;' ></td>
+										    <td style='border-bottom: none;background-color: #dbe5f1;' ></td>
+										    <td style='border-bottom: none;background-color: #dbe5f1;' ></td>
+										    <td style='border-bottom: none;background-color: #dbe5f1;' ></td>
+										    <td style='border-bottom: none;background-color: #dbe5f1;' ></td>
+										    <td style='border-bottom: none;background-color: #dbe5f1;' ></td>
+										    <td style='border-bottom: none;background-color: #dbe5f1;' ></td>
+										    <td style='border-bottom: none;background-color: #dbe5f1;' ></td>
+										    <td style='border-bottom: none;background-color: #dbe5f1;' ></td>
+										    <td style='border-bottom: none;background-color: #dbe5f1;' ></td>
+										    <td style='border-bottom: none;background-color: #dbe5f1;' ></td>
+										    <td style='border-bottom: none;background-color: #dbe5f1;' ></td>
+										    <td style='border-bottom: none;background-color: #dbe5f1;' ></td>
+										    <td style='border-bottom: none;background-color: #dbe5f1;' ></td>
+										    <td style='border-bottom: none;background-color: #dbe5f1;' ></td>
+										    <td style='border-bottom: none;background-color: #dbe5f1;' ></td>
+										    <td style='border-bottom: none;background-color: #dbe5f1;' ></td>
+										    <td style='border-bottom: none;background-color: #dbe5f1;' ></td>
+								    		<!-- {% endfor %}-->
+								    </tr>
+
+
+  									<!-- {% for Number of grades in plan_list %}-->
+  									<tr>
+    										<!-- NOTE IF FIRST LOOP THEN BELOW LINE OTHER WISE NOT-->
+    										
+    										<td  class='capt' >Grade   {{Grade_Number}}1</td>
+    										<!-- {% for Grade1_Cargo_Temp1 in plan_list %}-->
+    												<td>&nbsp;</td>
+     												<td>0.2</td>
+     												<td>0.2</td>
+     												<td>0.2</td>
+     												<td>0.2</td>
+     												<td>&nbsp;</td>
+     												<td>0.2</td>
+     												<td>0.2</td>
+     												<td>0.2</td>
+     												<td>0.2</td>
+     												<td>&nbsp;</td>
+     												<td>0.2</td>
+     												<td>0.2</td>
+     												<td>0.2</td>
+     												<td>0.2</td>
+     												<td>&nbsp;</td>
+     												<td>0.2</td>
+     												<td>0.2</td>
+     												<td>0.2</td>
+     												<td>0.2</td>
+ 											<!-- {% endfor %}-->
+  									</tr>
+  									<!-- {% endfor %}-->
+
+  									<tr>
+
+  											
+  											<td  class='capt'    >Total Cons. (MT)</td>
+   											<!-- {% for Total_Daily_FO_Cons in plan_list %}-->
+   													<td style='background-color: #ccffff;font-weight: bold;'>&nbsp;</td>
+   													<td style='background-color: #ccffff;font-weight: bold;'>0.3</td>
+   													<td style='background-color: #ccffff;font-weight: bold;'>0.3</td>
+   													<td style='background-color: #ccffff;font-weight: bold;'>0.3</td>
+   													<td style='background-color: #ccffff;font-weight: bold;'>0.3</td>
+   													<td style='background-color: #ccffff;font-weight: bold;'>&nbsp;</td>
+   													<td style='background-color: #ccffff;font-weight: bold;'>0.3</td>
+   													<td style='background-color: #ccffff;font-weight: bold;'>0.3</td>
+   													<td style='background-color: #ccffff;font-weight: bold;'>0.3</td>
+   													<td style='background-color: #ccffff;font-weight: bold;'>0.3</td>
+   													<td style='background-color: #ccffff;font-weight: bold;'>&nbsp;</td>
+   													<td style='background-color: #ccffff;font-weight: bold;'>0.3</td>
+   													<td style='background-color: #ccffff;font-weight: bold;'>0.3</td>
+   													<td style='background-color: #ccffff;font-weight: bold;'>0.3</td>
+   													<td style='background-color: #ccffff;font-weight: bold;'>0.3</td>
+   													<td style='background-color: #ccffff;font-weight: bold;'>&nbsp;</td>
+   													<td style='background-color: #ccffff;font-weight: bold;'>0.3</td>
+   													<td style='background-color: #ccffff;font-weight: bold;'>0.3</td>
+   													<td style='background-color: #ccffff;font-weight: bold;'>0.3</td>
+   													<td style='background-color: #ccffff;font-weight: bold;'>0.3</td>
+   											<!-- {% endfor %}-->
+  									</tr>
+  								</tbody>
+  						</table>
+
+
+
+                    </div>
+					<!-- /.Detailed Plan-->
+
+                </div>
+                <!-- /.row -->
+            </div>
+            <!-- /.container-fluid -->
+        </div>
+        <!-- /#page-wrapper -->
+
+    </div>
+    <!-- /#wrapper -->
+
+    <!-- jQuery -->
+    <!-- <script src='../vendor/jquery/jquery.min.js'></script> -->
+
+     
+ <script src='FR/jquery-1.12.4.js'></script>
+     <script src='FR/jquery.dataTables.min.js'></script>
+     <script src='FR/dataTables.jqueryui.min.js'></script>
+     <script src='FR/dataTables.fixedColumns.min.js'></script>
+
+
+
+    <!-- Bootstrap Core JavaScript -->
+    <script src='../vendor/bootstrap/js/bootstrap.min.js'></script>
+
+    <!-- Metis Menu Plugin JavaScript -->
+    <script src='../vendor/metisMenu/metisMenu.min.js'></script>
+
+    <!-- Custom Theme JavaScript -->
+    <script src='../dist/js/sb-admin-2.js'></script>
+
+
+
+</body>
+
+<script type='text/javascript'>
+// 	var $table = $('.table-pinned');
+// var $fixedColumn = $table.clone().insertBefore($table).addClass('fixed-column');
+
+// $fixedColumn.find('th,td').not('.pinned').remove();
+
+// $fixedColumn.find('tr').each(function (i, elem) {
+//     $(this).height($table.find('tr:eq(' + i + ')').height());
+// });
+
+$(document).ready(function() {
+    var table = $('#dtable').DataTable( {
+        // scrollY:        '652px',
+        scrollX:        true,
+        scrollCollapse: true,
+        paging:         false,
+        ordering: false,
+        bInfo : false,
+        bFilter: false,
+       
+        fixedColumns: true,
+        fixedColumns:   {
+            leftColumns: 1
+        }
+    } );
+} );
+
+
+</script>
+
+</html>

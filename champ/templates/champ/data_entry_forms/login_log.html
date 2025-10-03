@@ -1,0 +1,118 @@
+{% extends "admin.html" %}
+{% block content %}
+<script src="/static/jquery-ui.js"></script>
+
+<link rel="stylesheet" href="/static/jquery-ui.css"></link>
+<script src="http://cdn.datatables.net/1.10.12/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/1.10.9/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/responsive/1.0.7/js/dataTables.responsive.min.js"></script>
+<script src="https://cdn.datatables.net/fixedheader/3.0.0/js/dataTables.fixedHeader.min.js"></script>
+
+<style>
+    .dataTables_info{
+  display: none;
+}
+.dataTables_paginate{
+  display: none;
+  }
+.dataTables_paging_simple_numbers{
+  display: none;
+}
+
+.dataTables_length{
+  display: none;
+}
+
+</style>
+<div class="row">
+	 <div class="col-lg-12">
+    	<h1 class="page-header">Login Logs</h1>
+ 	</div>
+</div>
+<div class="row">
+		<div class="col-lg-12">
+			<table id="admin_log" class="table table-bordered table-hover table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>S.No</th>
+                                        <th>IP Address</th>
+                                        <th>Country</th>
+                                        <th>State</th>
+                                        <th>City</th>
+                                        <th>Date/Time(GMT)</th>
+                                        <th>User Name</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                	{% for u in logs %}
+									 <tr class="active">
+                                        <td>{{u.s_no}}</td>
+                                        <td>{{u.ip_adress}}</td>
+                                        <td>{{u.country}}</td>
+                                        <td>{{u.state}}</td>
+                                        <td>{{u.city}}</td>
+                                        <td>{{u.e_date}}</td>
+                                        <td>{{u.user_name}}</td>
+
+                                    </tr>
+									{% endfor %}
+
+                                </tbody>
+                            </table>
+		</div>
+</div>
+<!--DIV USED TO DISPLAY  SUCCESS MESSAGES-->
+<div id="success" class="alert alert-success alert-dismissable" style = "display : none">
+    <button type="button" class="close" data-dismiss="alert" aria-hidden="true">×</button>
+      Sea Trial entered successfully
+</div>
+<!--DIV USED TO DISPLAY ERROR MESSAGES-->
+<div id="danger" class="alert alert-danger alert-dismissable" style = "display : none">
+    <button type="button" class="close" data-dismiss="alert" aria-hidden="true">×</button>
+        Something went wrong..
+</div>
+<div class="panel-body">
+</div>
+
+<script type="text/javascript">
+	   var p = (("{{json_logs}}").replace(/&(l|g|quo)t;/g, function(a,b){
+        return {
+            l   : '<',
+            g   : '>',
+            quo : '"'
+        }[b];
+    }));
+    p=JSON.parse(p);
+    console.log(JSON.stringify(p,null,4));
+
+</script>
+
+<script type="text/javascript">
+  $(document).ready(function() {
+
+
+
+  var table = $('#admin_log').DataTable({
+    scrollY: '800px',
+    scrollCollapse: true,
+    bSort:false,
+    bPaginate:false,
+    "bAutoWidth":false ,
+    "bSortable": true,
+    "bFilter" : true,
+    "ordering": true,
+    "bAutoWidth": true,
+    "scrollCollapse": true,
+    "sScrollXInner": "100%"
+
+  });
+
+  $(".dataTable").css("margin-bottom","0px");
+  $("tr:even").css("background-color", "white");
+  $("tr:odd").css("background-color", "#def0f9");
+ });
+
+</script>
+
+
+{% endblock %}

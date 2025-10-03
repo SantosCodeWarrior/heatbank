@@ -1,0 +1,500 @@
+{% extends "base.html" %}
+{% block content %}
+
+<script>
+
+$(function () {
+	$("#cargo-grade-table").dataTable();
+	$('#example2').dataTable({
+	  "bPaginate": true,
+	  "bLengthChange": false,
+	  "bFilter": false,
+	  "bSort": true,
+	  "bInfo": true,
+	  "bAutoWidth": false
+	});
+});
+
+function isNumberKey(evt){
+    var charCode = (evt.which) ? evt.which : event.keyCode
+    if (charCode > 31 && (charCode != 45 && charCode !=46 && (charCode < 48 || charCode > 57)))
+        return false;
+    return true;
+}
+
+</script>
+
+<section class="content-header">
+	<h1>
+		Grade Master
+		<small>Enter new cargo grade here</small>
+	</h1>
+</section>
+
+<br/>
+
+<section class="container">
+	<div class="col-md-11">
+		<div class="box">
+				<div class="box-body">
+					<div class="form-group">
+				      <label for="gradeName">Grade Name</label>
+				      <input type="text" class="form-control" id="gradeName" onClick="displayNone()" placeholder="Enter grade name...">
+				    </div>
+
+				    <div class="col-md-6">
+					    <div class="form-group">
+					      <label for="specificGravity">API </label>
+					      <input type="text" onkeypress="return isNumberKey(event)" class="form-control" id="api" onClick="displayNone()" placeholder="Enter API...">
+					    </div>
+					</div>
+
+				    <div class="col-md-6">
+					    <div class="form-group">
+					      <label for="specificGravity">Specific Gravity</label>
+					      <input type="text" onkeypress="return isNumberKey(event)" class="form-control" id="specificGravity" onClick="displayNone()" placeholder="Enter Specific Gravity...">
+					    </div>
+					</div>
+
+					<div class="col-md-6">
+					    <div class="form-group">
+					      <label for="specificHeat">Specific Heat</label>
+					      <input type="text" onkeypress="return isNumberKey(event)" class="form-control" id="specificHeat" onClick="displayNone()" placeholder="Enter Specific Heat...">
+					    </div>
+					</div>
+
+					<div class="col-md-6">
+					    <div class="form-group">
+					      <label for="pourPoint">Pour Point</label>
+					      <input type="text" onkeypress="return isNumberKey(event)" class="form-control" id="pourPoint" onClick="displayNone()" placeholder="Enter Pour Point...">
+					    </div>
+					</div>
+
+					<div class="col-md-6">
+					    <div class="form-group">
+					      <label for="cloudPoint">Cloud Point</label>
+					      <input type="text" onkeypress="return isNumberKey(event)" class="form-control" id="cloudPoint" onClick="displayNone()" placeholder="Enter cloud point...">
+					    </div>
+					</div>
+
+					<div class="col-md-6">
+					    <div class="form-group">
+					      <label for="cloudPoint">Flash Point</label>
+					      <input type="text" onkeypress="return isNumberKey(event)" class="form-control" id="flashPoint" onClick="displayNone()" placeholder="Enter Flash Point...">
+					    </div>
+					</div>
+
+					<div class="col-md-6">
+					    <div class="form-group">
+					      <label for="cloudPoint">Density</label>
+					      <input type="text" onkeypress="return isNumberKey(event)" class="form-control" id="density" onClick="displayNone()" placeholder="Enter Density...">
+					    </div>
+					</div>
+
+					<div class="col-md-6">
+					    <div class="form-group">
+					      <label for="cloudPoint">Melting Point</label>
+					      <input type="text" onkeypress="return isNumberKey(event)" class="form-control" id="melting_point" onClick="displayNone()" placeholder="Enter Melting Point...">
+					    </div>
+					</div>
+
+					<div class="col-md-6">
+					    <div class="form-group">
+					      <label class="checkbox-inline"><input type="checkbox" value="" id="check">VEG</label>
+					    </div>
+					</div>
+
+		        </div>
+				<div class="box-footer">
+	            	<button type="submit" id="grade-submit" class="btn btn-primary">Submit</button>
+	          	</div>
+		</div>
+
+		<div class="row">
+			<div class="col-md-5" style="display:none;" id="entry_good">
+		        <div class="alert alert-success alert-dismissable">
+		          <h4>  <i class="icon fa fa-check"></i> Success! New grade entered.</h4>
+		        </div>
+		    </div>
+		    <div class="col-md-5" style="display:none;" id="entry_bad">
+		        <div class="alert alert-warning alert-dismissable">
+		          <h4><i class="icon fa fa-warning" id="err-text"></i></h4>
+		        </div>
+		    </div>
+		</div>
+
+	    <div class="box">
+		    <div class="box-header">
+		      <h3 class="box-title">Cargo Grade List</h3>
+		    </div><!-- /.box-header -->
+		    <div class="box-body">
+		      <table id="cargo-grade-table" class="table table-bordered table-striped">
+		        <thead>
+		          <tr>
+		            <th>ID</th>
+		            <th>Name</th>
+		            <th>API</th>
+		            <th>Specific Gravity</th>
+		            <th>Specific Heat</th>
+		            <th>Pour Point</th>
+		            <th>Cloud Point</th>
+		            <th>Flash Point</th>
+		            <th>Density</th>
+		            <th>Melting Point</th>
+		            <th>VEG/Crude</th>
+		            <th></th>
+		          </tr>
+		        </thead>
+		        <tbody>
+		          {% for gl in grade_list %}
+		          <tr>
+		            <td id='id'>{{ gl.id }}</td>
+		            <td id='name'>{{ gl.cargo_grade_name }}</td>
+		            <td id='api'>{{gl.api |default_if_none:""}}</td>
+		            <td id='spg'>{{ gl.specific_gravity |default_if_none:""}}</td>
+		            <td id='sph'>{{ gl.specific_heat |default_if_none:""}}</td>
+		            <td id='pp'>{{ gl.pour_point |default_if_none:""}}</td>
+		            <td id='cp'>{{ gl.cloud_point |default_if_none:""}}</td>
+		            <td id='fp'>{{gl.flash_point |default_if_none:""}}</td>
+		            <td id='dy'>{{gl.density |default_if_none:""}}</td>
+		            <td id='melting'>{{gl.melting_point |default_if_none:""}}</td>
+		            <td id='check_veg' class='{{gl.tick}}' >{% if gl.tick == 1 %}{{"VEG"}}{% else %}{% endif %}</td>
+		            <td><button id="1" class="edit btn btn-success" data-toggle="modal" data-target="#myModal">Edit</button></td>
+		          </tr>
+		          {% endfor %}
+		        </tbody>
+		        <!-- <tfoot>
+		          <tr>
+		            <th> ID</th>
+		            <th>Name</th>
+		            <th>API</th>
+		            <th>Specific Gravity</th>
+		            <th>Specific Heat</th>
+		            <th>Pour Point</th>
+		            <th>Cloud Point</th>
+		             <th>Flash Point</th>
+		            <th></th>
+		          </tr>
+		        </tfoot> -->
+		      </table>
+		    </div><!-- /.box-body -->
+		</div>
+	</div>
+</section>
+
+<div id="myModal" class="modal fade" role="dialog">
+  <div class="modal-dialog">
+
+    <!-- Modal content-->
+    <div class="modal-content">
+      <div class="modal-header">
+        <button type="button" class="close" data-dismiss="modal">&times;</button>
+        <h4 class="modal-title">Edit Cargo Grade</h4>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+	      <label for="gradeName">Grade Name</label>
+	      <input type="text" class="form-control" id="e_gradeName" placeholder="Enter grade name...">
+	    </div>
+
+	    <div class="col-md-6">
+		    <div class="form-group">
+		      <label for="specificGravity">API</label>
+		      <input type="text" onkeypress="return isNumberKey(event)" class="form-control" id="e_api" placeholder="Enter API...">
+		    </div>
+		</div>
+
+	    <div class="col-md-6">
+		    <div class="form-group">
+		      <label for="specificGravity">Specific Gravity</label>
+		      <input type="text" onkeypress="return isNumberKey(event)" class="form-control" id="e_specificGravity" placeholder="Enter specific gravity...">
+		    </div>
+		</div>
+
+		<div class="col-md-6">
+		    <div class="form-group">
+		      <label for="specificHeat">Specific Heat</label>
+		      <input type="text" onkeypress="return isNumberKey(event)" class="form-control" id="e_specificHeat" placeholder="Enter specific heat...">
+		    </div>
+		</div>
+
+		<div class="col-md-6">
+		    <div class="form-group">
+		      <label for="pourPoint">Pour Point</label>
+		      <input type="text" onkeypress="return isNumberKey(event)" class="form-control" id="e_pourPoint" placeholder="Enter pour point...">
+		    </div>
+		</div>
+
+		<div class="col-md-6">
+		    <div class="form-group">
+		      <label for="cloudPoint">Cloud Point</label>
+		      <input type="text" onkeypress="return isNumberKey(event)" class="form-control" id="e_cloudPoint" placeholder="Enter cloud point...">
+		    </div>
+		</div>
+
+		<div class="col-md-6">
+		    <div class="form-group">
+		      <label for="cloudPoint">Flash Point</label>
+		      <input type="text" onkeypress="return isNumberKey(event)" class="form-control" id="e_flashPoint" placeholder="Enter Flash Point...">
+		    </div>
+		</div>
+
+		<div class="col-md-6">
+		    <div class="form-group">
+		      <label for="cloudPoint">Density</label>
+		      <input type="text" onkeypress="return isNumberKey(event)" class="form-control" id="e_density" placeholder="Enter Density...">
+		    </div>
+		</div>
+
+		<div class="col-md-6">
+		    <div class="form-group">
+		      <label for="cloudPoint">Melting Point</label>
+		      <input type="text" onkeypress="return isNumberKey(event)" class="form-control" id="e_melting_point" placeholder="Enter Melting Point...">
+		    </div>
+		</div>
+
+		<div class="col-md-6">
+		    <div class="form-group">
+		      <label class="checkbox-inline"><input type="checkbox" value="" id="e_check">VEG</label>
+		    </div>
+		</div>
+
+		<div class="form-group">
+		<button type="button" class="btn btn-primary" id="update">Update</button>
+		</div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-default" data-dismiss="modal" id="refresh">Close</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+$('#check').change(function() {
+	if($(this).prop('checked'))
+	{
+		active = 1;
+	}
+	else{
+		active = 0;
+	}
+})
+
+
+
+
+$("#refresh").click(function(){
+	window.location.href=window.location.href;
+})
+
+$(".edit").click(function() {
+
+	var id 			 = $(this).closest("tr").find("#id").text();
+    var name 		 = $(this).closest("tr").find("#name").text();
+    var spg 		 = $(this).closest("tr").find("#spg").text();
+    var sph 		 = $(this).closest("tr").find("#sph").text();
+    var pp 			 = $(this).closest("tr").find("#pp").text();
+    var cp 			 = $(this).closest("tr").find("#cp").text();
+    var api 		 = $(this).closest("tr").find("#api").text();
+    var fp 			 = $(this).closest("tr").find("#fp").text();
+    var density 	 = $(this).closest("tr").find("#dy").text();
+    var melt 		 = $(this).closest("tr").find("#melting").text();
+    var actives 	 = $(this).closest("tr").find("#check_veg").text();
+    if (actives=='VEG'){
+    	veg = actives
+    }else{
+    	veg = ''
+    }
+
+    if (density==''){
+    	dens = 0
+    }
+    else{
+    	dens = density
+    }
+    if (spg==''){
+    	spg = 0
+    }
+    else{
+    	spg = spg
+    }
+    if (sph==''){
+    	sph = 0
+    }
+    else{
+    	sph = sph
+    }
+    if (pp==''){
+    	pp = 0
+    }
+    else{
+    	pp = pp
+    }
+    if (cp==''){
+    	cp = 0
+    }
+    else{
+    	cp = cp
+    }
+    if (api==''){
+    	api = 0
+    }
+    else{
+    	api = api
+    }
+    if (fp==''){
+    	fp = 0
+    }
+    else{
+    	fp = fp
+    }
+    if (melt==''){
+    	melt = 0
+    }
+    else{
+    	melt = melt
+    }
+
+
+    get_grade_detail(id, name, spg, sph, pp, cp,api,fp,dens,melt,veg);
+});
+
+var sele_id=0;
+function get_grade_detail(id, name, spg, sph, pp, cp,api,fp,density,melt,veg){
+	sele_id=id;
+	$("#e_gradeName").val(name);
+	$("#e_specificGravity").val(spg);
+	$("#e_specificHeat").val(sph);
+	$("#e_pourPoint").val(pp);
+	$("#e_cloudPoint").val(cp);
+	$("#e_api").val(api);
+	$("#e_flashPoint").val(fp);
+	$("#e_density").val(density);
+	$("#e_melting_point").val(melt);
+
+	if (veg=='VEG'){
+		$("#e_check").attr('checked', true);
+	}else{
+		$("#e_check").attr('checked', false);
+	}
+}
+
+$("#update").click(function(){
+	var active = document.getElementById('e_check').checked;
+	  if(active==true){
+	  	e_flag = 1
+
+	  }else{
+	  	e_flag = 0
+
+	  }
+  $.ajax({
+    url:"/hb/update_grade",
+    type:'GET',
+    dataType:'JSON',
+    data:{'id':sele_id,
+      'cargo_grade_name' : $("#e_gradeName").val(),
+      'specific_gravity' : $("#e_specificGravity").val(),
+      'specific_heat'    : $("#e_specificHeat").val(),
+      'pour_point'       : $("#e_pourPoint").val(),
+      'cloud_point' 	 : $("#e_cloudPoint").val(),
+      'api' 			 : $("#e_api").val(),
+      'flash_point'  	 : $("#e_flashPoint").val(),
+      'density'  	 	 : $("#e_density").val(),
+      'melt' 			 : $("#e_melting_point").val(),
+      'check_veg'		 : e_flag,
+    },
+    success:function(obj){
+     if(obj=="done"){
+     	swal("Success","Successfully updated..","success")
+     }
+    },
+    error:function(err){
+      console.log(JSON.stringify(err,null,4));
+    }
+  });
+});
+
+$('#grade-submit').click(function(){
+
+  var cargo_grade_name 	= $('#gradeName').val()
+  var specific_gravity 	= $('#specificGravity').val()
+  var specific_heat 	= $('#specificHeat').val()
+  var pour_point 		= $('#pourPoint').val()
+  var cloud_point 		= $('#cloudPoint').val()
+  var api 				= $("#api").val()
+  var flash_pt 			= $("#flashPoint").val()
+  var denty 			= $("#density").val()
+  var melt 				= $("#melting_point").val()
+
+  var active = document.getElementById('check').checked;
+  if(active==true){
+  	flag = 1
+  }else{
+  	flag = 0
+  }
+
+  var name_flag = (cargo_grade_name != "") ? true : false;
+
+  if ( !name_flag ){
+    $('#entry_bad').css("display", "");
+    $('#entry_good').css("display", "none");
+    $('#err-text').html(" Enter a name.");
+    return;
+  }
+
+  $.ajax({
+    url: '/hb/submit_grade',
+    type: 'GET',
+    datatype: 'JSON',
+    data: {
+      'cargo_grade_name' : cargo_grade_name,
+      'specific_gravity' : specific_gravity,
+      'specific_heat' 	 : specific_heat,
+      'pour_point'  	 : pour_point,
+      'cloud_point' 	 : cloud_point,
+      'api' 			 : api,
+      'flash_point'		 : flash_pt,
+      'dens' 			 : denty,
+      'flag' 			 : flag,
+      'melt'  			 : melt,
+    },
+
+		success: function(obj){
+			obj=JSON.parse(obj);
+			if (obj=="done")
+				{
+					$("#entry_good").css('display','');
+					$("#entry_good").removeClass("alert-error");
+					$("#entry_good").addClass("alert-success");
+					$("#entry_good").empty();
+					$("#entry_good").html("<h4> <i class='icon fa fa-check'></i>" +obj+"</h4>");
+
+				}
+
+			else
+				{
+					$("#entry_good").css('display','');
+					$("#entry_good").addClass("alert-error");
+					$("#entry_good").removeClass("alert-success");
+					$("#entry_good").empty();
+					$("#entry_good").html("<h4> <i class='icon fa fa-times'></i>" +obj+"</h4>");
+				}
+		},
+		error: function(err){
+			alert(JSON.stringify(err,null,4));
+		}
+	});
+	});
+
+
+function displayNone(){
+	$('#entry_bad').css("display", "none");
+    $('#entry_good').css("display", "none");
+}
+
+</script>
+
+{% endblock %}

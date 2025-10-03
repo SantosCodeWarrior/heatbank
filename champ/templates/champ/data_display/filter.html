@@ -1,0 +1,292 @@
+{% extends "base2.html" %}
+{% block content %}
+<!DOCTYPE html>
+<html>
+	<head>
+		<title>Filter</title>
+
+		<script src="/static/css/jquery.min.js"></script>
+		<script src="/static/css/jquery-ui.min.js"></script>
+		<link href="/static/css/jquery-ui.min.css" rel="stylesheet" type="text/css">
+		<link href="/static/css/xlstablefilter.css" rel="stylesheet" type="text/css">
+		<link rel="stylesheet" href="http://cdn.datatables.net/1.10.2/css/jquery.dataTables.min.css"></style>
+		<script type="text/javascript" src="https://cdn.datatables.net/1.10.12/js/jquery.dataTables.min.js"></script>
+		<script type="text/javascript" src="/static/js/jquery.xlstablefilter.js"></script>
+
+
+
+		<style type="text/css">
+			body,  {
+				font-family: verdana, arial;
+				font-size: 10pt;
+				text-align: center;
+			}
+
+			div, td, th {
+				font-family: verdana, arial;
+				font-size: 10pt;
+				text-align: left;
+
+			}
+
+			table {
+				padding: 0px;
+				border-collapse: collapse;
+				border-spacing: 0px;
+				width: 100%;
+			}
+
+			h2 {
+				background-color: #F2F7FC;
+				margin: 0px;
+				padding: 4px 0px 4px 8px;
+			}
+
+			pre {
+				background-color: #eeeeee;
+				display: none;
+			}
+
+			.header {
+				width: 800px;
+
+			}
+
+			.exampleDiv {
+    			/*border: 1px solid #999999;
+    			width: 800px;
+    			margin: 25px auto;*/
+			}
+
+			/*.viewcode {
+				float: right;
+				cursor: pointer;
+				padding: 5px;
+			}*/
+
+			.description {
+				font-style: italic;
+				margin-bottom: 10px;
+				padding: 4px 4px 4px 8px;
+			}
+
+			#divRowsDisplay {
+				padding: 3px;
+				text-align: right;
+			}
+
+			.tblGrid th {
+				background-color: #DDDDDD;
+				border: 1px solid #FFFFFF;
+				font-size: 10pt;
+				font-weight: bold;
+				padding: 3px;
+				vertical-align: bottom;
+			}
+			.tblGrid tr:first-child th {
+				border-top: 1px solid #DDDDDD;
+				border-left: 1px solid #DDDDDD;
+			}
+			.tblGrid th:last-child {
+				border-right: 1px solid #DDDDDD;
+			}
+			.tblGrid td {
+				border: 1px solid #CCCCCC;
+				font-size: 10pt;
+				max-width: 300px;
+				overflow: hidden;
+				text-align: left;
+				white-space: nowrap;
+				padding: 3px;
+			}
+			.tblGrid tr td:first-child {
+				border-left: 1px solid #dddddd;
+			}
+			.tblGrid tr td:last-child {
+				border-right: 1px solid #dddddd;
+			}
+			.tblGrid tr:last-child td {
+				border-bottom: 1px solid #dddddd;
+			}
+
+		 #loaders
+        {
+            position:relative;
+            top:100%;
+        }
+		</style>
+
+
+<h5>>>> <a href="/champ/current_voyage">Home</a> > <a href="/champ/filter"><font color="orange">Filter Voyages</font></a> </h5>
+
+<div id="log" style="display:none">{{filter_complete.0.log}}</div>
+	</head>
+	<button class="btn btn-primary" style="float:right;margin-top:6px" id="export" onclick="download()"><span class="glyphicon glyphicon-download"></span> Export</button>
+	<body>
+		 <form action="" enctype="text/plain">
+            <input name="Refresh" type="submit" value="Remove Filter">
+             <!-- <span class="icon-bar"></span>-->
+
+            </button>
+            </form>
+
+		<!-- <center><font color="green" size="5.5em">Master Search</font></center> -->
+		<div class="header">
+			<h3>Master Search</h3>
+			<p>To filter on a column, click the column header.</p>
+		</div>
+
+		<div class="exampleDiv">
+		<!-- <div class="viewcode" onclick="$('#example1Code').show()">View Code</div> -->
+
+
+		<pre id="example1Code">
+<code>
+<script type="text/javascript">;
+
+$(function() {
+	$("#example1").xlsTableFilter();
+});
+
+$(document).ready(function(){
+	$('#example1').DataTable({
+			fixedHeader: true,
+		  scrollY:        '600px',
+			scrollX:        '500px',
+			scrollCollapse: true,
+			paging:         false,
+			ordering: 		false,
+			bInfo: 			false,
+			bPaginate: false,
+// 			fixedColumns: true,
+// 			fixedColumns:   {
+// 					 leftColumns: 2,
+// 			 }
+	});
+});
+
+
+
+</script>;
+</code>
+		</pre>
+		</div>
+		<div class="row">
+  	<div>
+            <center><i id="loaders" class="fa fa-gear fa-spin fa-4x" style="color:orange;display:none;"></i></center>
+			<table id="example1" class="tblGrid">
+
+				 <thead style="background-color : #99d6F0; color:white;" >
+					<tr style="padding:12px">
+						<th style="background-color:#99d6F0;white-space:nowrap">Vessel Name <i class="glyphicon glyphicon-filter"></i></th>
+						<th style="background-color:#99d6F0;white-space:nowrap">Voy No <i class="glyphicon glyphicon-filter"></th>
+						<th style="background-color:#99d6F0;white-space:nowrap">Voyage Manager <i class="glyphicon glyphicon-filter"></th>
+						<th style="background-color:#99d6F0;white-space:nowrap">Grade Name <i class="glyphicon glyphicon-filter"></th>
+						<th style="background-color:#99d6F0;white-space:nowrap">Load Port <i class="glyphicon glyphicon-filter"></th>
+						<th style="background-color:#99d6F0;white-space:nowrap">ATD Load Date <i class="glyphicon glyphicon-filter"></th>
+						<th style="background-color:#99d6F0;white-space:nowrap">Disch Port <i class="glyphicon glyphicon-filter"></th>
+						<th style="background-color:#99d6F0;white-space:nowrap">Disch Date <i class="glyphicon glyphicon-filter"></th>
+						<th style="background-color:#99d6F0;white-space:nowrap">Load Temp <sup>o</sup>C <i class="glyphicon glyphicon-filter"></th>
+						<th style="background-color:#99d6F0;white-space:nowrap">Trans Temp <sup>o</sup>C<i class="glyphicon glyphicon-filter"></th>
+						<th style="background-color:#99d6F0;white-space:nowrap">Disch Temp <sup>o</sup>C<i class="glyphicon glyphicon-filter"></th>
+					</tr>
+				</thead>
+
+				<tbody>
+				{% for curr in filter_complete %}
+				<tr style="background-color : #def0f9;">
+					<td id="ship_name"><a href="{{curr.url}}" target="_blank">{{curr.ship_name}}</a></td>
+					<td><center>{{curr.voy_no}}</center></td>
+					<td>{{curr.vm}}</td>
+					<td>{{curr.grade_name}}</td>
+					<td>{{curr.load_port}}</td>
+					<td>{{curr.etd_load_date|date:"M d,Y"}}</td>
+					<td>{{curr.disch_port}}</td>
+					<td>{{curr.disch_date|date:"M d,Y"}}</td>
+					<td><center>{{curr.load_temp}}</center></td>
+					<td><center>{{curr.trans_temp}}</center></td>
+					<td><center>{{curr.disch_temp}}</center></td>
+				</tr>
+				{% endfor %}
+			</tbody>
+			</div>
+
+		</table>
+
+		<script type="text/javascript">
+			$("tr:even").css("background-color", "white");
+		</script>
+		</div>
+
+		</div>
+	</body>
+</html>
+</form>
+
+<script src="/static/js/jquery.tabletojson.min.js"></script>
+<script type="text/javascript">
+function load_xlsx(){
+    $("#loaders").css('display','block');
+    var example1 = $('#example1').tableToJSON();
+    var client 	 = $('#log').text();
+    //alert(JSON.stringify(example1,null,4)) ;
+
+    $.ajax({
+      url      : "/champ/export_filter_report/",
+      type     : 'POST',
+      dataType : 'JSON',
+      data :
+      {
+        'filter_details' : JSON.stringify(example1),
+        'client'         : client,
+      },
+      success:function(obj){
+        $("#loaders").css('display','none');
+        location.href = "/champ/filter_download/?client="+client;
+
+
+      },
+      error:function(err){
+        console.log(JSON.stringify(err,null,4));
+      }
+  });
+
+}
+
+$('#export').click(function(){
+    $("#loaders").css('display','block');
+    load_xlsx();
+  })
+
+
+function download(){
+  $("#loaders").css('display','block');
+  var client = $('#log').text();
+
+  $.ajax({
+      url:'/champ/filter_download/?client='+client,
+      type:'GET',
+      dataType:'JSON',
+      data:
+      {
+        'client' : client,
+      },
+
+      success:function(obj)
+      {
+        $("#loaders").css('display','none');
+      },
+      error:function(err)
+      {
+
+      }
+  });
+}
+
+
+
+
+</script>
+
+
+{% endblock %}

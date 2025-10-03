@@ -1,0 +1,42 @@
+ <div class="panel-body table-responsive ">
+          <table  class="table table-striped table-bordered table-hover" style="margin-bottom: 0px;">
+           <thead>
+            <th ></th>
+            <th  style="background: #DFDBDA;color:#990000">Cargo Grade</th>
+            <th  style="background: #DFDBDA">Qty (MT)</th>
+            <th  style="background: #DFDBDA">Pour Point <br/>(Deg C)</th>
+            <th  style="background: #DFDBDA">Sp. Grav<br/>/API</th>
+            <th  style="background: #DFDBDA">Load Temp <br/>(Deg C)</th>
+            <th  style="background: #DFDBDA">Disch. Temp <br/>(Deg C)<br></th>
+            <th  style="background: #DFDBDA">Min. Trans. Temp <br/>(Deg C)<br></th>
+            <th  style="background: #DFDBDA">Max. Trans. Temp <br/>(Deg C)<br></th>
+            <th  style="background: #DFDBDA">Load Port</th>
+            <th  style="background: #DFDBDA">ETD Load Port</th>
+            <th  style="background: #DFDBDA">Disch. Port</th>
+            <th  style="background: #DFDBDA">ETB Disch. Port</th>
+          </thead>
+          <tbody>
+            <tr>
+            </tr>
+            {% for val in header%}
+            <tr>
+              <td>{{val.1.grade_no}}</td>
+              <td style="color:#990000">{{val.1.grade_name}}</td>
+              <td style="">{{val.1.quantity}}</td>
+              <td style="">{{val.1.pour_point}}</td>
+              <td style="">{{val.1.specific_gravity|floatformat:"4"}}</td>
+              <td style="color: #263EBF  ">{{val.1.load_temp}}</td>
+              <td style="color: #263EBF  ">{{val.1.disch_temp}}</td>
+               <td style="color: #263EBF  ">{{val.1.trans_temp_min}}</td>
+                <td style="color: #263EBF  ">{{val.1.trans_temp_max}}</td>
+              <td>{{val.1.load_port}}</td>
+              <td>{{val.1.etd_load_port|date:"M d, Y H:i"}}</td>
+              <td>{{val.1.disch_port}}</td>
+              <td>{{val.1.etd_disch_port|date:"M d, Y H:i"}}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+ 
+  </table>
+  
+</div>

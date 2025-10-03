@@ -1,0 +1,370 @@
+{% extends "base.html" %}
+{% block content %}
+
+<script src="/static/style/moment.min.js" type="text/javascript"></script>
+<script src="/static/custom.js" type="text/javascript"></script>
+<script src="/static/exporttable.js" type="text/javascript"></script>
+
+<script src="/static/css/js/jquery.min.js"></script>
+<script type="text/javascript" src="/static/js/jquery.freezeheader.js"></script>
+<!-- <link href="/static/js/jquerysctipttop.css" rel="stylesheet" type="text/css"> -->
+<link rel="stylesheet" type="text/css" href="css/style.css" />
+
+<link rel="stylesheet" type="text/css" href="/static/css/css/normalize.css" />
+<!-- <link rel="stylesheet" type="text/css" href="/static/css/css/demo.css" /> -->
+<link rel="stylesheet" type="text/css" href="/static/css/css/component.css" />
+<!--
+<script language="javascript" type="text/javascript">
+        $(document).ready(function () {
+            $("#table1").freezeHeader();
+        })
+
+    </script>
+ -->
+<center>
+	<input type="button" id="year2013" name="year2013" value="2013" class="btn btn-info" >
+	<input type="button" id="year2014" name="year2014" value="2014" class="btn btn-info" >
+	<input type="button" id="year2015" name="year2014" value="2015" class="btn btn-info" >
+</center>
+
+<script language="javascript" type="text/javascript">
+	$(document).on('click','#year2013',function(){
+		var year = 2013;
+		$.ajax({
+			url 		: '/hb/MasterReportEEOI_from_heatsolc',
+			type 		: 'GET',
+			dataType 	: 'json',
+			data:
+			{
+				'year' : '2013'
+			},
+			success:function(obj){
+
+			},
+			error:function(err){
+
+			}
+	   });
+    });
+    $(document).on('click','#year2014',function(){
+		var year = 2014;
+		$.ajax({
+			url 		: '/hb/MasterReportEEOI_from_heatsolc',
+			type 		: 'GET',
+			dataType 	: 'json',
+			data:
+			{
+				'year' : '2014'
+			},
+			success:function(obj){
+
+			},
+			error:function(err){
+
+			}
+	   });
+    });
+    $(document).on('click','#year2015',function(){
+		var year = 2015;
+		$.ajax({
+			url 		: '/hb/MasterReportEEOI_from_heatsolc',
+			type 		: 'GET',
+			dataType 	: 'json',
+			data:
+			{
+				'year' : '2015'
+			},
+			success:function(obj){
+
+			},
+			error:function(err){
+
+			}
+	   });
+    });
+
+    $(document).on('click','#year2013',function(){
+    	var v_id=$("#year2013").val();
+    	//alert(v_id);
+	    if(v_id!=0)
+	    {
+	    	window.open('/hb/MasterReportEEOI_from_heatsolc/?year='+v_id,'_blank');
+	   		// window.location.href="/hb/MasterReportEEOI_from_heatsolc/?year="+v_id;
+	   	}
+	   else
+	   {
+	   // alert("please select voyage no.");
+	   }
+    });
+
+    $(document).on('click','#year2014',function(){
+    	var v_id=$("#year2014").val();
+    	//alert(v_id);
+	    if(v_id!=0)
+	    {
+	   		window.open('/hb/MasterReportEEOI_from_heatsolc/?year='+v_id,'_blank');
+	   	}
+	   else
+	   {
+	    //alert("please select voyage no.");
+	   }
+    });
+
+    $(document).on('click','#year2015',function(){
+    	var v_id=$("#year2015").val();
+    	//alert(v_id);
+	    if(v_id!=0)
+	    {
+	   		window.location.href="/hb/MasterReportEEOI_from_heatsolc/?year="+v_id;
+	   	}
+	   else
+	   {
+	    //alert("please select voyage no.");
+	   }
+    });
+ </script>
+
+<script type="text/javascript">
+	function getQueryVariable(variable) {
+  var query = window.location.search.substring(1);
+
+  var vars = query.split("&");
+  for (var i=0;i<vars.length;i++) {
+    var pair = vars[i].split("=");
+    if (pair[0] == variable) {
+      return pair[1];
+    }
+    else
+    {
+      return 0;
+    }
+  }
+}
+
+
+</script>
+
+<section>
+	<!-- <div class="box box-info">
+		<div class="box-body">
+			<div class="form-group"> -->
+				<!-- <div style="width:100%; float:left; overflow:scroll; overflow-x:  scroll;overflow-y:  scroll; width:100%; height:500px;"> -->
+				<div class="table-responsive col-lg-12">
+				<!-- <div class="col-lg-6"> -->
+					<!-- <table border="1" class="col-md-6">
+					    <thead style="background-color:#3c8dbc">
+					        <th>Vessel Name</th>
+					        <th><center>Voy No</center></th>
+					        <th><center>chp_id</center></th> -->
+					       <!--  <th><center>Load Port</center></th>
+					        <th><center>Load Date</center></th>
+					        <th><center>Disch Port</center></th>
+					        <th><center>Disch Date</center></th> -->
+					    <!--     <th><center>Quantity</center></th>
+					        <th><center>Load Temp</center></th>
+					        <th><center>Trans Temp</center></th>
+					        <th><center>Disch Temp</center></th>
+					        <th><center>Day</center></th>
+					        <th><center>Act.Maintain</center></th>
+					        <th><center>Act.Total</center></th>
+					        <th><center>Proj.Maintain</center></th>
+					        <th><center>Proj.Total</center></th>
+					        <th><center>Bench Maintain</center></th>
+					        <th><center>Bench Raise</center></th>
+					        <th><center>Bench Total</center></th>
+					        <th><center>MT Act.</center></th>
+					        <th><center>MT Proj.</center></th>
+					        <th><center>MT Bench</center></th>
+					        <th><center>Ambient Temp</center></th>
+					        <th><center>Wind Force</center></th>
+					        <th><center>Deck Wetness</center></th>
+					        <th><center>Net Fuel</center></th>
+					        <th><center>Prorated Act.</center></th>
+					        <th><center>Prorated Proj.</center></th>
+					        <th><center>GMS Day</center></th>
+					        <th><center>Distance</center></th> -->
+					        <!-- <th><center>EEOI</center></th> -->
+
+					   <!--  </thead> -->
+					 	<!-- {% for m in master_array %}
+		        		<tr style="border 1px solid black">
+				            <td bgcolor="#3c8dbc">{{m.vessel_name}}</td>
+				            <td>{{m.voy_no}}</td>
+				            <td>{{m.chp_id}}</td> -->
+				            <!-- <td>{{m.grade_name}}</td>
+				           	<td>{{m.load_port}}</td>
+				           	<td>{{m.load_date}}</td>
+				           	<td>{{m.disch_port}}</td>
+				           	<td>{{m.disch_date}}</td> -->
+				      <!--      	<td>{{m.qty}}</td>
+				           	<td>{{m.load_temp}}</td>
+				           	<td>{{m.transit_temp}}</td>
+				           	<td>{{m.disch_temp}}</td>
+				           	<td>{{m.no_of_cargo}}</td>
+				           	<td>{{m.actual_maintain}}</td>
+				          	<td>{{m.actual_total}}</td>
+				           	<td>{{m.proj_maintain}}</td>
+				           	<td>{{m.proj_total}}</td>
+				           	<td>{{m.bench_maintain}}</td>
+				           	<td>{{m.bench_toraise}}</td>
+				           	<td>{{m.bench_total}}</td>
+				           	<td>{{m.mtday_actual}}</td>
+				           	<td>{{m.mtday_proj}}</td>
+				           	<td>{{m.mtday_bench}}</td>
+				           	<td>{{m.weather_amt}}</td>
+				           	<td>{{m.weather_wind}}</td>
+				           	<td>{{m.weather_deck}}</td>
+				           	<td>{{m.net_fuel}}</td>
+				           	<td>{{m.prorated_actual}}</td>
+				           	<td>{{m.prorated_proj}}</td>
+				           	<td>{{m.gms_mday}}</td>
+				           	<td>{{m.distance}}</td> -->
+				           	<!-- <td>{{m.eeoi_result}}</td> -->
+				     <!--  	{% endfor %}
+				      	</tr>
+				    </table> -->
+			     <!--   </div> -->
+
+			       <div class="col-lg-12">
+					    <table border="1" class="col-md-6">
+						    <thead  style="background-color:#73AD21">
+					     		<th>New Vessel Name</th>
+					     		<th>Old Vessel Name</th>
+						        <th><center>New Voy No</center></th>
+						        <th><center>Old Voy No</center></th>
+						        <th><center>New voy_id</center></th>
+						        <th><center>OLD CHP_id</center></th>
+						        <!-- <th><center>Load Port</center></th>
+						        <th><center>Load Date</center></th>
+						        <th><center>Disch Port</center></th>
+						        <th><center>Disch Date</center></th> -->
+
+						        <th><center>New Quantity</center></th>
+						        <th><center>Old Quantity</center></th>
+						        <!--  <th><center>New Cargo Grade No</center></th>
+						        <th><center>Old Cargo Grade No</center></th> -->
+						        <th><center>New Load Temp</center></th>
+						        <th><center>Old Load Temp</center></th>
+						        <th><center>New Trans Temp</center></th>
+						        <th><center>Trans Temp</center></th>
+						        <th><center>New Disch Temp</center></th>
+						        <th><center>Disch Temp</center></th>
+						        <th><center>New Day</center></th>
+						        <th><center>Old Day</center></th>
+						        <th><center>New Act.Maintain</center></th>
+						        <th><center>Old Act.Maintain</center></th>
+						        <th><center>New Act.Total</center></th>
+						        <th><center>Old Act.Total</center></th>
+						        <th><center>New Proj.Maintain</center></th>
+						        <th><center>Old Proj.Maintain</center></th>
+						        <th><center>New Proj.Total</center></th>
+						        <th><center>Old Proj.Total</center></th>
+						        <th><center>New Bench Maintain</center></th>
+						        <th><center>Old Bench Maintain</center></th>
+						        <th><center>New Bench Raise</center></th>
+						        <th><center>Old Bench Raise</center></th>
+						        <th><center>New Bench Total</center></th>
+						        <th><center>Old Bench Total</center></th>
+						        <th><center>New MT Act.</center></th>
+						        <th><center>Old MT Act.</center></th>
+						        <th><center>New MT Proj.</center></th>
+						        <th><center>Old MT Proj.</center></th>
+						        <th><center>New MT Bench</center></th>
+						        <th><center>Old MT Bench</center></th>
+						        <!-- <th><center>New Ambient Temp</center></th>
+						        <th><center>Old Ambient Temp</center></th>
+						        <th><center>New Wind Force</center></th>
+						        <th><center>Old Wind Force</center></th>
+						        <th><center>New Deck Wetness</center></th>
+						        <th><center>Old Deck Wetness</center></th> -->
+						        <th><center>New Net Fuel</center></th>
+						        <th><center>Old Net Fuel</center></th>
+						        <!-- <th><center>New Prorated Act.</center></th>
+						        <th><center>Old Prorated Act.</center></th>
+						        <th><center>New Prorated Proj.</center></th>
+						        <th><center>Old Prorated Proj.</center></th> -->
+						        <!-- <th><center>New GMS Day</center></th>
+						        <th><center>Old GMS Day</center></th> -->
+
+						        <th><center>Check Day</center></th>
+						        <th><center>Check Actual Maintain</center></th>
+						        <th><center>Check Bench Maintain</center></th>
+						        <th><center>Check Bench Raise</center></th>
+						        <th><center>Check Bench Total</center></th>
+						        <th><center>Check Quantity</center></th>
+						        </thead>
+					        {% for v in nwheat_array %}
+			        	        <tr style="border 1px solid black" class="user-name">
+					            <th class="user-name" bgcolor="#73AD21"><font color="black">{{v.ship_name}}</font></th>
+					            <th class="user-name" bgcolor="#73AD21"><font color="black">{{v.vessel_name}}</font></th>
+					            <th class="user-name">{{v.voyage_no}}</th>
+					            <th class="user-name">{{v.voy_no}}</th>
+					            <th class="user-name"><a  target="_blank" href="https://172.16.5.100:8000/hb/view_hla/?voy_id={{v.voy_id}}"><font color="white">{{v.voy_id}}</font></th>
+					            <th class="user-name"><a  target="_blank"  href="https://172.16.5.100/heatingsolution/modules/bw/view_HLA.php?HLA={{v.chp_id}}"><font color="white">{{v.chp_id}}</a></font></th>
+					           	<td style="color:{{v.check_qty}}" class="user-name">{{v.new_qty}}</td>
+					           	<td style="color:{{v.check_qty}}" class="user-name">{{v.old_qty}}</td>
+					           <!-- 	<td>{{v.new_cargo_grade_no}}</td>
+					           	<td>{{v.old_cargo_grade_no}}</td> -->
+					           	<td style="color:{{v.check_load}}" class="user-name">{{v.new_load_temp}}</td>
+					           	<td style="color:{{v.check_load}}" class="user-name">{{v.old_load_temp}}</td>
+					           	<td style="color:{{v.check_trans}}" class="user-name">{{v.new_trans_temp}}</td>
+					           	<td style="color:{{v.check_trans}}" class="user-name">{{v.old_trans_temp}}</td>
+					           	<td style="color:{{v.check_disch}}" class="user-name">{{v.new_disch_temp}}</td>
+					           	<td style="color:{{v.check_disch}}" class="user-name">{{v.old_disch_temp}}</td>
+					           	<td style="color:{{v.check_day}}" class="user-name">{{v.new_no_of_day}}</td>
+					           	<td style="color:{{v.check_day}}" class="user-name">{{v.old_no_of_day}}</td>
+					           	<td style="color:{{v.check_actaul_maintain}}" class="user-name">{{v.new_act_maint}}</td>
+					           	<td style="color:{{v.check_actaul_maintain}}" class="user-name">{{v.old_act_maint}}</td>
+					          	<td style="color:{{v.check_actual_total}}" class="user-name">{{v.new_act_total}}</td>
+					          	<td style="color:{{v.check_actual_total}}" class="user-name">{{v.old_act_total}}</td>
+					           	<td style="color:{{v.check_proj_maintain}}" class="user-name">{{v.new_proj_maint}}</td>
+					           	<td style="color:{{v.check_proj_maintain}}" class="user-name">{{v.old_proj_maint}}</td>
+					           	<td style="color:{{v.check_proj_total}}" class="user-name">{{v.new_proj_total}}</td>
+					           	<td style="color:{{v.check_proj_total}}" class="user-name">{{v.old_proj_total}}</td>
+					           	<td class="user-name">{{v.new_bench_maint}}</td>
+					           	<td class="user-name">{{v.old_bench_maint}}</td>
+					           	<td style="color:{{v.check_bench_raise}}" class="user-name">{{v.new_bench_raise}}</td>
+					           	<td style="color:{{v.check_bench_raise}}" class="user-name">{{v.old_bench_raise}}</td>
+					           	<td style="color:{{v.check_bench_total}}" class="user-name">{{v.new_bench_total}}</td>
+					           	<td style="color:{{v.check_bench_total}}" class="user-name">{{v.old_bench_total}}</td>
+					           	<td style="color:{{v.check_mtday_act}}" class="user-name">{{v.new_mtday_act}}</td>
+					           	<td style="color:{{v.check_mtday_act}}" class="user-name">{{v.old_mtday_act}}</td>
+					           	<td class="user-name">{{v.new_mtday_proj}}</td>
+					           	<td class="user-name">{{v.old_mtday_proj}}</td>
+					           	<td class="user-name">{{v.new_mtday_bnch}}</td>
+					           	<td class="user-name">{{v.old_mtday_bnch}}</td>
+					           <!-- 	<td>{{v.new_amb_temp}}</td>
+					           	<td>{{v.old_amb_temp}}</td>
+					           	<td>{{v.new_wind_temp}}</td>
+					           	<td>{{v.old_wind_temp}}</td>
+					           	<td>{{v.new_deck_wet}}</td>
+					           	<td>{{v.old_deck_wet}}</td> -->
+					           	<td style="color:{{v.check_net_fuel}}" class="user-name">{{v.new_net_fuel}}</td>
+					           	<td style="color:{{v.check_net_fuel}}" class="user-name">{{v.old_net_fuel}}</td>
+					           	<!-- <td>{{v.new_pro_act}}</td>
+					           	<td>{{v.old_pro_act}}</td>
+					           	<td>{{v.new_pro_proj}}</td>
+					           	<td>{{v.old_pro_proj}}</td> -->
+					           	<!-- <td>{{v.new_gms_day}}</td>
+					           	<td>{{v.old_gms_day}}</td>	 -->
+					           	<td bgcolor="{{v.check_day}}" class="user-name">{{v.days}}</td>
+					           	<td bgcolor="{{v.check_act}}" class="user-name">{{v.check_act_value}}</td>
+					           	<td bgcolor="{{v.check_bench_maint}}" class="user-name">{{v.check_bench_maint_value}}</td>
+								<td bgcolor="{{v.check_bench_raise}}" class="user-name">{{v.check_bench_raise_value}}</td>
+								<td bgcolor="{{v.check_bench_total}}" class="user-name">{{v.check_bench_total_value}}</td>
+								<td bgcolor="{{v.check_qty}}" class="user-name">{{v.check_qty_value}}</td>
+
+					      	{% endfor %}
+					      	</tr>
+					    </table>
+					</div>
+		        </div>
+		 <!--    </div>
+	    </div>
+	</div> -->
+	<script src="https://ajax.googleapis.com/ajax/libs/jquery/1/jquery.min.js"></script>
+	<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-throttle-debounce/1.1/jquery.ba-throttle-debounce.min.js"></script>
+	<script src="/static/css/js/jquery.stickyheader.js"></script>
+</section>
+
+{% endblock %}

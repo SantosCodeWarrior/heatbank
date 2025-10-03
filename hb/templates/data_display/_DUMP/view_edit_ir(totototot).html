@@ -1,0 +1,585 @@
+{% extends "base.html" %}
+{% block content %}
+<script src="/static/js/jquery.tabletojson.min.js"></script>
+<script src="/static/js/editabletable.js"></script>
+<script src="/static/fixedTable/jquery.dataTables.js"></script>
+<script src="/static/fixedTable/dataTables.fixedColumns.js"></script>
+<script src="/static/fixedTable/dataTables.bootstrap.js"></script>
+<link href="/static/fixedTable/dataTables.bootstrap.css" rel="stylesheet"/>
+<script src="/static/js/chosen.jquery.js" type="text/javascript"></script>
+<script src="/static/datetimepicker/js/bootstrap-datetimepicker.min.js"></script>
+<link href="/static/datetimepicker/css/bootstrap-datetimepicker.min.css" rel="stylesheet"/>
+<link href="/static/style/chosen.css" rel="stylesheet"/>
+
+<style type="text/css">
+#grade_data1 td, th {
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+#grade_data2 td, th {
+  white-space: nowrap;
+  overflow: hidden;
+}
+</style>
+
+<script type="text/javascript">
+    $(function () {
+        $('.eta_discharge_port').datetimepicker();  
+        $('.etd_discharge_port').datetimepicker(); 
+        $('.etb_load_port').datetimepicker(); 
+        $('.etd_load_port').datetimepicker(); 
+    });
+</script>
+
+<script type="text/javascript">
+$(document).on('change', '#pool_list', function(){      
+        id = $('#pool_list').val(); 
+        //alert(id);    
+        $.ajax({
+            url : '/hb/pool_handler',
+            dataType : 'json',
+            type : 'get',
+            data : { 'id' : id },
+            success : function(obj){                
+                $('#pool').empty();
+                $('#pool').append('<option value ="0">Select Pool</option>')
+                for(var i = 0; i < obj['pool_list'].length; i++){
+                    $('#pool').append('<option value ="'+obj['pool_list'][i]['pool_id']+'"">'+obj['pool_list'][i]['pool_name']+'</option>')
+                }               
+            },
+            error : function(){
+
+            }
+        });
+    });
+
+    $(document).on('change', '#pool_list', function(){      
+        pl_id = $(this).val();      
+        $.ajax({
+            url         : '/hb/ship_handler',
+            dataType    : 'json',
+            type        : 'get',
+            data        : 
+            { 
+                'id' : pl_id
+            },
+            success : function(obj){
+                ///alert(JSON.stringify(obj));
+                $('#ship_list').empty();
+                $('#ship_list').append('<option value ="0">Select Ship</option>')               
+                for(var i = 0; i < obj.length; i++){
+                    $('#ship_list').append('<option value ="'+obj[i]['ship_id']+'"">'+obj[i]['ship_name']+'</option>')
+                }               
+            },
+            error : function(){
+
+            }
+        });
+    });
+
+    
+$(document).on('change','#ship_list',function(){
+    id = $('#ship_list').val(); 
+    //alert(id);
+    $.ajax({
+        url         :'/hb/voyage_handler',
+        type        :'GET',
+        dataType    :'json',
+        data        :
+        {
+            'id':id
+        },
+        success:function(obj)
+        {
+            console.log(obj);
+            $("#voyage_list").empty();
+            $("#voyage_list").append('<option value=0>Select Voyage No.</option>');
+            for (var i=0;i<obj.length;i++)
+            {
+                $("#voyage_list").append('<option value='+obj[i]['id']+'>'+obj[i]['voyage_no']+'</option>');
+            }
+            
+        },
+        error:function(err)
+        {
+            
+        }
+    });
+});
+
+
+
+
+
+
+
+// $('#find_ir').click(function(){
+//     var v_id=$('#voyage_list').val();
+//     alert(v_id);
+// });
+
+var all_grades_data=0;
+</script>
+
+<div class = "box box-success" >
+    <h3>&nbsp;&nbsp;View IR</h3>
+    <div class="box-header with-border">
+      <h3 class="box-title">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Select Vessel</h3>
+       <div class = "box-body table-responsive" style="height:150px;">
+        <!-- <div class="col-md-4">
+            <select class="form-control chosen-select" id="ship_list">
+              <option value=0>Select Ship Name</option>
+              {% for sh in ship_list %}
+              <option value="{{sh.id}}">{{sh.ship_name}}</option>
+              {% endfor %}
+            </select>
+        </div>
+
+        <div class="col-md-4">
+            <select class="form-control" id="voyage_list">
+              <option value=0>Select Voyage No.</option>
+              
+            </select>
+        </div> -->
+        <div class="col-md-4" style="margin-left:-24px">
+            <div class = "form-group">
+                <label>Pool</label>
+                <select class="form-control chosen-select" id="pool_list">
+                  <option value=0>Select Pool Name</option>
+                  {%for pl in pool_list%}
+                  <option value={{pl.id}}>{{pl.pool_name}}</option>
+                  {%endfor%}
+                </select>
+            </div>
+        </div>
+
+        <div class="col-md-4" style="margin-left:-24px">
+            <div class="form-group">
+              <label>Select Ship Name</label>                    
+              <select class="form-control" id="ship_list">
+              </select>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="form-group">
+              <label>Select Voyage No.</label>
+               <select class="form-control" id="voyage_list">
+              </select>
+            </div>
+        </div>
+        <div class="col-md-2">
+            <button id="find_ir" class="btn btn-primary">Find IR</button>
+        </div>
+     </div>
+    </div>
+</div>
+<script type="text/javascript">
+    var config = {
+        '.chosen-select': {},
+        '.chosen-select-deselect': { allow_single_deselect: true },
+        '.chosen-select-no-single': { disable_search_threshold: 10 },
+        '.chosen-select-no-results': { no_results_text: 'Oops, nothing found!' },
+        '.chosen-select-width': { width: "95%" }
+    }
+    for (var selector in config) {
+        $(selector).chosen(config[selector]);
+    }
+</script>
+
+ 
+<div class = "box box-success">
+    <div class="box-header with-border">
+     <!-- <h3 class="box-title">Voyage Summary</h3> -->
+     <div class = "box-body table-responsive">
+        <table class = "table table-bordered" id = "voyage_header">
+            <thead>
+                <th>Vessel Name</th>
+                <th>Voy No</th>
+                <th>Client</th>
+                <th>Total Grades</th>
+                <th>Voyage Manager</th>
+                 <CENTER><input type="checkbox" id="faren" name="faren"/> <label for="faren"><i><font color="red">Cancel Voyage</font></i></label></CENTER> 
+            </thead>
+            <tr>
+                {% ifnotequal voyage_header_data 0 %}
+                <td>{{ voyage_header_data.ship_name }}</td>
+                <td>{{ voyage_header_data.voyage_no }}</td>
+                <td>{{ voyage_header_data.client }}</td>
+                <td>{{ voyage_header_data.total_grades }}</td>
+                <td>{{ voyage_header_data.vm }}</td>
+                <td><font color="red">{{ voyage_header_data.close }}</font></td>
+                {% endifnotequal %}
+            </tr>
+        </table>
+     </div>
+    </div>
+</div>
+
+<div class = "box box-success">
+    <div class="box-header with-border">
+     <!-- <h3 class="box-title">Grade Details</h3> -->
+     <button id = "add_grade" class = "btn btn-success pull-right">Add Grade</button>
+     <div class = "box-body table-responsive">
+        <table id = "grade_data1" class = "table table-bordered">
+            <thead>
+                <th>Remove</th>
+                <th>Cargo Grade</th>
+                <th>Load Port</th>
+                <th>ETB Load Port</th>
+                <th style="display:none;">ETB format Load Port</th>
+                <th>ETD Load Port</th>
+                <th style="display:none;">ETD format Load Port</th>
+                <th>Disch Port</th>
+                <th>ETA Disch. Port</th>
+                <th style="display:none;">ETA format Disch. Port</th>
+                <th>ETD Disch. Port</th>
+                <th style="display:none;">ETD format Disch. Port</th>
+                <th>Distance</th>
+            </thead>
+            
+            <tbody id = "grades_body1">
+                {% ifnotequal grades_IR 0 %}
+                {% for grade in grades_IR %}
+                <tr>
+                 <td><button class = "btn btn-danger rm_grade" onClick="delete_grade(this.id)" id="{{grade.id}}">Remove</button></td>
+                    <td style = "background-color : white;  " class = "grn">
+                    	<select class = "gradename">
+                        {% ifnotequal all_grades 0 %}
+							{% for gd in all_grades %}
+								{% if grade.cargo_grade_id == gd.1 %}
+								<option value = "{{ gd.1 }}" selected = "selected">{{ gd.0 }}</option>
+								{%else%}
+								<option value = "{{ gd.1 }}">{{ gd.0 }}</option> 
+								{%endif%}
+							{% endfor %}
+                         {% endifnotequal %}
+						</select>
+					</td>
+                    <td>{{ grade.loading_port }}</td>
+                    <td><input type="text" value="{{ grade.etb_load_port | date:"Y-m-d h:i"}}" class="etb_load_port"></td>
+                    <td style="display:none;" id="etb_load">{{ grade.etb_load_port | date:"Y-m-d h:i"}}</td>
+                    <td><input type="text" value="{{ grade.etd_load_port | date:"Y-m-d h:i"}}" class="etd_load_port"></td>
+                     <td style="display:none;" id="etd_load">{{ grade.etd_load_port | date:"Y-m-d h:i"}}</td>
+                    <td>{{ grade.discharging_port }}</td>
+                    <td><input type="text" value="{{ grade.eta_discharge_port | date:"Y-m-d h:i"}}" class="eta_discharge_port"></td>
+                     <td style="display:none;" id="eta_disch">{{ grade.eta_discharge_port | date:"Y-m-d h:i"}}</td>
+                    <td><input type="text" value="{{ grade.etd_discharge_port | date:"Y-m-d h:i"}}" class="etd_discharge_port"></td>
+                    <td style="display:none;" id="etd_disch">{{ grade.etd_discharge_port | date:"Y-m-d h:i"}}</td>
+                    <td>{{ grade.laden_leg_distance }}</td>
+                </tr>
+                {% endfor %}
+                {% endifnotequal %}
+            </tbody>
+            
+        </table>
+     </div>
+    </div>
+</div>
+
+<div class = "box box-success">
+    <div class="box-header with-border">
+     <!-- <h3 class="box-title">Grade Details</h3> -->
+     <div class = "box-body table-responsive">
+        <table id = "grade_data2" class = "table table-bordered">
+            <thead>
+               	<th>Quantity</th>
+                <th>API/SG</th>
+                <th>Melting/PourPoint</th>
+                <th>Cloud Point</th>
+                <th>Load Temp</th>
+                <th>Transit Temp</th>
+                <th>Disch Temp</th>                
+            </thead>
+            
+            <tbody id = "grades_body2">
+                {% ifnotequal grades_IR 0 %}
+                {% for grade in grades_IR %}
+                <tr>
+                  	<td>{{ grade.quantity }}</td>
+                    <td>{{ grade.specific_gravity }}</td>
+                    <td>{{ grade.pour_point }}</td>
+                    <td>{{ grade.cloud_point }}</td>
+                    <td>{{ grade.load_temp }}</td>
+                    <td>{{ grade.trans_temp }}</td>
+                    <td>{{ grade.discharge_temp }}</td>                    
+                </tr>
+                {% endfor %}
+                {% endifnotequal %}
+            </tbody>
+            
+        </table>
+     </div>
+    </div>
+</div>
+<div id="entry_good" style="display:none;" class="alert alert-success alert-dismissable col-md-5">
+                    
+                </div>
+<div class = "row">
+	<button id = "submit_IR" class = "btn btn-primary col-md-12">Save IR</button>
+</div>
+
+<script type="text/javascript">
+
+
+$(document).on('click','#find_ir',function(){
+    var v_id = $("#voyage_list").val();
+    if(v_id!=0)
+    {
+        window.location.href="/hb/view_edit_ir/?voy_id="+v_id;
+    }
+    else
+    {
+        alert("please select voyage no.");
+    }
+});
+
+
+if({{blank}}==1)
+{
+var all_grades_data = JSON.parse((("{{all_grades_json}}").replace(/&(l|g|quo)t;/g, function(a,b){
+        return {
+            l   : '<',
+            g   : '>',
+            quo : '"'
+        }[b];
+    })));
+}
+
+
+$('#voyage_header').editableTableWidget();
+$('#grade_data1').editableTableWidget();
+$('.grn').on('change', function(evt, newValue) {
+	return false; // reject change
+});
+$('#grade_data2').editableTableWidget();
+
+
+
+$(document).on( 'click', '#submit_IR', function(){
+	var voyage_header = $('#voyage_header').tableToJSON();
+	var gd1 = $('#grade_data1').tableToJSON({
+		'ignoreColumns' : [0,1]
+	});
+    var grades_data = []
+    $('.gradename').each(function(){
+        grades_data.push($(this).val());
+    });
+    
+	var gd2 = $('#grade_data2').tableToJSON();
+	var curr_url = window.location.href
+	var voy_id = parseURLParams(curr_url)['voy_id']
+
+	if($('#faren').is(":checked"))
+    {
+        faren=1;  
+        
+    }
+    else 
+    {
+        faren=0; 
+        
+    }
+
+	console.log(JSON.stringify(gd1,null,4));
+	$.ajax({
+		url : '/hb/update_ir',
+		data : {
+			'voy_id'         : JSON.stringify(voy_id),
+			'voyage_header'  : JSON.stringify(voyage_header),
+			'gd1'            : JSON.stringify(gd1),
+			'gd2'            : JSON.stringify(gd2),
+            'grades_data'    : JSON.stringify(grades_data),
+            'faren'          : JSON.stringify(faren),
+		},
+		dataType : 'json',
+		type : 'get',
+		success : function(obj){
+			if(obj=="done")
+            {
+                $("#entry_good").css('display','');
+                $("#entry_good").removeClass("alert-error");
+                $("#entry_good").addClass("alert-success");
+                $("#entry_good").empty();
+                $("#entry_good").html("<h4> <i class='icon fa fa-check'></i> Success! IR updated.</h4>");
+            }
+            else
+            {
+                $("#entry_good").css('display','');
+                $("#entry_good").addClass("alert-error");
+                $("#entry_good").removeClass("alert-success");
+                $("#entry_good").empty();
+                $("#entry_good").html("<h4> <i class='icon fa fa-check'></i> Error! Please contact Mr. Santosh Tiwari.</h4>");
+            }
+		},
+		error : function(err){
+			console.log(JSON.stringify(err));
+		}
+
+	});
+});
+
+
+//yaha h add_grade
+$(document).on( 'click', '#add_grade', function(){
+    /*alert("here");*/
+    $('#grades_body1').append('<tr>' 
+            +'<td></td>'       
+            +'<td style = "background-color : white" class = "grn">'
+            +'<select class = "gradename">'
+            +'{% ifnotequal all_grades 0  %}'
+                +'{% for grade in all_grades %}'
+                    +'<option value = "{{ grade.1 }}">{{ grade.0 }}</option>'
+                +'{% endfor %}'
+                 +'{% endifnotequal %}' 
+            +'</select>'
+            +'</td>'
+            +'<td></td> <td><input type="text" value="{{ grade.etb_load_port | date:"Y-m-d h:i"}}" class="etb_load_port"></td><td style="display:none;" ></td> <td><input type="text"  class="etd_load_port"></td><td style="display:none;"></td> <td></td> <td><input type="text"  class="eta_discharge_port"></td> <td style="display:none;"></td><td><input type="text"  class="etd_discharge_port"></td><td style="display:none;"></td> <td></td></tr>');
+
+         $('.eta_discharge_port').datetimepicker();  
+        $('.etd_discharge_port').datetimepicker(); 
+        $('.etb_load_port').datetimepicker(); 
+        $('.etd_load_port').datetimepicker(); 
+
+
+    $('#grades_body2').append('<tr><td></td> <td></td> <td></td> <td></td> <td></td> <td></td> <td></td></tr>');
+    //$('#grade_data1').editableTableWidget();
+    $('#grade_data1').editableTableWidget();
+    $('#grade_data2').editableTableWidget();
+    $('.grn').on('change', function(evt, newValue) {
+        return false; // reject change
+    });
+    gradeChangeEvent();
+    $(".etb_load_port").change(function(){
+    $(this).parent().next().html($(this).val());
+});
+$(".etd_load_port").change(function(){
+    $(this).parent().next().html($(this).val());
+});
+$(".eta_discharge_port").change(function(){
+    $(this).parent().next().html($(this).val());
+});
+$(".etd_discharge_port").change(function(){
+    $(this).parent().next().html($(this).val());
+});
+
+});
+$(".etb_load_port").change(function(){
+    $(this).parent().next().html($(this).val());
+});
+$(".etd_load_port").change(function(){
+    $(this).parent().next().html($(this).val());
+});
+$(".eta_discharge_port").change(function(){
+    $(this).parent().next().html($(this).val());
+});
+$(".etd_discharge_port").change(function(){
+    $(this).parent().next().html($(this).val());
+});
+
+function gradeChangeEvent(){
+	$('.gradename').change(function(){
+		var id = $(this).val();
+		var sg, pp, cp;
+		console.log( $(this).parent().parent().index());
+		for(var i=0;i< all_grades_data.length; i++){
+			if(id == all_grades_data[i][1]){
+				sg = all_grades_data[i][2];
+				pp = all_grades_data[i][3];
+				cp = all_grades_data[i][4];
+			}
+		}
+		ri = $(this).parent().parent().index();
+		var rows = $('tr','#grade_data2');
+		rows.eq( ri + 1 ).children()[1].innerHTML = sg;
+		rows.eq( ri + 1 ).children()[2].innerHTML = pp;
+		rows.eq( ri + 1 ).children()[3].innerHTML = cp;
+		console.log(sg +  " " + pp + " " + cp);
+
+	});
+}
+
+function delete_grade(grade_id)
+{
+    var result = confirm("Want to delete?");
+    if (result==true)
+    {
+        var result2 = confirm("Want to delete?");
+        if (result2==true)
+        {
+            $.ajax({
+            url:'/hb/del_gradewise_ir',
+            dataType:'json',
+            data:{
+                'grade_id': grade_id
+            },
+            type:'GET',
+            success:function(obj)
+            { 
+                // alert('ayaya');
+                // alert(JSON.stringify(obj,null,4))  
+                // alert(obj);
+                if(obj=="ok")
+                {
+                    $("#entry_good").css('display','');
+                    $("#entry_good").removeClass("alert-error");
+                    $("#entry_good").addClass("alert-success");
+                    $("#entry_good").empty();
+                    $("#entry_good").html("<h4> <i class='icon fa fa-check'></i>Deleted successfully</h4>");
+                    //window.location.reload()
+                }
+                else
+                {
+                    $("#entry_good").css('display','');
+                    $("#entry_good").addClass("alert-error");
+                    $("#entry_good").removeClass("alert-success");
+                    $("#entry_good").empty();
+                    $("#entry_good").html("<h4> <i class='icon fa fa-check'></i> </h4>");
+                }
+                console.log(JSON.stringify(obj,null,4));
+                
+            },
+            error:function(err)
+            {
+                //console.log(JSON.stringify(err,null,4));  
+                $("#entry_good").css('display','');
+                $("#entry_good").addClass("alert-error");
+                $("#entry_good").removeClass("alert-success");
+                $("#entry_good").empty();
+                $("#entry_good").html("<h4> <i class='icon fa fa-check'></i> Check EEOI...</h4>");
+            }
+        });
+
+        }
+    }    
+     //alert(grade_id);
+}
+
+function parseURLParams(url) {
+    var queryStart = url.indexOf("?") + 1,
+        queryEnd   = url.indexOf("#") + 1 || url.length + 1,
+        query = url.slice(queryStart, queryEnd - 1),
+        pairs = query.replace(/\+/g, " ").split("&"),
+        parms = {}, i, n, v, nv;
+
+    if (query === url || query === "") {
+        return;
+    }
+
+    for (i = 0; i < pairs.length; i++) {
+        nv = pairs[i].split("=");
+        n = decodeURIComponent(nv[0]);
+        v = decodeURIComponent(nv[1]);
+
+        if (!parms.hasOwnProperty(n)) {
+            parms[n] = [];
+        }
+        parms[n].push(nv.length === 2 ? v : null);
+    }
+    return parms;
+}
+
+</script>
+
+{% endblock %}

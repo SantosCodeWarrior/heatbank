@@ -1,0 +1,216 @@
+{% extends "base.html" %}
+{% block content %}
+
+<link rel="stylesheet" media="screen" href="/static/handsontable-master/dist/handsontable.full.css">
+<script src="/static/js/highcharts.js"></script>
+<script src="/static/js/exporting.js"></script>
+<script src="/static/star/star-rating.js"></script>
+<script src="/static/js/select2/select2.js"></script>
+<link href="/static/style/chosen.css" rel="stylesheet"/>
+<script src="/static/js/select2/select2.full.js"></script>
+<link href="/static/star/star-rating.css" rel="stylesheet"/>
+<link href="/static/js/select2/select2.css" rel="stylesheet"/>
+<script src="/static/fixedTable/jquery.dataTables.js"></script>
+<script src="/static/fixedTable/dataTables.bootstrap.js"></script>
+<script src="/static/fixedTable/dataTables.fixedColumns.js"></script>
+<script src="/static/js/chosen.jquery.js" type="text/javascript"></script>
+<link href="/static/fixedTable/dataTables.bootstrap.css" rel="stylesheet"/>
+<script src="/static/datetimepicker/js/bootstrap-datetimepicker.min.js"></script>
+<link href="/static/datetimepicker/css/bootstrap-datetimepicker.min.css" rel="stylesheet"/>
+<script src="https://gitcdn.github.io/bootstrap-toggle/2.2.2/js/bootstrap-toggle.min.js"></script>
+<link href="https://gitcdn.github.io/bootstrap-toggle/2.2.2/css/bootstrap-toggle.min.css" rel="stylesheet">
+
+<div class="container">  
+  
+   <h3>Delete Voyage</h3>
+  
+
+    <div class="row">
+        <div class="col-xs-3">
+            <label>Ship Name</label>
+        <select class="form-control chosen-select" id="ship_list">
+          <option value=0>Ship Name</option>
+          {%for sh in ship_details %}
+          <option value={{sh.id}}>{{sh.ship_name}} - {{sh.pool_name}}</option>
+          {%endfor%}
+        </select>
+        </div>
+        <div class="col-xs-3">
+            <label>Select Voyage No.</label>
+             <select class="form-control" id="voyage_list">
+            </select>
+        </div>
+
+        <div class="col-xs-3">            
+            <button class="btn btn-info" id="load_voyage_data" style="margin-top: 23px;width: 100px;">Load</button>
+        </div>
+        
+        <center><i id="loader_1" class="fa fa-spinner fa-spin fa-5x" style="color:brown;display:none;"></i></center> 
+    </div>
+
+    <table class="table table-bordered">
+      <thead>
+        <tr>
+          <th style="font-size: 20px">IR <i style="font-size: 12px;color:grey">(Initial Reports)</i></th>
+          <th style="font-size: 28px;color:red"><i id="check_ir"></i></th>
+        </tr>
+
+        <tr>
+        <th style="font-size: 20px">DHT <i style="font-size: 12px;color:grey">(Daily Heating Telegram)</i></th>
+        <th style="font-size: 28px;color:red"><i id="check_dht_head"></i></th>
+        </tr><!-- fa fa-times-circle fa fa-check-square -->
+
+        <tr>
+        <th style="font-size: 20px">CHP <i style="font-size: 12px;color:grey">(Cargo Heating Plan)</i></th>
+        <th style="font-size: 28px;color:red"><i id="check_chp"></i></th>
+        </tr>
+
+        <tr>
+        <th style="font-size: 20px">PVR <i style="font-size: 12px;color:grey">(Post Voyage Report)</i></th>
+        <th style="font-size: 28px;color:red"><i id="check_pv"></i></th>
+        </tr>
+
+        <tr>
+        <th style="font-size: 20px">Bunker</th>
+        <th style="font-size: 28px;color:red"><i id="check_bunker"></i></th>
+      </tr>
+
+      <tr>
+        <th style="font-size: 20px">Route</th>
+        <th style="font-size: 28px;color:red"><i id="check_route"></i></th>
+      </tr>
+
+      </thead>
+    </table>
+    <button class="btn btn-danger col-md-12" id="btn_delete_voyage_data">Delete</button>
+    <i style="color:red;font-size: 15px">Once it is deleted, it will not be found again.</i>
+</div>
+
+
+<script type="text/javascript">
+  $(document).on('change','#ship_list',function(){
+    voyage_no();
+    $('#check_ir').html('')
+    $('#check_ir').css('color','black')
+    $('#check_dht_head').html('')
+    $('#check_dht_head').css('color','black')
+
+    $('#check_route').html('')
+    $('#check_route').css('color','black')
+  });
+
+
+
+
+ $('#load_voyage_data').click(function(){
+    var voyage_id    = $('#voyage_list').val();
+     
+     $.ajax({
+      url     :'/hb/get_voyage_data',
+        type    :'GET',
+        dataType  :'json',
+        data    :
+        {
+          'voyage_id':voyage_id
+        },
+        success:function(obj)
+        {
+         
+          $('#check_ir').html(obj['ir_log'])
+          $('#check_ir').css('color',obj['ir_color'])
+          $('#check_dht_head').html(obj['dht_head_log'])
+          $('#check_dht_head').css('color',obj['dht_head_color'])
+
+          $('#check_route').html(obj['route_log'])
+          $('#check_route').css('color',obj['route_color'])
+
+          $('#check_bunker').html(obj['rob_log'])
+          $('#check_bunker').css('color',obj['rob_color'])
+          
+          $('#check_chp').html(obj['chp_log'])
+          $('#check_chp').css('color',obj['chp_color'])
+
+          $('#check_pv').html(obj['pvr_log'])
+          $('#check_pv').css('color',obj['pvr_color'])
+
+        },
+        error:function(err)
+        {
+
+        }
+    });
+  });
+
+
+
+
+  function voyage_no(){
+    id = $('#ship_list').val(); 
+    $('#loader_1').css('display','');
+    $.ajax({
+      url     :'/hb/voyage_handler',
+        type    :'GET',
+        dataType  :'json',
+        data    :
+        {
+          'id':id
+        },
+        success:function(obj)
+        { 
+          $('#loader_1').css('display','none');         
+          $('#link').show();
+          $('#tank').show();
+            $("#voyage_list").empty();
+            $("#voyage_list").append('');
+            for (var i=0;i<obj.length;i++)
+            {
+              $("#voyage_list").append('<option value='+obj[i]['id']+'>'+obj[i]['voyage_no']+'</option>');
+            }
+            
+
+        },
+        error:function(err)
+        {
+
+        }
+    });
+}
+
+
+
+$('#btn_delete_voyage_data').click(function(){
+  var voy_id    = $('#voyage_list').val();
+  var result = confirm("Want to delete?");
+  if (result==true)
+  {
+    var result2 = confirm("Want to delete?");
+    if (result2==true)
+    {
+      $.ajax({
+          url     :'/hb/gdelete_voyage_data',
+            type    :'GET',
+            dataType  :'json',
+            data    :
+            {
+              'voy_id':voy_id
+            },
+            success:function(obj)
+            { 
+              $('#loader_1').css('display','none'); 
+              alert('Done');
+              location.reload();
+            },
+            error:function(err)
+            {
+
+            }
+        });
+      }
+    }
+  })
+
+
+
+</script>
+
+{% endblock %}

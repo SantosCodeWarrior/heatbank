@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class = "box box-success">
+    <h3 class="box-title">&nbsp;&nbsp;&nbsp;PV Report</h3>
+    <div class="box-header with-border">
+     
+      <div class = "box-body ">       
+        <div class="col-md-4">
+           <button id="download" class="btn btn-success"><a href="{{download}}"><font color="white">Download</font></a></button>
+        </div>
+        </div>
+    </div>
+</div>
+
+<script type="text/javascript">
+
+function parseURLParams(url) {
+    var queryStart = url.indexOf("?") + 1,
+        queryEnd   = url.indexOf("#") + 1 || url.length + 1,
+        query = url.slice(queryStart, queryEnd - 1),
+        pairs = query.replace(/\+/g, " ").split("&"),
+        parms = {}, i, n, v, nv;
+
+    if (query === url || query === "") {
+        return;
+    }
+
+    for (i = 0; i < pairs.length; i++) {
+        nv = pairs[i].split("=");
+        n = decodeURIComponent(nv[0]);
+        v = decodeURIComponent(nv[1]);
+        if (!parms.hasOwnProperty(n)) {
+            parms[n] = [];
+        }
+        parms[n].push(nv.length === 2 ? v : null);
+    }
+    return parms;
+}
+
+    $("#download").click(function(){
+        var curr_url = window.location.href
+        var voyage   = parseURLParams(curr_url)['voyage'] 
+        $.ajax({
+        url:'/hb/pv_download/',
+        type:'GET',
+        dataType:'JSON',
+        data:{
+            'voyage':JSON.stringify(voyage),        
+        },
+        success:function(obj)
+        {
+            window.location.href = '/hb/pv_download/?voyage='+voyage;
+               
+        },
+        error:function(err)
+        {
+           
+        }
+       });    
+    })
+</script>
+        
+{% endblock %}

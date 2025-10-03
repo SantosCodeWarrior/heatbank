@@ -1,0 +1,499 @@
+{% extends "base2.html" %}
+{% block content %}
+
+<link rel="stylesheet" href="//code.jquery.com/ui/1.12.1/themes/base/jquery-ui.css">
+<link rel="stylesheet" href="/resources/demos/style.css">
+<script src="https://code.jquery.com/jquery-1.12.4.js"></script>
+<script src="https://code.jquery.com/ui/1.12.1/jquery-ui.js"></script>
+
+<script src="http://cdn.datatables.net/1.10.12/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/1.10.9/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/responsive/1.0.7/js/dataTables.responsive.min.js"></script>
+<script src="https://cdn.datatables.net/fixedheader/3.0.0/js/dataTables.fixedHeader.min.js"></script>
+
+<!--<script src="https://code.highcharts.com/highcharts.js"></script>-->
+<!--<script src="https://code.highcharts.com/modules/exporting.js"></script>-->
+
+
+<style type="text/css">
+  .dataTables_info{
+  display: none;
+}
+.dataTables_paginate{
+  display: none;
+  }
+.dataTables_paging_simple_numbers{
+  display: none;
+}
+
+.dataTables_length{
+  display: none;
+}
+
+
+  .dataTable thead th{
+    text-align: center;
+    color : white;
+    background-color : #99d6F0;
+    font-size:1.1em;
+
+
+  }
+  .datatable td{
+      font-size: 1.1em;
+  }
+
+
+.datatable {
+
+    font-family: Arial, Helvetica, sans-serif;
+     border-color: transparent;
+
+}
+
+.highcharts-credits{
+  display: none
+}
+
+table.dataTable thead .sorting_asc {
+  background: url("http://cdn.datatables.net/1.10.0/images/sort_asc.png") no-repeat center right;
+  background-color: #f2f2f2;
+}
+table.dataTable thead .sorting_desc {
+  background: url("http://cdn.datatables.net/1.10.0/images/sort_desc.png") no-repeat center right;
+}
+table.dataTable thead .sorting {
+  background: url("http://cdn.datatables.net/1.10.0/images/sort_both.png") no-repeat center right;
+}
+</style>
+
+<style>
+::-webkit-scrollbar {
+  width: 5px;
+}
+::-webkit-scrollbar-track {
+  -webkit-box-shadow: inset 0 0 6px rgba(0,0,0,0.3);
+  border-radius: 5px;
+}
+::-webkit-scrollbar-thumb {
+  border-radius: 5px;
+  -webkit-box-shadow: inset 0 0 6px rgba(0,0,0,0.5);
+}
+
+#loader
+{
+    position:relative;
+    left:40%;
+    top:50%;
+}
+
+#loaders
+{
+    position:fixed;
+    left:56%;
+    top:64%;
+    overflow: initial;
+}
+</style>
+
+</script>
+
+<script>
+  $( function() {
+    $( "#datepicker1" ).datepicker();
+  } );
+  $( function() {
+    $( "#datepicker2" ).datepicker();
+  } );
+  </script>
+
+<h5>>>> <a href="/champ/current_voyage">Home</a> >> Performance Reports >> <a href="/champ/voyage_manager_details">Voyage Perf.Indicator</a> >>
+ <a href="/champ/vessel_performance">Vessel Performance</a> >> <b><a href="/champ/get_variance_report"><font color="orange">Variance Performance</font></a></b></h5>
+
+<center><h2 id="vm_name"></h2></center>
+
+<div id="container"></div>
+<div id="start_from" style="display:none"></div>
+<div id="end_from" style="display:none"></div>
+<div class="row">
+  <label>Select Date</label>
+  <div class="input-group" id="date_selection">
+    <input type="text" class="form-control " placeholder="Start Date" id="datepicker1"/>
+    <span class="input-group-addon">-</span>
+    <input type="text" class="form-control " placeholder="End Date" id="datepicker2"/>
+</div>
+
+</div>
+
+
+<div id="log" style="display:none">{{client}}</div>
+<div id="client" style="display:none">{{client}}</div>
+<button class="btn btn-primary" style="float:right;margin-top:6px" id="export" onclick="download()"><span class="glyphicon glyphicon-download"></span> Export</button>
+<br>
+  <table id="report_details" class="table table-striped table-bordered bootstrap-datatable datatable responsive">
+    <thead>
+    <tr style="font-family: Verdana, sans-serif;">
+     <th style="background-color:#033c73" ><font color="white">S.No</font></th>
+     <th style="background-color:#033c73" ><font color="white">Vessel</font></th>
+     <th style="background-color:#033c73" ><font color="white">Total Voyages</font></th>
+     <th style="background-color:#033c73" ><font color="white">Act.Cons(MT)</font></th>
+     <th style="background-color:#033c73" ><font color="white">Proj.Cons(MT)</font></th>
+     <th style="background-color:#033c73" ><font color="white">Variance (%)</font></th>
+    </tr>
+  </thead>
+
+  <tbody id="details_report"></tbody>
+  </table>
+</div>
+
+<img src="/static/img/squares.gif" id="loader" style="display:none;">
+
+<script type="text/javascript">
+$('#date_selection').change(function(){
+    //$("#loaders").css('display','block');
+    // load_variance()
+    $("#loader").css('display','none');
+   });
+
+$('#datepicker2').change(function(){
+    $("#loaders").css('display','block');
+    load_variance()
+   // $("#loader").css('display','none');
+   });
+
+
+function load_variance(){
+  //$('#date_selection').change(function(){
+//   try {
+      var start_date = $('#datepicker1').val();
+      var end_date   = $('#datepicker2').val();
+
+
+
+      var d = new Date(start_date),
+      month = '' + (d.getMonth() + 1),
+      day   = '' + d.getDate(),
+      year  = d.getFullYear();
+      if (month.length < 2)
+      {
+        month = '0' + month;
+      }
+      if (day.length < 2)
+        {
+          day = '0' + day;
+        }
+      start_from = (year+'-'+month+'-'+day);
+
+      var d1 = new Date(end_date),
+      month1 = '' + (d1.getMonth() + 1),
+      day1   = '' + d1.getDate(),
+      year1  = d1.getFullYear();
+      if (month1.length < 2)
+      {
+        month1 = '0' + month1;
+      }
+      if (day1.length < 2)
+        {
+          day1 = '0' + day1;
+        }
+      end_from     = (year1+'-'+month1+'-'+day1);
+      var variance = $('.variance').val();
+      var total_actual_foc  = []
+      var total_proj_foc    = []
+      var variance          = []
+      var vessel            = []
+
+      date1 = start_from.split('-');
+      date2 = end_from.split('-');
+      $('#start_from').html(start_from)
+      $('#end_from').html(end_from)
+      // Now we convert the array to a Date object, which has several helpful methods
+      date1 = new Date(date1[0], date1[1], date1[2]);
+      date2 = new Date(date2[0], date2[1], date2[2]);
+
+      // We use the getTime() method and get the unixtime (in milliseconds, but we want seconds, therefore we divide it through 1000)
+      date1_unixtime = parseInt(date1.getTime() / 1000);
+      date2_unixtime = parseInt(date2.getTime() / 1000);
+
+      // This is the calculated difference in seconds
+      var timeDifference = date2_unixtime - date1_unixtime;
+
+      // in Hours
+      var timeDifferenceInHours = timeDifference / 60 / 60;
+
+      // and finaly, in days :)
+      var timeDifferenceInDays = timeDifferenceInHours  / 24;
+
+      if (timeDifferenceInDays>=365){
+        swal("Attention","For accessing data older than 1 year please contact  champ@bwesglobal.com ","error")
+        $("#loaders").css('display','none');
+        return;
+      }
+      if (start_from > end_from) {
+         swal("Attention !","Please select Date","error")
+        return;
+      }
+
+      if (year1 == '2015'){
+          swal("Attention","For accessing data older than 1 year please contact  champ@bwesglobal.com ","error")
+        return;
+      }
+
+      if (year == '2015'){
+          swal("Attention","For accessing data older than 1 year please contact  champ@bwesglobal.com ","error")
+        return;
+      }
+      $('#loader').css("display", "");
+      if ($.fn.DataTable.isDataTable('#report_details')){
+      $('#report_details').DataTable().destroy();
+      }
+    $("#details_report").empty();
+      $.ajax({
+            url      : "/champ/get_date_selection/",
+            type     : 'GET',
+            dataType : 'JSON',
+            data :
+            {
+              'start_date' : start_from,
+              'end_date'   : end_from,
+            },
+            success:function(obj){
+              $("#loader").css('display','none');
+              $("#loaders").css('display','none');
+
+              for (var j=0;j<obj.length;j++)
+              {
+                var name = obj[0]['ship_name'];
+                $("#ship_name").html(name);
+                var vm_name = obj[0]['vm_name']
+                $("#vm_name").html(vm_name);
+                $("#log").html(vm_name);
+                $("#details_report").append('<tr><td><center>'+obj[j]['s_no']+'</center></td><td name="'+obj[j]['ship_id']+'" value="'+obj[j]['vessel']+'"  id="'+obj[j]['voyage_id']+'" style="cursor:hand"><center><u><a href='+obj[j]['href']+' target="_blank">'+obj[j]['vessel']+'</a></u></center></td><td><center>'+obj[j]['total_voyages']+'</center></td><td><center>'+obj[j]['total_actual_foc'].toFixed(1)+'</center></td><td><center>'+obj[j]['total_proj_foc'].toFixed(1)+'</center></td><td><center>'+obj[j]['variance'].toFixed(1)+'</center></td></tr>')
+                total_actual_foc.push(obj[j]['total_actual_foc']);
+                total_proj_foc.push(obj[j]['total_proj_foc']);
+                variance.push(obj[j]['variance']);
+                vessel.push(obj[j]['vessel']);
+
+                create_graph(total_actual_foc,total_proj_foc,variance,vessel);
+
+            }
+            if (! $.fn.DataTable.isDataTable('#report_details')){
+                  var table = $('#report_details').DataTable({
+                  scrollY          : '200px',
+                  scrollCollapse   : true,
+                  bSort            : false,
+                  bPaginate        : false,
+                  "bAutoWidth"     : false ,
+                  "bSortable"      : true,
+                  "bFilter"        : true,
+                  "ordering"       : true,
+                  "bAutoWidth"     : true,
+                  "scrollCollapse" : true,
+                  "sScrollXInner"  : "100%",
+                  "bSortClasses"   : false,
+                  "orderClasses"   : false,
+                });
+                // $('#report_details').DataTable().search( '' ).draw();
+                $(".dataTable").css("margin-bottom","0px");
+
+                $("tr:odd .sorting_1").css("background-color","#f9f9f9");
+                $("tr:even .sorting_1").css("background-color", "#def0f9");
+                $("tr:even").css("background-color", "#def0f9");
+                $("tr:odd").css("background-color", "#def0f9");
+              }
+
+            },
+            error:function(err){
+
+            }
+        });
+
+      //})
+    //   }
+    //   catch(err) {
+
+    //   }
+
+      }
+
+
+
+    $(document).ready(function(){
+      $("#loader").css('display','');
+        load_variance();
+    })
+
+</script>
+
+<center><i id="loaders" class="fa fa-gear fa-spin fa-4x" style="color:orange;display:none;"></i></center>
+<script type="text/javascript">
+ function create_graph(total_actual_foc,total_proj_foc,variance,vessel)
+  {
+
+  $(function () {
+      $('#container').highcharts({
+          chart: {
+              type: 'column',
+              zoomType: 'x',
+          },
+          title: {
+              text: 'Vessel Performance At a Glance'
+          },
+          subtitle: {
+              text: ''
+          },
+          xAxis: {
+              categories: vessel,
+          },
+          yAxis:
+
+          {
+              title: {
+                  text: 'Consumption (MT)'
+              }
+          },
+          plotOptions: {
+              line: {
+
+                  enableMouseTracking: true
+
+              }
+          },
+          series: [{
+          dataLabels: {
+
+            enabled: false,
+            allowOverlap: true,
+            align: 'bottom',
+            verticalAlign: 'bottom',
+
+
+            zIndex: 0,
+            crop: true,
+            overflow: 'bottom',
+            inside: true,
+            padding: 0,
+            maxPadding: 10,
+            x: 0,
+            y: -5
+
+                  },
+              name: 'Projected Total',
+              data: total_proj_foc,
+              color: '#FFC000',
+
+          }, {
+          dataLabels: {
+                    enabled: false,
+                    allowOverlap: true,
+                    align: 'bottom',
+                    verticalAlign: 'bottom',
+                    x: 0,
+                    y: 20,
+                    zIndex: 0,
+                    crop: true,
+                    overflow: 'bottom',
+                    inside: true,
+                    padding: 0,
+                    maxPadding: 10,
+                    x: 35,
+                    y: -6
+
+                  },
+              name: 'Actual Total',
+              data: total_actual_foc,
+              color: '#8DB4E3',
+
+          },{
+          dataLabels: {
+                    enabled: false,
+                    allowOverlap: true,
+                    align: 'bottom',
+                    verticalAlign: 'bottom',
+                    x: 0,
+                    y: 20,
+                    zIndex: 0,
+                    crop: true,
+                    overflow: 'bottom',
+                    inside: true,
+                    padding: 0,
+                    maxPadding: 10,
+                    x: 35,
+                    y: -6
+
+                  },
+              name: 'Variance',
+              data: variance,
+              color: '#9333FF',
+          }]
+
+
+      });
+  });
+
+}
+</script>
+
+
+<script src="/static/js/jquery.tabletojson.min.js"></script>
+<script type="text/javascript">
+function load_xlsx(){
+    var  variance_perf = $('#report_details').tableToJSON();
+    var client         = $('#log').text();
+    var start_date     = $('#start_from').text();
+    var end_date       = $('#end_from').text();
+
+    $.ajax({
+      url      : "/champ/export_variance_report/",
+      type     : 'POST',
+      dataType : 'JSON',
+      data :
+      {
+        'variance_perf' : JSON.stringify(variance_perf),
+        'client'        : client,
+        'start_date'    : start_date,
+        'end_date'      : end_date,
+      },
+      success:function(obj){
+        $("#loaders").css('display','none');
+        location.href = "/champ/variance_report_download/?client="+client;
+
+      },
+      error:function(err){
+        console.log(JSON.stringify(err,null,4))
+      }
+  });
+
+}
+
+$('#export').click(function(){
+    $("#loaders").css('display','block');
+    load_xlsx();
+  })
+
+
+function download(){
+  var client = $('#log').text();
+  $.ajax({
+      url:'/champ/variance_report_download/?client='+client,
+      type:'GET',
+      dataType:'JSON',
+      data:
+      {
+        'client' : client,
+      },
+
+      success:function(obj)
+      {
+
+      },
+      error:function(err)
+      {
+
+      }
+  });
+}
+
+</script>
+
+{% endblock %}

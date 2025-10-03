@@ -1,0 +1,402 @@
+{% extends "base.html" %}
+{% block content %}
+{% load mathfilters %}
+<script src="https://code.highcharts.com/highcharts.js"></script>
+<script src="https://code.highcharts.com/modules/exporting.js"></script>
+
+<style type="text/css">
+#daily_data td, th {
+  white-space: nowrap;
+  overflow: hidden;
+}
+.fullscreen-modal .modal-dialog {
+  margin: 0;
+  margin-right: auto;
+  margin-left: auto;
+  width: 100%;
+}
+@media (min-width: 768px) {
+  .fullscreen-modal .modal-dialog {
+    width: 750px;
+  }
+}
+@media (min-width: 992px) {
+  .fullscreen-modal .modal-dialog {
+    width: 970px;
+  }
+}
+@media (min-width: 1200px) {
+  .fullscreen-modal .modal-dialog {
+     width: 1170px;
+  }
+}
+
+.dataTables_scrollBody{
+    height: auto;
+}
+
+table {
+border-spacing: 0;
+border-collapse: collapse;
+}
+
+
+</style>
+
+<script type="text/javascript">
+ function parseURLParams(url) {
+    var queryStart = url.indexOf("?") + 1,
+        queryEnd   = url.indexOf("#") + 1 || url.length + 1,
+        query = url.slice(queryStart, queryEnd - 1),
+        pairs = query.replace(/\+/g, " ").split("&"),
+        parms = {}, i, n, v, nv;
+
+    if (query === url || query === "") {
+      return;
+    }
+
+    for (i = 0; i < pairs.length; i++) {
+        nv = pairs[i].split("=");
+        n = decodeURIComponent(nv[0]);
+        v = decodeURIComponent(nv[1]);
+        if (!parms.hasOwnProperty(n)) {
+            parms[n] = [];
+        }
+        parms[n].push(nv.length === 2 ? v : null);
+    }
+    return parms;
+}
+
+
+$(document).ready(function(){
+    var curr_url        = window.location.href
+    var selected_value  = parseURLParams(curr_url)['select_value'];
+    var voyage          = parseURLParams(curr_url)['voyage_id'];
+    var array           = JSON.parse("[" + selected_value + "]");
+
+
+
+    $.ajax({
+      url:'/hb/for_raise_factor/',
+      type:'GET',
+      dataType:'JSON',
+      data:{
+        'select_value':JSON.stringify(array),
+        'voyage_id':JSON.stringify(voyage),
+      },
+      success:function(obj)
+      {
+        //window.location.href="/hb/for_raise_factor/?select_value="+selected_value+"&voyage_id="+voyage;
+      },
+      error:function(err)
+      {
+        //alert(JSON.stringify(err));
+      }
+  });
+})
+</script>
+<div class="box box-success">
+    <div class="box-header with-border">
+        <div class="box-body table-responsive">
+            <table class="col-md-10" cellspacing="0" border="1" id="sum_table">
+                <thead style="background-color:#3c8dbc">
+                    <!-- <th><font color="white"></font></th> -->
+                    <th><font color="white">Date</font></th>
+                    {% for x in daily_datax %}
+                        <th><font color="white" class="dhtdate_{{forloop.counter}}">{{x.ddate|date:'d-M'}}</font></th>
+                      {% endfor%}
+                </thead>
+                <tbody>
+
+
+               {% for grade in daily_grade_data %}
+
+                <tr class = "grade{{forloop.counter}} grade_hide diff_value">
+                    <!-- <td ></td> -->
+                    <tr class = "grade{{forloop.counter}} grade_hide hide_drop">
+                    <td><font color="black"><b style="font-size: 12px">Grade {{forloop.counter}}</b></font>&nbsp;&nbsp;&nbsp;<i style="font-size: 12px">Act.Raise</i></td>
+
+                    {% for day in grade %}
+                    <td class="temp_{{forloop.counter}} {% if day.diff > 0 %}{{ day.diff}}{% else %}{% endif %}" value="{% if day.diff > 0 %}{{ day.diff}}{% else %}{% endif %}" style="color:blue;font-weight: bold">{% if day.diff > 0 %}{{ day.diff | floatformat:"1"}}{% else %}{% endif %}</td>
+                    {% endfor %}
+                </tr>
+
+                    <td><font color="black"><b style="font-size: 12px">Grade {{forloop.counter}}</b></font>&nbsp;&nbsp;&nbsp;<i style="font-size: 12px">AVG Temp</i></td>
+                    {% for day in grade %}
+                    <td>
+                      {{ day.avg_temp | floatformat:"1"}}
+                    </td>
+                    {% endfor %}
+
+                </tr>
+                <tr class = "grade{{forloop.counter}} grade_hide" style="background-color:#d3d3d3">
+                  <!--   <td></td> -->
+                    <td><font color="black"><b style="font-size: 12px">Grade {{forloop.counter}}</b></font>&nbsp;&nbsp;&nbsp;<i style="font-size: 12px">Proj Temp</i></td>
+                    {% for day in grade %}
+                    <td>
+                      <b>{{ day.proj_temp | floatformat:"1"}}</b>
+                    </td>
+                    {% endfor %}
+                </tr>
+
+                <tr class = "grade{{forloop.counter}} grade_hide" style="background-color:#d3d3d3">
+                  <!--  <td></td> -->
+                    <td><font color="black"><b style="font-size: 12px">Grade {{forloop.counter}}</b></font>&nbsp;&nbsp;&nbsp;<i style="font-size: 12px">Proj.Raise</i></td>
+                    {% for day in grade %}
+                    <td class="proj_temp_{{forloop.counter}} {% if day.proj_diff > 0 %}{{ day.proj_diff}}{% else %}{% endif %}" value="{% if day.proj_diff > 0 %}{{ day.proj_diff}}{% else %}{% endif %}">
+                      <b style="color:purple">{% if day.proj_diff > 0 %}{{ day.proj_diff | floatformat:"1"}}{% else %}{% endif %}</b>
+                    </td>
+                    {% endfor %}
+                </tr>
+                {% endfor%}
+
+                <tr style="background-color:#90FA9D;">
+                    <td style="background-color:#90FA9D"><b>Act.Raise</b></td>
+                     {% for x in daily_datax %}
+                    <td class="total_act_raise_{{forloop.counter}}"></td>
+                     {% endfor %}
+                </tr>
+
+                 <tr style="background-color:#F9F190;">
+                    <td style="background-color:#F9F190"><b>Proj.Raise</b></td>
+                     {% for x in daily_datax %}
+                    <td class="total_proj_raise_{{forloop.counter}}"></td>
+                     {% endfor %}
+                </tr>
+
+                <tr style="background-color:#FCF1FB;">
+                    <td style="background-color:#FCF1FB"><b>Sea Temp</b></td>
+                     {% for x in daily_datax %}
+                      <td>{{x.sea_temp}}</td>
+                     {% endfor %}
+                </tr>
+
+                <tr style="background-color:#FCF1FB;">
+                    <td style="background-color:#FCF1FB"><b>Air Temp</b></td>
+                     {% for x in daily_datax %}
+                      <td>{{x.air_temp}}</td>
+                     {% endfor %}
+                </tr>
+
+                 <tr style="background-color:#FCF1FB;">
+                    <td style="background-color:#FCF1FB"><b>Wind Force</b></td>
+                     {% for x in daily_datax %}
+                      <td>{{x.wind_force}}</td>
+                     {% endfor %}
+                </tr>
+
+                <tr style="background-color:#FCF1FB;">
+                    <td style="background-color:#FCF1FB"><b>Deck Wetness</b></td>
+                     {% for x in daily_datax %}
+                      <td>{{x.deck_wetness}}</td>
+                     {% endfor %}
+                </tr>
+
+                 <tr style="background-color:#FCF1FB;">
+                    <td style="background-color:#FCF1FB"><b>Wind Dir</b></td>
+                     {% for x in daily_datax %}
+                      <td>{{x.wind_direction}}</td>
+                     {% endfor %}
+                </tr>
+
+                <tr style="background-color:#FCF1FB;">
+                    <td style="background-color:#FCF1FB"><b>Ambient Temp</b></td>
+                     {% for x in daily_datax %}
+                      <td>{{x.ambient_temp}}</td>
+                     {% endfor %}
+                </tr>
+
+                 <tr style="background-color:#FFB888;">
+                    <td style="background-color:#FFB888"><b>Act.FOC</b></td>
+                     {% for x in daily_datax %}
+                      <td class="act_focs_{{forloop.counter}}" value="{{x.act_foc}}">{{x.act_foc}}</td>
+                     {% endfor %}
+                </tr>
+
+                <tr style="background-color:#FFB888;">
+                    <td style="background-color:#FFB888"><b>Proj.FOC</b></td>
+                     {% for x in daily_datax %}
+                      <td class="proj_focs_{{forloop.counter}}" value="{{x.proj_foc}}">{{x.proj_foc}}</td>
+                     {% endfor %}
+                </tr>
+
+                <tr style="background-color:#66E6E2;">
+                    <td style="background-color:#66E6E2"><b>Act.Factor</b></td>
+                     {% for x in daily_datax %}
+                      <td class="total_act_factor_{{forloop.counter}}"></td>
+                     {% endfor %}
+                </tr>
+
+                <tr style="background-color:#E4A1E1;">
+                    <td style="background-color:#E4A1E1"><b>Proj.Factor</b></td>
+                     {% for x in daily_datax %}
+                      <td class="total_proj_factor_{{forloop.counter}}"></td>
+                     {% endfor %}
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="box box-success">
+  <div class="box-header with-border">
+      <div class="box-body table-responsive">
+          <button class="btn btn-info" id="export_pv">Export</button>
+        <div id="container" style="min-width: 310px; height: 400px; margin: 0 auto"></div>
+      </div>
+  </div>
+</div>
+
+
+
+<script type="text/javascript">
+date        = [];
+act_raisex  = [];
+proj_raisex = [];
+act_focx    = [];
+proj_focx   = [];
+
+$(document).ready(function(){
+  var dt = '{{counter}}';
+  var tg = '{{total_grades}}';
+  ;
+  for(var j=1;j<dt+1;j++)
+  {
+    var list      = document.getElementsByClassName("temp_"+j);
+    var proj_list = document.getElementsByClassName("proj_temp_"+j);
+    var act_tot   = 0;
+    var proj_tot  = 0;
+
+    for(var k=0;k<tg;k++)
+    {
+      details       = list[k];
+      proj_det      = proj_list[k];
+      var det       = $(details).attr('value');
+      var proj_det  = $(proj_det).attr('value');
+      var act_foc   = $(act_focs).attr('value');
+      var act_det   = isNaN(parseFloat(det)) ? 0 : parseFloat(det)
+      var proj_det  = isNaN(parseFloat(proj_det)) ? 0 : parseFloat(proj_det)
+      act_tot+=act_det;
+      proj_tot+=proj_det;
+      if(isNaN(act_tot)){
+        $('.total_act_raise_'+j).html('');
+      }else{
+        $('.total_act_raise_'+j).html(act_tot.toFixed(1));
+        }
+      $('.total_act_raise_'+j).css('font-weight','bold');
+      if(isNaN(proj_tot)){
+        $('.total_proj_raise_'+j).html('');
+      }else{
+        $('.total_proj_raise_'+j).html(proj_tot.toFixed(1));
+      }
+      $('.total_proj_raise_'+j).css('font-weight','bold');
+    }
+
+
+    var act_ryz    = document.getElementsByClassName("total_act_raise_"+j)[0].innerHTML;
+    var proj_ryz   = document.getElementsByClassName("total_proj_raise_"+j)[0].innerHTML;
+    var act_focs   = document.getElementsByClassName("act_focs_"+j)[0].innerHTML;
+    var proj_focs  = document.getElementsByClassName("proj_focs_"+j)[0].innerHTML;
+    var dhtdate    = document.getElementsByClassName("dhtdate_"+j)[0].innerHTML;
+
+    act_factor     = act_focs/act_ryz;
+    proj_factor    = proj_focs/proj_ryz;
+
+    if(act_factor=='Infinity'){
+      $('.total_act_factor_'+j).html('');
+    }else{
+      $('.total_act_factor_'+j).html(act_factor.toFixed(1));
+      $('.total_act_factor_'+j).css('font-weight','bold');
+      }
+
+      if(proj_factor=="Infinity" || isNaN(proj_factor)){
+        $('.total_proj_factor_'+j).html('');
+      }else{
+        $('.total_proj_factor_'+j).html(proj_factor.toFixed(1));
+        $('.total_proj_factor_'+j).css('font-weight','bold');
+      }
+
+
+
+    date.push(dhtdate);
+    act_raisex.push(((isNaN(parseFloat(act_ryz))) ? 0 : parseFloat(act_ryz)));
+    proj_raisex.push(((isNaN(parseFloat(proj_ryz))) ? 0 : parseFloat(proj_ryz)));
+    act_focx.push(((isNaN(parseFloat(act_focs))) ? 0 : parseFloat(act_factor)));
+    proj_focx.push(((isNaN(parseFloat(proj_focs))) ? 0 : parseFloat(proj_factor)));
+    create_graph(date,act_raisex,proj_raisex,act_focx,proj_focx);
+  }
+})
+
+function create_graph(date,act_raisex,proj_raisex,act_focx,proj_focx){
+  Highcharts.chart('container', {
+      chart: {
+        type: 'column',
+        zoomType: 'xy'
+      },
+      title: {
+        text: 'Comparison of actual and projected fuel consumption to raise factor'
+      },
+      subtitle: {
+          text: 'MT/Raise Factor'
+      },
+      xAxis: {
+        categories:  date,
+        crosshair: true
+      },
+      yAxis: {
+        min: 0,
+          title: {
+            text: ''
+          }
+      },
+      yAxis: {
+      type: 'logarithmic',
+      minorTickInterval: 0,
+      title: {
+        text: ''
+      }
+    },
+      tooltip: {
+          headerFormat: '<span style="font-size:10px">{point.key}</span><table>',
+          pointFormat: '<tr><td style="color:{series.color};padding:0">{series.name}: </td>' +
+              '<td style="padding:0"><b>{point.y:.1f} </b></td></tr>',
+          footerFormat: '</table>',
+          shared: true,
+          useHTML: true
+      },
+      plotOptions: {
+          column: {
+            pointPadding: 0.2,
+            borderWidth: 0
+          }
+      },
+      series: [{
+          name: 'Total Act.Raises',
+          data: act_raisex
+      },{
+          name: 'Total Proj.Raises',
+          data: proj_raisex
+      },{
+          name: 'Act.MT/Deg C (Maintain + Raise)',
+          data: act_focx
+      },{
+          name: 'Proj.MT/Deg C (Maintain + Raise)',
+          data: proj_focx
+      }]
+  });
+}
+
+// $('#save_btn').click(function() {
+
+$('#export_pv').click(function(){
+  var voyage           = '{{voyageID}}';
+  var curr_url         = window.location.href
+  var selected_value   = parseURLParams(curr_url)['select_value'];
+  var array            = JSON.parse(selected_value);
+  window.location.href = "/hb/post_voyage_raise?voyage="+voyage+"&select_value="+JSON.stringify(array);
+})
+
+</script>
+
+{% endblock %}

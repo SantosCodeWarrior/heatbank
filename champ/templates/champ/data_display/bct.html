@@ -1,0 +1,552 @@
+{% extends "base2.html" %}
+{% block content %}
+
+		<title>Benchmark Calculator</title>
+		<link rel="stylesheet" type="text/css" href="/static/css/bctstyle.css">
+		<link href="/static/css/legend1.css" rel="stylesheet" type="text/css">
+		<link href="/static/css/layout.css" rel="stylesheet"  type="text/css"/>
+		<script src="//ajax.googleapis.com/ajax/libs/jquery/1.11.1/jquery.min.js"></script>
+		<script src="/static/Chart.js-master/Chart.js"></script>
+		<script src="/static/bower_components/flot/excanvas.min.js"></script>
+		<script src="/static/bower_components/flot/jquery.flot.js"></script>
+		<script src="/static/bower_components/flot/jquery.flot.pie.js"></script>
+		<script src="/static/bower_components/flot/jquery.flot.stack.js"></script>
+		<script src="/static/bower_components/flot/jquery.flot.resize.js"></script>
+		<script src="/static/src/legend.js"></script>
+		<script src="/static/js/init-chart.js"></script>
+		<script type="text/javascript">
+			function isNumberKey(evt)
+			{
+				var charCode = (evt.which) ? evt.which : event.keyCode;
+					if (charCode != 46 && charCode > 31 && (charCode < 48 || charCode > 57) && charCode!=45)
+							return false;
+					return true;
+			}
+
+		</script>
+		<script>
+
+			$(document).ready(function(){
+				var obj_pie=null;
+				$('#submitData').click(function()
+				{
+					var c    = '0';
+					var flag;
+					var qty  = [];
+					$("input.qty").each(function() {
+						qty.push($(this).val());
+					});
+					c='0';
+					if(flag=='1'){
+						return false;
+					}
+					var lt=[];
+					$("input.load_temp").each(function() {
+						lt.push($(this).val());
+					});
+					c='0';
+					if(flag=='1'){
+						return false;
+					}
+					var dt=[];
+					$( "input.disch_temp" ).each(function() {
+						dt.push($(this).val());
+					});
+					c='0';
+					if(flag=='1'){
+						return false;
+					}
+					var tt=[];
+					$( "input.trans_temp" ).each(function() {
+						tt.push($(this).val());
+					});
+
+					c='0';
+					if(flag=='1'){
+						return false;
+					}
+					var days=[];
+					$( "input.day" ).each(function() {
+						days.push($(this).val());
+					});
+					c='0';
+					if(flag=='1'){
+						return false;
+					}
+
+
+					at=$('.at').val();
+					st=$('.st').val();
+					deckwetness=3;
+
+					var labelArr = new Array();
+					for(var i=0;i<c;i++)
+					{
+						var temp;
+						labelArr[i]='grade'+(i+1);
+					}
+
+					FOCM=[];
+					FOCR=[];
+					total=[];
+					var dw 	= deckwetness;
+					data={
+						'qty' 	: JSON.stringify(qty),
+						'lt'	: JSON.stringify(lt),
+						'tt' 	: JSON.stringify(tt),
+						'dt' 	: JSON.stringify(dt),
+						'at' 	: JSON.stringify(at),
+						'st'	: JSON.stringify(st),
+						'dw' 	: JSON.stringify(dw),
+						'days'  : JSON.stringify(days)
+
+					}
+
+					jQuery.ajax({
+						type : "GET",
+						url  : "/champ/calc_bct",
+						dataType : 'json',
+						data : data,
+						success: function (obj)
+						{
+							obj_pie=obj;
+							make_table("#result",obj,"#piechart");
+							make_table("#bct_details",obj,"#piechart1");
+
+    							$('#myModal').modal('show');
+
+
+						},
+						error:function(err){
+							//alert(err);
+						},
+					});
+				});
+
+
+			function make_table(id,obj,pie_id){
+				$(id).empty();
+							$(id).append(
+								'<thead>'+
+								'<th>GRADE</th>'+
+								'<th>FO CONS.(MAINT)</th>'+
+								'<th>FO CONS.(RAISE)</th>'+
+								'<th>FO CONS.(TOTAL)</th>'+
+								'</thead>'
+								)
+							var data=[];
+							for (var i=0;i<obj.length;i++)
+							{
+								$(id).append(
+									'<tr>'+
+									'<td>GRADE '+(i+1)+'</td>'+
+									'<td>'+obj[i]['focm'].toFixed(1)+'</td>'+
+									'<td>'+obj[i]['focr'].toFixed(1)+'</td>'+
+									'<td>'+obj[i]['total'].toFixed(1)+'</td>'+
+									'</tr>'
+
+									);
+								data.push({
+									label:'GRADE'+(i+1),
+									data:obj[i]['total'],
+								});
+
+							}
+							$(id).append(
+								'<tr>'+
+								'<td><b>TOTAL</b></td>'+
+								'<td><b>'+obj[obj.length-1]['total_focm'].toFixed(1)+'</b></td>'+
+								'<td><b>'+obj[obj.length-1]['total_fo'].toFixed(1)+'</b></td>'+
+								'<td><b>'+obj[obj.length-1]['total_all'].toFixed(1)+'</b></td>'+
+								'</tr>'
+								);
+    							create_pie_chart(pie_id,data);
+			}
+			$(document).ready(function()
+			{
+				$('#submit').on('click',function()
+				{
+					$('#cargoProp').append(
+						'<tr><td><div style="display: none;"><input type="text" class="qty"      maxlength ="7" onkeypress="return isNumberKey(event)"  onclick="this.select()"/></div></td>'+
+						'<td> <div style="display: none;"> <input type="text" class="load_temp"  maxlength ="4" onkeypress="return isNumberKey(event)"  onclick="this.select()"/> </div> </td>'+
+						'<td> <div style="display: none;"> <input type="text" class="disch_temp" maxlength ="4" onkeypress="return isNumberKey(event)"  onclick="this.select()"/> </div> </td>'+
+						'<td> <div style="display: none;"> <input type="text" class="trans_temp" maxlength ="4" onkeypress="return isNumberKey(event)"  onclick="this.select()"/> </div> </td>'+
+						'<td> <div style="display: none;"> <input type="text" class="day"        maxlength ="4" onkeypress="return isNumberKey(event)"  onclick="this.select()"/> </div> </td>'+
+						'<td class=lastColumn><div style="display: none;"><button class="deleteit btn btn-danger" >Remove</img></button></div></td></tr>'
+
+						);
+						$('#cargoProp tbody>tr:last').children().children().slideDown('fast');
+						return false;
+				});
+
+					$('#cargoProp').on('click', '.deleteit', function()
+					{
+						var current_row = $(this).parent().parent().parent();
+						current_row.children().children().slideUp('fast',function(){
+							current_row.remove();
+						});
+						return false;
+					});
+
+			return false;
+		});
+
+		function create_pie_chart(container,data)
+			{
+				if ($(container).length)
+				{
+				    $.plot($(container), data,
+				        {
+				            series: {
+				                pie: {
+				                    show: true
+				                }
+				            },
+				            grid: {
+				                hoverable: true,
+				                clickable: true
+				            },
+				            legend: {
+				                show: false
+				            }
+				        });
+
+				    function pieHover(event, pos, obj) {
+				    	if (!obj)
+				    		return;
+				    	percent = parseFloat(obj).toFixed(2);
+				    	$("#hover").html('<span style="font-weight: bold; color: ' + obj.series.color + '"> (' + percent + '%)</span>');
+				    }
+
+					$(container).bind("plothover", pieHover);
+				}
+			}
+
+		});
+		</script>
+
+
+	</head>
+
+	<body>
+
+    <h5>>>> <a href="/champ/current_voyage">Home</a> > <a href="/champ/filter">Filter Voyages</a> >  <a href="/champ/bct"><font color="orange"><b>Benchmark's Calculator</b></font></a> </h5>
+
+	<center>
+
+
+	<div class="row">
+        <div class="box col-md-12">
+			<div class="box-inner">
+			<h3>Benchmark Calculator</h3>
+			<p style ="font-size:11px;">Benchmark calculator estimates the approximate benchmark fuel oil consumption for the voyage,to reduce Benchmark FO Cons by 25% contact <a href="mailto:champ@bwesglobal.com"><b><font color="#313195">Blue</font> <font color="#FBDA27">Water</font></b></a>.</p>
+				<div>
+					<table id="cargoProp" class="table table-striped table-bordered bootstrap-datatable datatable responsive">
+						<tr class="tableheads">
+							<td class="heads">Cargo Qty.<br/>	<font size="3"><b>(1-200000 MT)</b></font></td>
+							<td class="heads">Loaded Temp <br/><font size="3"><b>(0-80 <sup>o</sup>C)</b></font></td>
+							<td class="heads">Disch Temp<br/> <font size="3"><b>(0-80 <sup>o</sup>C)</b></font></td>
+							<td class="heads">Transit Temp <br/><font size="3"><b>(0-80 <sup>o</sup>C)</b></font></td>
+							<td class="heads">Days Onboard<br/><font size="3"><b>(1-365)</b></font></td>
+							<td class="lastColumn"><button id="submit" class="btn btn-success">Add Grade</button></td>
+
+						</tr>
+						<tr>
+							<td><input type="text" class="qty"        onkeypress="return isNumberKey(event)" maxlength ='7'                onclick="this.select()" /></td>
+							<td><input type="text" class="load_temp"  onkeypress="return isNumberKey(event)" maxlength ='4' 			   onclick="this.select()"/></td>
+							<td><input type="text" class="disch_temp" onkeypress="return isNumberKey(event)" maxlength ='4'                onclick="this.select()"/></td>
+							<td><input type="text" class="trans_temp" onkeypress="return isNumberKey(event)" maxlength ='4'  		       onclick="this.select()"/></td>
+							<td class="lastColumn"><input type="text" class="day" onkeypress="return isNumberKey(event)"  maxlength = '4'  onclick="this.select()"/></td>
+							<!-- <td class="lastColumn"><button id="clear" class="btn btn-primary">Clear </button></td> -->
+						</tr>
+					</table>
+				</div>
+			</div>
+		</div>
+	</div>
+
+		<div class="row">
+        	<div class="box col-md-12">
+				<div class="box-inner">
+					<fieldset>
+						<div style = "font-size : 11px; color : #313195;"><i>Enter the average weather details, and press calculate to see a tabular and graphical split of benchmark consumption.</i></div>
+							<br>
+								<table id="ambientTemp" class="table table-striped table-bordered bootstrap-datatable datatable responsive">
+									<tr class="tableheads">
+										<td class="heads"><font size="3"><b>Air Temp </font></b><br/>(-5 to 50  <font size="-2"><b><sup>o</sup>C)</b></font></td>
+										<td class="heads"><font size="3"><b>Sea Temp</b></font><br/>(-5 to 50  <font size="-2"><b><sup>o</sup>C)</b></font></td>
+									</tr>
+									<tr>
+										<td><input type="text" class="at" title="Air Temp" onkeypress="return isNumberKey(event)" maxlength="5"  onclick="this.select()"></td>
+										<td><input type="text" class="st" title="Sea Temp" onkeypress="return isNumberKey(event)" maxlength="5"  onclick="this.select()"/></td>
+										<td><button type="button" id="submitData" class="btn btn-info">Calculate</button></td>
+										<td class="lastColumn"><button onclick="ClearP()" class="btn btn-primary">Clear </button></td>
+
+									</tr>
+								</table>
+							</fieldset>
+							<br>
+						</div>
+					</div>
+				</div>
+
+			<div class="row">
+				<div class="col-md-12">
+					<div class="box-inner">
+						<table id="result" class="table table-striped table-bordered bootstrap-datatable datatable responsive"></table>
+					</div>
+					<center><div id="piechart" class="col-md-12" style="height:300px"></div></center>
+				</div>
+			</div>
+	   </div>
+	</center>
+
+
+
+<div id="myModal" class="modal fade" role="dialog">
+  	<div class="modal-dialog">
+    	<div class="modal-content">
+      		<div class="modal-header">
+	        	<button type="button" class="close" data-dismiss="modal">&times;</button>
+	        	<h4 class="modal-title"></h4>
+      		</div>
+	    	<div class="modal-body">
+	       		<div class="form-group">
+	       			<table id="bct_details" class="table table-striped table-bordered bootstrap-datatable datatable responsive form-group">
+	       				<h4><center>Benchmark Calculator</center></h4>
+	       				<center>
+	       				<div id="piechart1" name="piechart1" class="col-md-12" style="height:300px"></div>
+						</center>
+	       			</table>
+	   	   		</div>
+	    	</div>
+		</div>
+	</div>
+</div>
+
+</body>
+
+
+<script>
+
+$(document).on('blur', '.qty',function()
+{
+	check_cargo_qty('qty',1,200000,"Enter Cargo Qty. between (1-200000 MT)");
+
+});
+
+$(document).on('blur', '.load_temp',function()
+{
+	total_quantity_new = parseFloat($(this).val());
+	check_valid($(this),total_quantity_new,0,80,"'Enter Load Temp between (0-80)°C'");
+});
+
+$(document).on('blur', '.disch_temp',function()
+{
+	total_quantity_new = parseFloat($(this).val());
+	check_valid($(this),total_quantity_new,0,80,"Enter Discharge Temp between (0-80)°C");
+});
+
+$(document).on('blur', '.trans_temp',function()
+{
+	total_quantity_new = parseFloat($(this).val());
+	check_valid($(this),total_quantity_new,0,80,"Enter Transit Temp between (0-80)°C");
+});
+
+$(document).on('blur', '.day',function()
+{
+	total_quantity_new = parseFloat($(this).val());
+	check_valid($(this),total_quantity_new,1,365,'Enter Valid Day Between (1-365)');
+});
+
+$(document).on('blur', '.at',function()
+{
+	total_quantity_new = parseFloat($(this).val());
+	check_valid($(this),total_quantity_new,-5,50,'Enter Valid Air Temp.');
+});
+
+$(document).on('blur', '.st',function()
+{
+	total_quantity_new = parseFloat($(this).val());
+	check_valid($(this),total_quantity_new,-5,50,'Enter Valid Sea Temp.');
+});
+
+
+
+function check_cargo_qty(class_name,min,max,message){
+
+		var total_quantity = 0;
+
+		$('.' + class_name).each(function(){
+
+		if($(this).val() !="")
+			{
+				total_quantity = total_quantity + parseFloat($(this).val()) ;
+			}
+		if(total_quantity >= min && total_quantity <= max && total_quantity != '')
+			{
+				$(this).css('background-color','white');
+				// swal("okay");
+
+			}
+		else if(  total_quantity < min || total_quantity > max )
+			{
+				swal('Error',message,"error");
+                $(this).css('background-color','red');
+				$(this).focus();
+				var x = 0;
+				$(this).val(x);
+				total_quantity = 0;
+
+				return false;
+			}
+		else
+			{
+				swal('Error',message,"error");
+				$(this).focus();
+				$(this).css('background-color','red');
+			}
+
+			console.log(total_quantity);
+		});
+}
+
+
+function check_valid(x,total_quantity_new,min,max,message)
+{
+		var y = x;
+		if(total_quantity_new >= min && total_quantity_new <= max )
+			{
+				$(y).css('background-color','white');
+				// swal("okay");
+			}
+		else if(  total_quantity_new < min || total_quantity_new > max )
+			{
+
+				swal('Error',message,"error");
+				$(y).focus();
+				$(y).css('background-color','red');
+			}
+		else
+			{
+				swal('Error',message,"error");
+				$(y).focus();
+				$(y).css('background-color','red');
+
+			}
+}
+
+
+$(document).on('click', '#submitData',function()
+{
+	// var string_array = new array()
+	$(".qty").each(function(){
+
+		var cargo_quantity = $(this).val();
+		if(cargo_quantity == "" || cargo_quantity == null)
+		{
+			$(this).css('background-color','red');
+
+		}
+		else
+		{
+			$(this).css('background-color','white');
+		}
+
+	});
+
+	$(".load_temp").each(function(){
+
+		var load_temp = $(this).val();
+		if(load_temp == "" || load_temp == null)
+		{
+			$(this).css('background-color','red');
+
+		}
+		else
+		{
+			$(this).css('background-color','white');
+		}
+
+	});
+
+	$(".disch_temp").each(function(){
+
+		var disch_temp = $(this).val();
+		if(disch_temp == "" || disch_temp == null)
+		{
+			$(this).css('background-color','red');
+
+		}
+		else
+		{
+			$(this).css('background-color','white');
+		}
+
+	});
+
+	$(".trans_temp").each(function(){
+
+		var trans_temp = $(this).val();
+		if(trans_temp == "" || trans_temp == null)
+		{
+			$(this).css('background-color','red');
+
+		}
+		else
+		{
+			$(this).css('background-color','white');
+		}
+
+	});
+
+	$(".day").each(function(){
+
+		var day = $(this).val();
+		if(day == "" || day == null)
+		{
+			$(this).css('background-color','red');
+
+		}
+		else
+		{
+			$(this).css('background-color','white');
+		}
+
+	});
+
+
+	if($(".at").val() == null || $(".at").val() == "")
+	{
+		$(".at").css('background-color','red');
+	}
+	else
+		{
+			$(".at").css('background-color','white');
+		}
+
+	if($(".st").val() == null || $(".st").val() == "")
+	{
+		$(".st").css('background-color','red');
+	}
+	else
+		{
+			$(".st").css('background-color','white');
+		}
+
+});
+
+
+function ClearP(){
+    var inputs = document.getElementsByTagName("input");
+    for(var i=0;i<inputs.length;i++)
+        inputs[i].value = '';
+    	$('#piechart').css('display','none');
+    	$('#result').css('display','none');
+    	 window.location.href=window.location.href;
+}
+
+
+</script>
+
+{% endblock %}

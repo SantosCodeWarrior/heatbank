@@ -1,0 +1,949 @@
+{% extends "base1.html" %}
+{% block content %}
+
+<link rel="stylesheet" media="screen" href="/static/handsontable-master/dist/handsontable.full.css">
+
+<script src="/static/js/jquery-1.9.1.js"></script>
+<script src="/static/js/moment.js"></script>
+
+<script src="/static/js/chosen.jquery.js" type="text/javascript"></script>
+<script src="/static/datetimepicker/js/bootstrap-datetimepicker.min.js"></script>
+<link href="/static/datetimepicker/css/bootstrap-datetimepicker.min.css" rel="stylesheet"/>
+<link href="/static/style/chosen.css" rel="stylesheet"/>
+<script src="/static/handsontable.full.js"></script>
+<script src="/static/jquery.nicescroll.min.js"></script>
+<script src="/static/jquery.nicescroll.plus.js"></script>
+<script src="https://code.highcharts.com/highcharts.js"></script>
+
+<!-- <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css"> -->
+
+ <script src='/static/FR/jquery.dataTables.min.js'></script>
+ <script src='/static/FR/dataTables.jqueryui.min.js'></script>
+ <script src='/static/FR/dataTables.fixedColumns.min.js'></script>
+ <link href='/static/FR/dataTables.jqueryui.min.css' rel='stylesheet'>
+
+ <!-- <script src="https://code.highcharts.com/highcharts.js"></script> -->
+ <script src="https://code.highcharts.com/modules/series-label.js"></script>
+ <script src="https://code.highcharts.com/modules/exporting.js"></script>
+ <script src="https://code.highcharts.com/modules/export-data.js"></script>
+
+<style type="text/css">
+::-webkit-scrollbar {
+    width: 10px;
+}
+
+::-webkit-scrollbar-track {
+    -webkit-box-shadow: inset 0 0 6px rgba(0,0,0,0.3);
+    border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb {
+    border-radius: 10px;
+    -webkit-box-shadow: inset 0 0 7px rgba(0,0,0,0.5);
+}
+.scroll_div
+{
+    overflow-x:scroll;
+    overflow-y:hidden;
+
+    padding: 0 15px;
+}
+#stowage_main{
+     min-height: 100%;
+    height: auto;
+
+}
+#stowage_main > .row {
+ overflow-x:scroll;
+     overflow-y:hidden;
+    white-space:nowrap;
+}
+#stowage_main > .row [class*="col-lg"], #stowage_main > .row [class*="col-md"], #stowage_main > .row [class*="col-sm"] {
+    float:none;
+    display:inline-block;
+}
+#ir_main{
+     min-height: 100%;
+    height: auto;
+
+}
+#ir_main > .row {
+ overflow-x:scroll;
+     overflow-y:hidden;
+    white-space:nowrap;
+}
+#ir_main > .row [class*="col-lg"], #ir_main > .row [class*="col-md"], #ir_main > .row [class*="col-sm"] {
+    float:none;
+    display:inline-block;
+}
+
+.modal-lg {
+  width: 75%;
+  margin: auto;
+}
+
+</style>
+<section class="content">
+<div class="row">
+    <div class="col-lg-12">
+        <h1 class="page-header">Manual Etherm</h1>
+    </div>
+</div>
+<center><h4>Cargo Grade Details</h4></center>
+
+
+  <div class="row">
+      <div class="col-md-12">
+          <div class="box box-primary">
+              <div class="box-body">
+                  <div class="form-group" style="height:110px;overflow-y:hidden;overflow-x:auto;">
+                      <div id = "ir_table"></div>
+                  </div>
+              </div>
+          </div>
+      </div>
+  </div>
+
+<div class="row">
+  <div class="box">
+    <div class="box-body">
+      <div class="col-lg-12">
+
+        <label>Ambient Temp</label>
+        <div id="container_for_amb" style="width: 100%; height: 200px;"></div>
+      </div>
+      <!-- <div class="col-lg-9">
+      <label>Grade Temp</label>
+       <div id="container_for_avg_temp" style="width: 50%; height: 100px;"></div>
+      </div> -->
+    </div>
+  </div>
+</div>
+
+<div class="row">
+  <div class="box">
+    <div class="box-body">
+      <div class="col-lg-6">
+        <button type="button" class="btn btn-primary btn-block col-lg-6" id="simulate" data-loading-text="<i class='fa fa-spinner fa-spin'></i> Simulating">Simulate</button>
+        <button class="btn btn-primary btn-block col-lg-6" id="calc_foc" data-loading-text="<i class='fa fa-spinner fa-spin'></i> Calculating">Calculate FOC</button>
+      </div>
+      <div class="col-lg-6">
+        <a href="/etherm/view_comparator/?voyage_id={{ voyage_id }}"><button class="btn btn-success btn-block col-lg-12" onclick= "nextWay()">Proceed to Thermorator</button></a>
+
+        <button class="btn btn-primary btn-block col-lg-6" id="simul_rows_button" style="margin-top: 5px;">Rows</button>
+
+      </div>
+
+    </div>
+  </div>
+</div>
+<div class="row">
+  <div class="box">
+    <div class="box-body">
+      <div class="col-md-12">
+      <label class="checkbox-inline"><input type="checkbox" id="hide_dht" class="select_voyage glyphicon glyphicon-unchecked" style="width:1%">DHT Hide</label>
+
+    </div>
+  </div>
+</div>
+<style type="text/css">
+.glyphicon:before {
+ visibility: visible;
+}
+.glyphicon.glyphicon-unchecked:checked:before {
+   content: "\e013";
+
+}
+input[type=checkbox].glyphicon{
+    visibility: hidden;
+    text-align: center;
+}
+</style>
+
+<script type="text/javascript">
+  $('#hide_dht').click(function(){
+    if($(this).prop('checked'))
+        {
+          $('#hidden_dht').css('display','none');
+          $('#dht_date').css('display','none');
+          $('#hidden_manual_stowage_button').css('display','none');
+          $('#size_table').css('width','100%');
+
+        }
+      else{
+        $('#hidden_dht').css('display','');
+        $('#dht_date').css('display','');
+        $('#hidden_manual_stowage_button').css('display','');
+        $('#size_table').css('width','');
+      }
+  })
+</script>
+<div class="row" >
+    <div class="col-md-6">
+        <div class="box box-primary">
+          <div class="row">
+          <center class="col-md-6"><h3 id="dht_date">DHT </h3></center>
+          <div class="col-md-6">
+      <button class="btn btn-primary col-md-11" style="margin-top:10px;" onclick="update_dht_temp()" id="hidden_manual_stowage_button">Manual Stowage</button>
+      </div>
+          </div>
+            <div class="box-body" id="hidden_dht">
+              <!--  -->
+                <div class="form-group" style="height:360px;overflow-y:auto;overflow-x:auto;">
+                    <div id = "dht_table"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6" id="size_table">
+        <div class="box box-success">
+          <center><h3>Simulation</h3></center>
+            <div class="box-body">
+                <div class="form-group" style="height:360px;overflow-y:auto;overflow-x:auto;">
+                    <div id = "simulation_table"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+ <div class="row">
+   <div class="box">
+     <div class="box-body">
+       <div class="col-lg-6">
+         <button class="btn btn-success btn-block col-lg-6" id="save">Save</button>
+       </div>
+       <div class="col-lg-6">
+       <i id="loader" class="fa fa-spinner fa-spin fa-2x" style="color:red;display:none;"></i>
+         <button class="btn btn-primary btn-block col-lg-6" id="export_chp" class="export_excel">Export</button>
+       </div>
+     </div>
+   </div>
+ </div>
+
+
+<!-- Modal -->
+<div id="myModal" class="modal fade" role="dialog">
+  <div class="modal-dialog modal-lg">
+
+    <!-- Modal content-->
+    <div class="modal-content">
+      <div class="modal-header">
+        <button type="button" class="close" data-dismiss="modal">&times;</button>
+        <h4 class="modal-title"></h4>
+        <div class="form-group">
+          <label for="cargo_grade_list">Select Cargo:</label>
+          <select class="form-control" id="cargo_grade_list">
+          </select>
+        </div>
+      </div>
+      <div class="modal-body">
+        <!-- <p>Some text in the modal.</p> -->
+        <div id="container_for_graph"></div>
+        <table id="simul_row_table">
+          <thead>
+            <th>Average Temp.</th>
+            <th>Ambient</th>
+            <th>Quantity</th>
+          </thead>
+          <tbody>
+            <!-- <tr>
+              <td>asd</td>
+              <td>asd</td>
+              <td>asd</td>
+            </tr> -->
+          </tbody>
+        </table>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+
+</section>
+
+<script type="text/javascript">
+var sim_row_index = 0;
+var id_index=2;
+var copy_dht_hands_on = [];
+var dht_data;
+var simulation_table={};
+var simulation_log={};
+var date_json = [];
+var is_sim_initialized = false;
+var is_this_sim_change = false;
+var simul_table=null
+var ir_table_container = document.getElementById("ir_table");
+var ir_hands_on        = new Handsontable(ir_table_container, {
+    colHeaders  : ['Grade No','Cargo Grade','Quantity','Specific Gravity','Load Temp','Disch Temp','ETD Load Port','ETA Disch Port','Load Port','Disch Port','Transit temp. from','Transit temp. from','Max. Raise/Day'],
+    columns:
+    [
+      {data: 'grade_no'},
+      {data: 'cargo_grade'},
+      {data: 'quantity'},
+      {data: 'specific_gravity'},
+      {data: 'load_temp'},
+      {data: 'disch_temp'},
+      {data: 'etd_load_port'},
+      {data: 'eta_disch_port'},
+      {data: 'load_port'},
+      {data: 'disch_port'},
+      {data: 'transit_temp_from'},
+      {data: 'transit_temp_to'},
+      {data: 'max_raise'},
+    ],
+});
+
+var dht_table_container = document.getElementById("dht_table");
+var dht_hands_on        = new Handsontable(dht_table_container, {
+    colHeaders  : ['Tank','Grade', 'Grade No','Quantity','AVG Temp','Length','Breadth','Height','Ullage','grade_id'],
+
+    columns:
+    [
+      {data : 'tank'},
+      {data : 'grade_name'},
+      {data : 'grade_no'},
+      {data : 'quantity'},
+      {data : 'avg_temp'},
+      {data : 'len'},
+      {data : 'width'},
+      {data : 'high'},
+      {data : 'ullage'},
+      {data : 'grade_id'},
+      {data : 'constant'}
+
+    ],
+});
+
+
+function load_ir_data(){
+  $.ajax({
+      url  : '/etherm/get_ir',
+      data :
+      {
+        voyage_id : {{ voyage_id }},
+      },
+      dataType : 'json',
+      success  : function(data){
+        ir_hands_on.loadData(data);
+        $("#ir_main > .row").niceScroll();
+      },
+      error : function(err){
+        console.log(err);
+      }
+  });
+}
+//create simulation format from backend
+function get_simulation_format()
+{
+      $.ajax({
+        url:'/etherm/get_simulation_format',
+        data:{
+          'voyage_id':{{ voyage_id }}
+        },
+        dataType:'json',
+        success:function(obj){
+
+
+          $("#dht_date").empty();
+          $("#dht_date").html("DHT "+obj['sim_data'][0]['date']);
+         console.log(JSON.stringify(obj['sim_data']),null,4);
+        simulation_log['sim_data'] = JSON.parse(JSON.stringify(obj['sim_data']));
+        simulation_log['dht_data'] = JSON.parse(JSON.stringify([ dht_hands_on.getData() ]));
+        // alert(JSON.stringify(simulation_log['dht_data']));
+         make_simul_table(obj);
+
+         is_sim_initialized = true;
+        },
+        error:function(err){
+          console.log(JSON.stringify(err,null,4));
+        }
+      });
+}
+
+function get_foc(simul_table,dhts_list){
+  $.ajax({
+    url:'/etherm/get_foc/',
+    data:{
+      'simul_full_table'  :   JSON.stringify(simul_table),
+      'dhts_list'         :   JSON.stringify(dhts_list),
+      'voyage_id'         :   {{ voyage_id }},
+    },
+    type:'POST',
+    dataType:'json',
+    success:function(obj){
+      console.log(JSON.stringify(obj,null,4))
+      simulation_table.loadData(JSON.parse(JSON.stringify(obj)))
+      $("#calc_foc").button('reset');
+    },
+    error:function(err){
+      console.log(JSON.stringify(err,null,4))
+      $("#calc_foc").button('reset');
+    }
+  })
+}
+
+function update_dht_temp()
+{
+
+  var latest_dht=dht_hands_on.getData();
+  var grade_dictionary = {};
+  for (var i=0;i<latest_dht.length;i++)
+  {
+    gid = latest_dht[i]['grade_id'];
+    if( !(parseInt(gid) > 0)){
+      continue;
+    }
+    if(grade_dictionary[gid] == undefined){
+      var tank_quantity = parseFloat(latest_dht[i]['quantity'])
+      var tank_temp = parseFloat(latest_dht[i]['avg_temp'])
+      grade_dictionary[gid] = {};
+      grade_dictionary[gid]['qty'] = tank_quantity
+      grade_dictionary[gid]['temp_qty'] = tank_temp * tank_quantity;
+    }
+    else{
+      var tank_quantity = parseFloat(latest_dht[i]['quantity'])
+      var tank_temp = parseFloat(latest_dht[i]['avg_temp'])
+      grade_dictionary[gid]['qty'] += tank_quantity
+      grade_dictionary[gid]['temp_qty'] += (tank_temp * tank_quantity);
+    }
+  }
+
+  for(var grade_id in grade_dictionary){
+    if(grade_dictionary[grade_id]['qty'] > 0){
+      grade_dictionary[grade_id]['avg_temp'] = (grade_dictionary[grade_id]['temp_qty'] / grade_dictionary[grade_id]['qty']).toFixed(1);
+    }
+    else{
+      grade_dictionary[grade_id]['avg_temp'] = 0.0;
+    }
+
+  }
+
+  latest_sim_row = simulation_log['sim_data'][sim_row_index];
+  // alert(JSON.stringify(latest_sim_row));
+  // console.log(" grade_dictionary = ",grade_dictionary )
+  for(var grade_id in grade_dictionary){
+    latest_sim_row['temp'][grade_id] = grade_dictionary[grade_id]['avg_temp'];
+  }
+  // alert(JSON.stringify(latest_sim_row));
+  is_this_sim_change = true;
+  simulation_table.loadData( JSON.parse(JSON.stringify( simulation_log['sim_data']  )) );
+}
+
+function make_simul_table(obj)
+{
+
+  var simulation_container = document.getElementById("simulation_table");
+  simulation_table    = new Handsontable(simulation_container, {
+    data:obj['sim_data'],
+    colHeaders  : obj['col_headers'],
+    stretchH: 'all',
+    columns: obj['columns'],
+    afterChange: function(changes,source){
+      // if(!is_sim_initialized || is_this_sim_change){
+      //   is_this_sim_change = false;
+      //   return;
+      // }
+
+
+      if (changes!=null)
+      {
+          data_initial=simulation_table.getData()
+          changed_row_index=(changes[0][0])
+
+          prev_row=data_initial[0]
+          grade_length=(Object.keys(prev_row['temp']).length)
+          if('temp' in data_initial[changed_row_index]){
+              for (var key in prev_row['temp'])
+              {
+                if (key in data_initial[changed_row_index]['temp'])
+                {
+
+                }
+                else
+                {
+                  data_initial[changed_row_index]['temp'][key]=0
+                }
+              }
+          }
+
+
+          simulation_table.loadData(data_initial)
+
+      }
+
+
+      // var selected_row_index = changes[0][0];
+      // var changed_data = JSON.parse(JSON.stringify(simulation_table.getData())).slice(0, selected_row_index + 1);
+      // simulation_log['sim_data'] = changed_data;
+      // simulation_log['dht_data'] = simulation_log['dht_data'].slice(0, selected_row_index + 1);
+      //  $("#dht_date").empty();
+      //   $("#dht_date").html("DHT "+changed_data[selected_row_index]['date']);
+
+      // console.clear();
+      // console.log(simulation_log);
+      // is_this_sim_change = true;
+      // simulation_table.loadData(JSON.parse(JSON.stringify(changed_data)));
+      // sim_row_index=selected_row_index;
+      // latest_dht = JSON.parse(JSON.stringify( simulation_log['dht_data'][selected_row_index] ) );
+      // for(var grade_id in changed_data[selected_row_index]['temp']){
+      //   for(var i = 0; i < latest_dht.length; i++){
+      //     if(latest_dht[i]['grade_id'] == grade_id){
+      //       latest_dht[i]['avg_temp'] = changed_data[selected_row_index]['temp'][grade_id];
+      //     }
+      //   }
+      // }
+      // simulation_log['dht_data'][selected_row_index] = JSON.parse(JSON.stringify( latest_dht ));
+      // dht_hands_on.loadData( JSON.parse(JSON.stringify( latest_dht )) );
+    }
+  });
+}
+
+$(document).on('click','#simulate',function(){
+    $("#simulate").button('loading')
+
+    var sea_temp = 0;
+    var air_temp = 0;
+    var amb_temp = 0;
+    var date = null;
+
+    call_for_simulation();
+
+    create_graph_for_amb(amb_temp,sea_temp,air_temp,date)
+
+});
+
+
+var simul_row_data = {};
+
+
+function call_for_simulation(){
+
+  var dht_table=dht_hands_on.getData();
+  simul_table=simulation_table.getData();
+  console.log(JSON.stringify(dht_table,null,4))
+  $.ajax({
+    url:'/etherm/simulate_plan/',
+    type:'GET',
+    dataType:'json',
+
+    data:{
+      'dht_handson': JSON.stringify(dht_table),
+      'sim_row': JSON.stringify(simul_table[sim_row_index]),
+      'full_table':JSON.stringify(simul_table),
+      'voyage_id':{{ voyage_id }},
+      'sim_row_index' : sim_row_index,
+      'id_index'  :   id_index
+
+    },
+    success:function(obj){
+      console.log(JSON.stringify(simulation_log['sim_data'],null,4))
+      simulation_log['sim_data'].push( JSON.parse(JSON.stringify( obj['sim_row'] )));
+      simulation_log['dht_data'].push(JSON.parse(JSON.stringify( obj['dht_handson'] )));
+      $("#dht_date").empty();
+      $("#dht_date").html("DHT "+obj['sim_row']['date']);
+      console.log(JSON.stringify(obj['full_table'],null,4));
+      is_this_sim_change = true;
+      dht_hands_on.loadData(JSON.parse(JSON.stringify( obj['dht_handson'] )));
+      id_index=id_index+1;
+      sim_row_index=sim_row_index+1;
+      simulation_table.loadData(JSON.parse(JSON.stringify(obj['full_table'])))
+      var amb_temp = [];
+      var date     = [];
+      var air_temp1 = [];
+      var sea_temp1 = [];
+      for(var i=0;i<obj['full_table'].length;i++){
+        var sea_temp = obj['full_table'][i]['sea_temp'];
+        var air_temp = obj['full_table'][i]['air_temp'];
+        amb_temp.push((sea_temp+air_temp)/2);
+        sea_temp1.push(obj['full_table'][i]['sea_temp']);
+        air_temp1.push(obj['full_table'][i]['air_temp']);
+        date.push(obj['full_table'][i]['date']);
+      }
+      create_graph_for_amb(amb_temp,sea_temp1,air_temp1,date);
+       $("#simulate").button('reset')
+       simul_row_data = JSON.parse(JSON.stringify(obj['cargo_grade_wise_rows']))
+       $("#cargo_grade_list").empty();
+       for(s in simul_row_data){
+          $("#cargo_grade_list").append('<option value='+s.replace(/ /g, '_')+'>'+s+'</option>')
+       }
+       // make_simul_rows()
+       $("#cargo_grade_list").val($("#cargo_grade_list option:first").val());
+       $("#cargo_grade_list").trigger('change');
+    },
+    error:function(err){
+      console.log(JSON.stringify(err,null,4));
+       $("#simulate").button('reset')
+    }
+  });
+
+}
+
+
+$(document).on('click','#calc_foc',function(){
+    $("#calc_foc").button('loading');
+    simulated_data=simulation_table.getData();
+    get_foc(simulated_data,simulation_log['dht_data'])
+});
+
+
+$(document).on('change','#cargo_grade_list',function(){
+
+    make_simul_rows($(this).val());
+
+})
+
+var data_table;
+var row_created = false;
+function make_simul_rows(grade){
+    var avg_temp = [];
+    var ambient  = [];
+    var quantity = [];
+
+    grade = grade.replace(/_/g,' ');
+    if(data_table != undefined){
+      data_table.destroy();
+    }
+    $("#simul_row_table > tbody").empty();
+  // for(s in simul_row_data){
+    for(var i=0;i<simul_row_data[grade].length;i++){
+      var avg_t = simul_row_data[grade][i]['avg_temp'].toFixed(2);
+      var amb   = simul_row_data[grade][i]['ambient'].toFixed(2);
+      var qty   = simul_row_data[grade][i]['quantity'].toFixed(2);
+      $("#simul_row_table > tbody").append('<tr><td>'+avg_t+'</td><td>'+amb+'</td><td>'+qty+'</td></tr>');
+      avg_temp.push(parseFloat(avg_t))
+      ambient.push(parseFloat(amb))
+      quantity.push(parseFloat(qty)/1000)
+
+    }
+  // }
+  console.log("Avg Temp = ",avg_temp)
+  console.log("ambient = ",ambient)
+  console.log("quantity = ",quantity)
+
+  data_table = $('#simul_row_table').DataTable({
+     "columnDefs": [
+        {"className": "dt-center", "targets": "_all"}
+      ],
+  });
+
+
+Highcharts.chart('container_for_graph', {
+
+    title: {
+        text: 'Simulation Table Rows'
+    },
+
+    subtitle: {
+        text: 'Source: thesolarfoundation.com'
+    },
+
+    yAxis: {
+        title: {
+            text: 'Number of Rows'
+        }
+    },
+    legend: {
+        layout: 'vertical',
+        align: 'right',
+        verticalAlign: 'middle'
+    },
+
+    plotOptions: {
+        series: {
+            label: {
+                connectorAllowed: false
+            },
+            pointStart: 1
+        }
+    },
+
+    tooltip: {
+        // valueDecimals: 2,
+        // // valuePrefix: '',
+        // valueSuffix: ' K',
+
+         formatter: function () {
+
+            var entity_name = this.series.name;
+            if(entity_name == "Quantity"){
+              return 'Quantity : <b>'+(this.y.toFixed(2))+'</b> K'
+            }
+            else{
+              return entity_name + ' : <b>'+ this.y+'</b> deg C'
+            }
+
+        }
+    },
+
+    series: [{
+        name: 'Avg. Temp',
+        data: avg_temp
+    }, {
+        name: 'Ambient',
+        data: ambient
+    }, {
+        name: 'Quantity',
+        data: quantity
+    }],
+
+    responsive: {
+        rules: [{
+            condition: {
+                maxWidth: 500
+            },
+            chartOptions: {
+                legend: {
+                    layout: 'horizontal',
+                    align: 'center',
+                    verticalAlign: 'bottom'
+                }
+            }
+        }]
+    }
+
+});
+
+    row_created = true;
+
+}
+
+$(document).on('click','#simul_rows_button',function(){
+    if(row_created){
+      $('#myModal').modal('show');
+    }
+    else{
+      alert("No rows available for display!");
+    }
+})
+
+function load_dht_data(){
+
+  $.ajax({
+
+      url  : '/etherm/get_dht',
+      data :
+      {
+        voyage_id : {{ voyage_id }},
+      },
+      dataType : 'json',
+      success  : function(data){
+        dht_data = data;
+        dht_hands_on.loadData(data);
+        get_simulation_format();
+        //copy_dht();
+      },
+      error : function(err){
+        console.log(err);
+      }
+
+  });
+
+}
+
+var stowage_json = {};
+var i = 1;
+
+function copy_dht(){
+if (i%2==0)
+{
+  class_d="box-primary";
+}
+else
+{
+  class_d="box-success";
+}
+  $("#stowage_container").append(
+    '<div class="col-md-3">'+
+        '<div class="box '+class_d+'">'+
+            '<div class="box-body">'+
+             '<input type="date" id="date_choice_'+i+'" name"date_choice">'+
+                '<div class="" style="height:450px;overflow-y:auto;overflow-x:hidden;">'+
+                '<div id = "copy_dht_'+i+'"></div>'+
+                '</div>'+
+            '</div>'+
+        '</div>'+
+    '</div>'
+  );
+
+  var copy_dht_container  = document.getElementById("copy_dht_"+i+"");
+  var temp                = new Handsontable(copy_dht_container, {
+      colHeaders  : ['Tank','Grade No','Quantity'],
+      columns:
+      [
+       {data : 'tank'},
+       {data : 'grade_no'},
+       {data : 'quantity'},
+      ],
+      data : dht_data,
+  });
+  copy_dht_hands_on.push(temp);
+
+  i+=1;
+  $("#stowage_main > .row").niceScroll();
+}
+
+load_ir_data()
+load_dht_data()
+
+
+
+</script>
+<script type="text/javascript">
+  $(document).ready(function(){
+    var sea_temp = 0;
+    var air_temp = 0;
+    var amb_temp = 0;
+    var date     = null;
+    create_graph_for_amb(amb_temp,sea_temp,air_temp,date)
+  })
+
+
+function create_graph_for_amb(amb_temp,sea_temp,air_temp,date) {
+//function create_graph_for_amb(amb_temp,date){
+  $(function () {
+              $('#container_for_amb').highcharts({
+                  chart: {
+                      type: 'line',
+                      zoomType: 'x'
+                  },
+                  title: {
+                      text: ''
+                  },
+                  subtitle: {
+                      text: ''
+                  },
+                  xAxis: {
+                      categories: date,
+                      crosshair: true
+                  },
+                  yAxis: {
+                      min: 0,
+                      title: {
+                          text: ''
+                      }
+                  },
+                  tooltip: {
+                      headerFormat: '<span style="font-size:10px">{point.key}</span><table>',
+                      pointFormat: '<tr><td style="color:{series.color};padding:0">{series.name}: </td>' +
+                          '<td style="padding:0"><b>{point.y:.1f} </b></td></tr>',
+                      footerFormat: '</table>',
+                      shared: true,
+                      useHTML: true
+                  },
+                  plotOptions: {
+                    column: {
+                      pointPadding: 0.2,
+                      borderWidth: 0,
+                      dataLabels: {
+                        enabled: true,
+                      }
+                    }
+                  },
+                  series: [{
+                    name: 'Ambient Temp',
+                    data: amb_temp,
+                    color: 'Green'
+                  },{
+                    name: 'Air Temp',
+                    data: air_temp,
+                    color: 'blue'
+                  },{
+                    name: 'Sea Temp',
+                    data: sea_temp,
+                    color: 'orange'
+                  }]
+              });
+          });
+}
+</script>
+
+<script type="text/javascript">
+  $('#save').click(function(){
+    var simul_table = simulation_table.getData();
+    $.ajax({
+      url  : '/etherm/save_chp_details/',
+      data :
+      {
+        'voyage_id'     : {{ voyage_id }},
+        'simulation'    : JSON.stringify(simul_table),
+
+      },
+      dataType : 'JSON',
+      success  : function(data){
+        if(data=='done'){
+          swal("Success","Successfully inserted..",'success')
+        }
+      },
+      error : function(err){
+        //console.log(err);
+      }
+  });
+
+  })
+</script>
+
+<script type="text/javascript">
+
+  $('#export_chp').click(function(){
+
+    $.ajax({
+      url  : '/etherm/export_chp_details/',
+      data :
+      {
+        'voyage_id' : {{ voyage_id }},
+      },
+      dataType : 'JSON',
+      success  : function(obj){
+        export_excel();
+        // uri = (JSON.stringify(obj[0]['location'],null,4));
+        // name =(JSON.stringify(obj[0]['file_name'],null,4));
+        // downloadURI(uri, name)
+        window.location.href = '/etherm/download_export/?voy_id='+{{ voyage_id }};
+        if(obj=="done"){
+          swal("Success","Successfully exported..",'success')
+        }
+      },
+      error : function(err){
+        //console.log(err);
+      }
+  });
+
+})
+
+
+function export_excel(){
+
+   $.ajax({
+      url  : '/etherm/download_export/',
+      data :
+      {
+        'voy_id' : {{ voyage_id }},
+      },
+      dataType : 'JSON',
+      success  : function(obj){
+        window.location.href = '/hb/download_export/?voy_id='+{{ voyage_id }};
+
+      },
+      error : function(err){
+        //console.log(err);
+      }
+  });
+
+}
+
+// function downloadURI(uri, name)
+// {
+//     var link = document.createElement("a");
+//     link.download = name;
+//     link.href = uri;
+//     link.click();
+// }
+
+
+</script>
+{% endblock %}

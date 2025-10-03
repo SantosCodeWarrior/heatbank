@@ -1,0 +1,159 @@
+{% extends "base1.html" %}
+{% block content %}
+
+<link rel="stylesheet" media="screen" href="/static/handsontable-master/dist/handsontable.full.css">
+
+<script src="/static/js/jquery-1.11.1.min.js"></script>
+<script src="/static/js/moment.js"></script>
+<link href="/static/js/pikaday.css" rel="stylesheet">
+<script src="/static/js/pikaday.js"></script>
+<script src="/static/js/chosen.jquery.js" type="text/javascript"></script>
+<script src="/static/datetimepicker/js/bootstrap-datetimepicker.min.js"></script>
+<link href="/static/datetimepicker/css/bootstrap-datetimepicker.min.css" rel="stylesheet"/>
+<link href="/static/style/chosen.css" rel="stylesheet"/>
+<script src="/static/handsontable.full.js"></script>
+
+<style type="text/css">    
+/*General styles*/
+body
+{
+  margin      : 0;
+  padding     : 0;
+  
+}
+
+#main
+{
+  width                 : 960px;
+  margin                : 160px auto 0 auto;
+  
+  -moz-border-radius    : 8px;
+  -webkit-border-radius : 8px;
+  padding               : 30px;
+  border                : 1px solid #adaa9f;
+  -moz-box-shadow       : 0 2px 2px #9c9c9c;
+  -webkit-box-shadow    : 0 2px 2px #9c9c9c;
+}
+
+/*Features table------------------------------------------------------------*/
+.features-table
+{
+  width               : 100%;
+  margin              : 0 auto;
+  border-collapse     : separate;
+  border-spacing      : 0;
+  text-shadow         : 0 1px 0 #fff;
+  color               : #2a2a2a;
+  
+}
+
+.features-table td
+{
+  height              : 50px;
+  line-height         : 50px;
+  padding             : 0 20px;
+  border-bottom       : 1px solid #cdcdcd;
+  box-shadow          : 0 1px 0 white;
+  -moz-box-shadow     : 0 1px 0 white;
+  -webkit-box-shadow  : 0 1px 0 white;
+  /*white-space         : nowrap;*/
+  text-align          : center;
+}
+
+/*Body*/
+.features-table tbody td
+{
+  text-align    : center;
+  font          : normal 12px Verdana, Arial, Helvetica;
+  width         : 150px;
+  
+}
+
+.features-table tbody td:first-child
+{
+  width       : 170px;
+  text-align  : center;
+}
+
+.features-table td:nth-child(2), .features-table td:nth-child(3)
+{
+  
+  border-right    : 1px solid white;
+}
+
+
+.features-table thead td
+{
+  font                          : bold 1.3em 'trebuchet MS', 'Lucida Sans', Arial;  
+  -moz-border-radius-topright   : 5px;
+  -moz-border-radius-topleft    : 5px; 
+  border-top-right-radius       : 5px;
+  border-top-left-radius        : 5px;
+  border-top                    : 1px solid #eaeaea; 
+}
+
+.features-table thead td:first-child
+{
+  border-top : none;
+}
+
+.features-table tr:hover {
+  background-color    : #F2F20D;
+}
+
+/*Footer*/
+.features-table tfoot td
+{
+  font                            : bold 1.4em Georgia;  
+  -moz-border-radius-bottomright  : 10px;
+  -moz-border-radius-bottomleft   : 10px; 
+  border-bottom-right-radius      : 10px;
+  border-bottom-left-radius       : 10px;
+  border-bottom                   : 1px solid #dadada;
+}
+
+
+
+.features-table tfoot td:first-child
+{
+  border-bottom : none;
+}
+    </style> 
+<section class="content">
+
+<div class="row">
+    <div class="col-lg-12">
+             <h1 class="page-header">Thermorator</h1>
+    </div>
+</div>
+
+<div class="row" id="plan_container">
+  <center><img id="loader" src="/static/loader.gif" style="width:800px"></center>
+</div>
+</section>
+<script>
+
+$.ajax({
+  url:'/etherm/get_plan',
+  type:'GET',
+  data:{
+    'voyage_id':{{voyage}},
+    'plan_specs':''
+  },
+  success:function(obj){
+    $("#loader").css('display','none');
+    $(obj).hide().appendTo("#plan_container").slideDown();
+    // $("#plan_container").append();
+    console.log(JSON.stringify(obj,null,4));
+  },
+  error:function(err){
+     $("#loader").css('display','none');
+     swal("Error!!!", "Something went wrong!!!", "error"); 
+    console.log(JSON.stringify(err,null,4));
+  }
+
+})
+</script>
+<!--//Load,Transit and Discharge Temperature //LT,TT,DT-->
+<!--//  -->
+{% endblock %}

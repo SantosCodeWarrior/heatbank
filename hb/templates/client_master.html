@@ -1,0 +1,273 @@
+{% extends "base.html" %}
+{% block content %}
+<script>
+
+$(function () {
+  $("#customer-table").dataTable();
+  $('#example2').dataTable({
+    "bPaginate": true,
+    "bLengthChange": false,
+    "bFilter": false,
+    "bSort": true,
+    "bInfo": true,
+    "bAutoWidth": false
+  });
+});
+
+</script>
+<section class="content-header">
+  <h1>
+   Client Master
+    <small>Enter new Client Here</small>
+  </h1>
+</section>
+
+<br/>
+        <!-- Main content -->
+<section class="container">
+  <div class="col-md-10">
+    <div class="box">
+        <div class="box-body">
+          <div class="form-group">
+            <label for="customerName">Customer Name</label>
+            <input type="text" class="form-control" id="customerName" onClick="displayNone();" placeholder="Customer name...">
+          </div>
+          <div class="form-group">
+            <label for="emailID">Email ID</label>
+            <input type="email" class="form-control" id="emailID" onClick="displayNone();" placeholder="Email...">
+          </div>
+          <div class="form-group">
+              <label>Phone No.</label>
+              <div class="input-group">
+                <div class="input-group-addon">
+                  <i class="fa fa-phone"></i>
+                </div>
+                <input type="text" class="form-control" id="phoneNo" onClick="displayNone();" data-inputmask='"mask": "(999) 9999999999"' data-mask/>
+              </div>
+          </div>
+        </div><!-- /.box-body -->
+
+        <div class="box-footer">
+          <button type="submit" id="client-submit" class="btn btn-primary">Submit</button>
+        </div>
+    </div>
+
+    <div class="col-md-5" style="display:none;" id="entry_good">
+      <div class="alert alert-success alert-dismissable">
+        <h4>  <i class="icon fa fa-check"></i> Success! New client entered.</h4>
+      </div>
+    </div>
+    <div class="col-md-5" style="display:none;" id="entry_bad">
+      <div class="alert alert-warning alert-dismissable">
+        <h4><i class="icon fa fa-warning"></i> Something is wrong!</h4>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-11">
+    <div class="box">
+      <div class="box-header">
+        <h3 class="box-title">Client List</h3>
+      </div><!-- /.box-header -->
+      <div class="box-body">
+        <table id="customer-table" class="table table-bordered table-striped">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Customer Name</th>
+              <th>Email ID</th>
+              <th>Phone</th>
+              <th>Active</th>
+              <th style="display: none"></th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for cl in client_list %}
+            <tr>
+              <td class="id">{{ cl.id }}</td>
+              <td class="client_name">{{ cl.client_name}}</td>
+              <td class="email">{{ cl.email |default_if_none:""}}</td>
+              <td class="phone">{{ cl.phone_no|default_if_none:"" }}</td>
+              <td>{% if cl.active == 1 %} Yes {% else %}  {{ cl.active|default_if_none:"" }}{% endif %}</td>
+              <td class="actives" style="display: none;">{{ cl.active}}</td>
+              <td><button type="button" class="edit" data-toggle="modal" data-target="#myModal">Edit</button></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+          <tfoot>
+            <tr>
+              <th>ID</th>
+              <th>Customer Name</th>
+              <th>Email ID</th>
+              <th>Phone</th>
+              <th>Active</th>
+            </tr>
+          </tfoot>
+        </table>
+      </div><!-- /.box-body -->
+    </div>
+  </div>
+</section>
+
+<div id="myModal" class="modal fade" role="dialog">
+  <div class="modal-dialog">
+
+    <!-- Modal content-->
+    <div class="modal-content">
+      <div class="modal-header">
+        <button type="button" class="close" data-dismiss="modal">&times;</button>
+        <h4 class="modal-title">Edit Client Details</h4>
+      </div>
+      <div class="modal-body">
+       <div class="form-group">
+      <label>Client Name</label>
+      <input type="text" class="form-control" id="e_client_name" placeholder="Enter client name...">
+    </div>
+    <div class="form-group">
+      <label>Email ID</label>
+      <input type="text" class="form-control" id="e_email" placeholder="email">
+    </div>
+    <div class="form-group">
+      <label>Contact No.</label>
+      <input type="text" class="form-control" id="e_phone" placeholder="Contact No.">
+    </div>
+
+
+
+    <div class="form-group">
+      <label>Active</label>
+      <select class="form-control" id="e_active">
+        <option value=0></option>
+        <option value="1">Yes</option>
+        <option value="0">No</option>
+      </select>
+    </div>
+
+
+    <div class="form-group">
+    <button type="button" class="btn btn-primary" id="update">Update</button>
+    </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+
+
+
+<script>
+
+$('#client-submit').click(function(){
+  var client_name = $('#customerName').val()
+  var email = $('#emailID').val()
+  var phone_no = $('#phoneNo').val()
+  var email_flag = validateEmail(email);
+  var name_flag = (client_name != "") ? true : false;
+  var phone_flag = (phone_no.match(/[a-z]/i)) ? false : true;
+
+  if (email_flag == false || name_flag == false || phone_flag == false){
+    $('#entry_bad').css("display", "");
+    $('#entry_good').css("display", "none");
+    return;
+  }
+
+  $.ajax({
+    url: '/hb/submit_client',
+    type: 'GET',
+    datatype: 'JSON',
+    data: {
+      'client_name' : client_name,
+      'email' : email,
+      'phone_no' : phone_no
+    },
+
+    success: function(obj){
+      /*$('#entry_good').css("display", "");
+      $('#entry_bad').css("display", "none");
+      alert(JSON.stringify(obj,null,4));*/
+      obj=JSON.parse(obj);
+      if (obj=="Client successfully inserted")
+        {
+          $("#entry_good").css('display','');
+          $("#entry_good").removeClass("alert-error");
+          $("#entry_good").addClass("alert-success");
+          $("#entry_good").empty();
+          $("#entry_good").html("<h4> <i class='icon fa fa-check'></i>" +obj+"</h4>");
+
+        }
+
+      else
+        {
+          $("#entry_good").css('display','');
+          $("#entry_good").addClass("alert-error");
+          $("#entry_good").removeClass("alert-success");
+          $("#entry_good").empty();
+          $("#entry_good").html("<h4> <i class='icon fa fa-times'></i>" +obj+"</h4>");
+        }
+    },
+    error: function(err){
+      alert(JSON.stringify(err,null,4));
+    }
+  });
+});
+
+function displayNone(){
+  $('#entry_bad').css("display", "none");
+  $('#entry_good').css("display", "none");
+}
+
+function validateEmail(email) {
+    /*var re = /^([\w-]+(?:\.[\w-]+)*)@((?:[\w-]+\.)*\w[\w-]{0,66})\.([a-z]{2,6}(?:\.[a-z]{2})?)$/i;
+    return re.test(email);*/
+}
+var selected_client=0
+
+function get_client_details(id,customer_name,email,phone,actives){
+
+  selected_client=id;
+  $("#e_client_name").val(customer_name);
+  $("#e_email").val(email);
+  $("#e_phone").val(phone);
+  $("#e_active").val(actives);
+}
+
+$("#update").click(function(){
+ //alert("chala");
+  $.ajax({
+    url:"/hb/update_client",
+    type:'GET',
+    dataType:'JSON',
+    data:{
+      'id'          : selected_client,
+      'client_name' : $("#e_client_name").val(),
+      'email'       : $("#e_email").val(),
+      'phone'       : $("#e_phone").val(),
+      'actives'     : $("#e_active").val(),
+    },
+    success:function(obj){
+      alert(JSON.stringify(obj,null,4));
+      location.reload();
+    },
+    error:function(err){
+      console.log(JSON.stringify(err,null,4));
+    }
+  });
+});
+
+$(".edit").click(function() {
+  var $id             = $(this).closest("tr").find(".id").text();
+  var $customer_name  = $(this).closest("tr").find(".client_name").text();
+  var $email          = $(this).closest("tr").find(".email").text();
+  var $phone          = $(this).closest("tr").find(".phone").text();
+  var $actives        = $(this).closest("tr").find(".actives").text();
+  get_client_details($id,$customer_name,$email,$phone,$actives);
+});
+
+</script>
+
+{% endblock %}

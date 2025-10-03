@@ -1,0 +1,157 @@
+{% extends "base/run1.html" %}
+{%  block content %}
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-lg-12">
+            <h2 class="page-header">THERMORATOR for <b>{{ship_name}}-{{voyage.voyage_no}}</b></h2>
+        </div>
+        <!-- /.col-lg-12 -->
+    </div>
+
+<div class="row" id="PlanHeader" style="margin-bottom:10px;">
+
+<div class="panel panel-default z-depth-3" style="margin-bottom: 10px;">
+  <div class="panel-heading">
+      <h4 class="panel-title">
+       <a data-toggle="collapse" data-parent="#PlanHeader" href="#collapseOne"><i class="fa fa-list-alt"> </i>Click to Hide</a>
+      </h4>
+   </div>
+  <div id="collapseOne" class="panel-collapse collapse in">{{header.header_content|safe}}</div>  
+</div>
+</div>
+
+
+
+
+<div class="col-lg-9">
+ <!-- Plan 1 Start -->
+    <div class="row" id="Plan1" style="margin-bottom:10px;">
+          {{plans.plan_voyage_no_heat|safe}}
+    </div>
+    <!-- /.End of Plan 1 -->
+
+
+
+
+     <!-- Plan 2 Start -->
+    <div class="row" id="Plan2" style="margin-bottom: 10px;">
+          {{plans.plan_voyage_load|safe}}    
+    </div>
+    <!-- /.End of Plan 2 -->
+
+
+
+    <!-- Plan 3 Start -->
+    <div class="row" id="Plan3" style="margin-bottom: 10px;">
+          {{plans.plan_voyage_optimum|safe}}                
+    </div>
+    <!-- /.End of Plan 3 -->
+
+
+
+
+    <!-- Plan 4 Start -->
+    <div class="row" id="user_defined" style="margin-bottom: 10px;">
+    {{plans.plan_voyage_user_defined|safe}}
+    </div>
+    <!-- /.End of Plan 4 -->
+
+
+
+
+    <!-- Plan 5 Start -->
+    <div class="row" id="Plan1" style="margin-bottom: 10px;">
+    </div>
+    <!-- /.End of Plan 5 -->
+</div>
+  <div class="col-lg-3">
+      <div class="panel panel-default z-depth-3" style="margin-bottom: 10px;">
+        <div class="panel-heading">
+          <h4 class="panel-title">
+              Average Weather
+          </h4>
+        </div>
+        <div class="panel-body table-responsive ">
+                <p style="margin-top: 0px;margin-bottom: 0px;color:black;text-align:center;">
+                    Air Temp. (Deg C)
+                  </p>
+              <div style=" ;background-color: #ffffff;color:#FFFFFF;font-size: 17px; border-radius: 50%;height: 70px;width: 70px;border-color: #808080;z-index: 100;border-style: solid;border-width: 3px;margin:0 auto;">
+                <div class="container2 tooltip-demo">
+                <!-- <p  data-container="body" data-toggle="ptooltip" data-placement="top" title="FO Cons. [Heatup:14.5 MT, Maint.:110.O MT][SECA: 11.0MT, Non-SECA:113.5 MT]"> -->
+                <p style="margin-top: 0px;margin-bottom: 0px;color:blue;">
+                    23.0
+                  </p>
+                </div>
+             </div>
+                <p style="margin-top: 0px;margin-bottom: 0px;color:black;text-align:center;">
+                    Sea Temp.(Deg C)
+                  </p>
+             <div style=" ;background-color: #ffffff;color:#FFFFFF;font-size: 17px; border-radius: 50%;height: 70px;width: 70px;border-color: #808080;z-index: 100;border-style: solid;border-width: 3px;margin:0 auto;   ">
+                <div class="container2 tooltip-demo">
+                <!-- <p  data-container="body" data-toggle="ptooltip" data-placement="top" title="FO Cons. [Heatup:14.5 MT, Maint.:110.O MT][SECA: 11.0MT, Non-SECA:113.5 MT]"> -->
+                <p style="margin-top: 0px;margin-bottom: 0px;color:blue;">
+                    22.0
+                  </p>
+                </div>
+             </div>
+        </div>  
+    </div>
+  </div>
+</div>
+<script>
+  $(document).ready(function(){
+    
+      $(document).on('click', '#submit_temp', function(e) {
+          temp_upd={}
+          $("input[id*='temp']").each(function (i, el) {
+              var id= this.id.split('_')
+              if (!(id[0] in temp_upd))
+              {
+                temp_upd[id[0]]={}
+              }
+              temp_upd[id[0]][id[1]+"_temp"]=this.value
+          });
+          $.ajax({
+            url     :     '/etherm/get_user_defined_chp/',
+            type    :     'POST',
+            dataType:     'json',
+            data:{
+              'temp_grades' :   JSON.stringify(temp_upd),
+              'voyage_id'   :   '{{voyage.id}}'
+            },
+            success:function(obj){
+              // $("#user_defined").empty()
+              $('#tempmodal').modal('toggle');
+              $('.modal-backdrop').remove();
+              $("#user_defined").html(obj["user_define_chp"])
+              console.log(JSON.stringify(obj["user_define_chp"],null,4))
+            },
+            error:function(err){
+              console.log(JSON.stringify(err,null,4))
+            }
+
+          })
+      });
+      $('.temp_class').bind('keyup paste', function(){
+              if (/\D.\D/g.test(this.value))
+              {
+                // Filter non-digits from input value.
+                this.value = this.value.replace(/\D.\D/g, '');
+              }
+              
+        });
+
+      function check_valid_input(value1,value2)
+      {
+        if (value1>value2)
+        {
+          return false
+        }
+      }
+  }); 
+</script>
+{% endblock %}
+
+
+

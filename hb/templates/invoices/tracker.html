@@ -1,0 +1,185 @@
+{% extends "base.html" %}
+{% block content %}
+<link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/handsontable@latest/dist/handsontable.full.min.css">
+<!-- <link rel="stylesheet" type="text/css" href="https://handsontable.com/static/css/main.css"> -->
+    <script src="https://handsontable.com/docs/6.0.1/scripts/jquery.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/handsontable-pro@6.0.1/dist/handsontable.full.min.js"></script>
+    <link type="text/css" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/handsontable-pro@6.0.1/dist/handsontable.full.min.css">
+
+	<style type="text/css">
+	#hot-display-license-info{
+		display:none;
+	}
+</style>
+
+
+
+<div class="container">
+	<div class="col-md-12">
+		<div clas="box">
+
+			<h3 style="margin-left: -85px;">Master Tracker</h3><button class="btn btn-success" id="load_tracker" style="margin-top: -39px;float: right;margin-right: 76px;">Load</button><button class="btn btn-warning" id="export_tracker" style="margin-top: -39px;float: right;">EXPORT</button>
+			<div class="container">
+			    <div class="row">
+			        <div class="col-xs-3" style="margin-left: -99px;">
+			            <input type="date" name="" id="start_date" style="font-size: 12px;height: 29px;">
+			        </div>
+			        <div class="col-xs-3" style="margin-left: -157px;">
+			            <input type="date" name="" id="end_date" style="font-size: 12px;height: 29px;" value="{{lasting_date}}">
+			        </div>
+			    </div>
+			</div>
+
+			<center><i id="loader" class="fa fa-spinner fa-spin fa-4x" style="color:red;display:none;"></i></center>
+			<div class = 'handsontable hot htRowHeaders htColumnHeaders'  id = "error_form" style="overflow-x: scroll;overflow-y: auto;height:550px;margin-left: -84px;"></div>
+		</div>
+	</div>
+</div>
+
+
+
+<script type="text/javascript">
+
+get_handson5();
+
+function get_handson5 () {
+	$("#error_form").empty();
+	container=document.getElementById('error_form');
+	data5 = [
+		{		
+			sno 		 			: 0,
+			ship_name				: null,
+			voyage_no 				: null,
+			vm_name 				: null,
+			pool_name 				: null,
+			client_name				: null,
+			nomination_date   		: null,
+			discharge_port 			: null,
+			max_discharge_date    	: null,
+			pv_complete_date 		: null,
+			status	    			: null,
+			start_dht_date 			: null,
+			end_dht_date			: null, 
+			get_resons				: "",
+			tag_done 				: "",			
+		}
+	];
+
+	columns = 
+	[
+		{data : 'sno',renderer: colorRenderer3},
+		{data : 'ship_name',renderer: colorRenderer3},
+		{data : 'voyage_no',renderer: colorRenderer3},
+		{data : 'vm_name',renderer: colorRenderer3},
+		{data : 'pool_name',renderer: colorRenderer3},
+		{data : 'client_name',renderer: colorRenderer3},
+		{data : 'nomination_date',renderer: colorRenderer3},
+		{data : 'discharge_port',renderer: colorRenderer3},
+		{data : 'max_discharge_date',renderer: colorRenderer3},
+		{data : 'pv_complete_date',renderer: colorRenderer3},
+		{data : 'status',renderer: colorRenderer3},
+		{data : 'start_dht_date',renderer: colorRenderer3},
+		{data : 'end_dht_date',renderer: colorRenderer3},
+		{data : 'get_resons',renderer: colorRenderer3},
+		{data : 'tag_done',renderer: colorRenderer3},
+		
+	]
+	colHeaders = ['S.N.','Vessel Name','Voyage No','PIC','Pool','Client Name','Nomination Date','Discharge Port','ETD Discharge Date','PV Complete Date','Status','Start DHT Date','End DHT Date','Remarks','Done?']
+
+	VA_table5 = new Handsontable(container, {
+		data : data5,
+		colHeaders: colHeaders,
+		columns : columns,
+		manualColumnFreeze: true,
+        manualColumnMove: true,
+		minSpareRows: 0,
+		columnSorting: true,
+		filters: true,
+    	dropdownMenu: true,
+		colWidths : [90, 190, 120,190,180,180,150,220,150,150,150,150,100,230,120],
+		
+ 	});
+
+}
+
+
+function get_reports(){
+	$('#loader').css('display','');
+	var start_date  = $('#start_date').val();
+	var end_date  	= $('#end_date').val();
+
+	$.ajax({
+		url : "/hb/load_tracker",
+		type : "get",
+
+		dataType : "json",
+		data : { 
+			'start_date' : JSON.stringify(start_date),
+			'end_date'   : JSON.stringify(end_date),
+			
+		},
+		success : function(obj_data){
+			$('#loader').css('display','none');
+			if(obj_data['vg_list'].length>0)
+			{
+				VA_table5.loadData(obj_data['vg_list']);
+				$('#loader').css('display','none');
+				
+			}
+			else
+			{
+				VA_table5.loadData(obj_data['vg_list']);	
+				$('#loader').css('display','none');		
+			}
+		},
+		error: function(err){
+			console.log(JSON.stringify(err,null,4))
+			$('#loader').css('display','none');
+		}
+	});	
+}
+
+$('#load_tracker').click(function(){
+	get_reports();
+})
+
+
+function colorRenderer3(instance, td, row, col, prop, value, cellProperties) {
+    Handsontable.renderers.TextRenderer.apply(this, arguments);
+    var data = instance.getData();
+    var valueAtC = data[row]['status'];   
+   console.log(valueAtC)
+    if (valueAtC !='Cancelled') {
+      td.style.backgroundColor = '';
+    } else {
+      td.style.backgroundColor = '#fc8195';
+    }
+    return td;
+  };
+
+ 
+$('#export_tracker').click(function(){
+ 	var data = VA_table5.getData();
+ 	$.ajax({
+		url : "/hb/export_master_tracker",
+		type : "get",
+
+		dataType : "json",
+		data : { 
+			'data' : JSON.stringify(data),
+		
+			
+		},
+		success : function(obj_data){
+			location.href = "/hb/export_tracker_download";
+		},
+		error: function(err){
+			console.log(JSON.stringify(err,null,4))
+			$('#loader').css('display','none');
+		}
+	});	
+ })	
+ 	
+</script>
+
+{% endblock %}

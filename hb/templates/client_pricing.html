@@ -1,0 +1,330 @@
+{% extends "invoice_base.html" %}
+{% block content %}
+
+
+<script>
+
+$(function () {
+//  $("#customer-table").dataTable();
+  $('#pricing_table').dataTable({
+    "bPaginate": true,
+    "bLengthChange": false,
+    "bFilter": true,
+    "bSort": true,
+    "bInfo": true,
+    "bAutoWidth": false
+  });
+});
+
+</script>
+<section class="content-header">
+  <h1>
+   Client Pricing Master
+    <small>Enter Client Pricing here</small>
+  </h1>
+</section>
+
+<br/>
+
+<div class="box-footer">
+ <!--  <a href="/hb/invoice_pool_address/"><button type="button" class="btn btn-primary">New Invoice Address</button></a>
+  <a href="/hb/client_pricing/"><button type="button" class="btn btn-primary">Client Price</button></a> -->
+  <a href="/hb/get_voy_for_invoice/"><button  class="btn btn-success">Generate Invoice</button></a>
+  <a href="/hb/invoice_tracker/"><button  class="btn btn-info">Invoice Tracker</button></a>
+  <a href="/hb/master_details_for_generating_n_unsend/"><button class="btn btn-warning" id="list_of_client">Sending Invoice</button></a>
+  <a href="/hb/master_log/"><button class="btn btn-primary">Master LOG</button></a>
+</div>
+
+<br/>
+<!-- Main content -->
+<section class="container">
+  <div class="col-md-10">
+    <div class="box">
+        <div class="box-body">
+          <div class="form-group">
+             <label for="customerName">Add New Client Name</label>
+             <select class="form-control" onClick="displayNone();" id="client_list">
+              <option value=0>Select Client Name</option>
+              {%for cl in client_list%}
+              <option value={{cl.id}}>{{cl.client_name}}</option>
+              {%endfor%}
+             </select>
+
+          </div>
+
+          <div class="form-group">
+            <label for="emailID">Pricing Type</label>
+            <select class="form-control" onClick="displayNone();" id="price_type">
+              <option value="1-2">1-2</option>
+              <option value="1-5">1-5</option>
+              <option value="3-5">3-5</option>
+              <option value="6-8">6-8</option>
+              <option value="8-15">8-15</option>
+              <option value="above 15">Above 15</option>
+              <option value="None">None</option>
+            </select>
+          </div>
+           <div class="form-group">
+            <label for="emailID">Pricing(USD)</label>
+            <input id="price" class="form-control">
+          </div>
+
+        </div><!-- /.box-body -->
+        <button id="client-submit" class="btn btn-success">Submit</button>
+
+
+    </div>
+
+    <div class="col-md-5" style="display:none;" id="entry_good">
+      <div class="alert alert-success alert-dismissable">
+        <h4>  <i class="icon fa fa-check"></i> Success! New client Pricing entered.</h4>
+      </div>
+    </div>
+    <div class="col-md-5" style="display:none;" id="entry_bad">
+      <div class="alert alert-warning alert-dismissable">
+        <h4><i class="icon fa fa-warning"></i> Something is wrong!</h4>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-11">
+    <div class="box">
+      <div class="box-header">
+        <h3 class="box-title">Client Pricing List</h3>
+      </div><!-- /.box-header -->
+      <div class="box-body">
+        <table id="pricing_table" class="table table-bordered table-striped">
+            <thead style="background-color:#99d6F0">
+            <tr>
+              <th>ID</th>
+              <th>Customer Name</th>
+              <th>Pricing Type</th>
+              <th>Price(USD)</th>
+              <th></th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for cl in client_pricing_list %}
+            <tr>
+              <td class="id">{{ cl.id }}</td>
+              <td class="client_name">{{ cl.client.client_name}}</td>
+              <td class="email">{{ cl.price_type }}</td>
+              <td class="phone">{{ cl.price }}</td>
+              <td><button type="button" class="btn btn-success edit" data-toggle="modal" data-target="#myModal">Edit</button></td>
+              <td><button type="button" class="btn btn-danger delete" id="{{cl.id}}">Delete</button></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+          <tfoot>
+            <tr style="background-color:#99d6F0">
+              <th>ID</th>
+              <th>Customer Name</th>
+              <th>Pricing Type</th>
+              <th>Price(USD)</th>
+              <th></th>
+              <th></th>
+            </tr>
+          </tfoot>
+        </table>
+      </div><!-- /.box-body -->
+    </div>
+  </div>
+</section>
+
+<div id="myModal" class="modal fade" role="dialog">
+  <div class="modal-dialog">
+    <!-- Modal content-->
+    <div class="modal-content">
+      <div class="modal-header">
+        <button type="button" class="close" data-dismiss="modal">&times;</button>
+        <h4 class="modal-title">Edit Client Pricing</h4>
+      </div>
+      <div class="modal-body">
+       <div class="form-group">
+        <label>Client Name</label>
+        <input type="text" readonly class="form-control" id="e_client_name" placeholder="Enter client name...">
+      </div>
+       <div class="form-group">
+        <label>Pricing Type</label>
+        <input type="text" class="form-control" id="e_price_type" placeholder="Enter client name...">
+      </div>
+    <div class="form-group">
+      <label>Pricing</label>
+      <input type="text" class="form-control" id="e_phone" placeholder="Contact No.">
+    </div>
+    <div class="form-group">
+    <button type="button" class="btn btn-primary" id="update">Update</button>
+    </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+
+
+<script>
+
+$('#client-submit').click(function(){
+  var client_name = $('#client_list').val()
+  if(client_name==0)
+  {
+    alert("Please select client Name");
+    return;
+  }
+  var price_type=$("#price_type").val();
+  var price = $('#price').val()
+
+  $.ajax({
+    url: '/hb/submit_client_pricing',
+    type: 'GET',
+    datatype: 'JSON',
+    data: {
+      'client_id' : client_name,
+      'price_type' : price_type,
+      'price' : price
+    },
+
+    success: function(obj){
+      obj=JSON.parse(obj);
+      if(obj=="done"){
+      var btn = "button";
+        swal({
+         title : "<b>New Client added...</b>",
+         text  : '<button type="' + btn + '" id="btnA" >OK</button> ',
+         html  : true,
+         showConfirmButton: false
+        });
+        $(document).on('click', "#btnA", function(){
+            window.location.href=window.location.href;
+          });
+      }
+      // if (obj=="done")
+      //   {
+      //     $("#entry_good").css('display','');
+      //     $("#entry_good").removeClass("alert-error");
+      //     $("#entry_good").addClass("alert-success");
+      //     $("#entry_good").empty();
+      //     $("#entry_good").html("<h4> <i class='icon fa fa-check'></i>" +obj+"</h4>");
+
+      //   }
+
+      else
+        {
+          $("#entry_good").css('display','');
+          $("#entry_good").addClass("alert-error");
+          $("#entry_good").removeClass("alert-success");
+          $("#entry_good").empty();
+          $("#entry_good").html("<h4> <i class='icon fa fa-times'></i>" + obj+"</h4>");
+        }
+
+      //window.location.href=window.location.href;
+    },
+    error: function(err){
+      alert(JSON.stringify(err,null,4));
+    }
+  });
+});
+
+$('.delete').click(function(){
+
+  var result = confirm("Want to delete?");
+  if (result) {
+      var resultw = confirm("Are you sure you Want to delete?");
+      if(resultw){
+        var id   = $(this).attr('id');
+        $.ajax({
+          url : "/hb/delete_client_price",
+          type : 'GET',
+          dataType : 'JSON',
+          data:{
+            'id' : id,
+          },
+          success:function(obj){
+            var btn = "button";
+            swal({
+              title : "<b>Deleted...</b>",
+              text  : '<button type="' + btn + '" id="btnA" >OK</button> ',
+              html  : true,
+              showConfirmButton: false
+              });
+              $(document).on('click', "#btnA", function(){
+                window.location.href=window.location.href;
+              });
+          },
+          error:function(err){
+
+        }
+      });
+      }
+  }
+});
+
+
+function displayNone(){
+  $('#entry_bad').css("display", "none");
+  $('#entry_good').css("display", "none");
+}
+
+function validateEmail(email) {
+    var re = /^([\w-]+(?:\.[\w-]+)*)@((?:[\w-]+\.)*\w[\w-]{0,66})\.([a-z]{2,6}(?:\.[a-z]{2})?)$/i;
+    return re.test(email);
+}
+var selected_client=0
+
+function get_client_details(id,customer_name,price_type,price){
+  selected_client=id;
+  $("#e_client_name").val(customer_name);
+  $("#e_phone").val(price);
+  $("#e_price_type").val(price_type);
+}
+
+$("#update").click(function(){
+// alert("chala");
+  $.ajax({
+    url:"/hb/update_client_pricing",
+    type:'GET',
+    dataType:'JSON',
+    data:{
+      'id':selected_client,
+      'price':$("#e_phone").val(),
+      'price_type' : $("#e_price_type").val(),
+    },
+    success:function(obj){
+      if (obj=="done")
+      {
+        //swal("Success","Invoice completed.","success")
+        var btn = "button";
+        swal({
+          title : "<b>Updated...</b>",
+          text  : '<button type="' + btn + '" id="btnA" >OK</button> ',
+          html  : true,
+          showConfirmButton: false
+        });
+        $(document).on('click', "#btnA", function(){
+            window.location.href=window.location.href;
+          });
+        }
+    },
+    error:function(err){
+      console.log(JSON.stringify(err,null,4));
+    }
+  });
+});
+
+$(".edit").click(function() {
+  var $id = $(this).closest("tr").find(".id").text();
+  var $customer_name = $(this).closest("tr").find(".client_name").text();
+  var $email = $(this).closest("tr").find(".email").text();
+  var $phone = $(this).closest("tr").find(".phone").text();
+
+  get_client_details($id,$customer_name,$email,$phone);
+});
+
+</script>
+
+{% endblock %}

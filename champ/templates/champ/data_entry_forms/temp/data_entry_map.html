@@ -1,0 +1,473 @@
+{% extends "data_entry_forms/base2.html" %}
+{% block content %}
+<script src="http://maps.googleapis.com/maps/api/js"></script>
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/1.11.1/jquery.min.js"></script>
+<script src = "/static/style/v3_epoly.js"></script>
+<script src = "/static/script/moment.js"></script>
+<script type="text/javascript">
+
+var polyline;
+var map;
+var path_lat_long = [];
+var routeAndWeather = [];
+var flag = 1;
+var forecast_days = 1;
+var _PremiumApiBaseURL = 'http://api.worldweatheronline.com/premium/v1/';
+var _PremiumApiKey = '354bbb83584b9d5de37b34496faa2';
+var start_date = "";
+var port_list = [];
+var complete_way_pts = [];
+var voy_id = 0;
+
+//-------------------------- maps ----------------------------------------------------//
+function initialize() {
+	path_lat_long = [];
+	var mapOptions = {
+		zoom: 2,
+		center: new google.maps.LatLng(51.508742,-0.120850)
+	};
+
+	map = new google.maps.Map(document.getElementById('googleMap'), mapOptions);
+
+	var polyOptions = {
+		strokeColor: '#000000',
+		strokeOpacity: 1.0,
+		strokeWeight: 3
+	};
+	polyline = new google.maps.Polyline(polyOptions);
+	polyline.setMap(map);
+	// google.maps.event.addListener(map, 'click', addLatLng);
+}
+
+google.maps.event.addDomListener(window, 'load', initialize);
+
+//---------------------------- maps done -------------------------------------------------//
+
+
+
+
+function makePolyLine(){
+
+	var a = $('.lat').val();
+	var b = $('.lon').val();
+	
+	var lat = [];
+	var lon = [];
+	var port_type = [];
+	var port = [];
+	var current_speed = [];
+	var current_direction = [];
+	
+	var is_valid = true;
+	
+	$('.lat').each(function(){
+		if($(this).val())	lat.push($(this).val());
+		else is_valid = false;
+	});
+
+	$('.lon').each(function(){
+		if($(this).val()) lon.push($(this).val())
+		else is_valid = false;
+	});
+
+	$('.port_type').each(function(){
+		port_type.push($(this).html());
+	});
+	console.log(JSON.stringify(port_type, null, 4));
+
+
+	if(!is_valid) return;
+
+
+	var icon = '';
+	complete_way_pts = [];
+	polyline.setPath([]);
+	var path = polyline.getPath();
+
+	var c = 0;
+	for(var i = 0; i < lat.length; i++){
+		var latLng = new google.maps.LatLng(lat[i], lon[i]);
+		
+		icon = '/static/mapsMarker/paleblue_MarkerW.png'
+		
+		path.push(latLng);
+		if(port_type[i] == "Way Point"){
+			complete_way_pts.push({
+				lat : latLng.lat(),
+				lon : latLng.lng(),
+				port_type : 'way_pt',
+				distance : polyline.Distance()
+			});
+		}
+		else{
+			alert(i);
+			alert("here")
+			complete_way_pts.push({
+				lat : latLng.lat(),
+				lon : latLng.lng(),
+				port_type : "port",
+				port : port_list[c][0],
+				distance : polyline.Distance()
+			});
+			c++;
+		}
+		
+		
+	}
+	var cent_ind = complete_way_pts.length/2 | 0;
+	map.setCenter(complete_way_pts[cent_ind].latLng);
+
+}
+function addLatLongParam(){
+	
+	makePolyLine();
+	
+	$('#lat_lon_entry').append('<tr><td><input type="number" step="any" name = "lat" class = "lat"' + 
+		'onkeypress="return isNumberKey(event)"></input></td>'+
+		'<td><input type="number" step="any" name = "lon" class = "lon"' + 
+		' onkeypress="return isNumberKey(event)"></input></td>' +
+		'onkeypress="return isNumberKey(event)"></input></td>'+
+		'<td><select class="port_type" name="port_type">'+
+				'<option value="way_pt">WayPt</option>'+
+				'<option value="LoadPort">Load Port</option>'+
+				'<option value="DischargePort">Discharge Port</option>'+
+			'</select>'+
+		'</td>'+
+		'<td><select class="port" name="port">'+
+				'<option value="none">Select</option>'+
+			'</select>'+
+		'</td>'+
+		'<td><button class = "deleteEntry">delete</td>'+
+		'</tr>');
+}
+
+$(document).on('click', '.deleteEntry', function(){
+	$(this).parent().parent().remove();
+	makePolyLine();
+});
+
+
+function isNumberKey(evt){
+    var charCode = (evt.which) ? evt.which : event.keyCode
+    if (charCode > 31 && (charCode != 45 && charCode !=46 && (charCode < 48 || charCode > 57)))
+        return false;
+    return true;
+}
+
+$(document).on('change','#s_id',function(){
+	var selectedValue = this.value;
+	$.ajax({
+	    url : "/vast/voyageid_selecthandler",
+	    type : "get",
+	    
+	    dataType : "json",
+	    data : { 
+	    	id : JSON.stringify(selectedValue) 
+	    },
+	    success : function(data){
+			port_list = data['port_list'];
+			$('.port-list').css("display", "");
+			$('#port_list').empty();
+			for(var i = 0; i < port_list.length; i++){
+				
+				$('#port_list').append('<tr><td>' + port_list[i][1] +'</td>'
+					+'<td>' + port_list[i][2] +'</td>'
+					+'<td><input style = "width : 70px;" type = "number" value = "'+ port_list[i][3].toFixed(2) +'" class = "lat_port"'+'"</input></td>'
+					+'<td><input style = "width : 70px;" type = "number" value = "'+ port_list[i][4].toFixed(2) +'" class = "lon_port"'+'"</input></td>'+
+					'</tr>');
+			}
+
+			obj_data = data['voyage_det'];
+			voy_id = obj_data[0][0];
+			// console.log(JSON.stringify(obj_data,null,4));
+			$('#v_id').empty();
+			for(var i = 0; i < obj_data.length; i++){
+			$('#v_id').append(
+				'<option value = '+ obj_data[i][0] +'>'
+				 + obj_data[i][1] + '</option>'
+			);
+			// make_port_list();
+			}
+
+	    },
+	    error	: function(err){
+
+			console.log(JSON.stringify(err,null,4));
+	    }
+  });
+});
+
+$(document).on('change','#v_id',function(){
+	var selectedValue = this.value;
+	voy_id = this.value;
+	$.ajax({
+	    url : "/vast/select_ports_handler",
+	    type : "get",
+	    
+	    dataType : "json",
+	    data : { 
+	    	id : JSON.stringify(selectedValue) 
+	    },
+	    success : function(data){
+			// alert(JSON.stringify(data, null, 4));
+
+			port_list = data;
+
+			$('.port-list').css("display", "");
+			$('#port_list').empty();
+			for(var i = 0; i < port_list.length; i++){
+				// alert(port_list[i]);
+				$('#port_list').append('<tr><td>' + port_list[i][1] +'</td>'
+					+'<td>' + port_list[i][2] +'</td>'
+					+'<td><input style = "width : 70px;" type = "number" value = "'+ port_list[i][3].toFixed(2) +'" class = "lat_port"'+'"</input></td>'
+					+'<td><input style = "width : 70px;" type = "number" value = "'+ port_list[i][4].toFixed(2) +'" class = "lon_port"'+'"</input></td>'+
+					'</tr>');
+			}
+
+			
+			// make_port_list();
+		},
+	    error	: function(err){
+
+			console.log(JSON.stringify(err,null,4));
+	    }
+  });
+});
+  
+$(document).on('change','.port_type',function(){
+	
+	var $port_dropdown = $(this).parent().next('td').find('.port');
+	$port_dropdown.empty();
+	var operation = $(this).val();
+
+	for(var i = 0; i < port_list.length; i++){
+		if((port_list[i][2] == 'loading' && operation == 'LoadPort') 
+			|| port_list[i][2] == "discharging" && operation == 'DischargePort'){
+			$port_dropdown.append('<option value ="'+ port_list[i][0]+'" > '+ 
+				port_list[i][1]+'</option>');
+		}
+	}
+});
+
+
+
+function submitRoute(){
+	var data = {
+		way_pts : JSON.stringify(complete_way_pts),
+		voy_id : JSON.stringify(voy_id)
+	}
+
+	$.ajax({
+		url : '/vast/handle_route_entry',
+		type : 'get',
+		dataType : 'json',
+		data : data,
+		success : function(obj){
+			alert("done");
+			
+		},
+		error : function(obj){
+			console.log(JSON.stringify(obj));
+		}
+	});
+}
+
+function getRoute(){
+	var lat = [];
+	$('.lat_port').each(function(){
+		lat.push($(this).val());
+	});
+	var lon = [];
+	$('.lon_port').each(function(){
+		lon.push($(this).val());
+	});
+	data = {
+		lat : JSON.stringify(lat),
+		lon : JSON.stringify(lon)
+	}
+	$.ajax({
+		url : '/vast/get_route_from_pts',
+		type : 'get',
+		dataType : 'json',
+		data : (data),
+		success : function(obj){
+			//alert(JSON.stringify(obj, null, 4));
+			var path = [];
+			//alert("yoooo");
+			for(var i = 0; i < obj.length; i++){
+				ll = new google.maps.LatLng(obj[i]['lat'], obj[i]['lon']);
+				path.push(ll);
+			}
+			
+			//alert(path.length);
+			$('#lat_lon_entry').empty();
+
+			for(var i = 0; i < obj.length; i++){
+				
+				if(obj[i].port_index < 0){
+					$('#lat_lon_entry').append('<tr><td><input type="number" step="any" name = "lat" class = "lat"' + 
+						'onkeypress="return isNumberKey(event)" value = '+ obj[i].lat +'></input></td>'+
+						'<td><input type="number" step="any" name = "lon" class = "lon"' + 
+						' onkeypress="return isNumberKey(event)" value = '+ obj[i].lon +'></input></td>' +
+						'onkeypress="return isNumberKey(event)"></input></td>'+
+						'<td class = "port_type">Way Point</td>'+
+						'<td></td>'+
+						'<td><button class = "deleteEntry">delete</td>'+
+						'</tr>');
+					console.log('<tr><td><input type="number" step="any" name = "lat" class = "lat"' + 
+						'onkeypress="return isNumberKey(event)" value = '+ obj[i].lat +'></input></td>'+
+						'<td><input type="number" step="any" name = "lon" class = "lon"' + 
+						' onkeypress="return isNumberKey(event)" value = '+ obj[i].lon +'></input></td>' +
+						'onkeypress="return isNumberKey(event)"></input></td>'+
+						'<td>Way Point</td>'+
+						'<td></td>'+
+						'<td><button class = "deleteEntry">delete</td>');
+				}
+
+				else{
+					$('#lat_lon_entry').append('<tr><td><input type="number" step="any" name = "lat" class = "lat"' + 
+						'onkeypress="return isNumberKey(event)" value = '+ obj[i].lat +'></input></td>'+
+						'<td><input type="number" step="any" name = "lon" class = "lon"' + 
+						' onkeypress="return isNumberKey(event)" value = '+ obj[i].lon +'></input></td>' +
+						'onkeypress="return isNumberKey(event)"></input></td>'+
+						'<td class = "port_type">'+ port_list[ obj[i].port_index][1]+'</td>'+
+						'<td></td>'+
+						'<td><button class = "deleteEntry">delete</td>'+
+						'</tr>');
+				}
+			}
+			// polyline.setPath(path);
+			makePolyLine();
+			
+		},
+		error : function(obj){
+			console.log(JSON.stringify(obj));
+		}
+	});
+
+}
+
+</script>
+</head>
+
+<div class="row">
+	 	<div class="col-lg-12">
+    	       <h1 class="page-header">Mark Voyage Path</h1>
+ 		</div>
+</div>
+
+<div class="row">
+		<div class="col-sm-4">
+	 		<div class="form-group">
+					<label>Select Ship</label>	
+				<select id="s_id" class="form-control" name = "ship">
+					<option value=0>Select Ship</option>
+					{% for ship in ship_list %}
+					<option value = {{ ship.id}}>{{ ship.ship_name }}</option>
+					{% endfor %}
+				</select>
+	 		</div>
+		 </div>
+		 <div class="col-sm-4">
+		 		<div class="form-group">
+						<label>Select Voyage No</label>	
+					<select id="v_id" class="form-control" name = "voyage">
+					</select>
+		 		</div>
+		 </div>
+</div>
+<div class = "port-list row" style = "display : none; padding : 30px">
+	<table class = "table table-striped table-bordered table-hover">
+		<thead>
+			<th>Port Name</th>
+			<th>Operation</th>
+			<th>Lat</th>
+			<th>Lon</th>
+		</thead>
+		<tbody  id = "port_list">
+		</tbody>
+	</table>
+</div>
+
+<div class="col-lg-12">
+	<button class="btn btn-outline btn-primary btn-lg btn-block" style = "margin : 20px"
+	 onclick = "getRoute()">Get Route!!
+	</button>
+</div>
+
+<div class = "row">
+	<div id="googleMap" class="col-sm-12" style="height:250px;"></div>
+</div>
+
+
+
+<div class="row">
+<div class="col-sm-12">
+	<table class="table table-striped table-bordered table-hover" >
+		<thead>
+			<th>Latitude</th>
+			<th>Longitude</th>
+			<th>Point Type</th>
+			<th>Port</th>
+			<th><button onclick = "addLatLongParam()">Add</button></th>
+		</thead>
+		<tbody id="lat_lon_entry">
+			<tr>
+				<td><input type="number" step="any" name = "lat" class = "lat" onkeypress="return isNumberKey(event)"></input></td>
+				<td><input type="number" step="any" name = "lon" class = "lon" onkeypress="return isNumberKey(event)"></input></td>
+				<td>
+					<select class="port_type" name="port_type">
+						<option value="way_pt">WayPt</option>
+						<option value="LoadPort">Load Port</option>
+						<option value="DischargePort">Discharge Port</option>
+					</select>
+				</td>
+				<td>
+					<select class="port" name="port">
+						<option value="none">Select</option>
+					</select>
+				</td>
+			</tr>
+		</tbody>
+	</table>
+</div>
+
+
+	
+</div>
+<br/>
+
+<div class="col-lg-12">
+	<button class="btn btn-outline btn-primary btn-lg btn-block"
+	 onclick = "submitRoute()">Submit Route
+	</button>
+</div>
+
+<div class="col-lg-6" style = "display : none">
+	<h4>Weather Table</h4>
+	<div class="dataTable_wrapper">
+		 <table class="table table-striped table-bordered table-hover" id = "weather_table">
+			<thead>
+				<th>Wind Speed</th>
+				<th>Wind Direction</th>
+				<th>Swell Height</th>
+				<th>Swell Direction</th>
+			</thead>
+		</table>
+	</div>	
+</div>
+<div class="col-lg-6" style = "display : none">
+	<div class="dataTable_wrapper">
+		<h4>Path Description</h4>
+		<table class="table table-striped table-bordered table-hover" >
+	 		<thead>
+				<th>Latitude</th>
+				<th>longitude</th>
+			</thead>
+			<tbody id = "lat_lon_table"></tbody>
+		</table>
+	</div>				
+	
+</div>
+				
+{% endblock %}

@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        {% load staticfiles %}
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+
+        <link rel="stylesheet" href="{% static '/static/champ_static/style/bower_components/bootstrap/dist/css/bootstrap.min.css' %}">        
+        <link rel="stylesheet" href="{% static '/static/champ_static/style/bower_components/metisMenu/dist/metisMenu.min.css' %}">
+        <link rel="stylesheet" href="{% static '/static/champ_static/style/dist/css/timeline.css' %}">
+        <link rel="stylesheet" href="{% static '/static/champ_static/style/dist/css/sb-admin-2.css' %}">
+        <link rel="stylesheet" href="{% static '/static/champ_static/style/bower_components/morrisjs/morris.css' %}">
+        <link rel="stylesheet" href="/static/fontawesome/css/font-awesome.css">
+        <script src="{% static '/static/champ_static/style/bower_components/jquery/dist/jquery.min.js' %}"></script>
+        <script src="https://ajax.googleapis.com/ajax/libs/jquery/1.11.1/jquery.min.js"></script>
+        <script src="{% static '/static/champ_static/style/bower_components/bootstrap/dist/js/bootstrap.min.js' %}"></script>
+        <script src="{% static '/static/champ_static/style/bower_components/metisMenu/dist/metisMenu.min.js' %}"></script>
+        <script src="{% static '/static/champ_static/style/bower_components/raphael/raphael-min.js' %}"></script>
+        <script src="{% static '/static/champ_static/handsontable-master/dist/handsontable.full.js' %}"></script>
+        <script src="{% static '/static/champ_static/style/bower_components/morrisjs/morris.min.js' %}"></script>
+        <script src="{% static '/static/champ_static/style/js/morris-data.js' %}"></script>
+        <script src="{% static '/static/champ_static/style/dist/js/sb-admin-2.js' %}"></script>
+        <script type="text/javascript" src="{% static '/static/champ_static/js/jquery.backstretch.min.js' %}"></script>
+        <script src="/static/champ_static/js/highcharts.js"></script>
+
+        <link rel="stylesheet" media="screen" href="{% static '/static/champ_static/handsontable-master/dist/handsontable.full.css' %}"> 
+
+        <style>
+      /*   ol { counter-reset: item }
+      li { display: block }
+      li:before { content: counters(item, "."); counter-increment: item }*/
+       #footer {
+   position:fixed;
+   left:0px;
+   bottom:0px;
+   height:60px;
+   width:100%;
+   background:#f5f5f5;
+}
+
+/* IE 6 */
+* html #footer {
+   position:absolute;
+   top:expression((0-(footer.offsetHeight)+(document.documentElement.clientHeight ? document.documentElement.clientHeight : document.body.clientHeight)+(ignoreMe = document.documentElement.scrollTop ? document.documentElement.scrollTop : document.body.scrollTop))+'px');
+}
+        </style>
+
+        <style type="text/css">
+        .navbar-default {
+            background-color: transparent;
+            border-color: transparent;
+        }
+        </style>
+    </head>
+    <body >
+
+        {% block nav_bar %}
+        <div id="wrapper">
+
+        <!-- Navigation -->
+        <nav class="navbar navbar-default navbar-static-top" role="navigation" style="margin-bottom: 0">
+            <div class="navbar-header">
+                <button type="button" class="navbar-toggle" data-toggle="collapse" data-target=".navbar-collapse">
+                    <span class="sr-only">Toggle navigation</span>
+                    <span class="icon-bar"></span>
+                    <span class="icon-bar"></span>
+                    <span class="icon-bar"></span>
+                </button>
+                <a class="navbar-brand" href="#"> <!--<img src="/static/img/logo3.png" width="100" height="50">--></a>
+            </div>
+            <!-- /.navbar-header -->
+            <!-- /.navbar-top-links -->
+
+
+            <!-- /.navbar-static-side -->
+        </nav>
+{% if messages %}
+  {% for message in messages %}
+    <div{% if message.tags %} class="alert alert-{{ message.tags }}"{% endif %}>
+      <a class="close" data-dismiss="alert" href="#">&times;</a>
+      {{ message }}
+    </div>
+  {% endfor %}
+{% endif %}
+
+        {% endblock %}
+        <!-- Page Content -->
+        {% block wrapper %}
+        <div class="container">
+             {% block content %}{% endblock %}
+        </div>
+        {% endblock %}
+        <!-- /#page-wrapper -->
+
+    </div>
+   <script>
+        $('body').backstretch([
+            "/static/champ_static/img/wall.jpg"
+            ],{fade: 'slow'},{duration:3000});
+    </script>
+<!--<center>-->
+<!--<div id="footer">-->
+<!--    <div id="container">-->
+<!--        <div class="col-lg-4">-->
+<!--        <ul class="nav navbar-nav" style="list-style:none;display:inline">-->
+<!--        <li><a id="feedback" style="cursor:pointer;">Feedback</a></li>-->
+<!--        </ul>-->
+<!--        </div>-->
+
+<!--            <div class="col-lg-4" >Powered by <a href="http://bwesglobal.com" target="_blank"><img src="/static/img/bwlogo.png" style="height:40px"></a> &copy; 2015</div>-->
+<!--        </div>-->
+<!--    </div>-->
+<!--</div>-->
+<!--</center>-->
+
+<center>
+<div id="footer">
+    <div id="container">
+        <div class="col-lg-4">
+        <ul class="nav navbar-nav" style="list-style:none;display:inline">
+        <li><a id="feedback" style="cursor:pointer;">Feedback</a></li>
+        </ul>
+        </div>
+            <div class="col-lg-4" >Powered by <a href="http://bwesglobal.com" target="_blank"><img src="/static/champ_static/img/bwlogo.png" style="height:40px"></a> &copy; 2015</div>
+
+            <div class="col-lg-4">
+                <ul class="nav navbar-nav" style="list-style:none;display:inline">
+                <li><a href="mailto:champ@bwesglobal.com">Contact us at : champ@bwesglobal.com</a></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+</center>
+
+
+                </div>
+            </div>
+            <!-- /.modal-content -->
+        </div>
+            <!-- /.modal-dialog -->
+    </div>
+<div class="modal fade" id="feedbackmodal" tabindex="1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal" aria-hidden="true">×</button>
+                    <h4 class="modal-title" id="myModalLabel">Feedback</h4>
+                </div>
+                <div class="modal-body">
+                <form id="feedback_form" onsubmit="return false;">
+                    <div class="form-group">
+                        <label >Name</label>
+                        <input id="name" type="text" class="form-control">
+                          <label >Email ID</label>
+                        <input id="email" type="email" class="form-control">
+                          <label>Feedback</label>
+                        <textarea id="detail" rows="4" class="form-control"></textarea>
+
+                    </div>
+                    <button id="feed_submit" class="btn-primary btn">Submit feedback</button>
+                     <div class="alert alert-danger" id="feedback_invalid" style="display:none;">
+
+                    </div>
+                </form>
+                </div>
+            </div>
+            <!-- /.modal-content -->
+        </div>
+            <!-- /.modal-dialog -->
+    </div>
+
+
+    </body>
+    <script>
+    $("#terms").click(function(){
+        $("#termsmodal").modal('show');
+    });
+     $("#feedback").click(function(){
+        $("#feedbackmodal").modal('show');
+    });
+    </script>
+     <script>
+    $("#terms").click(function(){
+        $("#termsmodal").modal('show');
+    });
+     $("#feedback").click(function(){
+        $("#feedbackmodal").modal('show');
+    });
+     $("#name").click(function(){
+        $('#feedback_invalid').css('display','none');
+     });
+      $("#email").click(function(){
+        $('#feedback_invalid').css('display','none');
+     });
+       $("#detail").click(function(){
+        $('#feedback_invalid').css('display','none');
+     });
+     $("#feed_submit").click(function(){
+      // alert("chala");
+       var name=$('#name').val();
+       var email=$('#email').val();
+       var detail=$('#detail').val();
+       $.ajax({
+            url:"/champ/submit_feedback",
+            type:"get",
+            dataType:"json",
+            data:{
+                name  :   name,
+                email :   email,
+                detail:   detail,
+            },
+            success:function(data){
+               if(data=='done')
+                {
+                    $("#feedback_invalid").removeClass("alert-danger");
+                    $("#feedback_invalid").addClass("alert-success");
+                    $("#feedback_invalid").css("display","");
+                    $("#feedback_invalid").html("<i class='fa fa-check fa-3px'></i>Thanks for your Feedback..");
+
+                    $('#name').val('');
+                    $('#email').val('');
+                    $('#detail').val('');
+                      // window.location.href = "/vast/user_login";
+                }
+                else if(data=="detail")
+                {
+                    $("#feedback_invalid").addClass("alert-danger");
+                    $("#feedback_invalid").removeClass("alert-success");
+                    $("#feedback_invalid").css("display","");
+                    $("#feedback_invalid").html("<i class='fa fa-check fa-3px'></i>Please Fill the Details Field..");
+                }
+                else if(data=="name")
+                {
+                    $("#feedback_invalid").addClass("alert-danger");
+                    $("#feedback_invalid").removeClass("alert-success");
+                    $("#feedback_invalid").css("display","");
+                    $("#feedback_invalid").html("<i class='fa fa-check fa-3px'></i>Please Fill the Name Field..");
+                }
+
+                else if(data=="mail")
+                {
+                    $("#feedback_invalid").addClass("alert-danger");
+                    $("#feedback_invalid").removeClass("alert-success");
+                    $("#feedback_invalid").css("display","");
+                    $("#feedback_invalid").html("<i class='fa fa-check fa-3px'></i>Please Fill the Mail Field..");
+                }
+
+                else
+                {
+                    $("#feedback_invalid").addClass("alert-danger");
+                    $("#feedback_invalid").removeClass("alert-success");
+                    $("#feedback_invalid").css("display","");
+                    $("#feedback_invalid").html("<i class='fa fa-times fa-3px'></i>Something went wrong!! Please try again later..");
+                    }
+                },
+            error:function(err){
+               alert(JSON.stringify(err,null,4));
+            }
+       });
+     });
+    </script>
+</html>

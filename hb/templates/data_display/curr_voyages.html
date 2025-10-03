@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block content %}
+
+
+
+<script src="https://code.highcharts.com/highcharts.js"></script>
+<script src="https://code.highcharts.com/modules/exporting.js"></script>
+<script src="/static/fixedTable/jquery.dataTables.js"></script>
+<script src="/static/fixedTable/dataTables.fixedColumns.js"></script>
+<script src="/static/fixedTable/dataTables.bootstrap.js"></script>
+<link href="/static/fixedTable/dataTables.bootstrap.css" rel="stylesheet"/>
+<div class = "box box-success">
+    <div class="box-header with-border">
+    <h3 class="box-title">Current Voyages</h3>
+     <div class = "box-body table-responsive">
+      <table id="view_asr_table" class="table table-hover table-bordered cell-border" style="border-top-color:white;" width="50%">
+        <thead>
+          <th>S.No</th>
+          <th>Client Name</th>
+          <th>Vessel Name</th>
+          <th>Voy No</th>
+          <th>ETD Load Port</th>
+          <th>Voyage Manager</th>
+          <th>Action</th>
+        </thead>
+         {% for curr in current_status %}
+         <tr>
+          <td>{{curr.loop}}</td>
+          <td>{{curr.client}}</td>
+          <td>{{curr.ship_name}}</td>
+          <td>{{curr.voyage_no}}</td>
+          <td>{{curr.etd_load_port|date:"d-M-Y" }}</td>
+          <td>{{curr.voyage_manager}}</td>
+          <td></td>
+         </tr>
+         {% endfor %}
+       </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

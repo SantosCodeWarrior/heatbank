@@ -1,0 +1,679 @@
+{% extends "base.html" %}
+{% block content %}
+
+
+<script src="http://cdn.datatables.net/1.10.12/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/1.10.9/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/responsive/1.0.7/js/dataTables.responsive.min.js"></script>
+<script src="https://cdn.datatables.net/fixedheader/3.0.0/js/dataTables.fixedHeader.min.js"></script>
+
+
+<style type="text/css">
+  .dataTables_info{
+  display: none;
+}
+.dataTables_paginate{
+  display: none;
+  }
+.dataTables_paging_simple_numbers{
+  display: none;
+}
+
+.dataTables_length{
+  display: none;
+}
+
+
+  .dataTable thead th{
+    text-align: center;
+    color : white;
+    background-color : #99d6F0;
+    font-size:1.1em;
+
+
+  }
+  .datatable td{
+      font-size: 1.1em;
+  }
+
+
+.datatable {
+
+    font-family: Arial, Helvetica, sans-serif;
+     border-color: transparent;
+
+}
+
+table.dataTable thead .sorting_asc {
+  background: url("https://cdn.datatables.net/1.10.0/images/sort_asc.png") no-repeat center right;
+  background-color: #f2f2f2;
+}
+table.dataTable thead .sorting_desc {
+  background: url("https://cdn.datatables.net/1.10.0/images/sort_desc.png") no-repeat center right;
+}
+table.dataTable thead .sorting {
+  background: url("https://cdn.datatables.net/1.10.0/images/sort_both.png") no-repeat center right;
+}
+</style>
+
+<style>
+::-webkit-scrollbar {
+  width: 5px;
+}
+::-webkit-scrollbar-track {
+  -webkit-box-shadow: inset 0 0 6px rgba(0,0,0,0.3);
+  border-radius: 5px;
+}
+::-webkit-scrollbar-thumb {
+  border-radius: 5px;
+  -webkit-box-shadow: inset 0 0 6px rgba(0,0,0,0.5);
+}
+
+.hidden_row td{
+   display:none;
+    /* height: 0px; */
+}
+
+.hidden_row th{
+   display:none;
+    /* height: 0px; */
+}
+
+@-webkit-keyframes blinker {
+  from { opacity: 1.0; }
+  to { opacity: 0.0; }
+}
+
+.waitingForConnection {
+  -webkit-animation-name: blinker;
+  -webkit-animation-iteration-count: infinite;
+  -webkit-animation-timing-function: cubic-bezier(.5, 0, 1, 1);
+  -webkit-animation-duration: 1.7s;
+}
+
+.blink_me {
+  animation: blinker 1s linear infinite;
+}
+
+@keyframes blinker {
+  50% {
+    opacity: 0;
+  }
+}
+
+.dataTables_filter{
+  margin-top: -38px;
+  float: right;
+}
+
+
+</style>
+<script type="text/javascript">
+  $(document).ready(function() {
+
+  var table = $('#dht_details').DataTable({
+    scrollY          : '500px',
+    scrollCollapse   : true,
+    bSort            : false,
+    bPaginate        : false,
+    "bAutoWidth"     : false ,
+    "bSortable"      : true,
+    "bFilter"        : true,
+    "ordering"       : true,
+    "bAutoWidth"     : true,
+    "scrollCollapse" : true,
+    "sScrollXInner"  : "100%",
+    "bSortClasses"   : false,
+    "orderClasses"   : false,
+  });
+
+    $('#s_no').css('display','none');
+    $('#client_namex').css('display','none');
+    $('#total_voyagesz').css('display','none');
+
+});   
+ 
+       
+
+
+$(function () {
+    var shown = false;
+    $('.btn_show').click(function (ev) {
+        if (!shown) {
+              $('.hidden_row td').slideDown();
+               $('#s_no').css('display','');
+               $('#client_namex').css('display','');
+               $('#total_voyagesz').css('display','');
+
+        }else{
+            $('.hidden_row td').slideUp();
+            $('#s_no').css('display','none');
+            $('#client_namex').css('display','none');
+            $('#total_voyagesz').css('display','none');
+        }
+        shown = !shown;
+    });
+})
+
+
+</script>
+
+<div class="row panel">
+  <div class="col-md-12">
+    <div class="box">
+      <div class="box-body"  style="display: ;">
+        <center><h2 class="btn_show" style="cursor: pointer;"><u>Nominated Voyages<br><i style="font-size: 15px">For the month of <b>{{last_month}}</b> 2024</i><br><b style="font-weight:bold;color: rgb(3, 60, 115);font-size:12px">Click here!!</b></u></h2></center>
+        <table id="complete_vessel" class="table table-bordered dataTable no-footer"> 
+        <thead class="">
+          <tr>
+            <th style="background-color:#033c73" id="s_no"><font color="white">S.No</font></th>
+            <th style="background-color:#033c73" id="client_namex"><font color="white">Client Name</font></th>
+            <th style="background-color:#033c73" id="total_voyagesz"><font color="white">Total Voyages <b style="color:orange"><u type="button" class="edit" data-toggle="modal" data-target="#myModal" style="cursor: pointer;">({{total_vess}})</u></b></font></th>
+          </tr>
+        </thead>
+        <tbody>
+        {% for t in data_array %}
+          <tr style="text-align:center" class="hidden_row">
+            <td class="hidden_row" style="text-align: left;">{{forloop.counter}}</td>
+            <td class="hidden_row" style="text-align: left;" id="get_client_name">{{t.client_name}}</td>
+            <td class="hidden_row" style="text-align: left;">{{t.total_voyage}}</td>
+          {% endfor %}
+          </tr>
+          </tbody>
+        </table>        
+      </div>
+    </div>
+  </div>
+
+
+<div id="myModal" class="modal fade" role="dialog">
+  <div class="modal-dialog">
+    <div class="modal-content" style="width: 808px;">
+      <div class="modal-header">
+        <button type="button" class="close" data-dismiss="modal">&times;</button>
+        <center><h3>Nominated Voyages</h3></center>
+        <h4 class="modal-title"></h4><button id="pending_data" class="btn btn-danger" data-toggle="modal" data-target="#pendingModal" style="cursor: pointer;">Missing Nomination Date??</button>
+        <button id="completed_data" class="btn btn-info" data-toggle="modal" data-target="#completedModal" style="cursor: pointer;float: right;">Completed Voyages</button>
+      </div>
+      <div class="modal-body">
+      
+       <div class="form-group">
+        <table class="table bootstrap-datatable datatable" id="get_load_info">
+          <thead>
+            <th style="background-color: rgb(3, 60, 115);color: white">S.N.</th>
+            <th style="background-color: rgb(3, 60, 115);color: white">Ship</th>
+            <th style="background-color: rgb(3, 60, 115);color: white">Voy.No</th>
+            <th style="background-color: rgb(3, 60, 115);color: white">Disch.Date</th>
+            <th style="background-color: rgb(3, 60, 115);color: white">Client</th>
+            <th style="white-space: nowrap;background-color: rgb(3, 60, 115);color: white">Nomination Date</th>
+            <!-- <th style="white-space: nowrap;background-color: rgb(3, 60, 115);color: white">PV Status</th>
+            <th style="white-space: nowrap;background-color: rgb(3, 60, 115);color: white">Cancel Voyages??</th> -->
+          </thead>
+          <tbody>
+            {%for c in get_info %}
+            <tr style="white-space: nowrap;">
+              <td>{{forloop.counter}}</td>
+              <td>{{c.ship_name}}</td>
+              <td>{{c.voyage_no}}</td>
+              <td>{{c.max_disch_date}}</td>
+              <td><a href="{{c.link}}" target="_blank">{{c.client_name}}</a></td>
+              <td>{{c.nomination_date}}</td>
+             <!--  <td><a href="{{c.pv_link}}" target="_blank">{{c.pv_status}}</a></td>
+              <td>{{c.cancel}}</td> -->
+            {% endfor %}
+            </tr>
+          </tbody>
+        </table>      
+      </div>  
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<div id="pendingModal" class="modal fade" role="dialog">
+  <div class="modal-dialog">
+    <div class="modal-content" style="width: 808px;">
+      <div class="modal-header">
+        <button type="button" class="close" data-dismiss="modal">&times;</button>
+        <h4 class="modal-title"></h4>
+      </div>
+      <div class="modal-body">
+       <center><h4>Missing Nomination Date</h4></center>
+       <div class="form-group">
+        <table class="table table-bordered" id="get_load_info">
+          <thead>
+            <th style="background-color: rgb(3, 60, 115);color: white">S.N.</th>
+            <th style="background-color: rgb(3, 60, 115);color: white">Ship</th>
+            <th style="background-color: rgb(3, 60, 115);color: white">Voy.No</th>
+            <th style="background-color: rgb(3, 60, 115);color: white">Disch.Date</th>
+            <th style="background-color: rgb(3, 60, 115);color: white">Client</th> 
+            <th style="white-space: nowrap;background-color: rgb(3, 60, 115);color: white">Nomination Date</th>           
+          </thead>
+          <tbody>
+            {%for c in pending_array %}
+            <tr style="white-space: nowrap;">
+              <td>{{forloop.counter}}</td>
+              <td><a href="{{c.pending_link}}" target="_blank">{{c.pending_ship_name}}</a></td>
+              <td>{{c.pending_voyage_no}}</td>
+              <td>{{c.pending_disch_date}}</td>  
+              <td>{{c.pending_client_name}}</td>              
+              <td>{{c.pending_nominate_date}}</td>
+            {% endfor %}
+            </tr>
+          </tbody>
+        </table>      
+      </div>  
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="completedModal" class="modal fade" role="dialog">
+  <div class="modal-dialog">
+    <div class="modal-content" style="width: 808px;">
+      <div class="modal-header">
+        <button type="button" class="close" data-dismiss="modal">&times;</button>
+        <h4 class="modal-title"></h4>
+      </div>
+      <div class="modal-body">
+       <center><h4>Completed Voyages <i style="color:grey">(as per discharge date)</i></h4></center>
+       <div class="form-group">
+        <table class="table table-bordered" id="get_load_info">
+          <thead>
+            <th style="background-color: rgb(3, 60, 115);color: white">S.N.</th>
+            <th style="background-color: rgb(3, 60, 115);color: white">Client Name</th>
+            <th style="background-color: rgb(3, 60, 115);color: white">Total Voyages<b style="color:orange">({{total_vess1}})</b></th>
+                   
+          </thead>
+          <tbody>
+            {%for c in data_arras %}
+            <tr style="white-space: nowrap;">
+              <td>{{forloop.counter}}</td>
+              <td>{{c.client_name1}}</td>
+              <td>{{c.total_voyage1}}</td>             
+            {% endfor %}
+            </tr>
+          </tbody>
+        </table>      
+      </div>  
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+
+  <div class="col-md-12">
+    <div class="box">
+      <div class="box-body">
+        <center><h2>Current Voyages</h2></center>
+        <table id="dht_details" class="table table-bordered table-hover">
+        <thead style="font-size:12px">
+          <th style="background-color:#033c73" ><font color="white">S.No</font></th>
+          <th style="background-color:#033c73" ><font color="white">Ship Name</font></th>
+          <th style="background-color:#033c73" ><font color="white">Voyage No</font></th>
+          <th style="background-color:#033c73" ><font color="white">Current Port</font></th>
+          <th style="background-color:#033c73" ><font color="white">DHT Date</font></th>
+          <th style="background-color:#033c73" ><font color="white">CHP Date</font></th>
+          <th style="background-color:#033c73" ><font color="white">Client</font></th>
+          <th style="background-color:#033c73" ><font color="white">Pool Name</font></th>
+          <th style="background-color:#033c73;display:none" ><font color="white">Account Name</font></th>
+          <th style="background-color:#033c73;display: none;" ><font color="white">Bunker</font></th>
+          <th style="background-color:#033c73" ><font color="white">Port Status</th>
+          <th style="background-color:#033c73" ><font color="white">Tasks</th>
+
+        <!--   <th style="background-color:#033c73" ><font color="white">Variance<br>%</font></th> -->
+        </thead>
+        <tbody>
+        {% for x in dht_array %}
+          <tr>
+            <td>{{forloop.counter}}</td>
+            <!--<td style="white-space:nowrap"><a href="{{x.hla}}" target="_blank" title="{{x.chp_title}}">{{x.ship_name}}&nbsp;<sup style="color:red;font-size:10px">{{x.chp_flag}}</sup></a></td>-->
+            <td style="white-space:nowrap"><a href="{{x.hla}}" target="_blank">{{x.ship_name}}</a></td>
+            <td><a href="{{x.ir_link}}" target="_blank" title="Total Grades :{{x.tot_grade}}">{{x.voyage_no}}</a></td>
+            <td>{{x.curr_port|title}}</td>
+            <td style="white-space:nowrap;color:{{x.color}};background-color:{{x.puraniclr}}">{{x.dht_date}}<b data-toggle="modal" class="edit" data-target="#remark_status" value="{{x.dht_dates}}" style="cursor: pointer;"><i style="display: {{x.show_msg}};color:yellow;font-size:18px;" class="fa fa-chevron-circle-up" aria-hidden="true"></i></b></td>
+            <td style="white-space:nowrap;color:{{x.chp_color}}">{% if x.chp_msg != 'Req.CHP' %}{{x.chp_date}}{% else %} {{x.chp_msg}}{% endif %}<sup class="blink_me" style="color:red;font-weight: bold;">{{x.show_sts}}</sup></td>
+            <td style="white-space:nowrap">{{x.client}}</td>
+            <td style="color:grey;text-align:left;white-space:nowrap">{{x.pool_name}}</td>
+            <td style="color:grey;text-align:left;white-space:nowrap;color: #fc6603;display:none">{{x.accounts}}</td>
+            <td style="color:grey;text-align:left;display: none;"><center><img src="{{x.bunkerdf}}" width="20px" height="20px"></center></td>
+            <td style="color:grey;text-align:left;white-space:nowrap;color:{{x.ColorCode}}">{{x.p_status}}</td>
+            <td style="color:black;text-align:left;white-space:nowrap;">{{x.edit_task|default_if_none:""}}
+              <b data-toggle="modal" class="editss" data-target="#tasks" value="{{x.voyage_id}},{{x.edit_task|default_if_none:''}}" style="cursor: pointer;"><i class="fa fa-tasks" aria-hidden="true" style="color:rgb(3, 60, 115);font-size: 12px"></i></b>
+            </td>
+            <!-- <td><center>{{x.variance|floatformat:"1"}}</center></td> x.bunkerdf-->
+          {% endfor %}
+          </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="remark_status" class="modal fade" role="dialog">
+  <div class="modal-dialog">
+    <div class="modal-content" style="width: 115%;">
+      <div class="modal-header">
+       
+        <button type="button" class="close" data-dismiss="modal">&times;</button>
+      </div>
+
+      <div class="modal-body">
+         <div class="input-group">
+          Good day Captain,<br><br>
+          This is a gentle reminder that we have not received the DHT reports for your vessel since <strong style="font-weight: normal;" id="get_month_names"></strong><br><br> 
+          Kindly share the reports with us for our records.</th>           
+          
+
+          
+        </div>      
+
+        <div class="modal-body">
+          <div class="modal-footer">
+            <button type="button" class="btn btn-default" data-dismiss="modal" id="refresh" style="cursor: pointer">Close</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+
+<div id="tasks" class="modal fade" role="dialog">
+  <div class="modal-dialog">
+    <div class="modal-content" style="width: 50%;">
+      <div class="modal-header">
+       <h4>Tasks</h4>
+        <div id="get_voyage_id" style="display:none;"></div>
+        <button type="button" class="close" data-dismiss="modal">&times;</button>
+      </div>
+
+      <div class="modal-body">
+         <div class="input-group col-md-12">
+          <select class="form-control" id="tasks_form" onclick="myFunction()">
+            <option value="0"></option>
+            <option value="appraise_operations">Appraise Operations</option>          
+            <option value="chp_plan">Cargo Heating Plan</option>
+            <option value="chp_upload">CHP upload</option>
+            <option value="email_review">Email Review</option>
+            <option value="others" id="otherss">Others</option>
+            <option value="performance_review">Performance Review</option>
+            <option value="to_be_discussed">To be discussed</option>  
+          </select>  
+          <input type="text" name="" id="txt_otherss" style="display: none;" class="form-control" placeholder="Others Remarks">        
+        </div>      
+
+        <div class="modal-body">
+          <button type="button" class="btn btn-success"  id="btn_submit" style="cursor: pointer">Submit</button>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-default" data-dismiss="modal" id="refresh" style="cursor: pointer">Close</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script type="text/javascript">
+$('.editss').click(function(){
+
+  var split_voyage_id = $(this).attr('value');
+  xvoy_id             = split_voyage_id.split(',');
+  voy_id              = xvoy_id[0];
+  tasks               = xvoy_id[1];
+
+  $('#get_voyage_id').html(voy_id);
+
+  if(tasks == "Cargo Heating Plan"){
+    $('#tasks_form').val("chp_plan");
+  }
+
+  else if(tasks == "Email Review"){
+    $('#tasks_form').val("email_review");
+  }
+
+  else if(tasks == "Performance Review"){
+    $('#tasks_form').val("performance_review");
+  }
+
+  else if(tasks == "To be discussed"){
+    $('#tasks_form').val("to_be_discussed");
+  }
+
+  else if(tasks == "Appraise Operations"){
+    $('#tasks_form').val("appraise_operations");
+  }
+
+  else if (tasks==''){
+     $('#tasks_form').val(0);
+  }
+
+  else{
+    $('#txt_otherss').css('display','');
+    $('#txt_otherss').val(tasks);
+    $('#tasks_form').val("others");
+  }
+})
+
+function myFunction(){
+  var options = $('#tasks_form').val();
+  var voyID   = $('#get_voyage_id').html();
+
+  if(options=="others"){
+    var txt_others =  $('#txt_otherss').val();
+  }
+
+  if(options=='chp_plan'){
+    $('#txt_otherss').css('display','none'); 
+    var txt_others   = "Cargo Heating Plan";
+  }
+
+  if(options=='email_review'){
+    $('#txt_otherss').css('display','none');  
+    var txt_others   = "Email Review";  
+  }
+
+  if(options=='performance_review'){
+    $('#txt_otherss').css('display','none');
+    var txt_others   = "Performance Review";      
+  }
+
+  if(options=='chp_upload'){
+    $('#txt_otherss').css('display','none');
+    var txt_others   = "CHP upload";         
+  }
+
+  if(options=='to_be_discussed'){
+    $('#txt_otherss').css('display','none');  
+    var txt_others   = "To be discussed";      
+  }
+
+  if(options=='appraise_operations'){
+    $('#txt_otherss').css('display','none');  
+    var txt_others   = "Appraise Operations";      
+  }
+}
+
+
+$('#btn_submit').click(function(){
+  var options = $('#tasks_form').val();
+  var voyID   = $('#get_voyage_id').html();
+  if(options=="others"){
+    var txt_others =  $('#txt_otherss').val();
+  }
+
+  if(options=='chp_plan'){
+    $('#txt_otherss').css('display','none'); 
+    var txt_others   = "Cargo Heating Plan";
+  }
+
+  if(options=='email_review'){
+    $('#txt_otherss').css('display','none');  
+    var txt_others   = "Email Review";  
+  }
+
+  if(options=='performance_review'){
+    $('#txt_otherss').css('display','none');
+    var txt_others   = "Performance Review";      
+  }
+
+  if(options=='chp_upload'){
+    $('#txt_otherss').css('display','none');
+    var txt_others   = "CHP upload";         
+  }
+
+  if(options=='to_be_discussed'){
+    $('#txt_otherss').css('display','none');  
+    var txt_others   = "To be discussed";      
+  }
+
+  if(options=='appraise_operations'){
+    $('#txt_otherss').css('display','none');  
+    var txt_others   = "Appraise Operations";      
+  }
+
+  $.ajax({
+    url      : '/hb/update_other_remarks/',
+    type     : 'GET',
+    dataType : 'JSON',
+    data:{
+      'voyID'   : JSON.stringify(voyID),     
+      'options' : JSON.stringify(txt_others),  
+    },
+
+    success: function(obj){
+
+      if(obj=='done'){
+        swal('Success',"Done",'success');
+        location.reload();
+      }
+      
+    },
+    error: function(err){
+      console.log(JSON.stringify(err,null,4));
+    }
+  });    
+})
+
+$('#tasks_form').change(function(){ 
+  var hd = $(this).val(); 
+  if(hd=='others'){
+    $('#txt_otherss').css('display','');    
+  }
+
+  if(hd=='chp_plan'){
+    $('#txt_otherss').css('display','none');    
+  }
+
+  if(hd=='email_review'){
+    $('#txt_otherss').css('display','none');    
+  }
+
+  if(hd=='performance_review'){
+    $('#txt_otherss').css('display','none !important'); 
+  }
+
+  if(hd=='chp_upload'){
+    $('#txt_otherss').css('display','none');    
+  }
+
+  if(hd=='to_be_discussed'){
+    $('#txt_otherss').css('display','none');    
+  }
+ 
+})
+
+
+
+
+
+$('#myModal').on('hidden.bs.modal', function () { 
+  //$('#pendingModal').modal('hide');
+  
+})
+
+
+$('#pendingModal').on('hidden.bs.modal', function () { 
+  //$('#myModal').modal('hide');
+
+})
+
+$('#completedModal').on('hidden.bs.modal', function () { 
+  //$('#myModal').modal('hide');
+
+})
+
+
+$(document).ready(function(){
+  var table = $('#get_load_info').DataTable({
+    scrollY          : '500px',
+    scrollCollapse   : true,
+    bSort            : false,
+    bPaginate        : false,
+    "bAutoWidth"     : false ,
+    "bSortable"      : true,
+    "bFilter"        : true,
+    "ordering"       : true,
+    "bAutoWidth"     : true,
+    "scrollCollapse" : true,
+    "sScrollXInner"  : "100%",
+    "bSortClasses"   : false,
+    "orderClasses"   : false,
+  }); 
+})
+
+
+  $('#myModal').on('shown.bs.modal', function() {
+   $('#get_load_info').DataTable()
+      .columns.adjust()
+      .responsive.recalc();
+});
+
+
+
+
+$('.edit').click(function(){
+  var d = $(this).attr('value');
+  dt = d.split('-')
+  years   = dt[0];
+  months  = dt[1];
+  dates   = dt[2];
+  dds     = getOrdinalNum(dates);  
+  m_name  = (month_name(new Date(months+'/'+dates+'/'+years)));
+  split_name = (dds+', '+m_name+' '+years);
+  $('#get_month_names').html(split_name);
+})
+
+
+function getOrdinalNum(n) {
+  return n + (n > 0 ? ['th', 'st', 'nd', 'rd'][(n > 3 && n < 21) || n % 10 > 3 ? 0 : n % 10] : '');
+}
+
+
+var month_name = function(dt){
+  mlist = [ "January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December" ];  
+  return mlist[dt.getMonth()];
+};
+
+
+
+
+
+</script>
+
+
+{% endblock %}

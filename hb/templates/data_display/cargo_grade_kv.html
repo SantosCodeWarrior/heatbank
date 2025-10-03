@@ -1,0 +1,408 @@
+{% extends "base.html" %}
+{% block content %}
+
+<link rel="stylesheet" href="https://cdn.datatables.net/1.10.2/css/jquery.dataTables.min.css"></style>
+<script type="text/javascript" src="https://cdn.datatables.net/1.10.12/js/jquery.dataTables.min.js"></script>
+
+<link rel="stylesheet" media="screen" href="/static/handsontable-master/dist/handsontable.full.css">
+
+<!-- <link href="/static/fixedTable/dataTables.bootstrap.css" rel="stylesheet"/> -->
+<script src="/static/js/chosen.jquery.js" type="text/javascript"></script>
+<script src="/static/datetimepicker/js/bootstrap-datetimepicker.min.js"></script>
+<link href="/static/datetimepicker/css/bootstrap-datetimepicker.min.css" rel="stylesheet"/>
+<link href="/static/style/chosen.css" rel="stylesheet"/>
+<link href="/static/js/select2/select2.css" rel="stylesheet"/>
+<script src="/static/js/select2/select2.full.js"></script>
+<script src="/static/js/select2/select2.js"></script>
+
+<style type="text/css">
+	table.dataTable thead .sorting_asc {
+  background: url("https://cdn.datatables.net/1.10.0/images/sort_asc.png") no-repeat center right;
+  background-color: #f2f2f2;
+}
+table.dataTable thead .sorting_desc {
+  background: url("https://cdn.datatables.net/1.10.0/images/sort_desc.png") no-repeat center right;
+}
+table.dataTable thead .sorting {
+  background: url("https://cdn.datatables.net/1.10.0/images/sort_both.png") no-repeat center right;
+}
+
+  .dataTables_info{
+  display: none;
+}
+
+.dataTables_paging_simple_numbers{
+  display: none;
+}
+
+.dataTables_length{
+  display: none;
+}
+</style>
+
+<script type="text/javascript">
+	$(document).on('change', '#pool_list', function(){
+		id = $(this).val();
+		$.ajax({
+			url : '/hb/pool_handler',
+			dataType : 'json',
+			type : 'get',
+			data : { 'id' : id },
+			success : function(obj){
+				$('#pool').empty();
+				$('#pool').append('<option value ="0">Select Pool</option>')
+				for(var i = 0; i < obj['pool_list'].length; i++){
+					$('#pool').append('<option value ="'+obj['pool_list'][i]['pool_id']+'"">'+obj['pool_list'][i]['pool_name']+'</option>')
+				}
+			},
+			error : function(){
+
+			}
+		});
+	});
+
+	$(document).on('change', '#pool_list', function(){
+		pl_id = $(this).val();
+		$.ajax({
+			url 		: '/hb/ship_handler',
+			dataType 	: 'json',
+			type 		: 'get',
+			data 		:
+			{
+				'id' : pl_id
+			},
+			success : function(obj){
+				///alert(JSON.stringify(obj));
+				$('#ship_list').empty();
+				$('#ship_list').append('<option value ="0">Select Ship</option>')
+				for(var i = 0; i < obj.length; i++){
+					$('#ship_list').append('<option value ="'+obj[i]['ship_id']+'"">'+obj[i]['ship_name']+'</option>')
+				}
+			},
+			error : function(){
+
+			}
+		});
+	});
+
+
+
+</script>
+
+<!-- <div class = "box box-success"> -->
+    <div class="box-header with-border">
+     <div class = "box-body table-responsive" >
+     <div class="col-md-3" >
+         <div class="form-group">
+           <select class="form-control chosen-select" id="grade_list">
+             <option value=0>Select Grade Name</option>
+             {%for pl in grade %}
+             <option value={{pl.id}}>{{pl.grade_name}}</option>
+             {%endfor%}
+           </select>
+         </div>
+     </div>
+
+    <div class="col-md-4" >
+        <div class = "form-group">
+            <select class="form-control" id="port_list">
+              <option value=0>Select Port Name</option>
+              {%for pl in port_list%}
+              <option value={{pl.id}}>{{pl.port_name}}</option>
+              {%endfor%}
+            </select>
+        </div>
+    </div>
+
+<script type="text/javascript">
+    var config = {
+    '.chosen-select' : {},
+        '.chosen-select-deselect': { allow_single_deselect: true },
+        '.chosen-select-no-single': { disable_search_threshold: 10 },
+        '.chosen-select-no-results': { no_results_text: 'Oops, nothing found!' },
+        '.chosen-select-width': { width: "95%" }
+    }
+    for (var selector in config) {
+        $(selector).chosen(config[selector]);
+    }
+
+     $("#port_list").select2();
+</script>
+
+  <div class="col-md-10">
+    <div class="box">
+        <div class="box-body">
+          <div class="form-group">
+          <label>Cargo Temp (&deg;C)</label>
+            <input type="text" class="form-control" id="cargo_temp"  placeholder="Cargo Temp...">
+
+            <label for="kv">Viscosity (Cst)</label>
+            <input type="text" class="form-control" id="kinematic"  placeholder="Kinematic Viscosity...">
+          </div>
+        </div>
+
+        <div class="box-body">
+          <button type="submit" id="kv_submit" class="btn btn-primary col-md-12">Submit</button>
+        </div>
+      </div>
+    </section>
+  </div>
+ </div>
+</div>
+
+<div class = "box box-success">
+    <div class="box-header with-border">
+      <table id="view_kv" class="table table-striped table-bordered bootstrap-datatable datatable responsive">
+        <thead>
+          <tr>
+            <th >S.No</th>
+            <th >Cargo Grade</th>
+            <th >Port Name</th>
+            <th >Viscosity (Cst)</th>
+            <th >Cargo Temp (&deg;C)</th>
+            <th  style="display:none">Port ID</th>
+            <th  style="display:none">grade ID</th>
+            <th ></th>
+						<th ></th>
+            <th style="display:none">ID</th>
+          </tr>
+        </thead>
+        <tbody id="views_kv_details">
+
+        </tbody>
+      </table>
+    </div>
+</div>
+
+<script type="text/javascript">
+$('#kv_submit').click(function(){
+  var port        = $('#port_list').val();
+  var grade       = $('#grade_list').val();
+  var cargo_temp  = $('#cargo_temp').val();
+  var kv          = $('#kinematic').val();
+  if(grade==0){
+    swal('Error','Please Select Grade','error');
+    return 0;
+  }
+
+  else if(port==0){
+    swal('Error','Please Select Port','error');
+    return 0;
+  }
+
+  else if(cargo_temp==0){
+    swal('Error','Please insert Cargo','error');
+    return 0;
+  }
+
+   else if(kv==0){
+    swal('Error','Please insert KV','error');
+    return 0;
+  }
+
+  $.ajax({
+		url:'/hb/submit_kv_details',
+		dataType:'json',
+		type:'GET',
+		data:{
+      'grade_id'  : JSON.stringify(grade),
+      'port_id'   : JSON.stringify(port),
+      'kv_value'  : JSON.stringify(kv),
+      'cargo_tmp' : JSON.stringify(cargo_temp),
+		},
+		success:function(obj){
+      if(obj=='done'){
+        var btn = "button";
+          swal({
+           title : "<b>Successfully inserted...</b>",
+           text  : '<button type="' + btn + '" id="btnA" >OK</button> ',
+           html  : true,
+           showConfirmButton: false
+          });
+          $(document).on('click', "#btnA", function(){
+            window.location.href=window.location.href;
+          });
+      }
+      else if(obj=="Already updated."){
+        swal("Error","Already inserted.",'error')
+      }
+		},
+		error:function(err){
+
+		}
+	});
+})
+
+
+$(document).ready(function(){
+  $.ajax({
+		url:'/hb/view_kv_details',
+		dataType:'json',
+		type:'GET',
+		data:{
+		},
+		success:function(obj){
+        $('#views_kv_details').empty();
+        for(var i =0;i<obj.length;i++){
+          $("#views_kv_details").append('<tr><td id='+obj[i]['id']+'>'+obj[i]['id']+'</td><td>'+obj[i]['cargo_grade']+'</td><td>'+obj[i]['port_name']+'</td><td>'+obj[i]['kv_temp']+'</td><td>'+obj[i]['cargo_temp']+'</td><td style="display:none">'+obj[i]['port_id']+'</td><td style="display:none">'+obj[i]['grade_id']+'</td><td style="display:none">'+obj[i]['id']+'</td><td><button type="button" class="edit btn btn-primary '+obj[i]['cargo_temp']+'" data-toggle="modal" data-target="#myModal" id='+obj[i]['port_id']+' name='+obj[i]['grade_id']+' value='+obj[i]['kv_temp']+'>Edit </button></td><td><button type="button" class="delete btn btn-danger" data-toggle="modal" data-target="#deleteModel" id='+obj[i]['id']+' onClick="return confirmDelete()">Delete</button></td></tr>')
+        }
+        $(function () {
+          $("#view_kv").dataTable();
+        });
+		},
+		error:function(err){
+
+		}
+	});
+})
+
+
+</script>
+
+<div id="myModal" class="modal fade" role="dialog">
+  	<div class="modal-dialog">
+	    <div class="modal-content">
+		      <div class="modal-header">
+		        <button type="button" class="close" data-dismiss="modal">&times;</button>
+		        <h4 class="modal-title">Kinematic Viscosity Details</h4>
+		      </div>
+
+		    <div class="modal-body">
+			    <div class="form-group">
+			        <label>Port Name</label>
+			        <select class="form-control chosen-select" id="port_id1">
+				        <option value=0>Select Port Name</option>
+				        {%for pl in port_list%}
+				        	<option value={{pl.id}}>{{pl.port_name}}</option>
+				        {%endfor%}
+			        </select>
+			    </div>
+
+		       <div class="form-group">
+		          <label>Grade Name</label>
+		          	<select class="form-control chosen-select" id="grade_id1">
+		            	<option value=0>Select Grade Name</option>
+		            	{%for pl in grade %}
+		            		<option value={{pl.id}}>{{pl.grade_name}}</option>
+		            	{%endfor%}
+		          	</select>
+		       </div>
+
+		        <div class="form-group">
+		          <label>Viscosity (Cst)</label>
+		          <input type="text" class="form-control" id="kv_temp1">
+		        </div>
+
+		        <div class="form-group">
+		          <label>Cargo Temp (&deg;C)</label>
+		          <input type="text" class="form-control" id="cargo_temp1">
+		        </div>
+
+
+			    <div class="form-group">
+			    	<button type="button" class="btn btn-primary" id="update">Update</button>
+			    </div>
+		    </div>
+
+		    <div class="modal-footer">
+		        <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+		    </div>
+	    </div>
+  	</div>
+</div>
+
+<script type="text/javascript">
+$(document).on('click','.edit', function(){
+  cargo_temp = $(this).parent().prev().prev().prev().prev().text();
+  kv_temp    = $(this).parent().prev().prev().prev().prev().prev().text();
+  port_id    = $(this).parent().prev().prev().prev().text();
+  grade_id   = $(this).parent().prev().prev().text();
+	id   = $(this).parent().prev().prev().text();
+
+  $('#kv_temp1').val(kv_temp);
+  $('#cargo_temp1').val(cargo_temp);
+  $('#port_id1').val(port_id);
+  $('#grade_id1').val(grade_id);
+  $('#id1').val(id);
+});
+
+$('#update').click(function(){
+  var cargo_temp1 = $('#cargo_temp1').val();
+  var kv_temp1    = $('#kv_temp1').val();
+  var port_id1    = $('#port_id1').val();
+  var grade_id1   = $('#grade_id1').val();
+  var id1         = $('#id1').val();
+
+  $.ajax({
+    url:'/hb/update_kv_details/',
+    dataType:'json',
+    type:'GET',
+    data:{
+      'kv_temp'    : kv_temp1,
+      'cargo_temp' : cargo_temp1,
+      'port_id'    : port_id1,
+      'grade_id'   : grade_id1,
+      'id'         : id1,
+    },
+    success:function(obj){
+      if(obj='update'){
+        var btn = "button";
+          swal({
+           title : "<b>Updated...</b>",
+           text  : '<button type="' + btn + '" id="btnA" >OK</button> ',
+           html  : true,
+           showConfirmButton: false
+          });
+          $(document).on('click', "#btnA", function(){
+            window.location.href=window.location.href;
+          });
+
+      }
+
+    },
+    error:function(err){
+
+    }
+ });
+})
+
+</script>
+
+<script type="text/javascript">
+	$(document).on('click', '.delete', function(){
+		var id = $(this).attr('id');
+		var agree = confirm("Are you sure you want to delete this file?");
+		window.location.href=window.location.href;
+		if(agree){
+			var agree1 = confirm("Are you sure you want to delete this file?");
+			if(agree1){
+				$.ajax({
+			    url:'/hb/delete_kv_details/',
+			    dataType:'json',
+			    type:'GET',
+			    data:{
+			      'id' : id,
+			    },
+			    success:function(obj){
+
+			    },
+			    error:function(err){
+
+		    	}
+		    });
+		}
+	}
+	else{
+		return false;
+	}
+})
+
+</script>
+
+<script type="text/javascript">
+function confirmDelete()
+{
+
+}
+</script>
+{% endblock %}

@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        {% load staticfiles %}
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <link rel="stylesheet" href="{% static 'style/bower_components/bootstrap/dist/css/bootstrap.min.css' %}">
+        <link rel="stylesheet" href="{% static 'style/bower_components/metisMenu/dist/metisMenu.min.css' %}">
+        <link rel="stylesheet" href="{% static 'style/dist/css/timeline.css' %}">
+        <link rel="stylesheet" href="{% static 'style/dist/css/sb-admin-2.css' %}">
+        <link rel="stylesheet" href="{% static 'style/bower_components/morrisjs/morris.css' %}">
+        <link rel="stylesheet" href="/static/fontawesome/css/font-awesome.css">
+        <script src="{% static 'style/bower_components/jquery/dist/jquery.min.js' %}"></script>
+        <script src="https://ajax.googleapis.com/ajax/libs/jquery/1.11.1/jquery.min.js"></script>
+        <script src="{% static 'style/bower_components/bootstrap/dist/js/bootstrap.min.js' %}"></script>
+        <script src="{% static 'style/bower_components/metisMenu/dist/metisMenu.min.js' %}"></script>
+        <script src="{% static 'style/bower_components/raphael/raphael-min.js' %}"></script>
+        <script src="{% static 'handsontable-master/dist/handsontable.full.js' %}"></script>
+        <script src="{% static 'style/bower_components/morrisjs/morris.min.js' %}"></script>
+        <script src="{% static 'style/js/morris-data.js' %}"></script>
+        <script src="{% static 'style/dist/js/sb-admin-2.js' %}"></script>
+        <script type="text/javascript" src="{% static 'js/jquery.backstretch.min.js' %}"></script>
+    
+        <link rel="stylesheet" media="screen" href="{% static 'handsontable-master/dist/handsontable.full.css' %}">
+
+        <style>
+      /*   ol { counter-reset: item }
+      li { display: block }
+      li:before { content: counters(item, "."); counter-increment: item }*/
+       #footer {
+   position:fixed;
+   left:0px;
+   bottom:0px;
+   height:60px;
+   width:100%;
+   background:#f5f5f5;
+}
+
+/* IE 6 */
+* html #footer {
+   position:absolute;
+   top:expression((0-(footer.offsetHeight)+(document.documentElement.clientHeight ? document.documentElement.clientHeight : document.body.clientHeight)+(ignoreMe = document.documentElement.scrollTop ? document.documentElement.scrollTop : document.body.scrollTop))+'px');
+}
+        </style>
+    </head>
+
+    <body >
+        {% block nav_bar %}
+        <div id="wrapper">
+
+        <!-- Navigation -->
+        <nav class="navbar navbar-default navbar-static-top" role="navigation" style="margin-bottom: 0">
+            <div class="navbar-header">
+                <button type="button" class="navbar-toggle" data-toggle="collapse" data-target=".navbar-collapse">
+                    <span class="sr-only">Toggle navigation</span>
+                    <span class="icon-bar"></span>
+                    <span class="icon-bar"></span>
+                    <span class="icon-bar"></span>
+                </button>
+
+                <a class="navbar-brand" href="#">BOSS</a>
+            </div>
+            <!-- /.navbar-header -->
+            <!-- /.navbar-top-links -->
+
+     
+            <!-- /.navbar-static-side -->
+        </nav>
+{% if messages %}
+  {% for message in messages %}
+    <div{% if message.tags %} class="alert alert-{{ message.tags }}"{% endif %}>
+      <a class="close" data-dismiss="alert" href="#">&times;</a>
+      {{ message }}
+    </div>
+  {% endfor %}
+{% endif %}
+        
+        {% endblock %}
+        <!-- Page Content -->
+        {% block wrapper %}
+        <div class="container">
+             {% block content %}{% endblock %}
+        </div>
+        {% endblock %}
+        <!-- /#page-wrapper -->
+
+    </div>
+   
+    
+    <script>
+        $('body').backstretch([
+            "/static/images/sw.jpg"
+            ],{fade: 'slow'},{duration:3000});
+    </script>
+ <div id="footer">
+        <div id="container">
+        <div class="col-lg-4">
+        <ul class="nav navbar-nav" style="list-style:none;display:inline">
+        <li><a id="terms" style="cursor:pointer;">Terms & Conditions</a></li>
+        <li><a id="feedback" style="cursor:pointer;">Feedback</a></li>    
+        </ul>
+        </div>
+        <div class=" col-lg-8">
+        <div class="col-lg-offset-1" >Powered by <a href="http://bwesglobal.com" target="_blank"><img src="/static/images/bwlogo.png" style="height:40px"></a> &copy; 2015</div>
+       
+        </div>
+        </div>
+    </div>
+    
+    <div class="modal fade" id="termsmodal" tabindex="1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal" aria-hidden="true">×</button>
+                    <h4 class="modal-title" id="myModalLabel">BOSS Terms & Conditions</h4>
+                </div>
+                <div class="modal-body">
+                <div style="font-size:0.7em;overflow:scroll;overflow-x:hidden;overflow-y:scroll; height:490px">
+        <style type="text/css">
+        .backspace { margin-left: 10px; }
+        </style>
+        <p>
+        Welcome to our website. If you (“the User”) continue to browse and use this website, you are agreeing to comply with and be bound by the following terms and conditions of use, which together with our privacy policy govern relationship of Blue Water Trade Winds Private Limited, (hereinafter referred to as “Blue Water”) with you in relation to this website.<br>
+        Wherein the User wishes to access and use Blue Water Optimum Speed Services (BOSS) web application (“the software”) by way of login through internet connection to the software hosted online by Blue Water,<br>
+        And wherein Blue Water will allow the User access to the proprietary information of Blue Water for the purpose of enabling the User to use the software as a service,
+        And wherein the User acknowledges that the proprietary information obtained is owned by Blue Water and Blue Water has a right to protect the proprietary information.<br> This agreement must be acknowledged and agreed to by the User prior to being granted access to the Website and the data applicable to the software. Now therefore the User accordingly undertakes the following in favour of Blue Water in respect of any and all documentation and information provided by the Blue Water to the User (the “Confidential Information”):
+       
+        <p><b>1. CONFIDENTIALITY OF BUSINESS LOGIC</b></p>
+        <ol><li>1:  The User shall use the Confidential Information exclusively for the purpose of making use of the software.</li></ol>
+
+        <ol><li>2:  In order to protect the Blue Water proprietary interest in and to the Confidential Information, the User acknowledges and undertakes:</li></ol>
+       
+        <div class="backspace"><ol>1.2.1: not to, at any time, either directly or indirectly, use the software business logic and/or divulge and/or disclose the same to any other person or business entity save as provided for herein;
+        </ol></div>
+
+        <div class="backspace"><ol>1.2.2: not to use the software for any purpose other than the purpose for which it was disclosed to it without the prior written consent of Blue Water;</ol></div>
+
+        <ol><li>3: The User shall take reasonable steps to ensure that each person to whom access in respect of, the Confidential Information is allowed, shall observe the undertakings given in this agreement;</li></ol>
+
+        <ol><li>4: The User understands and acknowledges that the Blue Water may suffer harm and loss if the User breaches the terms of this agreement;</li></ol>
+
+        <ol><li>5: The User may disclose, and may permit its associates, auditor, officers, employees, advisors and agents to disclose any Confidential Information:</li></ol>
+
+        <div class="backspace"><ol>1.5 .1: with the prior written consent of the Disclosing Parties;</ol></div>
+
+        <div class="backspace"><ol>1.5.2: if it is compelled to do so by law;</ol></div>
+
+        <p><b>2. NON-COMPETE</b></p></b>
+        <ol>2.1 The User specifically agrees to not in any way compete with Blue Water by exploiting and/or offering and/or providing, either directly or indirectly, similar services or products as those established by Blue Water.</ol>
+
+        <ol>2.2 The provisions of this clause are enforceable on the directors and/or members and/or partners of the User, as well as the members of its administrative and/or executive management and employees.</p>
+        <p><b>By accessing the Website the User acknowledges and agrees to be bound to the terms and conditions set out in this agreement and that it shall remain bound thereto notwithstanding the conditions precedent not being fulfilled.</b></p></ol>
+    </div>
+                </div>
+            </div>
+            <!-- /.modal-content -->
+        </div>
+            <!-- /.modal-dialog -->
+    </div>
+
+    <div class="modal fade" id="feedbackmodal" tabindex="1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal" aria-hidden="true">×</button>
+                    <h4 class="modal-title" id="myModalLabel">Feedback</h4>
+                </div>
+                <div class="modal-body">
+                <form id="feedback_form" onsubmit="return false;">
+                    <div class="form-group">
+                        <label >Name</label>
+                        <input id="name" type="text" class="form-control">
+                          <label >Email ID</label>
+                        <input id="email" type="email" class="form-control">
+                          <label>Feedback</label>
+                        <textarea rows="4" class="form-control"></textarea>
+
+                    </div>
+                    <button id="feed_submit" class="btn-primary btn">Submit feedback</button>
+                </form>
+                </div>
+            </div>
+            <!-- /.modal-content -->
+        </div>
+            <!-- /.modal-dialog -->
+    </div>
+
+    </body>
+    <script>
+    $("#terms").click(function(){
+        $("#termsmodal").modal('show');
+    });
+     $("#feedback").click(function(){
+        $("#feedbackmodal").modal('show');
+    });
+    </script
+</html>

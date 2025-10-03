@@ -1,0 +1,1017 @@
+from django.shortcuts import render
+from django.shortcuts import render, render_to_response
+from django.http import HttpResponse
+from django.http import HttpResponseRedirect, HttpRequest
+import models
+from django.template import RequestContext
+import json
+import datetime
+from datetime import timedelta
+from django.db import connection
+import warnings
+import calculators as cl
+from django.db.models import Sum
+warnings.filterwarnings("ignore")
+
+# Create your views here.
+
+def view_hla(request):
+	voyage = models.Voyage.objects.filter( id = request.GET['voy_id'] )[0]
+	dht_head = models.DHT_head.objects.filter( voyage = voyage ).order_by('date')
+
+	voyage_header_data = {
+		'ship_name' : voyage.ship.ship_name,
+		'pool'  : voyage.ship.pool,
+		'client'  : voyage.ship.pool.client.client_name,
+		'voyage_no' : voyage.voyage_no,
+		'heating_system' : voyage.heating_system,
+		'total_grades' : voyage.total_grades
+	}
+	grades_IR = []
+	daily_data = []
+	daily_grade_data = []
+	daily_grade_data_proj = []
+
+	for i in xrange(0, voyage.total_grades):
+		daily_grade_data.append([])
+		daily_grade_data_proj.append([])
+
+	chpdata = None
+	try:
+		chpdata = getChpDataForHla(voyage)
+	except:
+		pass
+
+	IR = models.InitialReport.objects.filter(voyage = voyage).order_by('cargo_grade_no')
+	for ir in IR:
+		grades_IR.append({
+			'cargo_grade_no' : ir.cargo_grade_no,
+			'cargo_grade_name' : ir.cargo_grade.cargo_grade_name,
+			'pour_point' : find_cargo_props(ir.cargo_grade)['pour_point'],
+			'cloud_point' : find_cargo_props(ir.cargo_grade)['cloud_point'],
+			'specific_gravity' : find_cargo_props(ir.cargo_grade)['specific_gravity'],
+			'etb_load_port' : ir.etb_load_port,
+			'etd_load_port' : ir.etd_load_port,
+			'eta_discharge_port' : ir.eta_discharge_port,
+			'etd_discharge_port' : ir.etd_discharge_port,
+			'load_port' : find_port(ir.load_port, ''),
+			'discharge_port' : find_port(ir.discharge_port, ''),
+			'quantity' : ir.quantity,
+			'load_temp' : find_load_discharge_temp(ir)['load_temp'],
+			'discharge_temp' : find_load_discharge_temp(ir)['discharge_temp'],
+			'transit_temp_lb' : ir.transit_temp_lb,
+			'transit_temp_ub' : ir.transit_temp_ub,
+			'cargo_grade_no' : ir.cargo_grade_no,
+			'load_temp_txt' : ir.load_temp_txt,
+			'discharge_temp_txt' : ir.discharge_temp_txt,
+			'transit_temp_txt' : ( str(ir.transit_temp_lb) + "-" + str(ir.transit_temp_ub)),
+			'quantity_txt' : ir.quantity_txt,
+			'blue_date' : ir.blue_date,
+			'laden_leg_distance' : ir.laden_leg_distance,
+			})
+	
+	total_actual_foc = 0
+	counter = 0
+	total_foc_till_date = 0
+	total_foc_till_date_proj = 0
+	for record in dht_head:
+		dht_tank = models.DHT_tank_wise.objects.filter( dht_head = record)
+		proj_data = models.CargoHeatingPlan.objects.filter( voyage = voyage, date = record.date).order_by('-update_date', 'cargo')
+		
+		# Projected Temp across old and new Chps
+		for i in xrange(0, voyage.total_grades):
+			flag_is_done = False
+			try:
+				for pj in proj_data:
+					if pj.cargo.cargo_grade_no == i + 1:
+						if flag_is_done:
+							break
+						flag_is_done = True
+						try:
+							daily_grade_data_proj[ i ].append({ 'temp' : pj.temperature})
+						except:
+							daily_grade_data_proj[ i ].append({ 'temp' : None})
+
+			except:
+				pass
+
+			if flag_is_done == False:
+				daily_grade_data_proj[ i ].append({ 'temp' : None})
+
+
+		proj_data = models.CargoHeatingPlan.objects.filter( voyage = voyage, date = record.date)
+		
+		
+		# PROJECTED FOC
+		proj_foc= 0
+		proj_heating_hours = 0
+		heating_hours = 0
+		flag_date = False
+		for chp in chpdata['chp_table']:
+			if chp['date']==record.date:
+				flag_date = True
+				try:
+					for hh in chp['heating_hours']:
+						proj_heating_hours += hh
+					for fc in chp['grade_foc']:
+						proj_foc += fc
+				except:
+					pass
+		try:
+			total_foc_till_date_proj += proj_foc
+			total_foc_till_date +=record.boiler_cargo_heating_foc
+		except:
+			pass
+		
+		if flag_date == False:
+			proj_foc = None
+
+		
+		# hla ke neeche ka data and non grade specific data
+		daily_data.append({
+			'url' : "/hb/view_dht/?dht_id="+str(record.id),
+			'date' : (record.date),
+			'sea_temp' : record.sea_temp,
+			'air_temp' : record.air_temp,
+			'wind_force' : record.wind_force,
+			'deck_wetness' : record.deck_wetness,
+			'wind_direction' : record.wind_direction,
+			'lat' : record.lat,
+			'lon' : record.lon,
+			'vessel_speed' : record.vessel_speed,
+			'boiler_cargo_heating_foc' : record.boiler_cargo_heating_foc,
+			'boiler_non_cargo_heating_foc' : record.boiler_non_cargo_heating_foc,
+			'foc_me_aux' : record.foc_me_aux,
+			'fo_rob' : record.fo_rob,
+			'steam_pressure_dm' : record.steam_pressure_dm,
+			'condensate_temp_dm' : record.condensate_temp_dm,
+			'steam_temp_dm' : record.steam_temp_dm,
+			'next_port' : record.next_port_txt,
+			'eta_next_port' : record.eta_next_port_txt,
+			'heating_hours' : record.heating_hours,
+			'ch_FO' : record.ch_FO,
+			'ch_MGO' : record.ch_MGO,
+			'ch_LSFO' : record.ch_LSFO,
+			'ch_LSMGO' : record.ch_LSMGO,
+			'ch_total_consumption' : record.ch_total_consumption,
+			'power_FO' : record.power_FO,
+			'power_MGO' : record.power_MGO,
+			'power_LSFO' : record.power_LSFO,
+			'power_LSMGO' : record.power_LSMGO,
+			'power_total_consumption' : record.power_total_consumption,
+			'next_port_txt' : record.next_port_txt,
+			'proj_foc' : proj_foc,
+			'proj_heating_hours': proj_heating_hours,
+			'total_foc_till_date': total_foc_till_date,
+			'total_foc_till_date_proj' : total_foc_till_date_proj
+			# 'grades' : find_grade_temp( dht_tank, voyage.total_grades)
+		})
+		
+		grades = find_grade_temp(dht_tank,voyage.total_grades)
+		
+		# add projected temp to grades
+		for i in xrange(0, voyage.total_grades):
+			print grades[i]
+			grades[i]['proj_temp'] = daily_grade_data_proj[i][counter]['temp']
+			daily_grade_data[i].append( grades[i])
+
+		if record.boiler_cargo_heating_foc:
+			total_actual_foc += record.boiler_cargo_heating_foc
+		
+		counter += 1
+
+	context= {
+		'voyage_header_data' : voyage_header_data,
+		'grades_IR' : grades_IR,
+		'daily_data' : daily_data,
+		'chpdata' : chpdata,
+		'total_actual_foc' : total_actual_foc,
+		'daily_grade_data' : daily_grade_data,
+		'json_temp' : json.dumps(daily_grade_data),
+		'daily_grade_data_proj' : daily_grade_data_proj
+	}
+	return render_to_response('data_display/view_hla.html', context)
+	# return HttpResponse(daily_grade_data_proj)
+
+def find_grade_temp(dht_tw, total_grades ):
+	grade_temp = []
+	for i in xrange(0, total_grades): # for($i = 0; $i < total_grades; $i++ )
+		temp = 0.0
+		qty = 0.0
+		name =''
+		min_temp = 500
+		for rec in dht_tw:			
+			try:
+				if rec.cargo.cargo_grade_no == i+1:
+					if (rec.avg_temp > 90):
+						convert = ((rec.avg_temp-32)*5/9)
+						temp += convert * rec.quantity
+					else:
+						temp += rec.avg_temp * rec.quantity
+					qty += rec.quantity
+					name = rec.cargo.cargo_grade.cargo_grade_name
+					
+					if(min_temp > rec.rt_top and rec.rt_top > 0):
+						if rec.rt_top > 90:
+							convert = ((rec.avg_temp-32)*5/9)
+					  		min_temp =  convert
+					  	else:
+					  		min_temp = rec.rt_top
+
+					if(min_temp > rec.rt_middle and rec.rt_middle > 0):
+					  	if rec.rt_middle > 90:
+							convert = ((rec.avg_temp-32)*5/9)
+					  		min_temp =  convert
+					  	else:
+					  		min_temp = rec.rt_middle
+					
+					if(min_temp > rec.rt_bottom and rec.rt_bottom > 0):
+					  	if rec.rt_bottom > 90:
+							convert = ((rec.avg_temp-32)*5/9)
+					  		min_temp =  convert
+					  	else:
+					  		min_temp = rec.rt_bottom
+
+					if(min_temp > rec.mn_top and rec.mn_top > 0):
+					  	if rec.mn_top > 90:
+							convert = ((rec.avg_temp-32)*5/9)
+					  		min_temp =  convert
+					  	else:
+					  		min_temp = rec.mn_top
+					
+					if(min_temp > rec.mn_middle and rec.mn_middle > 0):
+					  	if rec.mn_middle > 90:
+							convert = ((rec.avg_temp-32)*5/9)
+					  		min_temp =  convert
+					  	else:
+					  		min_temp = rec.mn_middle
+
+					if(min_temp > rec.mn_bottom and rec.mn_bottom > 0):
+					  	if rec.mn_bottom > 90:
+							convert = ((rec.avg_temp-32)*5/9)
+					  		min_temp =  convert
+					  	else:
+					  		min_temp = rec.mn_bottom
+			except:
+				pass
+
+		if min_temp == 500:
+			min_temp = ''
+		if qty == 0:
+			temp = 0
+		else:
+			temp /= qty		
+		grade_temp.append({
+			'avg_temp' : temp,
+			'quantity' : qty,
+			'name' : name,
+			'min_temp' : min_temp
+			})
+
+	return grade_temp
+
+def find_port(port, port_txt):
+	if port:
+		return port.port_name
+	else:
+		return port_txt
+
+def find_cargo_props(cargo_grade):
+	cargo_prop = {}
+	if cargo_grade.pour_point:
+		cargo_prop['pour_point'] = cargo_grade.pour_point
+	else:
+		cargo_prop['pour_point'] = cargo_grade.pour_point_txt
+
+	if cargo_grade.cloud_point:
+		cargo_prop['cloud_point'] = cargo_grade.cloud_point
+	else:
+		cargo_prop['cloud_point'] = cargo_grade.cloud_point_txt
+	
+	if cargo_grade.specific_gravity:
+		cargo_prop['specific_gravity'] = cargo_grade.specific_gravity
+	else:
+		cargo_prop['specific_gravity'] = cargo_grade.specific_gravity_txt
+	
+	return cargo_prop
+
+def find_load_discharge_temp(ir):
+	temp = {}
+	if ir.load_temp:
+		temp['load_temp'] = ir.load_temp
+	else:
+		temp['load_temp'] = ir.load_temp_txt
+	
+	if ir.discharge_temp:
+		temp['discharge_temp'] = ir.discharge_temp
+	else:
+		temp['discharge_temp'] = ir.discharge_temp_txt
+
+	return temp
+
+def view_dht(request):
+	dht_head = models.DHT_head.objects.filter(id = request.GET['dht_id'])[0]
+	DHT_tank_wise = models.DHT_tank_wise.objects.filter(dht_head = dht_head)
+	ship_name = dht_head.voyage.ship.ship_name
+	voy_no = dht_head.voyage.voyage_no
+	
+	if(dht_head.condensate_temp_dm==None):
+		dht_head.condensate_temp_dm = " "
+	if(dht_head.ch_FO==None):
+		dht_head.ch_FO=" "
+	if(dht_head.ch_MGO==None):
+		dht_head.ch_MGO=" "
+	if(dht_head.ch_LSFO==None):
+		dht_head.ch_LSFO=" "
+	if(dht_head.ch_LSMGO==None):
+		dht_head.ch_LSMGO=" "
+	if(dht_head.ch_total_consumption==None):
+		dht_head.ch_total_consumption=" "
+
+	if(dht_head.power_FO==None):
+		dht_head.power_FO=" "
+	if(dht_head.power_MGO==None):
+		dht_head.power_MGO=" "
+	if(dht_head.power_LSFO==None):
+		dht_head.power_LSFO=" "
+	if(dht_head.power_LSMGO==None):
+		dht_head.power_LSMGO=" "
+	if(dht_head.power_total_consumption==None):
+		dht_head.power_total_consumption=" "
+
+	if(dht_head.steam_pressure_dm==None):
+		dht_head.steam_pressure_dm=" "
+	if(dht_head.lat==None):
+		dht_head.lat=" "
+	if(dht_head.lon==None):
+		dht_head.lon=" "
+	if(dht_head.eta_next_port==None):
+		dht_head.eta_next_port=" "
+	if(dht_head.steam_temp_dm==None):
+		dht_head.steam_temp_dm=" "
+
+	dht_trans_data=[]
+	dht_head_data= {
+		'date'							:	(dht_head.date),
+		'air_temp'						:	dht_head.air_temp,
+		'sea_temp'						:	dht_head.sea_temp,
+		'wind_force'					:	validate_wind_force(dht_head.wind_force),
+		'deck_wetness'					:	dht_head.deck_wetness,
+		'wind_direction'				:	dht_head.wind_direction,
+		'lat'							:	dht_head.lat,
+		'lon'							:	dht_head.lon,
+		'vessel_speed'					:	dht_head.vessel_speed,
+		'boiler_cargo_heating_foc'		:	dht_head.boiler_cargo_heating_foc,
+		'boiler_non_cargo_heating_foc'	:	dht_head.boiler_non_cargo_heating_foc,
+		'foc_me_aux'					:	dht_head.foc_me_aux,
+		'fo_rob'						:	dht_head.fo_rob,
+		'steam_pressure_dm'				:	dht_head.steam_pressure_dm,
+		'condensate_temp_dm'			:	dht_head.condensate_temp_dm,
+		'steam_temp_dm'					:	dht_head.steam_temp_dm,
+		'next_port'						:	find_port(dht_head.next_port,dht_head.next_port_txt),
+		'eta_next_port'					:	dht_head.eta_next_port,
+		'heating_hours'					:	dht_head.heating_hours,
+		'ch_FO'							:	dht_head.ch_FO,
+		'ch_MGO'						:	dht_head.ch_MGO,
+		'ch_LSFO'						:	dht_head.ch_LSFO,
+		'ch_LSMGO'						:	dht_head.ch_LSMGO,
+		'ch_total_consumption'			:	dht_head.ch_total_consumption,
+		'power_FO'						:	dht_head.power_FO,
+		'power_MGO'						:	dht_head.power_MGO,
+		'power_LSFO'					:	dht_head.power_LSFO,
+		'power_LSMGO'					:	dht_head.power_LSMGO,
+		'power_total_consumption'		:	dht_head.power_total_consumption,
+		'next_port_txt'					:	dht_head.next_port_txt,
+	}
+	dht_grade_wise_data = find_grade_temp(DHT_tank_wise, dht_head.voyage.total_grades)
+	for dht_id in DHT_tank_wise:
+		dht_trans_data.append({
+			'tank'				:	dht_id.tank.tank_name,
+			'cargo'				:	find_cargo_grade(dht_id.cargo)[0],
+			'grade_no'			: 	find_cargo_grade(dht_id.cargo)[1],
+			'quantity'			:	dht_id.quantity,
+			'rt_top'			:	dht_id.rt_top,
+			'rt_middle'			:	dht_id.rt_middle,
+			'rt_bottom'			:	dht_id.rt_bottom,
+			'mn_top'			:	dht_id.mn_top,
+			'mn_middle'			:	dht_id.mn_middle,
+			'mn_bottom'			:	dht_id.mn_bottom,
+			'condensate_temp'	:	dht_id.condensate_temp,
+			'avg_temp'			:	dht_id.avg_temp,
+			'remote_manual'		:	dht_id.remote_manual
+		})
+	contest = {
+		'dht_head' 			: dht_head_data,
+		'dht_trans_data'	: dht_trans_data,
+		'ship_name'			: ship_name,
+		'voy_no'			: voy_no,
+		'dht_grade_wise_data' : dht_grade_wise_data
+		
+	}
+	return render_to_response('data_display/View_DHT.html', contest)
+	return HttpResponse(json.dumps(contest))
+
+def find_cargo_grade(cargo):
+	try:
+		return cargo.cargo_grade.cargo_grade_name, cargo.cargo_grade_no
+	except:
+		return None
+
+def validate_wind_force(wind_force):	
+	if wind_force<=12:
+		return wind_force
+	else:
+		return None
+
+def view_ir(request):
+	ir_details	= models.InitialReport.objects.filter(id = request.GET['voyage'])
+	ir_trans_data = []
+
+
+	for view in ir_details:
+		ir_trans_data.append({
+			'cargo_grade' 			:	view.cargo_grade.cargo_grade_name,
+			'etb_load_port' 		:	view.etb_load_port,
+			'etd_load_port'			:	view.etd_load_port,
+			'eta_discharge_port'	:	view.eta_discharge_port,
+			'etd_discharge_port'	:	view.etd_discharge_port,
+			'load_port'				:	view.load_port.port_name,
+			'discharge_port'		:	view.discharge_port.port_name,
+			'quantity'				:	view.quantity,
+			'load_temp'				:	view.load_temp,
+			'discharge_temp'		:	view.discharge_temp,
+			'transit_temp_lb'		:	view.transit_temp_lb,
+			'transit_temp_ub'		:	view.transit_temp_ub,
+			'cargo_grade_no'		:	view.cargo_grade_no,
+			'load_temp_txt'			:	view.load_temp_txt,
+			'discharge_temp_txt'	:	view.discharge_temp_txt,
+			'transit_temp_txt'		:	view.transit_temp_txt,
+			'quantity_txt'			:	view.quantity_txt,
+			'blue_date'				:	view.blue_date,
+			'laden_leg_distance'	:	view.laden_leg_distance
+		})
+	return HttpResponse((ir_trans_data))
+
+def view_edit_ir(request):
+	voyage = models.Voyage.objects.filter(id =  request.GET['voy_id'])[0]
+	voyage_header_data = {
+		'ship_name' : voyage.ship.ship_name,
+		'pool'  : voyage.ship.pool.pool_name,
+		'client'  : voyage.ship.pool.client.client_name,
+		'voyage_no' : voyage.voyage_no,
+		'heating_system' : voyage.heating_system,
+		'total_grades' : voyage.total_grades
+	}
+
+	# all_grades = models.
+	all_grades = models.Cargo_Grade.objects.values_list('cargo_grade_name', 'id', 'specific_gravity', 'pour_point', 'cloud_point').all()
+	
+	grades_IR = []
+	IR = models.InitialReport.objects.filter(voyage = voyage).order_by('cargo_grade_no')
+	for ir in IR:
+		if ir.cargo_grade:
+			grades_IR.append({
+				'cargo_grade_id' 		:	ir.cargo_grade.id,
+				'cargo_grade_no' 		:	ir.cargo_grade_no,
+				'cargo_grade_name' 		:	ir.cargo_grade.cargo_grade_name,
+				'pour_point' 			:	find_cargo_props(ir.cargo_grade)['pour_point'],
+				'cloud_point' 			:	find_cargo_props(ir.cargo_grade)['cloud_point'],
+				'specific_gravity' 		:	find_cargo_props(ir.cargo_grade)['specific_gravity'],
+				'etb_load_port' 		:	ir.etb_load_port,
+				'etd_load_port' 		:	ir.etd_load_port,
+				'eta_discharge_port' 	:	ir.eta_discharge_port,
+				'etd_discharge_port' 	:	ir.etd_discharge_port,
+				'load_port' 			:	find_port(ir.load_port, ''),
+				'discharge_port' 		:	find_port(ir.discharge_port, ''),
+				'quantity' 				:	ir.quantity,
+				'load_temp' 			:	find_load_discharge_temp(ir)['load_temp'],
+				'discharge_temp'  		:	find_load_discharge_temp(ir)['discharge_temp'],
+				'transit_temp_lb' 		:	ir.transit_temp_lb,
+				'transit_temp_ub' 		:	ir.transit_temp_ub,
+				'cargo_grade_no' 		:	ir.cargo_grade_no,
+				'load_temp_txt' 		:	ir.load_temp_txt,
+				'discharge_temp_txt' 	:	ir.discharge_temp_txt,
+				'transit_temp_txt' 		:	(str(ir.transit_temp_lb) + "-" + str(ir.transit_temp_ub)),
+				'quantity_txt' 			:	ir.quantity_txt,
+				'blue_date' 			:	ir.blue_date,
+				'laden_leg_distance' 	:	ir.laden_leg_distance,
+			})
+	context = {
+		'voyage_header_data' 		:	voyage_header_data,
+		'grades_IR' 				:	grades_IR,
+		'all_grades' 				:	all_grades,
+		'all_grades_json' 			:	json.dumps(list(all_grades))
+	}
+	return render_to_response('data_display/view_edit_ir.html', context)
+
+def getChpDataForHla(voyage):
+	print voyage
+	latest_date = models.CargoHeatingPlan.objects.filter(voyage = voyage).order_by('-update_date')[0]
+	latest_date = latest_date.update_date
+	chps = models.CargoHeatingPlan.objects.filter(voyage = voyage, update_date = latest_date).order_by('date', 'cargo_id')
+	prev_date = chps[0].date
+	chp_data = []
+	counter = -1
+	total_foc = 0
+	for chp in chps:
+		if chp.date != prev_date or counter == -1:
+			chp_data.append({
+				'date': chp.date,
+				'grade_temp' : [chp.temperature],
+				'grade_foc' : [chp.foc],
+				'grade_condensate_temp' : [chp.condensate_temp],
+				'heating_hours' : [chp.heating_hours]
+				})
+			total_foc += chp.foc
+			counter += 1
+		else:
+			print counter
+			chp_data[counter]['grade_temp'].append( chp.temperature )
+			chp_data[counter]['grade_foc'].append( chp.foc )
+			chp_data[counter]['grade_condensate_temp'].append( chp.condensate_temp )
+	return {
+		'total_foc' : total_foc,
+		'chp_table' : chp_data
+	}
+
+def view_base_chp(request):
+	vessel_list = models.Ship.objects.all()
+	return render_to_response("data_display/view_chp.html", { 'vessel_list' : vessel_list })
+
+
+def voyage_selecthandler_chp(request):
+	id_ship =  request.GET['ship_id']	
+	voyages = models.Voyage.objects.filter(ship_id=id_ship) 
+	voyage_list = []
+	for vg in voyages:
+		voyage_list.append({
+			'voy_id': vg.id,
+			'voy_no': vg.voyage_no,
+			})
+
+	return HttpResponse(json.dumps(voyage_list))
+
+#First we have to select all gathered information from IR,CHP and Total DHT
+def view_pv(request):
+	# va = request.GET("actual_bench")	
+	# print va
+	cursor = connection.cursor()
+
+	voyage_id		=	request.GET['voyage']
+	voyage 			=	models.Voyage.objects.filter( id = voyage_id)[0]
+	IR_status		=	models.InitialReport.objects.filter(voyage = voyage)
+	total_grades	=	voyage.total_grades
+	#getting client name from Voyage
+	voyage_header_data = {
+		'ship_name'			:	voyage.ship.ship_name,
+		'pool'				:	voyage.ship.pool,
+		'client'			:	voyage.ship.pool.client.client_name,
+		'voyage_no'			:	voyage.voyage_no,
+		'heating_system'	:	voyage.heating_system,
+		'total_grades'		:	voyage.total_grades
+	}
+
+	Query 			=	"SELECT max(update_date) as update_date from hb_cargoheatingplan where voyage_id='"+voyage_id+"'"
+	cursor.execute(Query)
+	latest_date 	=	cursor.fetchone()[0]	
+	#pass the latest date of CHP_Plan
+	Qry_Dnt			=	"SELECT sum(foc) as foc from hb_cargoheatingplan where voyage_id='"+str(voyage_id)+"' and update_date='"+str(latest_date)+"' group by cargo_id"
+	cursor.execute(Qry_Dnt)
+	focs = cursor.fetchall()
+	#sum of quantity
+	Qry_Cnt			=	"SELECT sum(quantity) as quantity from hb_initialreport where voyage_id='"+str(voyage_id)+"'"
+	cursor.execute(Qry_Cnt)
+	qty = cursor.fetchone()[0]
+	#sum of total grade wise FOC from hb_cargoheatingplan
+	Qry_Pnt			=	"SELECT sum(foc) as foc from hb_cargoheatingplan where voyage_id='"+str(voyage_id)+"' and update_date='"+str(latest_date)+"'"
+	cursor.execute(Qry_Pnt)
+	total_foc 		=	cursor.fetchone()[0]
+	#subtract of grade wise eta_load_date and etd_discharge_date from hb_initialreport
+	Qry_Dct			=	"SELECT DATEDIFF(etd_discharge_port,etd_load_port)+1 as total_act_day from hb_initialreport where voyage_id='"+str(voyage_id)+"' group by cargo_grade_no"
+	cursor.execute(Qry_Dct) 
+	date_wise 		=	cursor.fetchall()
+	#sum of Boiler_cargo_heating_foc from DHT Head
+	Qry_Cat			=	"SELECT sum(Boiler_cargo_heating_foc) as Boiler_cargo_heating_foc from hb_dht_head WHERE voyage_id='"+str(voyage_id)+"' limit 1"
+	cursor.execute(Qry_Cat) 
+	sum_cargo_heating =	cursor.fetchone()[0]
+	#difference between Start Date and End Date of CHP
+	Qry_Dt			=	"SELECT DATEDIFF(chp_end_date,chp_start_date)+1 as total_act_day from hb_initialreport where voyage_id='"+str(voyage_id)+"' group by cargo_grade_no"
+	cursor.execute(Qry_Dt) 
+	chp_date_wise 		=	cursor.fetchall()
+	#Average of sea_temp and air_temp from DHT_Head
+	Qry_Tny		 =	"SELECT AVG(sea_temp) as avg_sea_temp from hb_dht_head where voyage_id='"+str(voyage_id)+"' and sea_temp<>''"
+	cursor.execute(Qry_Tny)
+	avg_sea_temp = cursor.fetchone()[0]
+	#for additional FO
+	Qry_Apt			=	"SELECT additional_FO from hb_initialreport where voyage_id='"+str(voyage_id)+"' limit 1"
+	cursor.execute(Qry_Apt)
+	add_sum 		=	cursor.fetchone()[0]	
+	#print amb_temp
+	Qry_Wny			=	"SELECT AVG(air_temp) as avg_air_temp from hb_dht_head where voyage_id='"+str(voyage_id)+"' and air_temp<>''"
+	cursor.execute(Qry_Wny)
+	avg_air_temp 	=	cursor.fetchone()[0]	
+	amb_temp 		=	(avg_sea_temp + avg_air_temp)/2
+
+	sum_cargo = sum_cargo_heating
+	#linking for HLA,CHP,EEOI
+	#
+	#for checking client name 	
+	if(voyage.ship.pool.client.client_name=="Navig8 Chemical" or voyage.ship.pool.client.client_name=="Stena Weco"):
+		pv_cal = cl.Benchmark_VEG	
+	elif(voyage.ship.pool.client.client_name=="Teekay" or voyage.ship.pool.client.client_name=="Gemini Tanker"):		
+		pv_cal=cl.Benchmark
+		
+	else:
+		pv_cal=cl.Benchmark		
+
+	#	
+	ir_details = []
+	counter = 0
+	ctm_days_sum = 0
+	sum_cargo_heating = 0
+	totalbench = 0
+	for ir in IR_status:
+		fact = 1
+		if(voyage.ship.pool.client.client_name=="Teekay" or voyage.ship.pool.client.client_name=="Gemini Tanker"):
+			fact = 0.75
+		else:
+			fact = 1
+		pv_pass_data = {
+			'cargo_grade'			:	ir.cargo_grade.cargo_grade_name,
+			'quantity'				:	ir.quantity,
+			'load_temp'				:	ir.load_temp,
+			'discharge_temp'		:	ir.discharge_temp,
+			'transit_temp_txt'		:	ir.transit_temp_txt,	
+			'etd_load_port'			:	ir.etd_load_port,	
+			'etd_discharge_port'	:	ir.etd_discharge_port,
+			'chp_start_from'		:  	ir.etd_load_port,
+			'chp_end_to'			: 	ir.etd_discharge_port,
+			'foc'					:	focs[counter][0],
+			'date_wise'				:	date_wise[counter][0],
+			'chp_date_wise'			: 	chp_date_wise[counter][0],			
+			'pv'					:	pv_cal((ir.transit_temp_lb+ir.transit_temp_ub)/2,amb_temp,ir.quantity),
+		}
+		
+		ctm_days_data = cl.GenPV1(pv_pass_data)
+		ctm_days_sum+=ctm_days_data['ctm_act_days']
+		#
+		sum_data_cargo		=	cl.GenPV1(pv_pass_data)
+		sum_cargo_heating   =   sum_cargo_heating+sum_data_cargo['actual_raised']
+		
+		#
+		ir_details.append({
+			
+			'cargo_grade'		:	ir.cargo_grade.cargo_grade_name,
+			'quantity'			:	ir.quantity,
+			'load_temp'			:	ir.load_temp,
+			'discharge_temp'	:	ir.discharge_temp,
+			'transit_temp_txt'	:	ir.transit_temp_txt,	
+			'etd_load_port'		:	ir.etd_load_port,	
+			'etd_discharge_port':	ir.etd_discharge_port,
+			'chp_start_from'	:  	ir.etd_load_port,
+			'chp_end_to'		: 	ir.etd_discharge_port,
+			'foc'				:	focs[counter][0],
+			'date_wise'			:	date_wise[counter][0],
+			'chp_date_wise'		: 	chp_date_wise[counter][0],			
+			'pv'				:	1.0*pv_cal((ir.transit_temp_lb+ir.transit_temp_ub)/2,amb_temp,ir.quantity)*fact,
+			'pv_calc_fields'	: 	cl.GenPV1(pv_pass_data)	
+
+			})
+		bench	 = (1.0*pv_cal((ir.transit_temp_lb+ir.transit_temp_ub)/2,amb_temp,ir.quantity)*fact)
+		totalbench += bench
+
+		counter+=1
+	diff_raise = (sum_cargo-sum_cargo_heating)
+	for ir in ir_details:
+		
+		if add_sum ==  None:
+			add_sum = 0
+
+		ir['factor'] 		 = ir['pv_calc_fields']['ctm_act_days']/ctm_days_sum
+		ir['raise_maintain'] = ir['factor']*diff_raise
+		ir['total_actual']	 = ir['raise_maintain'] + ir['pv_calc_fields']['actual_raised']
+		ir['actual_per_day'] = ir['raise_maintain']/ir['date_wise']
+		ir['new_maintain']	 = ir['factor'] * ((total_foc + add_sum) - sum_cargo_heating) #for calling from PV to EEOI
+		ir['total_new_proj'] = ir['pv_calc_fields']['actual_raised'] + ir['new_maintain'] #for calling from PV to EEOI
+
+
+	#print ir['pv']
+	context = {
+		'ir_details'			:	ir_details,
+		'total_grades'			:	total_grades,	
+		'qty'					:	qty,
+		'total_foc'				:	total_foc,	
+		'voyage_header_data'	:	voyage_header_data,	
+		'sum_cargo'				:	sum_cargo,
+		'sum_cargo_heating'		:	sum_cargo_heating,
+		'diff_raise'			:	(sum_cargo-sum_cargo_heating),
+		'ctm_days_sum'			:	ctm_days_sum,
+		'total_bench'			:	totalbench,
+		'additional_FO'			:	(total_foc + add_sum),
+		'total_maintain'		:	((total_foc + add_sum) - sum_cargo_heating),
+		'eeoi' 					:	"/hb/EEOI/?voyage="+ str(voyage_id),
+		'hla' 					:	"/hb/view_hla/?voy_id="+ str(voyage_id),
+	}	
+
+	return render_to_response("data_display/view_pv.html",context)
+	#return HttpResponse(json.dumps(pv_details))
+
+def dht_entry(request):
+	ships = models.Ship.objects.values_list('ship_name', 'id').all()
+	return render_to_response('data_entry/dht_entry.html', {'ship': ships})
+
+def voyage_selecthandler(request):
+	id_ship =  request.GET['id']
+	ship_name =  models.Ship.objects.filter(id=id_ship)[0]
+	voyages = models.Voyage.objects.filter(ship=ship_name)
+	voyage_list = []
+	for vg in voyages:
+		voyage_list.append({
+			'voyage_id': vg.id,
+			'voyage_no': vg.voyage_no,
+			})
+
+	no_of_tanks = 0
+	if ship_name.num_of_tanks > 0:
+		no_of_tanks = ship_name.num_of_tanks
+	else:
+		no_of_tanks = 24
+	context = {
+		'voyage_list' : voyage_list,
+		'no_of_tanks' : no_of_tanks
+	}
+	return HttpResponse(json.dumps(context))
+
+def EEOI(request):
+	cursor 		=	connection.cursor()
+	voyage_id	=	request.GET['voyage']
+	voyage 		=	models.Voyage.objects.filter( id = voyage_id )[0]	
+	ir_eeoi 	=	[]	
+	ir_details_eeoi = models.InitialReport.objects.filter(voyage = voyage).select_related('cargo_grade')
+	ir_sum_qty		= models.InitialReport.objects.filter(voyage = voyage).aggregate(Sum('quantity'))
+	#
+	cursor 			=	connection.cursor()
+	voyage_id		=	request.GET['voyage']
+	voyage 			=	models.Voyage.objects.filter( id = voyage_id)[0]
+	IR_status		=	models.InitialReport.objects.filter(voyage = voyage)
+	total_grades	=	voyage.total_grades
+	#getting client name from Voyage
+	voyage_header_data = {
+		'ship_name'			:	voyage.ship.ship_name,
+		'pool'				:	voyage.ship.pool,
+		'client'			:	voyage.ship.pool.client.client_name,
+		'voyage_no'			:	voyage.voyage_no,
+		'heating_system'	:	voyage.heating_system,
+		'total_grades'		:	voyage.total_grades
+	}
+
+	Query 			=	"SELECT max(update_date) as update_date from hb_cargoheatingplan where voyage_id='"+voyage_id+"'"
+	cursor.execute(Query)
+	latest_date 	=	cursor.fetchone()[0]	
+	#pass the latest date of CHP_Plan
+	Qry_Dnt			=	"SELECT sum(foc) as foc from hb_cargoheatingplan where voyage_id='"+str(voyage_id)+"' and update_date='"+str(latest_date)+"' group by cargo_id"
+	cursor.execute(Qry_Dnt)
+	focs = cursor.fetchall()
+	#sum of quantity
+	Qry_Cnt			=	"SELECT sum(quantity) as quantity from hb_initialreport where voyage_id='"+str(voyage_id)+"'"
+	cursor.execute(Qry_Cnt)
+	qty = cursor.fetchone()[0]
+	#sum of total grade wise FOC from hb_cargoheatingplan
+	Qry_Pnt			=	"SELECT sum(foc) as foc from hb_cargoheatingplan where voyage_id='"+str(voyage_id)+"' and update_date='"+str(latest_date)+"'"
+	cursor.execute(Qry_Pnt)
+	total_foc 		=	cursor.fetchone()[0]
+	#subtract of grade wise eta_load_date and etd_discharge_date from hb_initialreport
+	Qry_Dct			=	"SELECT DATEDIFF(etd_discharge_port,etd_load_port)+1 as total_act_day from hb_initialreport where voyage_id='"+str(voyage_id)+"' group by cargo_grade_no"
+	cursor.execute(Qry_Dct) 
+	date_wise 		=	cursor.fetchall()
+	#sum of Boiler_cargo_heating_foc from DHT Head
+	Qry_Cat			=	"SELECT sum(Boiler_cargo_heating_foc) as Boiler_cargo_heating_foc from hb_dht_head WHERE voyage_id='"+str(voyage_id)+"' limit 1"
+	cursor.execute(Qry_Cat) 
+	sum_cargo_heating =	cursor.fetchone()[0]
+	#difference between Start Date and End Date of CHP
+	Qry_Dt			=	"SELECT DATEDIFF(chp_end_date,chp_start_date)+1 as total_act_day from hb_initialreport where voyage_id='"+str(voyage_id)+"' group by cargo_grade_no"
+	cursor.execute(Qry_Dt) 
+	chp_date_wise 		=	cursor.fetchall()
+	#Average of sea_temp and air_temp from DHT_Head
+	Qry_Tny		 =	"SELECT AVG(sea_temp) as avg_sea_temp from hb_dht_head where voyage_id='"+str(voyage_id)+"' and sea_temp<>''"
+	cursor.execute(Qry_Tny)
+	avg_sea_temp = cursor.fetchone()[0]
+	#for additional FO
+	Qry_Apt			=	"SELECT additional_FO from hb_initialreport where voyage_id='"+str(voyage_id)+"' limit 1"
+	cursor.execute(Qry_Apt)
+	add_sum 		=	cursor.fetchone()[0]	
+	#print amb_temp
+	Qry_Wny			=	"SELECT AVG(air_temp) as avg_air_temp from hb_dht_head where voyage_id='"+str(voyage_id)+"' and air_temp<>''"
+	cursor.execute(Qry_Wny)
+	avg_air_temp 	=	cursor.fetchone()[0]	
+	amb_temp 		=	(avg_sea_temp + avg_air_temp)/2
+	#Average for Wind Force
+	Qry_WnF			=	"SELECT AVG(wind_force) as avg_wind_force from hb_dht_head where voyage_id='"+str(voyage_id)+"' and wind_force<>''"
+	cursor.execute(Qry_WnF)
+	avg_wind_force 	=	cursor.fetchone()[0]	
+	#print avg_wind_force
+	#Average for Deck Wetness
+	Qry_DwS			=	"SELECT AVG(deck_wetness) as avg_deck_wetness from hb_dht_head where voyage_id='"+str(voyage_id)+"' and deck_wetness<>''"
+	cursor.execute(Qry_DwS)
+	avg_deck_wetness 	=	cursor.fetchone()[0]	
+	######
+
+	sum_cargo = sum_cargo_heating
+	#linking for HLA,CHP,EEOI
+	#
+	#for checking client name 	
+	if(voyage.ship.pool.client.client_name=="Navig8 Chemical" or voyage.ship.pool.client.client_name=="Stena Weco"):
+		pv_cal = cl.Benchmark_VEG	
+	elif(voyage.ship.pool.client.client_name=="Teekay" or voyage.ship.pool.client.client_name=="Gemini Tanker"):		
+		pv_cal=cl.Benchmark
+		
+	else:
+		pv_cal=cl.Benchmark		
+
+	#	
+	ir_details 			=	[]
+	counter 			=	0
+	ctm_days_sum 		=	0
+	sum_cargo_heating 	=	0
+	totalbench 			=	0
+	sum_of_act			=	0
+	count 				=	0
+	sum_maintain 		=	0
+	sum_raise			=	0
+	sum_actual_total	=	0
+	sum_act_day_bench	=	0
+	sum_proj_mday		=	0
+	sum_actual_mday		=	0
+	sum_pv				=	0
+	benchmark_to_maintain = 0
+
+	for ir in IR_status:
+		fact = 1
+		if(voyage.ship.pool.client.client_name=="Teekay" or voyage.ship.pool.client.client_name=="Gemini Tanker"):
+			fact = 0.75
+		else:
+			fact = 1
+		pv_pass_data = {
+			'cargo_grade'			:	ir.cargo_grade.cargo_grade_name,
+			'quantity'				:	ir.quantity,
+			'load_temp'				:	ir.load_temp,
+			'discharge_temp'		:	ir.discharge_temp,
+			'transit_temp_txt'		:	ir.transit_temp_txt,	
+			'etd_load_port'			:	ir.etd_load_port,	
+			'etd_discharge_port'	:	ir.etd_discharge_port,
+			'chp_start_from'		:  	ir.chp_start_date,
+			'chp_end_to'			: 	ir.chp_end_date,
+			'foc'					:	focs[counter][0],
+			'date_wise'				:	date_wise[counter][0],
+			'chp_date_wise'			: 	chp_date_wise[counter][0],			
+			'pv'					:	pv_cal((ir.transit_temp_lb+ir.transit_temp_ub)/2,amb_temp,ir.quantity),
+		}
+		# pv_bench = pv_cal((ir.transit_temp_lb+ir.transit_temp_ub)/2,amb_temp,ir.quantity)
+		# print pv_bench
+		ctm_days_data = cl.GenPV1(pv_pass_data)
+
+		ctm_days_sum+=ctm_days_data['ctm_act_days']
+		#
+		sum_data_cargo		=	cl.GenPV1(pv_pass_data)
+		sum_cargo_heating   =   sum_cargo_heating+sum_data_cargo['actual_raised']		
+		#
+		ir_details.append({
+			
+			'cargo_grade'		:	ir.cargo_grade.cargo_grade_name,
+			'quantity'			:	ir.quantity,
+			'load_temp'			:	ir.load_temp,
+			'discharge_temp'	:	ir.discharge_temp,
+			'transit_temp_txt'	:	ir.transit_temp_txt,	
+			'etd_load_port'		:	ir.etd_load_port,	
+			'etd_discharge_port':	ir.etd_discharge_port,
+			'load_port'			:	ir.load_port.port_name,
+			'load_date'			:	ir.etd_load_port,
+			'disch_port'		:	ir.discharge_port.port_name,
+			'disch_date'		:	ir.etd_discharge_port,
+			'quantity'			:	ir.quantity,
+			'load_temp'			:	ir.load_temp,
+			'trans_temp_lb'		:	ir.transit_temp_lb,
+			'trans_temp_ub'		:	ir.transit_temp_ub,
+			'disch_temp'		:	ir.discharge_temp,
+			'chp_start_from'	:  	ir.etd_load_port,
+			'chp_end_to'		: 	ir.etd_discharge_port,
+			'distance'			:	ir.laden_leg_distance,
+			'foc'				:	focs[counter][0],
+			'date_wise'			:	date_wise[counter][0],
+			'chp_date_wise'		: 	chp_date_wise[counter][0],			
+			'pv'				:	1.0*pv_cal((ir.transit_temp_lb+ir.transit_temp_ub)/2,amb_temp,ir.quantity)*fact,
+			'pv_calc_fields'	: 	cl.GenPV1(pv_pass_data),
+			'act_day'			:	((ir.etd_discharge_port-ir.etd_load_port) + timedelta(days = 1)).days,	
+			'pv'				:	pv_cal((ir.transit_temp_lb+ir.transit_temp_ub)/2,amb_temp,ir.quantity),
+			})
+		sum_of_act += ((ir.etd_discharge_port-ir.etd_load_port) + timedelta(days = 1)).days
+		count += 1.0
+		avg_act = sum_of_act/count
+		
+		bench	 = (1.0*pv_cal((ir.transit_temp_lb+ir.transit_temp_ub)/2,amb_temp,ir.quantity)*fact)
+		totalbench += bench
+
+		counter+=1
+	diff_raise = (sum_cargo-sum_cargo_heating)
+	for ir in ir_details:
+		
+		if add_sum ==  None:
+			add_sum = 0
+
+		ir['factor'] 		 = ir['pv_calc_fields']['ctm_act_days']/ctm_days_sum
+		ir['raise_maintain'] = ir['factor']*diff_raise
+		ir['total_actual']	 = ir['raise_maintain'] + ir['pv_calc_fields']['actual_raised']
+		ir['actual_per_day'] = ir['raise_maintain']/ir['date_wise']
+		ir['new_maintain']	 = ir['factor'] * ((total_foc + add_sum) - sum_cargo_heating) #for calling from PV to EEOI
+		ir['total_new_proj'] = ir['pv_calc_fields']['actual_raised'] + ir['new_maintain'] #for calling from PV to EEOI
+		ir['actual_total']	 = ir['total_new_proj'] #moved to EEOI
+		ir['maintain_eeoi']	 = ir['total_actual'] #moved to EEOI	
+		ir['raise'] 		 = ir['pv_calc_fields']['actual_raised']
+		ir['diff_main']		 = ir['maintain_eeoi']- ir['raise'] # for calculating Actual Maintain
+		ir['diff_proj']		 = ir['actual_total'] - ir['raise'] #for calculating Project Maintain 
+		ir['act_day_bench']	 = ir['date_wise'] * ir['pv'] #for calculating Maintain Benchmark
+		ir['bench_total']	 = ir['act_day_bench'] + ir['raise']
+		ir['actual_mday']	 = ir['diff_main']/ir['date_wise']
+		ir['proj_mday']		 = ir['diff_proj']/ir['date_wise']		
+		
+		sum_maintain += ir['maintain_eeoi']	
+		sum_raise += ir['raise'] 
+		sum_actual_total += ir['actual_total']
+		sum_act_day_bench += ir['act_day_bench']
+		sum_proj_mday += ir['proj_mday']
+		sum_actual_mday += ir['actual_mday']
+		sum_pv += ir['pv']
+		distance = ir['distance']
+		
+		#print ((avg_act * sum_pv) + sum_raise)
+	context = {
+		'ir_details'			:	ir_details,
+		'total_grades'			:	total_grades,	
+		'qty'					:	qty,
+		'total_foc'				:	total_foc,	
+		'voyage_header_data'	:	voyage_header_data,	
+		'sum_cargo'				:	sum_cargo,
+		'sum_cargo_heating'		:	sum_cargo_heating,
+		'diff_raise'			:	(sum_cargo-sum_cargo_heating),
+		'ctm_days_sum'			:	ctm_days_sum,
+		'total_bench'			:	totalbench,
+		'additional_FO'			:	(total_foc + add_sum),
+		'total_maintain'		:	((total_foc + add_sum) - sum_cargo_heating),
+		'eeoi' 					:	"/hb/EEOI/?voyage="+ str(voyage_id),
+		'hla' 					:	"/hb/view_hla/?voy_id="+ str(voyage_id),
+		'voyage'				:	voyage,
+		'ship_name' 			:	voyage.ship.ship_name,
+	 	'total_grades' 			:	voyage.totQryCurrental_grades,
+	 	'voyage_no' 			:	voyage.voyage_no,
+	 	'ir_sum_qty'			: 	ir_sum_qty['quantity__sum'],	
+	 	'avg_act'				: 	avg_act,
+	 	'sum_maintain'			:	sum_maintain,
+	 	'sum_raise'				:	sum_raise,
+	 	'diff_maintain'			:	(sum_maintain - sum_raise),
+	 	'sum_actual_total'		:	sum_actual_total,
+	 	'project_maintain'		:	(sum_actual_total - sum_raise),
+	 	'sum_act_day_bench'		:	sum_act_day_bench,
+	 	'ben_total'				:	((avg_act * sum_pv) + sum_raise),#(sum_act_day_bench + sum_raise),
+	 	'sum_proj_mday'			:	sum_proj_mday,
+	 	'sum_actual_mday'		:	sum_actual_mday,
+	 	'sum_pv'				:	sum_pv,
+	 	'net_fuel'				:	((sum_act_day_bench  + sum_raise) -sum_maintain),
+	 	'distance'				:	distance,
+	 	'eeoi_result'			:	((sum_maintain)/(distance * qty)),
+	 	'amb_temp'				:	amb_temp,
+	 	'wind_force'			:	avg_wind_force,
+	 	'deck_wetness'			:	avg_deck_wetness,
+	 	'prorated_actual'		:	((sum_maintain/qty)*80000),
+	 	'prorated_proj'			:	((sum_acstatustual_total/qty)*80000),
+	 	'gms_per_day'			:	((sum_actual_mday/qty) * 1000),
+	 	'benchmark_to_maintain'	:	sum_act_day_bench,
+	 	'view_pv' 				:	"/hb/view_pv/?voyage="+ str(voyage_id),
+	 	#(avg_act * sum_pv),	 	
+	}
+	#print ((avg_act * sum_pv) + sum_raise)
+	return render_to_response("data_display/EEOI.html",context)
+
+def curr_voyages(request):
+	cursor 		=	connection.cursor()		
+	Current_Voyage = []
+	loop=1
+	QryCurrent  = "SELECT cm.client_name,sh.ship_name,ir.etd_load_port,vm.vm_name,hv.voyage_no from hb_ship sh,hb_initialreport ir, hb_voyage_manager vm,hb_voyage hv,hb_client cm where ir.blue_date>='2015-07-06' and (ir.voyage_id=hv.id) and (hv.voyage_manager_id=vm.id) and (vm.client_id=cm.id) and (sh.id=hv.ship_id) group by ir.blue_date"
+	cursor.execute(QryCurrent)
+	q_data 	=	cursor.fetchall()	
+	# return HttpResponse("testing")	
+	for status in q_data:		
+		Current_Voyage.append({
+			'client'			:	status[0],
+			'ship_name'			:	status[1],
+			'etd_load_port'		:	status[2],
+			'voyage_manager'	:	status[3],
+			'voyage_no'			:	status[4],
+			'loop'				:	loop,
+			})				
+		loop+=1		
+		context = {
+			'current_status'	:	Current_Voyage,			
+		}
+	
+	#return HttpResponse(json.dumps(QryCurrent))	
+	return render_to_response("data_display/curr_voyages.html",context)

@@ -1,0 +1,273 @@
+{% extends "base.html" %}
+{% block content %}
+
+<link href="https://cdn.datatables.net/1.11.3/css/jquery.dataTables.min.css"  rel="stylesheet"/>
+<link href="https://cdn.datatables.net/fixedcolumns/4.0.1/css/fixedColumns.dataTables.min.css"  rel="stylesheet"/>
+
+<script src="https://code.jquery.com/jquery-3.5.1.js"></script>
+<script src="https://cdn.datatables.net/1.11.3/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/fixedcolumns/4.0.1/js/dataTables.fixedColumns.min.js"></script>
+
+
+<script type="text/javascript">
+function parseURLParams(url) {
+    var queryStart = url.indexOf("?") + 1,
+        queryEnd   = url.indexOf("#") + 1 || url.length + 1,
+        query = url.slice(queryStart, queryEnd - 1),
+        pairs = query.replace(/\+/g, " ").split("&"),
+        parms = {}, i, n, v, nv;
+
+    if (query === url || query === "") {
+        return;
+    }
+
+    for (i = 0; i < pairs.length; i++) {
+        nv = pairs[i].split("=");
+        n = decodeURIComponent(nv[0]);
+        v = decodeURIComponent(nv[1]);
+        if (!parms.hasOwnProperty(n)) {
+            parms[n] = [];
+        }
+        parms[n].push(nv.length === 2 ? v : null);
+    }
+    return parms;
+}
+
+var curr_url = window.location.href;
+var voyage   = parseURLParams(curr_url)['voy_id']
+$.ajax({
+  url:'/hb/cons_details/',
+  dataType:'json',
+  type:'GET',
+  data:{
+    'voyID' : JSON.stringify(voyage)
+  },
+  success:function(obj)
+  {
+
+  },
+  error:function(err)
+  {
+    console.log(JSON.stringify(err,null,4));
+  }
+});
+
+</script>
+
+<style type="text/css">
+	table {
+  border-collapse: collapse;
+}
+table, td, th {
+  border: 1px solid black;
+  font-size: 11px;
+  padding:0px;
+}
+
+textarea {
+  resize: none;
+
+
+}
+
+.dataTables_info{
+	display: none;
+}
+
+</style>
+
+
+    <div class="box-header with-border">
+	<p>Vessel Name: <b>{{dht_array.0.ship_name}}</b>&nbsp;&nbsp;&nbsp; Voyage No: <b>{{dht_array.0.voyage_no}}</b></p>
+	<button class="btn btn-danger" style="margin-top:-35px;float:right"><a href="/hb/view_hla/?voy_id={{dht_array.0.voyage_id}}" target="_blank"><b style="color:white">Genuine HLA</b></a></button>
+     <div class = "box-body table-responsive">
+        <table id = "grade_data" class="table">
+            <thead style="font-size:12px;background-color:#F1C3DA;white-space: nowrap;">
+                <th style="font-size:12px;background-color: rgb(3, 60, 115);color: white">Cargo Grade&nbsp;&nbsp; </th>
+                <th style="font-size:12px;background-color: rgb(3, 60, 115);color: white">Load Port&nbsp;&nbsp;</th>
+                <th style="font-size:12px;background-color: rgb(3, 60, 115);color: white">ETB Load Port</th>
+                <th style="font-size:12px;background-color: rgb(3, 60, 115);color: white">ETD Load Port</th>
+                <th style="font-size:12px;background-color: rgb(3, 60, 115);color: white">Disch Port</th>
+                <th style="font-size:12px;background-color: rgb(3, 60, 115);color: white">ETA Disch. Port</th>
+                <th style="font-size:12px;background-color: rgb(3, 60, 115);color: white">ETD Disch. Port</th>
+                <th style="font-size:12px;background-color: rgb(3, 60, 115);color: white">Distance</th>
+                <th style="font-size:12px;background-color: rgb(3, 60, 115);color: white">Quantity</th>
+                <th style="font-size:12px;background-color: rgb(3, 60, 115);color: white">SG</th>
+                <th style="font-size:12px;background-color: rgb(3, 60, 115);color: white"><center>Melting<br>PourPoint</center></th>
+                <th style="font-size:12px;background-color: rgb(3, 60, 115);color: white">Cloud Point</th>
+                <th style="font-size:12px;background-color: rgb(3, 60, 115);color: white">Load Temp</th>
+                <th style="font-size:12px;background-color: rgb(3, 60, 115);color: white">Transit Temp</th>
+                <th style="font-size:12px;background-color: rgb(3, 60, 115);color: white">Disch Temp</th>
+            </thead>
+
+            <tbody>
+                {% ifnotequal grades_IR 0  %}
+                {% for grade in grades_IR %}
+                <tr style="font-size:14px;text-align: justify;">
+                    <td>{{ grade.cargo_grade_name }}</td>
+                    <td style="white-space: nowrap;">{{ grade.loading_port }}</td>
+                    <td>{{ grade.etb_load_port |date:"d-M-Y" }}</td>
+                    <td>{{ grade.etd_load_port |date:"d-M-Y" }}</td>
+                    <td>{{ grade.discharging_port }}</td>
+                    <td>{{ grade.eta_discharge_port |date:"d-M-Y" }}</td>
+                    <td>{{ grade.etd_discharge_port |date:"d-M-Y" }}</td>
+                    <td>{{ grade.laden_leg_distance |default_if_none:""}}</td>
+                    <td>{{ grade.quantity }}</td>
+                    <td>{{ grade.specific_gravity }}</td>
+                    <td>{{ grade.p_pt }}</td>
+                    <td>{{ grade.cloud_point }}</td>
+                    <td>{{ grade.load_temp }}</td>
+                    <td>{{ grade.trans_temp }}</td>
+                    <td>{{ grade.disch_temp }}</td>
+                </tr>
+                {% endfor %}
+                {% endifnotequal %}
+            </tbody>
+        </table>
+     </div>
+    </div>
+
+<div class = "box-body">
+
+    <table id="short_hla" class="stripe row-border order-column" style="width:100%">
+        <thead style="background-color:#3c8dbc">
+        	<th>Date </th>
+        	 {% for rec in dht_array %}
+            <th style="background-color: rgb(3, 60, 115);color: white;white-space: nowrap;"><a href="/hb/view_dht/?dht_id={{rec.dht_id}}"  target="_blank" style="color: white"> <u>{{ rec.dht_date |date:"d-M-Y"}}</u></a></th>
+             {% endfor %}
+    	</thead>
+    	<tbody>
+
+    	{% for grade in daily_grade_data %}
+        <tr class="grade{{forloop.counter}} grade_hide hide_drop">
+            <td><b>Grade {{ forloop.counter }}</b>&nbsp;&nbsp;&nbsp;Avg Temp</td>
+            {% for day in grade %}
+            <td>
+                {% if day.avg_temp == 0.0 %}{% else %}{{day.avg_temp | floatformat:"1"}}{% endif %}
+            </td>
+            {% endfor %}
+        </tr>
+        {% endfor %}
+
+    	<tr style="background-color:#a9d7fc;">
+	        <td style="background-color:#a9d7fc;white-space: nowrap;"><b>Act.Heating Hrs</b></td>
+	        {% for rec in dht_array %}
+	            <td style="background-color:#a9d7fc">{{ rec.heating_hrs | floatformat:"0"}}</td>
+	        {% endfor %}
+	    </tr>
+
+	    <tr style="background-color:#8acbff;">
+	        <td style="background-color:#8acbff"><b>Actual FO</b></td>
+	        {% for rec in dht_array %}
+	            <td style="background-color:#8acbff">{{ rec.heatitng_cons | floatformat:"1"}}</td>
+	        {% endfor %}
+	    </tr>
+
+	    <tr style="background-color:#b7dbf7;">
+	        <td style="background-color:#b7dbf7"><b>Sea Temp</b></td>
+	        {% for rec in dht_array %}
+	            <td style="background-color:#b7dbf7">{{ rec.sea_temp | floatformat:"0"}}</td>
+	        {% endfor %}
+	    </tr>
+
+	    <tr style="background-color:#86c6f7;">
+	        <td style="background-color:#86c6f7"><b>Air Temp</b></td>
+	        {% for rec in dht_array %}
+	            <td style="background-color:#86c6f7">{{ rec.air_temp | floatformat:"0"}}</td>
+	        {% endfor %}
+	    </tr>
+
+	    <tr style="background-color:#6dbbf7;">
+	        <td style="background-color:#6dbbf7"><b>Wind Force</b></td>
+	        {% for rec in dht_array %}
+	            <td style="background-color:{{rec.color_code}}">{{ rec.wind_force | floatformat:"0"}}</td>
+	        {% endfor %}
+	    </tr>
+
+	    <tr>
+            <td style="background-color:#d3d3d3;"><b>FO ROB</b></td>
+            {% for rec in dht_array %}
+                <td>{{ rec.fo_rob | floatformat:"1"}}</td>
+            {% endfor %}
+        </tr>
+
+        <tr>
+            <td style="background-color:#d3d3d3;white-space: nowrap;"><b>Deck Cond. Temp</b></td>
+            {% for rec in dht_array %}
+                <td>{{ rec.condensate_temp_dm | floatformat:"1"}}</td>
+            {% endfor %}
+        </tr>
+
+        <tr>
+            <td style="background-color:#d3d3d3;white-space: nowrap;"><b>Deck Main Steam Temp</b></td>
+            {% for rec in dht_array %}
+                <td>{{ rec.steam_temp_dm | floatformat:"1"}}</td>
+            {% endfor %}
+        </tr>
+
+        <tr>
+            <td style="background-color:#d3d3d3;"><b>AVG Speed</b></td>
+            {% for rec in dht_array %}
+                <td>{{ rec.vessel_speed | floatformat:"1"}}</td>
+            {% endfor %}
+        </tr>
+
+        <tr>
+            <td style="background-color:#d3d3d3;white-space: nowrap;"><b>Deck Steam Pressure</b></td>
+            {% for rec in dht_array %}
+                <td>{{ rec.steam_pressure_dm | floatformat:"1"}}</td>
+            {% endfor %}
+        </tr>
+
+        <tr>
+            <td style="background-color:#d3d3d3;white-space: nowrap;"><b>Next Port</b></td>
+            {% for rec in dht_array %}
+                <td style="background-color:;font-weight: bold">{{ rec.next_port|default_if_none:""}}</td>
+            {% endfor %}
+        </tr>
+
+        <tr>
+            <td style="background-color:#d3d3d3;white-space: nowrap;"><b>ETA Disch Port</b></td>
+            {% for rec in dht_array %}
+                <td>{{ rec.eta_next_port|date:"d-M-Y" }}</td>
+            {% endfor %}
+        </tr>
+
+        <tr>
+            <td style="background-color:#d3d3d3;"><b>Remark</b></td>
+            {% for rec in dht_array %}
+                <td><textarea value="" cols="12" rows="8">{{ rec.remark|default_if_none:""}}</textarea></td>
+            {% endfor %}
+        </tr>
+
+        </tbody>
+	</table>
+</div>
+
+<script type="text/javascript">
+	$(document).ready(function() {
+    var table = $('#short_hla').DataTable( {
+        scrollY:        "500px",
+        scrollX:        true,
+        scrollCollapse: true,
+        paging:         false,
+        ordering: false,
+        searching: false,
+        fixedColumns:   {
+            left: 1,
+        }
+    } );
+} );
+
+
+window.onload = function() {
+	if(!window.location.hash) {
+		window.location = window.location + '#loaded';
+		window.location.reload();
+	}
+}
+
+</script>
+
+
+{% endblock %}

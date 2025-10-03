@@ -1,0 +1,1121 @@
+{% extends "base.html" %}
+{% block content %}
+
+
+
+
+<script src="/static/datetimepicker/js/bootstrap-datetimepicker.min.js"></script>
+<link href="/static/datetimepicker/css/bootstrap-datetimepicker.min.css" rel="stylesheet"/>
+<script src="/static/datetimepicker/js/bootstrap-datetimepicker.min.js"></script>
+<link href="/static/datetimepicker/css/bootstrap-datetimepicker.min.css" rel="stylesheet"/>
+<!-- <script src="/static/fixedTable/dataTables.fixedColumns.js"></script>
+<script src="/static/fixedTable/dataTables.bootstrap.js"></script>
+<link href="/static/fixedTable/dataTables.bootstrap.css" rel="stylesheet"/> -->
+<script src = "/static/js/jquery.tabletojson.min.js"></script>
+
+<link href="/static/js/select2/select2.css" rel="stylesheet"/>
+<script src="/static/js/select2/select2.full.js"></script>
+<script src="/static/js/select2/select2.js"></script>
+
+
+
+
+
+
+<style type="text/css">
+#grade_details td, th {
+  white-space: nowrap;
+  overflow: hidden;
+}
+.right{
+	color:green;
+}
+.wrong{
+	color:red;
+ }
+}
+</style>
+
+<script type="text/javascript">
+    $(function () {
+          $('.etb_load_port').datetimepicker();
+          $('.etd_load_port').datetimepicker();
+          $('.eta_disch_port').datetimepicker();
+          $('.etd_disch_port').datetimepicker();
+
+    });
+</script>
+
+<style>
+/* The container */
+.container {
+  display: block;
+  position: relative;
+  padding-left: 35px;
+  margin-bottom: 12px;
+  cursor: pointer;
+  font-size: 13px;
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+  user-select: none;
+}
+
+/* Hide the browser's default checkbox */
+.container input {
+  position: absolute;
+  opacity: 0;
+  cursor: pointer;
+  height: 0;
+  width: 0;
+}
+
+/* Create a custom checkbox */
+.checkmark {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 25px;
+  width: 25px;
+  background-color: #eee;
+}
+
+/* On mouse-over, add a grey background color */
+.container:hover input ~ .checkmark {
+  background-color: #ccc;
+}
+
+/* When the checkbox is checked, add a blue background */
+.container input:checked ~ .checkmark {
+  background-color: #2196F3;
+}
+
+/* Create the checkmark/indicator (hidden when not checked) */
+.checkmark:after {
+  content: "";
+  position: absolute;
+  display: none;
+}
+
+/* Show the checkmark when checked */
+.container input:checked ~ .checkmark:after {
+  display: block;
+}
+
+/* Style the checkmark/indicator */
+.container .checkmark:after {
+  left: 9px;
+  top: 5px;
+  width: 5px;
+  height: 10px;
+  border: solid white;
+  border-width: 0 3px 3px 0;
+  -webkit-transform: rotate(45deg);
+  -ms-transform: rotate(45deg);
+  transform: rotate(45deg);
+}
+</style>
+
+<div class = "box box-success">
+	<div class="box-header with-border">
+		<h3 class="box-title">Initial Report Entry</h3>
+	</div>
+	<div class = "box-body">
+		<form id = "pool_form" onsubmit="return false;">
+			<div class = "form-group">
+				<label>Client</label>
+				<select class = "form-control" id = "client">
+					<option value ="0">Select Client</option>
+					{% for cl in client %}
+						<option value = "{{ cl.1 }}">{{cl.0}}</option>
+					{% endfor %}
+				</select>
+			</div>
+
+				<div class = "form-group">
+				<label>Ship</label>
+				<select class = "form-control" id = "ship">
+					<option value = "0">Select Ship</option>
+				</select>
+			</div>
+
+			<div class = "form-group">
+				<label>Pool</label>
+				<select class = "form-control" id = "pool">
+					<option value = "0">Select Pool</option>
+				</select>
+			</div>
+			<div id="ship_namez"></div>
+
+			<div class = "form-group">
+				<label>Voyage Manager</label>
+				<select class = "form-control" id = "vm">
+					<option value = "0">Select Voyage Manager</option>
+				</select>
+			</div>
+			<div class = "form-group">
+				<label>Voyage Master</label>
+				<select class = "form-control" id = "master">
+					<option value = "0">Select Voyage Master</option>
+				</select>
+			</div>
+
+			<div class="form-group">
+				<table id="document" class="table table-responsive">
+					<thead>
+						<th><center>Q88</center></th>
+						<th><center>Capacity Plan</center></th>
+						<th><center>Heat Chart</center></th>
+						<th><center>Others</center></th>
+					</thead>
+					<tbody id="doc_data">
+						<td><center><a href="#" id="q88_link"><i class="fa" id="q88" src=""></a></center></td>
+						<td><center><a href="#" id="cplan_link"><i class="fa " id="cplan" src=""></a></center></td>
+						<td><center><a href="#" id="hchart_link"><i class="fa " id="hchart" src=""></a></center></td>
+						<td><center><a href="#" id="oth_link"><i class="fa " id="oth" src=""></a></center></td>
+					</tbody>
+				</table>
+			</div>
+
+			<div class="form-group">
+				<label>Heating Cost Allocation As per C/p Clause</label>
+				<select class = "form-control" id = "all_cons">
+					<option value = "0">Select Consumption</option>
+					<option value = "All consumption on Charterers Account">All consumption on Charterers Account</option>
+					<option value = "All consumption on Owners Account">All consumption on Owners Account</option>
+					<option value = "Heating up to Required temp on Charterers Account and maintaining on owners account">Heating up to Required temp on Charterers Account and maintaining on owners account</option>
+					<option value = "Maintaining loaded temperature on owners account and heating up and MALT on charterers account">Maintaining loaded temperature on owners account and heating up and MALT on charterers account</option>
+				</select>
+			</div>
+
+			<!--<div class = "form-group">
+				<label class="container">Late Nomination
+				  <input type="checkbox" id="late_nomination">
+				  <span class="checkmark"></span>
+				</label>
+			</div>-->
+			<!--<label class="">ROB Observed
+			  <input type="number" id="rob_observed" value='0'>
+			</label>
+
+
+			<div class = "form-group" style="float: left;margin-left: 329px;margin-top:-29px;">
+				<label class="container">Late Nomination
+				  <input type="checkbox" id="late_nomination">
+				  <span class="checkmark"></span>
+				</label>
+			</div>
+
+			<div class = "form-group" style="float: left;margin-left: 488px;margin-top:-46px;">
+				<label class="container">Crude Oil Washing
+				  <input type="checkbox" id="crude_oil_wash">
+				  <span class="checkmark"></span>
+				</label>
+			</div>-->
+
+			<label class="">ROB Observed
+			  <input type="number" id="rob_observed" style="width:108px;" value=0>
+			  <input type="text" id="rob_remarks" style="width:273px;margin-bottom: -28px;" placeholder="Type ROB's remarks">
+			</label>
+
+
+			<div class = "form-group" style="float: left;margin-left: 488px;margin-top:-29px;">
+				<label class="container">Late Nomination
+				  <input type="checkbox" id="late_nomination">
+				  <span class="checkmark"></span>
+				</label>
+			</div>
+
+			<div class = "form-group" style="float: left;margin-left: 633px;margin-top:-46px;">
+				<label class="container">Crude Oil Washing
+				  <input type="checkbox" id="crude_oil_wash">
+				  <span class="checkmark"></span>
+				</label>
+			</div>
+
+			<!-- <center><div><a href="/hb/list.html" target="_blank"><b>Upload</b></a></div></center> -->
+			<div class = "form-group">
+				<label>Voyage No<sup>*</sup></label>
+				<!--<input type="text" class="form-control" id ="voy_no" placeholder="Enter Voyage No">-->
+				<input type="text" class="form-control" id ="voy_no" placeholder="Enter Voyage No" onkeypress="return isBackSlashKey(event)">
+				<i><b>*</b> Use only underscore "_" </i>
+			</div>
+
+			<div class = "form-group">
+				<label>Appointment Date</label>
+				<input type="date" class="form-control" id ="nomination_date" style="width: 132px;">
+			</div>
+			
+			<div class = "form-group">
+				<label>Max.Temp</label>
+				<input type="number" class="form-control" id ="max_temp" placeholder="Max. Cargo Temp that can be raised as per coating specifications">
+			</div>
+
+			<div class = "form-group">
+				<label>Max.Period</label>
+				<input type="number" class="form-control" id ="no_of_days" placeholder="Max. period to which such temp can be maintained">
+			</div>
+
+			<div class = "form-group">
+				<label>Heating Instruction</label>
+				<input type="text" class="form-control" id ="heating_instruction" placeholder="Heating Instruction">
+			</div>
+
+			<button id = "add_grade" class = "btn btn-success">Add Grade</button>
+			<div class = "form-group table-responsive">
+				<table id = "grade_details" class = "table table-bordered">
+					<thead>
+						<th>Remove</th>
+						<th>Grade Name</th>
+						<th>Enter Loading Port</th>
+						<th>ETA Load Port</th>
+						<th>ETD Load Port</th>
+						<th>Discharge Port</th>
+						<th>ETA  Disch Port</th>
+						<th>ETD Disch Port</th>
+						<th>Distance</th>
+						<th>Quantity</th>
+						<th>API</th>
+						<th>Sp. Gravity</th>
+						<th>Melting Point</th>
+						<th>Pour Point</th>
+						<th>Cloud Point</th>
+						<th>Flash Point</th>
+						<th>Load Temp</th>
+						<th>Transit Temp</th>
+						<th>Disch Temp</th>
+					</thead>
+					<tbody id ="grade_body">
+						<tr>
+							<td></td>
+							<td style = "background-color : white" id="text">
+								<select class = " gradename" id="0" >
+								{% for grade in grades %}
+									<option value="{{grade.1}}">{{ grade.0 }}</option>
+								{% endfor %}
+								</select>
+							</td>
+
+							
+
+							<td>
+								
+								 
+								<select class="loadname choices-multiple"  id="load_port_txt"  multiple>
+								{% for lp in loading_port %}
+									<option value = "{{ lp.1 }}">{{ lp.0 }}</option>
+								{% endfor %}
+								</select>
+							
+								<!-- <input type="text" class="form-control loading_port" placeholder="Load Port"> -->
+							</td>
+							<td>
+								<input type="text" class="form-control etb_load_port" placeholder="ETB Load Port" id="etb_load_port">
+							</td>
+							<td>
+								<input type="text" class="form-control etd_load_port" placeholder="ETD Load Port">
+							</td>
+
+							<td>
+							<select class = "dischargename  choices-multiple" id="discharge_port_txt"  multiple>
+								{% for dp in discharging_port %}
+									<option value = "{{ dp.1 }}">{{ dp.0 }}</option>
+								{% endfor %}
+							</select>
+								<!-- <input type="text" class="form-control discharging_port" placeholder="Disch Port"> -->
+							</td>
+
+							<td>
+								<input type="text" class="form-control eta_disch_port" placeholder="ETA Disch Port">
+							</td>
+
+							<td>
+								<input type="text" class="form-control etd_disch_port" placeholder="ETD Disch Port">
+							</td>
+
+							<td>
+								<input type="text" class="form-control dist_laden" style="width:80px;" placeholder="Laden Dist" value="0">
+							</td>
+
+							<td>
+								<input type="text" class="form-control quantity" style="width:100px;" placeholder="Quantity" value="0">
+							</td>
+
+							<td>
+								<input type="text" class="api" placeholder="API" id="0_api">
+							</td>
+
+							<td>
+								<input type="text" class="form-control sg" placeholder="Sp Gravity" id="0_specific_gravity" value="0">
+							</td>
+
+							<td>
+								<input type="text" class="form-control melt" placeholder="Melting Point" id="0_melt" value="0">
+							</td>
+
+							<td>
+								<input type="text" class="form-control mp" placeholder="PP" id="0_pour_point" value="0">
+							</td>
+
+							<td>
+								<input type="text" class="form-control cp" placeholder="CP" id="0_cloud_point" value="0">
+							</td>
+
+							<td>
+								<input type="text" class="form-control flash_point" placeholder="Flash Point" id="0_flash_point" value="0">
+							</td>
+
+							<td>
+								<input type="text" class="form-control load_temp" placeholder="LT" value="0">
+							</td>
+
+							<td>
+								<input type="text" class="form-control trans_temp" placeholder="Transit Temp" value="0">
+							</td>
+
+							<td>
+								<input type="text" class="form-control disch_temp" placeholder="DT" value="0">
+							</td>
+						</tr>
+					</tbody>
+				</table>
+			</div>
+
+				<div id="entry_good" style="display:none;" class="alert alert-success alert-dismissable col-md-5">
+
+				</div>
+
+			<div class = "form-group">
+				<button id = "submit_IR" class = "btn btn-primary col-md-12">Submit IR</button>
+			</div>
+		</form>
+	</div>
+</div>
+
+<div id="myModal" class="modal fade" role="dialog">
+  <div class="modal-dialog">
+    <div class="modal-content" style="width: 279px;height: 329px;margin-left: 207px">
+      <div class="modal-header">
+        <button type="button" class="close" data-dismiss="modal">&times;</button>
+        <h4 class="modal-title">Vessel already completed or still going</h4>
+      </div>
+      <div class="modal-body">
+	    <div class="form-group">
+	      <label>Ship Name</label><div id="ship_name"></div>
+	    </div>
+	    <div class="form-group">
+	      <label>Voyage No</label><div id="voy_nod"></div>
+	    </div>
+	    <div class="form-group">
+	      <a href="url" target="_blank" style="cursor: pointer;">View HLA</a>
+	    </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+
+<script type="text/javascript">
+
+    function isBackSlashKey(evt) {
+        var regex = new RegExp("^[a-zA-Z0-9_]");
+	    var key = String.fromCharCode(!event.charCode ? event.which : event.charCode);
+	    if (!regex.test(key)) {
+	       event.preventDefault();
+	       return false;
+	    }
+    }
+
+
+     $('#voy_no').change(function(){
+    	var voy_no  = $(this).val();
+    	var client  = $('#client').val();
+		var pool    = $('#pool').val();
+		var vm      = $('#vm').val();
+		var ship    = $('#ship').val();
+
+    	$.ajax({
+			url: '/hb/check_ir_entry/',
+			dataType: 'json',
+			type: 'get',
+			data:{
+				'client' : client,
+				'pool'   : pool,
+				'ship'   : ship,
+				'voy_no' : voy_no,
+			},
+			success : function(obj){
+				if(obj['msg']=="Already IR submitted"){
+					$("#myModal").modal('show');
+					url       = obj['ir_array'][0]['url'];
+					ship_name = obj['ir_array'][0]['ship_name'];
+					voy_nox   = voy_no;
+					$("#ship_name").text(ship_name);
+					$("#voy_nod").text(voy_nox);
+					$('#voy_no').val('');
+				}
+				else if(obj['msg']=="No"){
+					$("#myModal").modal('hide');
+				}
+
+
+				$(document).ready(function(){
+				   $('a[href = "url"]').click(function(){
+				   	url           = '/hb/view_hla/?voy_id='+(obj['ir_array'][0]['voyID']),
+				   	$("a").prop("href", url)
+				    $("#url").attr('target','_blank');
+				   });
+				});
+			},
+			error : function(){
+
+			}
+		});
+    })
+
+
+
+
+	$(document).on('change', '#client', function(){
+		// alert("hmm");
+		$('#ship_namez').empty();
+		cl_id = $(this).val();
+		// alert(cl_id);
+		$.ajax({
+			url : '/hb/pool_selecthandler_ir',
+			dataType : 'json',
+			type : 'get',
+			data : { 'id' : cl_id },
+			success : function(obj){
+				// alert(JSON.stringify(obj));
+				$('#pool').empty();
+				$('#pool').append('<option value ="0">Select Pool</option>')
+				for(var i = 0; i < obj['pool_list'].length; i++){
+					$('#pool').append('<option value ="'+obj['pool_list'][i]['pool_id']+'"">'+obj['pool_list'][i]['pool_name']+'</option>')
+				}
+
+				$('#vm').empty();
+				$('#vm').append('<option value ="0">Select VM</option>')
+				for(var i = 0; i < obj['vm_list'].length; i++){
+					$('#vm').append('<option value ="'+obj['vm_list'][i]['vm_id']+'"">'+obj['vm_list'][i]['vm_name']+'</option>')
+				}
+				$('#master').empty();
+				$('#master').append('<option value ="0">Select Master</option>')
+				for(var i = 0; i < obj['master_list'].length; i++){
+					$('#master').append('<option value ="'+obj['master_list'][i]['m_id']+'"">'+obj['master_list'][i]['m_name']+'</option>')
+				}
+
+				//$('#ship').append('<option value ="0">Select Ship</option>')
+				for(var i = 0; i < obj['ship_list'].length; i++){
+					$('#ship').append('<option value ="'+obj['ship_list'][i]['ship_id']+'"">'+obj['ship_list'][i]['ship_name']+'</option>')
+				}
+
+			},
+			error : function(){
+
+			}
+		});
+	});
+
+/*	$(document).on('change', '#pool', function(){
+		pl_id = $(this).val();
+		$.ajax({
+			url : '/hb/ship_selecthandler',
+			dataType : 'json',
+			type : 'get',
+			data : { 'id' : pl_id },
+			success : function(obj){
+
+				$('#ship').empty();
+				$('#ship').append('<option value ="0">Select Ship</option>')
+				for(var i = 0; i < obj.length; i++){
+					$('#ship').append('<option value ="'+obj[i]['ship_id']+'"">'+obj[i]['ship_name']+'</option>')
+				}
+			},
+			error : function(err){
+				alert(JSON.stringify(err));
+			}
+		});
+	});*/
+
+	$('.eta_disch_port').change(function(){		
+		const start = $(".etd_load_port").val();
+      	const end 	= $(".eta_disch_port").val();
+		st 			= (start.split(" "));
+		et 			= end.split(" ");
+		_start 		= new Date(st[0]);
+		_end   		= new Date(et[0]);
+		const diff 	= Math.abs(_end - _start);
+		
+		get_dista  = (diff / (1000 * 60 * 60 * 24)); // true hona chahiye
+		result_distance = (get_dista*24*12)
+		$('.dist_laden').val(result_distance);
+		
+
+	})
+
+	$(document).on('change', '#pool', function(){
+		pl_id     = $(this).val();
+		ship_id   = $('#ship').val();
+		client_id = $('#client').val();
+
+
+		$.ajax({
+			url : '/hb/get_heating_log/',
+			dataType : 'json',
+			type : 'get',
+			data : {
+				'id' 		: pl_id,
+				'ship_id' 	: ship_id,
+				'client_id' : client_id,
+			 },
+
+
+			success : function(obj){
+				for(var i=0;i<obj.length;i++){
+					try{
+						$('#ship_namez').html(obj[i]['ship_label']);
+						$('#ship_namez').css('color',obj[i]['color']);
+						$('#ship_namez').css('font-weight','bold');
+					}catch(err){
+						$('#ship_namez').html('No Data Avilable');
+					}
+				}
+			},
+			error : function(err){
+				//alert(JSON.stringify(err));
+			}
+		});
+	});
+
+	$(document).on('change', '#ship', function(){
+		ship  = $(this).val();
+	//	alert(ship)
+		$.ajax({
+			url 		: '/hb/doc_view',
+			dataType 	: 'json',
+			type 		: 'get',
+			data 		: { 'ship' : ship },
+			success : function(obj){
+			console.log(JSON.stringify(obj,null,4));
+			if (obj.length==0)
+			{
+				$("#hchart").addClass("fa-times-circle fa-4x wrong");
+				$("#q88").addClass("fa-times-circle fa-4x wrong");
+				$("#cplan").addClass("fa-times-circle fa-4x wrong");
+				$("#oth").addClass("fa-times-circle fa-4x wrong");
+				$("#hchart").removeClass("fa-check-circle-o right");
+				$("#q88").removeClass("fa-check-circle-o right");
+				$("#cplan").removeClass("fa-check-circle-o right");
+				$("#oth").removeClass("fa-check-circle-o right");
+			}
+			for (var i=0;i<obj.length;i++)
+			{
+				if(obj[i]['type_name']=="Heat Charts")
+				{
+					$("#hchart").addClass("fa-check-circle-o fa-4x right");
+					$("#hchart").removeClass("fa-times-circle wrong");
+					$("#hchart_link").attr('href',"/"+obj[i]['docQ88']);
+
+				}
+
+				// else
+				// {
+				// 	alert("galat");
+				// 	$("#hchart").removeClass("fa-check-circle-o");
+				// 	$("#hchart").addClass("fa-times-circle");
+				// }
+				if(obj[i]['type_name']=="Q88")
+				{
+					$("#q88").addClass("fa-check-circle-o fa-4x right");
+					$("#q88").removeClass("fa-times-circle wrong");
+					$("#q88_link").attr('href',"/"+obj[i]['docQ88']);
+				}
+				// else
+				// {
+				// 	$("#q88").removeClass("fa-check-circle-o");
+				// 	$("#q88").addClass("fa-times-circle");
+				// }
+				if(obj[i]['type_name']=="Capacity")
+				{
+					$("#cplan").addClass("fa-check-circle-o fa-4x right");
+					$("#cplan").removeClass("fa-times-circle wrong");
+					$("#cplan_link").attr('href',"/"+obj[i]['docQ88']);
+
+				}
+				// else
+				// {
+				// 	$("#cplan").removeClass("fa-check-circle-o");
+				// 	$("#cplan").addClass("fa-times-circle");
+				// }
+				if(obj[i]['type_name']=="Other")
+				{
+					$("#oth").addClass("fa-check-circle-o fa-4x right");
+					$("#oth").removeClass("fa-times-circle wrong");
+					$("#oth_link").attr('href',"/"+obj[i]['docQ88']);
+				}
+
+				// else
+				// {
+				// 	$("#oth").removeClass("fa-check-circle-o");
+				// 	$("#oth").addClass("fa-times-circle");
+				// }
+
+
+			}
+			},
+			error : function(){
+
+			}
+		});
+	});
+
+	$(document).on('click', '#add_grade', function(){
+
+		row_count=$('#grade_details tr').length;
+		// alert(row_count);
+    	$("#grade_body").append('<tr>'
+    		+'<td><button class = "btn btn-danger rm_grade">Remove</button></td>'
+			+'<td style = "background-color : white">'
+			+'<select class = "gradename" id="'+(row_count-1)+'">'
+				+'{% for grade in grades %}'
+					+'<option value = "{{ grade.1 }}">{{ grade.0 }}</option>'
+				+'{% endfor %}'
+			+'</select>'
+			+'</td>'
+
+			+'<td>'
+			+'<select class = "loadname  choices-multiple" multiple>'
+				+'{% for lp in loading_port %}'
+					+'<option value = "{{ lp.1 }}">{{ lp.0 }}</option>'
+				+'{% endfor %}'
+			+'</select>'
+				//+'<input type="text" class="form-control loading_port" placeholder="Load Port">'
+			+'</td>'
+			+'<td>'
+				+'<input type="text" class="form-control etb_load_port" placeholder="ETB Load Port">'
+			+'</td>'
+			+'<td>'
+				+'<input type="text" class="form-control etd_load_port" placeholder="ETD Load Port">'
+			+'</td>'
+
+			+'<td>'
+			+'<select class = "dischargename  choices-multiple"  multiple>'
+				+'{% for dp in discharging_port %}<option value = "{{ dp.1 }}">{{ dp.0 }}</option>'
+
+				+'{% endfor %}'
+			+'</select>'
+				//+'<input type="text" class="form-control discharging_port" placeholder="Disch Port">'
+			+'</td>'
+			+'<td>'
+				+'<input type="text" class="form-control eta_disch_port" placeholder="ETA Disch Port">'
+			+'</td>'
+			+'<td>'
+				+'<input type="text" class="form-control etd_disch_port" placeholder="ETD Disch Port">'
+			+'</td>'
+
+			+'<td>'
+				+'<input type="text" class="form-control dist_laden" placeholder="Laden Dist" value="0" id="'+(row_count-1)+'_distance">'
+			+'</td>'
+			+'<td>'
+				+'<input type="text" class="form-control quantity" placeholder="Quantity" value="0">'
+			+'</td>'
+
+			+'<td>'
+				+'<input type="text" class="form-control api" placeholder="API" id="'+(row_count-1)+'_api" >'
+			+'</td>'
+
+			+'<td>'
+				+'<input type="text" class="form-control sg" placeholder="Sp Gravity" id="'+(row_count-1)+'_specific_gravity" value="0">'
+			+'</td>'
+
+			+'<td>'
+				+'<input type="text" class="form-control melt" placeholder="Melting Point" id="'+(row_count-1)+'_melt" value="0">'
+			+'</td>'
+
+			+'<td>'
+				+'<input type="text" class="form-control mp" placeholder="PP" id="'+(row_count-1)+'_pour_point" value="0">'
+			+'</td>'
+			+'<td>'
+				+'<input type="text" class="form-control cp" placeholder="CP" id="'+(row_count-1)+'_cloud_point" value="0">'
+			+'</td>'
+
+			+'<td>'
+				+'<input type="text" class="form-control flash_point" placeholder="Flash Point" id="'+(row_count-1)+'_flash_point" value="0">'
+			+'</td>'
+
+			+'<td>'
+				+'<input type="text" class="form-control load_temp" placeholder="LT" value="0">'
+			+'</td>'
+			+'<td>'
+				+'<input type="text" class="form-control trans_temp" placeholder="Transit Temp" value="0">'
+			+'</td>'
+			+'<td>'
+				+'<input type="text" class="form-control disch_temp" placeholder="DT" value="0">'
+			+'</td>'
+		+'</tr>');
+		
+		$('.etb_load_port').datetimepicker();
+      	$('.etd_load_port').datetimepicker();
+      	$('.eta_disch_port').datetimepicker();
+      	$('.etd_disch_port').datetimepicker();
+
+      	$('.eta_disch_port').change(function(){		
+			const start = $(".etd_load_port").val();
+	      	const end 	= $(".eta_disch_port").val();
+			st 			= (start.split(" "));
+			et 			= end.split(" ");
+			_start 		= new Date(st[0]);
+			_end   		= new Date(et[0]);
+			const diff 	= Math.abs(_end - _start);
+			
+			get_dista  = (diff / (1000 * 60 * 60 * 24)); // true hona chahiye
+			result_distance = (get_dista*24*12)
+			$("#"+(row_count-1)+'_distance').val(result_distance);
+			console.log(get_dista,start,_end)
+
+			
+
+		})
+      	
+      	//new window.Choices(document.querySelector(".choices-multiple"));
+
+
+  		//gradeChangeEvent();
+
+
+  		// 	var all_grades_data = JSON.parse((("{{all_grades_json}}").replace(/&(l|g|quo)t;/g, function(a,b){
+		//         return {
+		//             l   : '<',
+		//             g   : '>',
+		//             quo : '"'
+		//         }[b];
+		//     })));
+
+		// function gradeChangeEvent(){
+		// 	$('.gradename').change(function(){
+		// 		var id = $(this).val();
+
+		// 		var sg, pp, cp;
+		// 		for(var i=0;i< all_grades_data.length; i++){
+		// 			if(id == all_grades_data[i][1]){
+		// 				sg = all_grades_data[i][2];
+		// 				pp = all_grades_data[i][3];
+		// 				cp = all_grades_data[i][4];
+
+		// 			}
+
+		// 		}
+		// 	});
+		// }
+
+	$('.gradename').select2();
+	$('.loadname').select2();
+	$('.dischargename').select2();
+
+
+
+	$('.gradename').change(function(){
+		var gradeID     = $(this).val();
+		row_count=($(this).attr('id').split()[0]);
+		$.ajax({
+			url  : '/hb/load_specific_gravity',
+			type : 'GET',
+			dataType : 'JSON',
+			data :{
+				'gradeID' : gradeID
+			},
+			success : function(obj){
+				// for(var i=0;i<obj.length;i++){
+				// alert(row_count)
+				$('#'+row_count+'_api').val((obj[0]['api']))
+				$('#'+row_count+'_specific_gravity').val((obj[0]['specific_gravity']))
+				$('#'+row_count+'_melt').val((obj[0]['melting_point']))
+				$('#'+row_count+'_cloud_point').val((obj[0]['cloud_point']))
+				$('#'+row_count+'_pour_point').val((obj[0]['pour_point']))
+				$('#'+row_count+'_flash_point').val((obj[0]['flash_point']))
+				// }
+			},
+			error : function(err){
+				console.log(JSON.stringify(err,null,4))
+			}
+		})
+	});
+});
+
+$('.gradename').change(function(){
+		var gradeID     = $(this).val();
+		row_count=($(this).attr('id').split()[0]);
+
+		$.ajax({
+			url  : '/hb/load_specific_gravity',
+			type : 'GET',
+			dataType : 'JSON',
+			data :{
+				'gradeID' : gradeID
+			},
+			success : function(obj){
+				// for(var i=0;i<obj.length;i++){
+					// alert(row_count)
+
+					// $('#api').val()
+					//alert(obj[0]['api'])
+					$('#'+row_count+'_api').val((obj[0]['api']))
+					$('#'+row_count+'_specific_gravity').val((obj[0]['specific_gravity']))
+					$('#'+row_count+'_melt').val((obj[0]['melting_point']))
+					$('#'+row_count+'_cloud_point').val((obj[0]['cloud_point']))
+					$('#'+row_count+'_pour_point').val((obj[0]['pour_point']))
+					$('#'+row_count+'_flash_point').val((obj[0]['flash_point']))
+				// }
+			},
+			error : function(err){
+
+			}
+		})
+
+});
+
+
+
+
+
+
+	$(document).on('click', '.rm_grade', function(){
+		$(this).parent().parent().remove();
+	});
+
+	$(document).on('click', '#submit_IR', function(){
+	    if($('#late_nomination').is(":checked"))
+		{
+			late_nomination=1;
+			//alert(late_nomination);
+		}
+		else
+		{
+			late_nomination=0;
+			//alert(late_nomination);
+		}
+
+		if($('#crude_oil_wash').is(":checked"))
+		{
+			crude_oil_washx=1;
+		}
+		else
+		{
+			crude_oil_washx=0;
+		}
+
+		var ship_id 			= $("#ship").val();
+		var voy_no 				= $("#voy_no").val();
+		var vm 					= $("#vm").val();
+		var master 				= $("#master").val();
+		var no_of_day 			= $('#no_of_days').val();
+		var max_temp 			= $('#max_temp').val();
+		var heating_instruction = $('#heating_instruction').val();
+		var cost_clause   		= $('#all_cons').val();
+		var late_nomination 	= late_nomination;
+		var rob_observed   		= $('#rob_observed').val();
+		var crude_oil_wash 		= crude_oil_washx;
+		var rob_remarks 		= $('#rob_remarks').val();
+		var nomination_date 	= $('#nomination_date').val();
+		
+		if(nomination_date==''){
+			alert('Please Select Nomination Date');			
+			$('#nomination_date').css('background-color','red');
+			return 0;
+		}
+		var grades_data = {
+			grade_id 			: [],
+			etb_load_port 		: [],
+			etd_load_port 		: [],
+			eta_disch_port		: [],
+			etd_disch_port 		: [],
+			dist_laden 			: [],
+			quantity 			: [],
+			sg 					: [],
+			mp 					: [],
+			cp 					: [],
+			load_temp 			: [],
+			trans_temp 			: [],
+			disch_temp 			: [],
+			loading_port 		: [],
+			discharging_port	: [],
+			loading_port_id 	: [],
+			discharge_port_id	: [],
+			api 				: [],
+			flash_point			: [],
+			melt 				: [],
+
+
+		};
+
+		$('.gradename').each(function(){
+			grades_data['grade_id'].push($(this).val());
+		})
+
+		$('.loadname').each(function(){			
+			grades_data['loading_port_id'].push($(this).val());
+		});
+
+		$('.etb_load_port').each(function(){
+			grades_data['etb_load_port'].push($(this).val());
+		});
+
+		$('.etd_load_port').each(function(){
+			grades_data['etd_load_port'].push($(this).val());
+		});
+
+		$('.dischargename').each(function(){
+			grades_data['discharge_port_id'].push($(this).val());
+		});
+
+		$('.eta_disch_port').each(function(){
+			grades_data['eta_disch_port'].push($(this).val());
+		});
+
+		$('.etd_disch_port').each(function(){
+			grades_data['etd_disch_port'].push($(this).val());
+		});
+
+		$('.dist_laden').each(function(){
+			grades_data['dist_laden'].push($(this).val());
+		});
+
+		$('.quantity').each(function(){
+			grades_data['quantity'].push($(this).val());
+		});
+
+		$('.sg').each(function(){
+			grades_data['sg'].push($(this).val());
+		});
+
+		$('.melt').each(function(){
+			grades_data['melt'].push($(this).val());
+		});
+
+		$('.mp').each(function(){
+			grades_data['mp'].push($(this).val());
+		});
+
+		$('.cp').each(function(){
+			grades_data['cp'].push($(this).val());
+		});
+
+		$('.load_temp').each(function(){
+			grades_data['load_temp'].push($(this).val());
+		});
+
+
+		$('.api').each(function(){
+			grades_data['api'].push($(this).val());
+		});
+
+		$('.flash_point').each(function(){
+			grades_data['flash_point'].push($(this).val());
+		});
+
+
+		$('.trans_temp').each(function(){
+			grades_data['trans_temp'].push($(this).val());
+		});
+
+		$('.disch_temp').each(function(){
+			grades_data['disch_temp'].push($(this).val());
+		});
+
+		$('.loading_port').each(function(){
+			grades_data['loading_port'].push($(this).val());
+		});
+
+		$('.discharging_port').each(function(){
+			grades_data['discharging_port'].push($(this).val());
+		});
+
+
+		data = {
+			ship : JSON.stringify(ship_id),
+			voy_no : JSON.stringify(voy_no),
+			vm : JSON.stringify(vm),
+			master : JSON.stringify(master),
+			grades_data : JSON.stringify(grades_data),
+			max_temp : JSON.stringify(max_temp),
+			no_of_day : JSON.stringify(no_of_day),
+			heating_instruction : JSON.stringify(heating_instruction),
+			cost_clause : JSON.stringify(cost_clause),
+			late_nomination : JSON.stringify(late_nomination),
+			rob_observed		: JSON.stringify(rob_observed),
+			crude_oil_wash 		: JSON.stringify(crude_oil_wash),
+			rob_remarks			: JSON.stringify(rob_remarks),
+			nominated_date 		: JSON.stringify(nomination_date),
+		};
+
+		$.ajax({
+			url : '/hb/save_IR',
+			type : 'get',
+			dataType : 'json',
+			data : data,
+			success : function(obj){
+				if (obj=="done")
+				{
+					$("#entry_good").css('display','');
+					$("#entry_good").removeClass("alert-error");
+					$("#entry_good").addClass("alert-success");
+					$("#entry_good").empty();
+					$("#entry_good").html("<h4>	<i class='icon fa fa-check'></i> Success! IR entered.</h4>");
+
+				}
+				else if(obj=="Please select Voyage No")
+				{
+					$("#entry_good").css('display','');
+					$("#entry_good").addClass("alert-error");
+					$("#entry_good").removeClass("alert-success");
+					$("#entry_good").empty();
+					$("#entry_good").html("<h4>	<i class='icon fa fa-ban'></i>Don't allow to empty Voyage No.</h4>");
+
+				}
+			else
+				{
+					$("#entry_good").css('display','');
+					$("#entry_good").addClass("alert-error");
+					$("#entry_good").removeClass("alert-success");
+					$("#entry_good").empty();
+					$("#entry_good").html("<h4>	<i class='icon fa fa-check'></i> Error! IR already updated.</h4>");
+
+				}
+			},
+			error : function(err){
+				alert(JSON.stringify(err));
+				$("#entry_good").css('display','');
+					$("#entry_good").addClass("alert-error");
+					$("#entry_good").removeClass("alert-success");
+					$("#entry_good").empty();
+					$("#entry_good").html("<h4>	<i class='icon fa fa-check'></i>Only Blank IR submitted, but you have to fill up IR Form... </h4>");
+			}
+		});
+	});
+
+
+$('#ship').select2();
+$('.gradename').select2();
+$('.loadname').select2();
+$('.dischargename').select2();
+
+$('#client').select2();
+$('#vm').select2();
+$('#master').select2();
+
+try{
+	new window.Choices(document.querySelector(".choices-multiple"));
+	}catch(err){
+}
+
+</script>
+
+
+
+{% endblock %}

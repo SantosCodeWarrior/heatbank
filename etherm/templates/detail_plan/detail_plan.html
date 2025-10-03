@@ -1,0 +1,384 @@
+
+
+     <!-- <link href='FR/jquery-ui.css' rel='stylesheet'> -->
+     <link href='/static/FR/dataTables.jqueryui.min.css' rel='stylesheet'>
+     <link href='/static/FR/fixedColumns.jqueryui.min.css' rel='stylesheet'>
+
+    
+
+    <!-- HTML5 Shim and Respond.js IE8 support of HTML5 elements and media queries -->
+    <!-- WARNING: Respond.js doesn't work if you view the page via file:// -->
+    <!--[if lt IE 9]>
+        <script src='https://oss.maxcdn.com/libs/html5shiv/3.7.0/html5shiv.js'></script>
+        <script src='https://oss.maxcdn.com/libs/respond.js/1.4.2/respond.min.js'></script>
+    <![endif]-->
+
+<style>
+    
+
+table { border-collapse:collapse; border-spacing:0;border-top: 1px solid #bfbfbf; }
+td, th {
+            
+            border:1px solid #bfbfbf;
+            
+            white-space:nowrap;
+            background: #ffffff;
+            border-top-width:0px;
+            font-size: 11px;
+            
+    margin-right: 0px;
+    margin-left: 0px;
+    margin-top: 0px;
+    margin-bottom: 0px;
+    padding-top: 0px;
+    padding-left: 0px;
+    padding-right: 0px;
+    padding-bottom: 0px;
+
+}
+
+th, td { white-space: nowrap; }
+
+
+    
+div.dataTables_wrapper {
+        /*padding: 1px;*/
+        /*margin: 1px;*/
+        line-height: 1.1
+        /*width: 800px;*/
+        margin: 0 auto;
+    }
+
+table.dataTable tbody th, table.dataTable tbody td {
+    padding: 8px 10px;
+    padding-top: 1px;
+    padding-right: 10px;
+    padding-bottom: 1px;
+    padding-left: 10px;
+    margin-right: 0px;
+    margin-left: 0px;
+    margin-top: 0px;
+    margin-bottom: 0px;
+    
+}
+
+table.dataTable thead th, table.dataTable thead td {
+    padding: 8px 10px;
+    padding-top: 1px;
+    padding-right: 10px;
+    padding-bottom: 1px;
+    padding-left: 10px;
+    margin-right: 0px;
+    margin-left: 0px;
+    margin-top: 0px;
+    margin-bottom: 0px;
+    
+}
+
+.dataTables_wrapper .ui-toolbar {
+    padding-top: 1px;
+    padding-bottom: 1px;
+}
+
+.capt{
+text-align: left;
+background-color: #e6e6e6; 
+font-weight: bold;
+}
+
+.temperature
+{
+    color:#0409c7;
+    background-color: #dbe5f1;
+
+}
+
+.temperature2
+{
+    color:#0409c7;
+    background-color:#b8cce4;
+}
+
+.headingrow
+{
+  border-right-style: none;
+  border-left-style: none;
+}
+
+.qty
+{
+    color: #f75002;
+    background-color: #fde9d9;
+
+}
+
+.schdate
+{
+color:#9900cc;
+background-color: #ffffcc;
+}
+.schtime
+{
+    color:#9900cc;
+background-color: #ffffe6;
+}
+
+.ambient{
+    background-color: #f2ffe6;
+}
+
+
+td{
+text-align: center;
+}
+
+
+</style>
+
+
+
+        <!-- Navigation -->
+        <!-- Page Content -->
+
+    
+                    <!-- /.Heading-->
+
+
+                    <!-- Detailed Plan TO BE APPENDED FROM BACK END-->
+            <div id='tablediv' class='col-lg-12 '>
+                <table id='dtable' class='order-column ' cellspacing='0' cellpadding='0'>
+                <thead>
+                  <tr >
+                    <th class='capt'></th>
+
+                     <!-- Django Loop for all dates-->
+                     {% for d in detail %}
+                    <th>{{d.date|date:"d-M"}}</th> 
+                    {% endfor %}
+
+
+
+                  </tr>
+                </thead>
+
+                <tbody>
+               <tr>
+                  
+                        <td  class='capt'  style='background-color: #d7ffbc' >Ambient</td> 
+                     
+                        {% for d in detail %}
+                        <td class='headingrow' style='' > &nbsp;</td>
+                        {% endfor %}
+                     
+                    
+
+                  </tr>
+
+                    <tr>
+                      <!-- <td class='capt' style='border-bottom: none;background-color: #d7ffbc'>Ambient</td> -->
+                      <td   style='background-color: #d7ffbc;text-align: left;'>Air Temp ( &#8451; )</td>
+                      {% for d in detail %}
+                      <td class='ambient'>{{d.air_temp}}</td>
+                      {% endfor %}
+                    
+
+                    </tr>
+                    <tr>
+                      <!-- <td class='capt'  style='border-bottom: none;background-color: #d7ffbc'></td> -->
+                      <td    style='background-color: #d7ffbc;text-align: left;'  >SW    Temp ( &#8451; )</td>
+               
+                    {% for d in detail %}
+                      <td class='ambient'>{{d.sea_temp}}</td>
+                      {% endfor %}
+                   
+
+                  </tr>
+                  <tr>
+                      <!-- <td  class='capt' style='background-color: #d7ffbc'>&nbsp;</td> -->
+                      <td   style='background-color: #d7ffbc;text-align: left;'>Wind Force (Bft.)</td>
+             
+                      {% for d in detail %}
+                      <td class='ambient'>{{d.wind_force|floatformat:"0"}}</td>
+                      {% endfor %}
+
+                  </tr>
+                  <tr>
+                      <!-- <td  class='capt' style='background-color: #d7ffbc'>&nbsp;</td> -->
+                      <td  style='background-color: #d7ffbc;text-align: left;'>Wind    Dir (True)</td>
+          
+                      {% for d in detail %}
+                      <td class='ambient'>{{d.wind_dir|floatformat:"0"}}</td>
+                      {% endfor %}
+                      
+
+                  </tr>
+
+
+
+
+                  <tr>
+                    
+                    <td  class='capt'  style='background-color: #fde9d9'>Cargo    Qty (MT)</td>
+                    {% for d in detail %}
+                      <td class='qty'>{{d.total_cargo_mt|floatformat:"1"}}</td>
+                      {% endfor %}
+                  
+
+                  </tr>
+
+
+                  <tr>
+                      <td  class='capt'  style='border-bottom: none;background-color: #dbe5f1;'>Cargo Temp ( &#8451; ) </td>
+                        {% for d in detail%}
+                        <td style='border-bottom: none;background-color: #dbe5f1;' ></td>
+                        {% endfor %}
+         
+                    </tr>
+                  
+
+                   
+                        {% for g in grades_list %}
+                          
+                        <tr>
+
+                            <td style="background:#def0f9">Grade {{ g.grade_no }}</td>
+                            {% for d in detail %}
+                              {% for key,val in d.grade_wise_details.items%}
+                                {% if key == g.cargo_id%}
+                              <td>{{val.avg_temp|floatformat:"1"}}</td>
+                                {% endif %}
+
+                              {% endfor %}
+                            {% endfor %}    
+                        </tr>
+                          
+                        {% endfor %}
+
+
+                  
+                        
+
+
+                  <tr>
+                      <td  class='capt'  style='border-bottom: none;'>Heating Schedule </td>
+                        {% for d in detail%}
+                        
+                        <td class='capt' style='border-bottom: none;' ></td>
+                        {% endfor %}
+                      
+
+                    </tr>
+
+
+                  <tr   >
+                                          
+                      <td  class='schdate' style='text-align: left;' >From    (Date)</td>
+                          {% for d in detail%}
+                          <td class='schdate'>{{d.starting_date|date:"d-M"}}</td>
+                          {% endfor %}
+                  </tr>
+                  <tr>
+                                          
+                      <td    class='schdate' style='text-align: left;' >(Time)</td>
+                          {% for d in detail%}
+                           <td class='schtime'>{{d.starting_time}}</td>
+                          {% endfor %}
+                         
+
+                    </tr>
+                  <tr>
+                      
+                      <td    class='schdate' style='text-align: left;' >To    (Date)</td>
+
+                          {% for d in detail%}
+                          <td class='schdate'></td>
+                          {% endfor %}
+
+                    </tr>
+                    <tr>
+                        
+                        <td    class='schdate' style='text-align: left;'>(Time)</td>
+                             {% for d in detail%}
+                           <td class='schtime'>{{d.ending_time}}</td>
+                          {% endfor %}
+                          
+ 
+                  </tr>
+                    <tr>
+                        
+                        <td  class='capt'>Total Heating Hrs</td>
+                            {% for d in detail %}
+                            <td class='schdate' style='background-color: #ffff99;font-weight: bold;'>{{d.heating_hours|floatformat:"1"}}</td>
+                            {% endfor %}
+                  
+
+                    </tr>
+                    
+
+
+                  <tr>
+                      <td  class='capt'  style='border-bottom: none;background-color: #dbe5f1;'>FO Cons. (MT) </td>
+                        {% for d in detail%}
+                        <td style='border-bottom: none;background-color: #dbe5f1;' ></td>
+                        {% endfor %}
+                 
+
+                    </tr>
+
+
+                   
+                        <!-- NOTE IF FIRST LOOP THEN BELOW LINE OTHER WISE NOT-->
+                         {% for g in grades_list %}
+                          
+                        <tr>
+
+                            <td class='capt'>Grade {{ g.grade_no }}</td>
+                            {% for d in detail %}
+                              {% for key,val in d.grade_wise_details.items%}
+                                {% if key == g.cargo_id%}
+                              <td>{{val.foc_per_cargo|floatformat:"1"}}</td>
+                                {% endif %}
+
+                              {% endfor %}
+                            {% endfor %}    
+                        </tr>
+                          
+                        {% endfor %}
+                        
+
+                   
+
+
+                    <tr>
+
+                        
+                        <td  class='capt'    >Total Cons. (MT)</td>
+                             {% for d in detail %}
+                      
+                            <td style='background-color: #ccffff;font-weight: bold;'>{{d.foc|floatformat:"2"}}</td>
+                            {% endfor %}
+
+                    </tr>
+                  </tbody>
+                </table>
+               <script type="text/javascript">
+  
+      var table = $('#dtable').DataTable( {
+      scrollX:        true,
+      scrollCollapse: true,
+      paging:   false,
+      ordering: false,
+      bInfo : false,
+      bFilter: false,
+      fixedColumns: true,
+      fixedColumns:   {
+          leftColumns: 1
+      }
+  } );  
+</script>
+            </div>
+            </div>
+            </div>
+
+
+

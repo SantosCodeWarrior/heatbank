@@ -1,0 +1,446 @@
+{% extends "base.html" %}
+{% block content %}
+<script src="/static/jquery.tabletojson.min.js"></script>
+<link rel="stylesheet" media="screen" href="/static/handsontable-master/dist/handsontable.full.css">
+<script src="/static/handsontable.full.js"></script>
+
+<!-- <link rel="stylesheet" media="screen" href="/static/handsontable-master/dist/handsontable.full.css">
+<script src="/static/handsontable.full.js"></script> -->
+<link href="/static/js/select2/select2.css" rel="stylesheet"/>
+<script src="/static/js/select2/select2.full.js"></script>
+<script src="/static/js/select2/select2.js"></script>
+<script src="/static/js/chosen.jquery.js" type="text/javascript"></script>
+<link href="/static/style/chosen.css" rel="stylesheet"/>
+<style type="text/css">
+tr, th {
+    padding: 10px;
+}
+
+#loader {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 1;
+  width: 150px;
+  height: 150px;
+  margin: -75px 0 0 -75px;
+  border: 16px solid #f3f3f3;
+  border-radius: 50%;
+  border-top: 16px solid #3498db;
+  width: 120px;
+  height: 120px;
+  -webkit-animation: spin 2s linear infinite;
+  animation: spin 2s linear infinite;
+}
+
+@-webkit-keyframes spin {
+  0% { -webkit-transform: rotate(0deg); }
+  100% { -webkit-transform: rotate(360deg); }
+}
+span.big {
+    background-color: #22262B;
+    border-radius: 50% 50% 50% 50%;
+    display: inline-block;
+    height: 12px;
+    margin-bottom: -11px;
+    margin-right: 9px;
+    padding: 8px;
+    position: relative;
+    top: -3px;
+    width: 12px;
+}
+span.small {
+    border-radius: 50% 50% 50% 50%;
+    display: block;
+    height: 100%;
+    transition: background 0.4s ease 0s;
+    width: 100%;
+}
+input[type="radio"]:checked + label {
+    color: #FFFFFF;
+}
+input[type="radio"]:checked + label span.small {
+    background-color: rgba(255, 64, 64, 0.8);
+    opacity: 1;
+}
+
+.circle .big{
+  height:8px;
+  width: 8px;
+  padding : 4px;
+  border:2px solid deepskyblue;
+}
+
+input[type="radio"]:checked + label.circle span.small {
+background-color :skyblue;
+}
+.prop{
+	background-color:#E6E6E6;
+	border-color: #E6E6E6;
+}
+.owner{
+	background-color:#C7C7B5;
+	border-color: #C7C7B5;
+}
+.charter{
+	background-color:#F9F9F9;
+	border-color: #F9F9F9;
+}
+
+
+</style>
+
+
+<script type="text/javascript">
+    $(document).on('change', '#pool_list', function(){
+        pl_id = $(this).val();
+        $.ajax({
+            url: '/hb/ship_handler/',
+            dataType: 'json',
+            type: 'get',
+            data:
+            {
+              'id' : pl_id
+            },
+            success : function(obj){
+              // alert(JSON.stringify(obj));
+              $('#ship_list').empty();
+              $('#ship_list').append('<option value ="0">Select Ship</option>')
+              for(var i = 0; i < obj.length; i++){
+                $('#ship_list').append('<option value ="'+obj[i]['ship_id']+'"">'+obj[i]['ship_name']+'</option>')
+              }
+            },
+            error : function(){
+
+            }
+        });
+    });
+
+
+/*$(document).on('change','#ship_list',function(){
+    id = $('#ship_list').val();
+    //alert(id);
+    $.ajax({
+        url         :'/hb/voyage_handler',
+        type        :'GET',
+        dataType    :'json',
+        data        :
+        {
+            'id':id
+        },
+        success:function(obj)
+        {
+            console.log(obj);
+            $("#voyage_list").empty();
+            $("#voyage_list").append('<option value=0>Select Voyage No.</option>');
+            for (var i=0;i<obj.length;i++)
+            {
+                $("#voyage_list").append('<option value='+obj[i]['id']+'>'+obj[i]['voyage_no']+'</option>');
+            }
+
+        },
+        error:function(err)
+        {
+
+        }
+    });
+  });*/
+
+
+
+
+$(document).on('click','#get_appo',function(){
+  id = $("#voyage_list").val();
+  if (id!=0)
+  {
+    window.location.href="/hb/apportion_final?voyage_id="+id+""
+  }
+});
+
+</script>
+<div> <!-- style="height:150px;"> -->
+    <div class="col-md-6"><!--  style="margin-left:-240px"> -->
+        <div class = "form-group">
+           <!--  <label>Pool</label> -->
+            <!-- <select class="form-control chosen-select" id="pool_list">
+              <option value=0>Select Pool Name</option>
+              {%for pl in pool_list%}
+              <option value={{pl.id}}>{{pl.pool_name}}</option>
+              {%endfor%}
+            </select> -->
+          <div class="col-md-8" >
+            <div class = "form-group">
+                <label>Select Ship Name</label>
+                <select class="form-control chosen-select" id="ship_list_array">
+                  <option value=0>Select Ship Name</option>
+                  {%for sh in ship_list_details%}
+                    <option value={{sh.id}}>{{sh.ship_name}} -- {{sh.pool_name}}</option>
+                  {%endfor%}
+                </select>
+            </div>
+          </div>
+        </div>
+    </div>
+
+   <!--  <div class="col-md-3" >
+        <div class="form-group">
+          <label>Select Ship Name</label>
+          <select class="form-control" id="ship_list">
+          </select>
+        </div>
+    </div> -->
+    <div class="col-md-3">
+        <div class="form-group">
+          <label style="margin-left: -190px;">Select Voyage No.</label>
+           <select class="form-control" id="voyage_list" style="margin-left: -190px;">
+          </select>
+        </div>
+        <!-- <div id="vessel_name" style="margin-left: -539px;margin-top: -22px">Vessel Name: <b>{{ship_name}}</b> Voyage No: <b>{{voyage_no}}</b></div> -->
+    </div>
+
+<script type="text/javascript">
+
+$(document).on('change','#ship_list_array',function(){
+ id = $('#ship_list_array').val();
+  $.ajax({
+    url         :'/hb/voyage_handler',
+    type        :'GET',
+    dataType    :'json',
+    data        :
+    {
+      'id':id
+    },
+    success:function(obj)
+    {
+      $("#voyage_list").empty();
+      $("#voyage_list").append('<option value=0>Select Voyage No.</option>');
+      for (var i=0;i<obj.length;i++)
+      {
+        $("#voyage_list").append('<option value='+obj[i]['id']+'>'+obj[i]['voyage_no']+'</option>');
+      }
+
+
+      /*if(first_time == 1){
+        $('#voyage_list').val('{{ ship_list_details.0.id }}').trigger('chosen:updated');
+          first_time = 0;
+      }*/
+    },
+    error:function(err)
+    {
+
+    }
+  });
+});
+
+
+/*    $("#voyage_list").append('<option value=0>Select Voyage No.</option>')
+    $("#ship_list_array").append('<option value=0>Select Ship Name No.</option>')*/
+  try{
+    $('#ship_list_array').val('{{ship_id}}');
+    $('#voyage_list').append('<option value="{{voyID}}">{{voyage_no}}</option>')
+  }catch(err){
+
+  }
+
+
+      var config={
+        '.chosen-select':{},
+        '.chosen-select-deselect'   : { allow_single_deselect: true },
+        '.chosen-select-no-single'  : { disable_search_threshold: 10 },
+        '.chosen-select-no-results' : { no_results_text: 'Oops, nothing found!' },
+        '.chosen-select-width'      : { width: "95%" }
+      }
+
+      for (var selector in config)
+      {
+        $(selector).chosen(config[selector]);
+      }
+      $("#ship_list").select2();
+    </script>
+    <div class="col-md-3">
+        <div class="form-group">
+           <button class="btn btn-primary" id="get_appo" style="margin-left: -210px;margin-top: 25px;">Get Detail</button>
+          <input type="submit" id="final" class="btn btn-primary" value="Download Apportion Log" style="margin-top: 23px;">
+        </div>
+    </div>
+  <!--   <div class="col-md-3">
+        <div class="form-group">
+
+        </div>
+    </div> -->
+</div>
+
+<div class="nav-tabs-custom">
+            <ul class="nav nav-tabs">
+            	{%for g in grades%}
+            		<li class="mera"><a href="#tab_{{g}}" data-toggle="tab" aria-expanded="true">Grade {{g}}</a></li>
+            	{%endfor%}
+
+            </ul>
+            <div class="tab-content">
+
+            	{% for key, value in apportion.items %}
+	              <div class="tab-pane" id="tab_{{key}}" style="overflow-y: scroll;">
+	              		<table class="table table-bordered">
+	              	<thead>
+                     <tr>
+                        <th rowspan="3">Date</th>
+                        <th rowspan="3">Average Temp.(℃)</th>
+                        <th rowspan="3">Total Cons.(MT)</th>
+                        <th colspan="8" class="prop"><center>Logical</center><center><input type="radio" name="{{key}}_o_radio" id="{{key}}_pro_radio2" value="{{key}}_p"  class="{{key}}_radio"/></center></th>
+                        <th colspan="8" class="prop"><center>Standard Heat Up based</center><center><input type="radio" name="{{key}}_o_radio" value="{{key}}_o" id="radio2" class="{{key}}_radio"/></center></th>
+                        <th colspan="8" class="prop"><center>Standard MLT</center><center><input type="radio" name="{{key}}_o_radio" value="{{key}}_c" id="radio2" class="{{key}}_radio"/></center></th>
+                      </tr>
+                      <tr style="text-align:center;">
+                        <td colspan="4">Owner's Account</td>
+                        <td colspan="4">Charterer's Account</td>
+                        <td colspan="4">Owner's Account</td>
+                        <td colspan="4">Charterer's Account</td>
+                        <td colspan="4">Owner's Account</td>
+                        <td colspan="4">Charterer's Account</td>
+                      </tr>
+                      <tr>
+                        <td style="white-space: nowrap;">Total<br><b>{{value.percent_p_owner|floatformat:"1"}} %</b></td>
+                        <td>High Sulphur</td>
+                        <td>Low Sulphur</td>
+                        <td>Gas</td>
+                        <td style="white-space: nowrap;">Total<br><b>{{value.percent_p_charter|floatformat:"1"}} %</b></td>
+                        <td>High Sulphur</td>
+                        <td>Low Sulphur</td>
+                        <td>Gas</td>
+                        <td style="white-space: nowrap;">Total<br><b>{{value.percent_o_owner|floatformat:"1"}} %</td>
+                        <td>High Sulphur</td>
+                        <td>Low Sulphur</td>
+                        <td>Gas</td>
+                        <td style="white-space: nowrap;">Total<br><b>{{value.percent_o_charter|floatformat:"1"}} %</b></td>
+                        <td>High Sulphur</td>
+                        <td>Low Sulphur</td>
+                        <td>Gas</td>
+                        <td style="white-space: nowrap;">Total<br><b>{{value.percent_c_owner|floatformat:"1"}} %</b></td>
+                        <td>High Sulphur</td>
+                        <td>Low Sulphur</td>
+                        <td>Gas</td>
+                        <td style="white-space: nowrap;">Total<br><b>{{value.percent_c_charter|floatformat:"1"}} %</b></td>
+                        <td>High Sulphur</td>
+                        <td>Low Sulphur</td>
+                        <td>Gas</td>
+                        <td>Remark</td>
+                      </tr>
+                    </thead>
+                    <tbody>
+                    {%for val in value.date_wise_det%}
+                      <tr>
+                        <td style="white-space:nowrap">{{val.date}}</td>
+                        <td>{{val.avg_temp|floatformat:"2"}}</td>
+                        <td>{{val.total_cons|floatformat:"2"}}</td>
+                        <td style="background-color: #f5f3d0;font-weight: bold;">{{val.otot_high_sulphur|floatformat:"2"}}</td>
+                        <td class="prop {{key}}_prop">{{val.prop_owner_hsfo_cons|floatformat:"2"}}</td>
+                        <td class="prop {{key}}_prop">{{val.prop_owner_lsfo_cons|floatformat:"2"}}</td>
+                        <td class="prop {{key}}_prop">{{val.prop_owner_gas_cons|floatformat:"2"}}</td>
+                        <td style="background-color: #f5f3d0;font-weight: bold;">{{val.ctot_low_suplhur|floatformat:"2"}}</td>
+                        <td class="prop {{key}}_prop">{{val.prop_charter_hsfo_cons|floatformat:"2"}}</td>
+                        <td class="prop {{key}}_prop">{{val.prop_charter_lsfo_cons|floatformat:"2"}}</td>
+                        <td class="prop {{key}}_prop">{{val.prop_charter_gas_cons|floatformat:"2"}}</td>
+                        <td style="background-color: #f5f3d0;font-weight: bold;">{{val.fotot_high_sulphur|floatformat:"2"}}</td>
+                        <td class="owner {{key}}_owner">{{val.o_owner_hsfo_cons|floatformat:"2"}}</td>
+                        <td class="owner {{key}}_owner">{{val.o_owner_lsfo_cons|floatformat:"2"}}</td>
+                        <td class="owner {{key}}_owner">{{val.o_owner_gas_cons|floatformat:"2"}}</td>
+                        <td style="background-color: #f5f3d0;font-weight: bold;">{{val.fctot_low_suplhur|floatformat:"2"}}</td>
+                        <td class="owner {{key}}_owner">{{val.o_charter_hsfo_cons|floatformat:"2"}}</td>
+                        <td class="owner {{key}}_owner">{{val.o_charter_lsfo_cons|floatformat:"2"}}</td>
+                        <td class="owner {{key}}_owner">{{val.o_charter_gas_cons|floatformat:"2"}}</td>
+                        <td style="background-color: #f5f3d0;font-weight: bold;">{{val.cfotot_high_sulphur|floatformat:"2"}}</td>
+                        <td class="charter {{key}}_charter">{{val.c_owner_hsfo_cons|floatformat:"2"}}</td>
+                        <td class="charter {{key}}_charter">{{val.c_owner_lsfo_cons|floatformat:"2"}}</td>
+                        <td class="charter {{key}}_charter">{{val.c_owner_gas_cons|floatformat:"2"}}</td>
+                        <td style="background-color: #f5f3d0;font-weight: bold;">{{val.cfctot_low_suplhur|floatformat:"2"}}</td>
+                        <td class="charter {{key}}_charter">{{val.c_charter_hsfo_cons|floatformat:"2"}}</td>
+                        <td class="charter {{key}}_charter">{{val.c_charter_lsfo_cons|floatformat:"2"}}</td>
+                        <td class="charter {{key}}_charter">{{val.c_charter_gas_cons|floatformat:"2"}}</td>
+                        <td>{{val.remark}}</td>
+
+                      </tr>
+                        {%endfor%}
+                    </tbody>
+                      <tfoot>
+                          <th></th>
+                          <th></th>
+                          <th>{{value.net_total_cons}}</th>
+                          <th class="prop">{{value.net_prop_owner_cons}}</th>
+                          <th></th>
+                          <th></th>
+                          <th></th>
+                          <th class="prop">{{value.net_prop_charter_cons}}</th>
+                          <th></th>
+                          <th></th>
+                          <th></th>
+                          <th class="owner">{{value.net_o_owner_cons}}</th>
+                          <th></th>
+                          <th></th>
+                          <th></th>
+                          <th class="owner">{{value.net_o_charter_cons}}</th>
+                          <th></th>
+                          <th></th>
+                          <th></th>
+                          <th class="charter">{{value.net_c_owner_cons}}</th>
+                          <th></th>
+                          <th></th>
+                          <th></th>
+                          <th class="charter">{{value.net_c_charter_cons}}</th>
+                          <th></th>
+                      </tfoot>
+                    </table>
+	              </div>
+
+              {%endfor%}
+              <!-- /.tab-pane -->
+
+              <!-- /.tab-pane -->
+            </div>
+            <!-- /.tab-content -->
+</div>
+<script>
+
+var selection_det=[]
+$(document).ready(function(){
+
+	$(".mera").first().addClass('active');
+	$(".tab-pane").first().addClass('active');
+
+	$("#final").click(function(){
+		selection_det=[]
+		$('input:radio').each(function () {
+		if ($(this).prop('checked'))
+		{
+			selection_det.push($(this).val())
+		}
+		});
+
+
+		 $.ajax({
+        url: '/hb/export_apportion/',
+        dataType: 'json',
+        type: 'get',
+        data:
+        {
+          'voyage_id'     : "{{voyage_id}}",
+          'selection_det'	: JSON.stringify(selection_det),
+        },
+        success : function(obj){
+
+          if (obj!="NA"){
+            window.location.href="/hb/download_report?file_name="+obj+"";
+        	}else {
+        		alert("Please select the apportion Log type to export")
+        	}
+        },
+        error : function(){
+
+        }
+    });
+	});
+});
+
+</script>
+
+{% endblock %}

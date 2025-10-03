@@ -1,0 +1,1001 @@
+{% extends "base.html" %}
+{% block content %}
+
+<style type="text/css">
+#daily_data td, th {
+  white-space: nowrap;
+  overflow: hidden;
+}
+.mygrid-wrapper-div {
+    border: solid red 5px;
+    overflow: scroll;
+    height: 600px;
+}
+.myDIV {
+  width:1500px;
+
+    float:left;
+    overflow-x:auto;
+    overflow-y:auto;
+    white-space: nowrap;
+}
+
+.width{
+  position: relative;
+  height:1000px;
+  width:1300px;
+}
+.myDIV div.block{
+  float:left;
+  margin:3px 90px 0px 3px;
+ /*
+  */
+
+}
+.block{
+  position: absolute;
+  height:100%;
+  margin:3px 90px 0px 3px;
+}
+
+
+input[type=text], textarea {
+    padding: 0;
+    border: 1px solid #ccc;
+    border-radius: 0;
+    box-sizing: border-box;
+    margin-top: 1px;
+    margin-bottom: 2px;
+    height: 20px;
+    text-align: center;
+}
+
+</style>
+<script src="/static/datetimepicker/js/bootstrap-datetimepicker.min.js"></script>
+<link href="/static/datetimepicker/css/bootstrap-datetimepicker.min.css" rel="stylesheet"/>
+<script src="/static/datetimepicker/js/bootstrap-datetimepicker.min.js"></script>
+<link href="/static/datetimepicker/css/bootstrap-datetimepicker.min.css" rel="stylesheet"/>
+
+<script src="/static/js/chosen.jquery.js" type="text/javascript"></script>
+<!-- <script src="/static/datetimepicker/js/bootstrap-datetimepicker.min.js"></script>
+<link href="/static/datetimepicker/css/bootstrap-datetimepicker.min.css" rel="stylesheet"/> -->
+<link href="/static/style/chosen.css" rel="stylesheet"/>
+<script src="/static/fixedTable/jquery.dataTables.js"></script>
+<script src="/static/fixedTable/dataTables.fixedColumns.js"></script>
+<script src="/static/fixedTable/dataTables.bootstrap.js"></script>
+<link href="/static/fixedTable/dataTables.bootstrap.css" rel="stylesheet"/>
+<link href="/static/js/select2/select2.css" rel="stylesheet"/>
+<script src="/static/js/select2/select2.full.js"></script>
+<script src="/static/js/select2/select2.js"></script>
+
+
+
+<link href="https://code.jquery.com/ui/1.10.2/themes/smoothness/jquery-ui.css" rel="Stylesheet"></link>
+<script src="https://code.jquery.com/ui/1.10.2/jquery-ui.js" ></script>
+<script src="/static/js/moment.js"></script>
+
+<link rel="stylesheet" href="//code.jquery.com/ui/1.12.1/themes/base/jquery-ui.css">
+
+<script src="https://code.jquery.com/jquery-1.12.4.js"></script>
+<script src="https://code.jquery.com/ui/1.12.1/jquery-ui.js"></script>
+
+<section class="container">
+ <div class="col-md-10">
+ <h3>Mirror Error Correction</h3>
+
+<div class="row" style="padding-top:10px;">
+
+    <div class="col-lg-4" style="padding-right:0px;padding-top:5px;">
+        <label>Fetched Details</label>
+    </div>
+    <div class="col-lg-2">
+
+    </div>
+    <div class="col-lg-4" style="padding-right:0px;padding-top:5px;">
+        <label>Encoded Data</label>
+    </div>
+    <div class="col-lg-4">
+        <textarea class="form-control" id="email_message" style="height:100px;text-align: left;"></textarea>
+    </div>
+    <div class="col-lg-2" style="padding-top: 30px;position: relative;right: 1.5%;">
+        <button type="button" class="btn btn-primary" id="encode_string" style="position: relative;bottom: 20px;" data-loading-text="<i class='fa fa-spinner fa-spin'></i> Encoding">Encode Decoded Data</button>
+    </div>
+    <div class="col-lg-4">
+        <textarea class="form-control" id="encoded_data" style="height:100px;text-align:left"></textarea>
+    </div>
+    <div class="col-lg-2" style="padding-top: 30px;">
+        <button type="button" class="btn btn-primary" id="decode_string" style="position: relative;bottom: 20px;" data-loading-text="<i class='fa fa-spinner fa-spin'></i> Decoding">Decode Encoded Data</button>
+        <button type="button" class="btn btn-primary" id="submit_encoded" data-loading-text="<i class='fa fa-spinner fa-spin'></i> Loading">Submit Encoded Data</button>
+    </div>
+</div>
+<!-- <i>If Load Port not available,so MIRROR will unable to save</i> -->
+
+<div class="row" style="padding-top:10px;" id="table_collections">
+
+</div>
+
+<div id="myModal" class="modal fade" role="dialog">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <button type="button" class="close" data-dismiss="modal">&times;</button>
+        <h4 class="modal-title">Possible Reasons</h4>
+      </div>
+      <div class="modal-body">
+        <ol>
+            <li>Check date in <a href="/vast/client_edit_voyage/" target="_blank">Update Voyage</a>.</li>
+            <li>Route is not available in <a href="/vast/data_entry_map/" target="_blank">Mark Voyage Path</a></li>
+            <li>Name of the Vessel might be incorrect, If it was changed and master is using old form.</li>
+            <li>Data is Corrupt, to check this just Decode data and check if its starting with a <b>"{"</b> and ending with a <b>"}"</b>.</li>
+            <li>Data is faulty, for eg- double decimal (2.9.9) which is a possible human mistake</li>
+            <li>The report has been submitted in some other voyage, check previous voyages for this case.</li>
+            <li>Some requried field is empty, put them 0 if master didn't filled them.</li>
+            <li>Coordinates(latitude/Longitude) are invalid.</li>
+        </ol>
+        <b><i>If the problem persists, contact IT desk.</i></b>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+ </div>
+</section>
+
+<style type="text/css">
+  <style>
+#grade_details {
+  font-family: "Trebuchet MS", Arial, Helvetica, sans-serif;
+  border-collapse: collapse;
+  width: 100%;
+}
+
+#grade_details td, #grade_details th {
+  border: 1px solid #ddd;
+  padding: 8px;
+}
+
+#grade_details tr:nth-child(even){background-color: #f2f2f2;}
+
+#grade_details tr:hover {background-color: #ddd;}
+
+#grade_details th {
+  padding-top: 12px;
+  padding-bottom: 12px;
+  text-align: left;
+  background-color: #367fa9;
+  color: white;
+}
+textarea {
+   resize: none;
+}
+
+table {
+  border-collapse: collapse;
+}
+
+
+
+</style>
+
+   <style>
+    div.scroll {
+       /* margin: 4px, 4px;  */
+       /* padding: 4px; */
+        margin-left: 339px;
+        width: 300px;
+        overflow: auto;
+        white-space: nowrap;
+    }
+
+    #heating_power_details {
+        white-space: nowrap;
+    }
+  </style>
+
+
+<script type="text/javascript">
+ /* $(function () {
+    $('#get_dh_date').datepicker();
+  });*/
+</script>
+
+<script type="text/javascript">
+
+  $(document).on('click','#decode_string',function(){
+    $("#decode_string").button('loading');
+
+    var encoded_string = $('#encoded_data').val();
+    var decode_string = Base64.decode(encoded_string)
+    $("#email_message").val(decode_string)
+
+    $("#decode_string").button('reset');
+})
+
+$(document).on('click','#encode_string',function(){
+    $("#encode_string").button('loading');
+    $("#encoded_data").css("background","#fff");
+    var decoded_string = $('#email_message').val();
+    var encoded_string = Base64.encode(decoded_string)
+    $("#encoded_data").val(encoded_string)
+    $("#encode_string").button('reset');
+})
+
+
+var Base64={_keyStr:"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/=",encode:function(input){var output="";var chr1,chr2,chr3,enc1,enc2,enc3,enc4;var i=0;input=Base64._utf8_encode(input);while(i<input.length){chr1=input.charCodeAt(i++);chr2=input.charCodeAt(i++);chr3=input.charCodeAt(i++);enc1=chr1>>2;enc2=((chr1&3)<<4)|(chr2>>4);enc3=((chr2&15)<<2)|(chr3>>6);enc4=chr3&63;if(isNaN(chr2)){enc3=enc4=64}else if(isNaN(chr3)){enc4=64}
+output=output+Base64._keyStr.charAt(enc1)+Base64._keyStr.charAt(enc2)+Base64._keyStr.charAt(enc3)+Base64._keyStr.charAt(enc4)}
+return output},decode:function(input){var output="";var chr1,chr2,chr3;var enc1,enc2,enc3,enc4;var i=0;input=input.replace(/[^A-Za-z0-9\+\/\=]/g,"");while(i<input.length){enc1=Base64._keyStr.indexOf(input.charAt(i++));enc2=Base64._keyStr.indexOf(input.charAt(i++));enc3=Base64._keyStr.indexOf(input.charAt(i++));enc4=Base64._keyStr.indexOf(input.charAt(i++));chr1=(enc1<<2)|(enc2>>4);chr2=((enc2&15)<<4)|(enc3>>2);chr3=((enc3&3)<<6)|enc4;output=output+String.fromCharCode(chr1);if(enc3!=64){output=output+String.fromCharCode(chr2)}
+if(enc4!=64){output=output+String.fromCharCode(chr3)}}
+output=Base64._utf8_decode(output);return output},_utf8_encode:function(string){string=string.replace(/\r\n/g,"\n");var utftext="";for(var n=0;n<string.length;n++){var c=string.charCodeAt(n);if(c<128){utftext+=String.fromCharCode(c)}
+else if((c>127)&&(c<2048)){utftext+=String.fromCharCode((c>>6)|192);utftext+=String.fromCharCode((c&63)|128)}
+else{utftext+=String.fromCharCode((c>>12)|224);utftext+=String.fromCharCode(((c>>6)&63)|128);utftext+=String.fromCharCode((c&63)|128)}}
+return utftext},_utf8_decode:function(utftext){var string="";var i=0;var c=c1=c2=0;while(i<utftext.length){c=utftext.charCodeAt(i);if(c<128){string+=String.fromCharCode(c);i++}
+else if((c>191)&&(c<224)){c2=utftext.charCodeAt(i+1);string+=String.fromCharCode(((c&31)<<6)|(c2&63));i+=2}
+else{c2=utftext.charCodeAt(i+1);c3=utftext.charCodeAt(i+2);string+=String.fromCharCode(((c&15)<<12)|((c2&63)<<6)|(c3&63));i+=3}}
+return string}}
+function getQueryStringValue(key) {
+    return decodeURIComponent(window.location.search.replace(new RegExp("^(?:.*[&\\?]" + encodeURIComponent(key).replace(/[\.\+\*]/g, "\\$&") + "(?:\\=([^&]*))?)?.*$", "i"), "$1"));
+}
+var params = (new URL(document.location)).searchParams;
+var name = params.get("uid");
+if(name !== 'null'){
+    $("#uid_field").val(name);
+    $("#uid_submit").click();
+}
+
+$("#submit_encoded").click(function(){
+    var encoded_data  = $("#encoded_data").val()
+    //var email_message = $("#email_message").val()
+    $("#table_collections").empty();
+    $.ajax({
+        url :'/hb/get_mail_uid/',
+        type:'POST',
+        dataType:'json',
+        data:{
+            'encoded_data':encoded_data,
+           // 'email_message':email_message
+        },
+       success:function(obj){
+            make_handson(obj)
+            //alert(JSON.stringify(obj,null,4))
+            $("#submit_encoded").button('reset')
+       },
+       error:function(err){
+            // alert("Some Error Occured")
+            console.log(JSON.stringify(err,null,4));
+            $("#submit_encoded").button('reset')
+       }
+    })
+})
+
+var corr_data={},corr_arr=[],key_arr=[];
+var heading_dict={
+            "vessel_name" : "Vessel",
+
+        }
+
+var rob_mgo1     = 0.0;
+var rob_lsfo1    = 0.0;
+var rob_vlsfo1   = 0.0;
+var rob_mgo1     = 0.0;
+var rob_lsmgo1   = 0.0;
+var rob_lsmdo1   = 0.0;
+
+
+function make_handson(obj)
+{
+    corr_arr      = []
+    key_arr       = []
+    var port_name = []
+
+      var rob_hsfo1   = obj['decoded_data']['rob_list']['hsfo']['hsfo_rob'];
+      var rob_lsfo1   = obj['decoded_data']['rob_list']['lsfo']['lsfo_rob'];
+      var rob_vlsfo1  = obj['decoded_data']['rob_list']['vlsfo']['vlsfo_rob'];
+      var rob_ulsfo1  = obj['decoded_data']['rob_list']['ulsfo']['ulsfo_rob'];
+      var rob_mgo1    = obj['decoded_data']['rob_list']['mgo']['mgo_rob'];
+      var rob_lsmgo1  = obj['decoded_data']['rob_list']['lsmgo']['lsmgo_rob'];
+      var rob_lsmdo1  = obj['decoded_data']['rob_list']['lsmdo']['lsmdo_rob'];
+
+      try{
+       tot_rob_details = parseFloat(rob_hsfo1)+parseFloat(rob_lsfo1)+parseFloat(rob_vlsfo1)+parseFloat(rob_ulsfo1)+parseFloat(rob_mgo1)+parseFloat(rob_lsmgo1)+parseFloat(rob_lsmdo1);
+       $('#remaining_rob_details').val(tot_rob_details)
+       dht_fo_rob = tot_rob_details;
+    }catch(err){
+      tot_rob_details = 0
+      $('#remaining_rob_details').val(0);
+       dht_fo_rob = 0;
+    }
+
+
+     // $('#remaining_rob_details').val(tot_rob_details);
+
+
+
+    dht_details = obj['decoded_data']['dh_date'];
+    //$('#label').val('Tankwise Temperature Details')
+    if(dht_details!=undefined){
+      if(obj['decoded_data']['boil_non_cargo']!=''){
+        boil_non_cargo = obj['decoded_data']['boil_non_cargo'];
+      }else{
+        boil_non_cargo = 0.0;
+      }
+
+      if(obj['decoded_data']['me_ae_cons']!=''){
+        me_ae_cons = obj['decoded_data']['me_ae_cons'];
+      }else{
+        me_ae_cons = 0.0;
+      }
+
+      if(obj['decoded_data']['carg_heat']!=''){
+        cargo_heating_hrs = obj['decoded_data']['carg_heat'];
+      }else{
+        cargo_heating_hrs = 0.0
+      }
+
+      if(obj['decoded_data']['dht_sea_temp']!=''){
+        dht_sea_temp = obj['decoded_data']['dht_sea_temp'];
+      }else{
+        dht_sea_temp = 0.0;
+      }
+
+      if(obj['decoded_data']['dht_air_temp']!=''){
+        dht_air_temp = obj['decoded_data']['dht_air_temp'];
+      }else{
+        dht_air_temp = 0.0;
+      }
+
+      if(obj['decoded_data']['dht_wind_dir']!=''){
+        dht_wind_dir = obj['decoded_data']['dht_wind_dir'];
+      }else{
+        dht_wind_dir = 0;
+      }
+
+      if(obj['decoded_data']['dht_wind_force']!=''){
+        dht_wind_force = obj['decoded_data']['dht_wind_force'];
+      }else{
+        dht_wind_force = 0;
+      }
+
+      console.log(obj['decoded_data'])
+
+      if(obj['decoded_data']['deck_wet']!=''){
+        dht_deck_wet = obj['decoded_data']['deck_wet'];
+      }else{
+        dht_deck_wet = 0.0;
+      }
+
+     /* if(obj['decoded_data']['fo_rob']!=''){
+        dht_fo_rob = tot_rob_details; //obj['decoded_data']['fo_rob'];
+      }else{
+        dht_fo_rob = 0.0;
+      }*/
+
+      if(obj['decoded_data']['deck_cond']!=''){
+        dht_deck_cond = obj['decoded_data']['deck_cond'];
+      }else{
+        dht_deck_cond = 0.0;
+      }
+
+      if(obj['decoded_data']['deck_steam']!=''){
+        dht_deck_steam = obj['decoded_data']['deck_steam'];
+      }else{
+        dht_deck_steam = 0;
+      }
+
+      if(obj['decoded_data']['avg_vess_speed']!=''){
+        dht_vess_speed = obj['decoded_data']['avg_vess_speed'];
+      }else{
+        dht_vess_speed = 0.0;
+      }
+
+      if(obj['decoded_data']['deck_steam_press']!=''){
+        dht_stream_press = obj['decoded_data']['deck_steam_press'];
+      }else{
+        dht_stream_press = 0.0;
+      }
+
+
+
+      $("#table_collections").append("<div class='row'><div class='col-xs-6'>Vessel Name :<b id='get_vess_name' value=" + obj["decoded_data"]['dh_vname'] + ">" + obj["decoded_data"]['dh_vname'] + "</b></div><div class='col-xs-6'>Voyage No :<input type='text' id='get_voyage_no' value="+obj["decoded_data"]['dh_voy_num']+"></div><div class='col-xs-6'>Date :<input type='text' id='get_dh_date' value="+obj["decoded_data"]['dh_date']+"></div></div><div style='margin-top: -13px;float: right;margin-right: 26px;font-weight:bold;'><br><div class = 'form-group table-responsive'><table id = 'dht_details' class = 'table table-bordered'><thead style='font-size:12px;background-color:#367fa9;color:white;text-align:center'><tr><th rowspan='2'>Tank</th><th rowspan='2'>Quantity<br>(MT)</th><th rowspan='2'>Cargo Grade</th><th rowspan='2'>Cargo ID</th><th colspan='3'>Cargo Temperature Remote <sup>o</sup>(C)</th><th colspan='3'>Cargo Temperature Manual <sup>o</sup>(C)</th><th rowspan='2'>Condensate<br>Temp <sup>o</sup>(C)</th></tr><tr><td>Top</td><td>Middle</td><td>Bottom</td><td>Top</td><td>Middle</td><td>Bottom</td></tr></thead><tbody id ='dht_body'></tbody></table><br><br>       <div class='scroll' style='width: 510px;margin-left: 415px;'><table border='1' style='margin-top:12px;margin-left:0px;border:1px solid white !important'><thead style='background-color:#367fa9;color:white'><tr style='border:1px solid white !important;'><th colspan='7'><center>ROB</center></th><th colspan='7'><center>AE</center></th><th colspan='7'><center>ME</center></th><th colspan='7'><center>CARGO</center></th><th colspan='7'><center>POWER</center></th><th colspan='7'><center>BOILER OTHER</center></th><th colspan='7'><center>OTHER<center></th></tr></thead><tbody><tr style='background-color:#367fa9;color:white;border:1px solid white'><td>HSFO</td><td>LSFO</td><td>VLSFO</td><td>ULSFO</td><td>MGO</td><td>LSMGO</td><td>LSMDO</td><td>HSFO</td><td>LSFO</td><td>VLSFO</td><td>ULSFO</td><td>MGO</td><td>LSMGO</td><td>LSMDO</td><td>HSFO</td><td>LSFO</td><td>VLSFO</td><td>ULSFO</td><td>MGO</td><td>LSMGO</td><td>LSMDO</td><td>HSFO</td><td>LSFO</td><td>VLSFO</td><td>ULSFO</td><td>MGO</td><td>LSMGO</td><td>LSMDO</td><td>HSFO</td><td>LSFO</td><td>VLSFO</td><td>ULSFO</td><td>MGO</td><td>LSMGO</td><td>LSMDO</td><td>HSFO</td><td>LSFO</td><td>VLSFO</td><td>ULSFO</td><td>MGO</td><td>LSMGO</td><td>LSMDO</td><td>HSFO</td><td>LSFO</td><td>VLSFO</td><td>ULSFO</td><td>MGO</td><td>LSMGO</td><td>LSMDO</td></tr><tr><td><input type='number' value='0.0' style='width:55px' id='rob_hsfo'></td><td><input type='number' value='0.0' style='width:55px' id='rob_lsfo'></td><td><input type='number' value='0.0' style='width:55px' id='rob_vlsfo'></td><td><input type='number' value='0.0' style='width:55px' id='rob_ulsfo'></td><td><input type='number' value='0.0' style='width:55px' id='rob_mgo'></td><td><input type='number' value='0.0' style='width:55px' id='rob_lsmgo'></td><td><input type='number' value='0.0' style='width:55px' id='rob_lsmdo'></td><td><input type='number' value='0.0' style='width:55px' id='xae_hsfo'></td><td><input type='number' value='0.0' style='width:55px' id='xae_lsfo'></td><td><input type='number' value='0.0' style='width:55px' id='xae_vlsfo'></td><td><input type='number' value='0.0' style='width:55px' id='xae_ulsfo'></td><td><input type='number' value='0.0' style='width:55px' id='xae_mgo'></td><td><input type='number' value='0.0' style='width:55px' id='xae_lsmgo'></td><td><input type='number' value='0.0' style='width:55px' id='xae_lsmdo'></td><td><input type='number' value='0.0' style='width:55px' id='xme_hsfo'></td><td><input type='number' value='0.0' style='width:55px' id='xme_lsfo'></td><td><input type='number' value='0.0' style='width:55px' id='xme_vlsfo'></td><td><input type='number' value='0.0' style='width:55px' id='xme_ulsfo'></td><td><input type='number' value='0.0' style='width:55px' id='xme_mgo'></td><td><input type='number' value='0.0' style='width:55px' id='xme_lsmgo'></td><td><input type='number' value='0.0' style='width:55px' id='xme_lsmdo'></td><td><input type='number' value='0.0' style='width:55px' id='cargo_hsfo'></td><td><input type='number' value='0.0' style='width:55px' id='cargo_lsfo'></td><td><input type='number' value='0.0' style='width:55px' id='cargo_vlsfo'></td><td><input type='number' value='0.0' style='width:55px' id='cargo_ulsfo'></td><td><input type='number' value='0.0' style='width:55px' id='cargo_mgo'></td><td><input type='number' value='0.0' style='width:55px' id='cargo_lsmgo'></td><td><input type='number' value='0.0' style='width:55px' id='cargo_lsmdo'></td><td><input type='number' value='0.0' style='width:55px' id='power_hsfo'></td><td><input type='number' value='0.0' style='width:55px' id='power_lsfo'></td><td><input type='number' value='0.0' style='width:55px' id='power_vlsfo'></td><td><input type='number' value='0.0' style='width:55px' id='power_ulsfo'></td><td><input type='number' value='0.0' style='width:55px' id='power_mgo'></td><td><input type='number' value='0.0' style='width:55px' id='power_lsmgo'></td><td><input type='number' value='0.0' style='width:55px' id='power_lsmdo'></td><td><input type='number' value='0.0' style='width:55px' id='boiler_other_hsfo'></td><td><input type='number' value='0.0' style='width:55px' id='boiler_other_lsfo'></td><td><input type='number' value='0.0' style='width:55px' id='boiler_other_vlsfo'></td><td><input type='number' value='0.0' style='width:55px' id='boiler_other_ulsfo'></td><td><input type='number' value='0.0' style='width:55px' id='boiler_other_mgo'></td><td><input type='number' value='0.0' style='width:55px' id='boiler_other_lsmgo'></td><td><input type='number' value='0.0' style='width:55px' id='boiler_other_lsmdo'></td><td><input type='number' value='0.0' style='width:55px' id='xothers_hsfo'></td><td><input type='number' value='0.0' style='width:55px' id='xothers_lsfo'></td><td><input type='number' value='0.0' style='width:55px' id='xothers_vlsfo'></td><td><input type='number' value='0.0' style='width:55px' id='xothers_ulsfo'></td><td><input type='number' value='0.0' style='width:55px' id='xothers_mgo'></td><td><input type='number' value='0.0' style='width:55px' id='xothers_lsmgo'></td><td><input type='number' value='0.0' style='width:55px' id='xother_lsmdo'></td></tr></tbody></table> </div>              <table id = 'noon_details' border='1' width='20%' style='margin-top: -143px;border-collapse: collapse;'><thead><tr><th>Boiler Cons - non Cargo Heating</th><th id='non_cons'><input type='number' value='"+boil_non_cargo+"' style='width:116px;border: 1px solid #ccc;background-color:#fcfac5;' id='non_cargo_details'></th><th>(MT)</th></tr></thead><tbody><tr><td>FO Cons for ME &amp; Aux.</td><td><input type='number' value='"+me_ae_cons+"' style='width:116px;border: 1px solid #ccc;background-color:#fcfac5;' id='me_ae_details'></td><td>MT</td></tr><tr><td>Cargo Heating Hours</td><td><input type='number' value='"+cargo_heating_hrs+"' style='width:116px;border: 1px solid #ccc;background-color:#fcfac5' id='cargo_heating_details'></td><td>Hrs.</td></tr><tr><td>Avg. Sea Temp</td><td><input type='number' value='"+dht_sea_temp+"' style='width:116px;border: 1px solid #ccc;background-color:#fcfac5' id='sea_temp_details'></td><td><sup>o</sup>C</td></tr><tr><td>Avg. Air Temp</td><td><input type='number' value='"+dht_air_temp+"' style='width:116px;border: 1px solid #ccc;background-color:#fcfac5' id='air_temp_details'></td><td><sup>o</sup>C</td></tr><tr><td>Relative Wind Dir</td><td><input type='number' value='"+dht_wind_dir+"' style='width:116px;border: 1px solid #ccc;background-color:#fcfac5' id='wind_dir_details'></td><td></td></tr><tr><td>Wind Force</td><td><input type='number' value='"+dht_wind_force+"' style='width:116px;border: 1px solid #ccc;background-color:#fcfac5' id='wind_force_details'></td><td>Beaufort</td></tr><tr><td>Deck Wetness</td><td><input type='number' value='"+dht_deck_wet+"' style='width:116px;border: 1px solid #ccc;background-color:#fcfac5' id='deck_wet_details'></td><td></td></tr><tr><td>FO ROB</td><td><input type='number' value='"+dht_fo_rob+"' style='width:116px;border: 1px solid #ccc;background-color:#fcfac5' id='remaining_rob_details'></td><td>MT</td></tr><tr><td>Deck Main Condensate Temp.</td><td><input type='number' value='"+dht_deck_cond+"' style='width:116px;border: 1px solid #ccc;background-color:#fcfac5' id='deck_cond_details'></td><td>Deg C</td></tr><tr><td>Deck Main Steam Temp.</td><td><input type='number' value='"+dht_deck_steam+"' style='width:116px;border: 1px solid #ccc;background-color:#fcfac5' id='deck_steam_details'></td><td><sup>o</sup>C</td></tr><tr><td>Latitude</td><td><input type='text' value='"+obj['decoded_data']['dht_lat']+"' style='width:116px;border: 1px solid #ccc;background-color:#fcfac5;text-align:left' id='lat_details'></td><td></td></tr><tr><td>Longitude</td><td><input type='text' value='"+obj['decoded_data']['dht_lon']+"' style='width:116px;border: 1px solid #ccc;text-align:left;background-color:#fcfac5' id='lon_details'></td><td></td></tr><tr><td>Avg. Vessel Speed</td><td><input type='number' value='"+dht_vess_speed+"' style='width:116px;border: 1px solid #ccc;background-color:#fcfac5' id='vess_speed_details'></td><td>Knots</td></tr><tr><td>Deck Main Steam Pressure</td><td><input type='text' value='"+dht_stream_press+"' style='width:116px;border: 1px solid #ccc;text-align:left;background-color:#fcfac5' id='deck_press_details'></td><td>Kg/cm2</td></tr><tr><td>Next Port</td><td><input type='text' value='"+obj['decoded_data']['dht_next_port']+"' style='width:116px;border: 1px solid #ccc;background-color:#fcfac5' id='get_next_port'></td><td></td></tr><tr><td>ETA Next Disch. Port</td><td><input type='text' value='"+obj['decoded_data']['dht_port_eta_date']+"' style='width:116px;border: 1px solid #ccc;text-align:left;background-color:#fcfac5' id='port_eta_date_details'></td><td>(LT)</td></tr><tr><td>ETD Disch. Port</td><td><input type='text' value='"+obj['decoded_data']['dht_port_etd_date']+"' style='width:116px;border: 1px solid #ccc;background-color:#fcfac5' id='port_etd_date_details'></td><td></td></tr><tr><td>Remarks</td><td><textarea style='width:116px;height: 81px;border: 1px solid #ccc;background-color:#fcfac5' id='remarks_details'>"+obj['decoded_data']['dht_remarks']+"</textarea></td><td></td></tr></tbody></table>  </div><button class='btn btn-warning col-md-12' id='submit_dht'>Submit</button>")
+
+       $(function () {
+        $('#get_dh_date').datepicker();
+      });
+
+       for(var s=0;s<obj['decoded_data']['tank_list'].length;s++){
+          $('#dht_body').append('<tr style="font-size:12px;border: 1px solid black"><td class="tank_names">'+obj['decoded_data']['tank_list'][s]['tank_name']+'</td><td><input type="number" class="qtyzx" value='+obj['decoded_data']['tank_list'][s]['qty']+' style="width:90px"></td><td style="width:36px" class="grade_namex">'+obj['decoded_data']['tank_list'][s]['gradename2']+'</td><td><input class="cargo_idx" type="number" value='+obj['decoded_data']['tank_list'][s]['cargo_no']+' style="width:45px"></td><td><input class="remote_topx" type="number" value='+obj['decoded_data']['tank_list'][s]['rem_top_temp']+' style="width:50px"></td><td><input class="remote_midx" type="number" value='+obj['decoded_data']['tank_list'][s]['rem_mid_temp']+' style="width:50px"></td><td><input type="number" class="remote_bottm" value='+obj['decoded_data']['tank_list'][s]['rem_bott_temp']+' style="width:50px"></td><td><input type="number" class="man_topx" value='+obj['decoded_data']['tank_list'][s]['man_top_temp']+' style="width:50px"></td><td><input type="number" class="man_midx" value='+obj['decoded_data']['tank_list'][s]['man_mid_temp']+' style="width:50px"></td><td><input type="number" class="man_botx" value='+obj['decoded_data']['tank_list'][s]['man_bott_temp']+' style="width:50px"></td><td><input type="number" class="cond_tempx" value='+obj['decoded_data']['tank_list'][s]['cond_temp']+' style="width:50px"></td></tr>')
+      }
+      //try{
+
+        $('#rob_hsfo').val(obj['decoded_data']['rob_list']['hsfo']['hsfo_rob']);
+        $('#rob_lsfo').val(obj['decoded_data']['rob_list']['lsfo']['lsfo_rob']);
+        $('#rob_vlsfo').val(obj['decoded_data']['rob_list']['vlsfo']['vlsfo_rob']);
+        $('#rob_ulsfo').val(obj['decoded_data']['rob_list']['ulsfo']['ulsfo_rob']);
+        $('#rob_mgo').val(obj['decoded_data']['rob_list']['mgo']['mgo_rob']);
+        $('#rob_lsmgo').val(obj['decoded_data']['rob_list']['lsmgo']['lsmgo_rob']);
+        $('#rob_lsmdo').val(obj['decoded_data']['rob_list']['lsmdo']['lsmdo_rob']);
+
+
+
+        $('#rob_hsfo').css('background-color','#fcfac5');
+        $('#xae_hsfo').css('background-color','#fcfac5');
+        $('#xme_hsfo').css('background-color','#fcfac5');
+        $('#xothers_hsfo').css('background-color','#fcfac5');
+
+        $('#boiler_other_hsfo').css('background-color','#fcfac5');
+        $('#cargo_hsfo').css('background-color','#fcfac5');
+        $('#power_hsfo').css('background-color','#fcfac5');
+
+
+
+        $('#xae_hsfo').val(obj['decoded_data']['rob_list']['hsfo']['hsfo_ae']);
+        $('#xae_lsfo').val(obj['decoded_data']['rob_list']['lsfo']['lsfo_ae']);
+        $('#xae_vlsfo').val(obj['decoded_data']['rob_list']['vlsfo']['vlsfo_ae']);
+        $('#xae_ulsfo').val(obj['decoded_data']['rob_list']['ulsfo']['ulsfo_ae']);
+        $('#xae_mgo').val(obj['decoded_data']['rob_list']['mgo']['mgo_ae']);
+        $('#xae_lsmgo').val(obj['decoded_data']['rob_list']['lsmgo']['lsmgo_ae']);
+        $('#xae_lsmdo').val(obj['decoded_data']['rob_list']['lsmdo']['lsmdo_ae']);
+
+
+        $('#xme_hsfo').val(obj['decoded_data']['rob_list']['hsfo']['hsfo_me']);
+        $('#xme_lsfo').val(obj['decoded_data']['rob_list']['lsfo']['lsfo_me']);
+        $('#xme_vlsfo').val(obj['decoded_data']['rob_list']['vlsfo']['vlsfo_me']);
+        $('#xme_ulsfo').val(obj['decoded_data']['rob_list']['ulsfo']['ulsfo_me']);
+        $('#xme_mgo').val(obj['decoded_data']['rob_list']['mgo']['mgo_me']);
+        $('#xme_lsmgo').val(obj['decoded_data']['rob_list']['lsmgo']['lsmgo_me']);
+        $('#xme_lsmdo').val(obj['decoded_data']['rob_list']['lsmdo']['lsmdo_me']);
+
+        $('#xothers_hsfo').val(obj['decoded_data']['rob_list']['hsfo']['hsfo_others']);
+        $('#xothers_lsfo').val(obj['decoded_data']['rob_list']['lsfo']['lsfo_others']);
+        $('#xothers_vlsfo').val(obj['decoded_data']['rob_list']['vlsfo']['vlsfo_others']);
+        $('#xothers_ulsfo').val(obj['decoded_data']['rob_list']['ulsfo']['ulsfo_others']);
+        $('#xothers_mgo').val(obj['decoded_data']['rob_list']['mgo']['mgo_others']);
+        $('#xothers_lsmgo').val(obj['decoded_data']['rob_list']['lsmgo']['lsmgo_others']);
+        $('#xother_lsmdo').val(obj['decoded_data']['rob_list']['lsmdo']['lsmdo_others']);
+
+
+        var cargo_hsfox  = parseFloat(obj['decoded_data']['rob_list']['hsfo']['hsfo_ae_circulation'])+parseFloat(obj['decoded_data']['rob_list']['hsfo']['hsfo_boiler_heating'])
+        var cargo_lsfox  = parseFloat(obj['decoded_data']['rob_list']['lsfo']['lsfo_ae_circulation'])+parseFloat(obj['decoded_data']['rob_list']['lsfo']['lsfo_boiler_heating'])
+        var cargo_vlsfox = parseFloat(obj['decoded_data']['rob_list']['vlsfo']['vlsfo_ae_circulation'])+parseFloat(obj['decoded_data']['rob_list']['vlsfo']['vlsfo_boiler_heating'])
+        var cargo_ulsfox = parseFloat(obj['decoded_data']['rob_list']['ulsfo']['ulsfo_ae_circulation'])+parseFloat(obj['decoded_data']['rob_list']['ulsfo']['ulsfo_boiler_heating'])
+
+        var cargo_mgox   = parseFloat(obj['decoded_data']['rob_list']['mgo']['mgo_ae_circulation'])+parseFloat(obj['decoded_data']['rob_list']['mgo']['mgo_boiler_heating'])
+        var cargo_lsmgox = parseFloat(obj['decoded_data']['rob_list']['lsmgo']['lsmgo_ae_circulation'])+parseFloat(obj['decoded_data']['rob_list']['lsmgo']['lsmgo_boiler_heating'])
+        var cargo_lsmdox = parseFloat(obj['decoded_data']['rob_list']['lsmdo']['lsmgo_ae_circulation'])+parseFloat(obj['decoded_data']['rob_list']['lsmdo']['lsmgo_boiler_heating'])
+
+        $('#cargo_hsfo').val(cargo_hsfox);
+        $('#cargo_lsfo').val(cargo_lsfox);
+        $('#cargo_vlsfo').val(cargo_vlsfox);
+        $('#cargo_ulsfo').val(cargo_ulsfox);
+        $('#cargo_mgo').val(cargo_mgox);
+        $('#cargo_lsmgo').val(cargo_lsmgox);
+       // $('#cargo_lsmdo').val(cargo_lsmdox);
+
+
+        $('#power_hsfo').val(obj['decoded_data']['rob_list']['hsfo']['hsfo_ae_circulation']);
+        $('#power_lsfo').val(obj['decoded_data']['rob_list']['lsfo']['lsfo_ae_circulation']);
+        $('#power_vlsfo').val(obj['decoded_data']['rob_list']['vlsfo']['vlsfo_ae_circulation']);
+        $('#power_ulsfo').val(obj['decoded_data']['rob_list']['ulsfo']['ulsfo_ae_circulation']);
+        $('#power_mgo').val(obj['decoded_data']['rob_list']['mgo']['mgo_ae_circulation']);
+        $('#power_lsmgo').val(obj['decoded_data']['rob_list']['lsmgo']['lsmgo_ae_circulation']);
+        $('#power_lsmdo').val(obj['decoded_data']['rob_list']['lsmdo']['lsmdo_ae_circulation']);
+
+        $('#boiler_other_hsfo').val(obj['decoded_data']['rob_list']['hsfo']['hsfo_without_boiler']);
+        $('#boiler_other_lsfo').val(obj['decoded_data']['rob_list']['lsfo']['lsfo_without_boiler']);
+        $('#boiler_other_vlsfo').val(obj['decoded_data']['rob_list']['vlsfo']['vlsfo_without_boiler']);
+        $('#boiler_other_ulsfo').val(obj['decoded_data']['rob_list']['ulsfo']['ulsfo_without_boiler']);
+        $('#boiler_other_mgo').val(obj['decoded_data']['rob_list']['mgo']['mgo_without_boiler']);
+        $('#boiler_other_lsmgo').val(obj['decoded_data']['rob_list']['lsmgo']['lsmgo_without_boiler']);
+        $('#boiler_other_lsmdo').val(obj['decoded_data']['rob_list']['lsmdo']['lsmdo_without_boiler']);
+
+
+      var tot_foc = parseFloat(cargo_hsfox)+ parseFloat(cargo_lsfox)+ parseFloat(cargo_vlsfox)+ parseFloat(cargo_ulsfox)+
+      parseFloat(cargo_mgox)+ parseFloat(cargo_lsmgox);
+      if(tot_foc){
+        foc = parseFloat(tot_foc);
+      }else{
+        foc = 0.0
+      }
+
+
+      var tot_foc_pw = parseFloat($('#get_pw_hsfo').val())+ parseFloat($('#get_pw_lsfo').val())+ parseFloat($('#get_pw_vlsfo').val())+ parseFloat($('#get_pw_ulsfo').val())+ parseFloat($('#get_pw_mgo').val())+ parseFloat($('#get_pw_lsmgo').val())+ parseFloat($('#get_pw_lsmdo').val());
+      if(tot_foc_pw){
+        foc_pk = parseFloat(tot_foc_pw);
+      }else{
+        foc_pk = 0.0
+      }
+      $('#total_consumption').html(foc)
+      $('#total_pw_consumption').html(foc_pk)
+
+      $('#submit_dht').click(function(){
+        $('#loader').css('display','');
+        var dht_data = {
+        tank_name    : [],
+        qtyz         : [],
+        grade_name   : [],
+        cargo_id     : [],
+        rem_top      : [],
+        rem_mid      : [],
+        rem_bot      : [],
+        man_top      : [],
+        man_mid      : [],
+        man_bot      : [],
+        cond_temp    : [],
+      };
+
+      $('.tank_names').each(function(){
+        dht_data['tank_name'].push($(this).html());
+      })
+
+      $('.qtyzx').each(function(){
+        dht_data['qtyz'].push($(this).val());
+      })
+
+      $('.grade_namex').each(function(){
+        dht_data['grade_name'].push($(this).html());
+      })
+
+      $('.cargo_idx').each(function(){
+        dht_data['cargo_id'].push($(this).val());
+      })
+
+      $('.remote_topx').each(function(){
+        dht_data['rem_top'].push($(this).val());
+      })
+
+      $('.remote_midx').each(function(){
+        dht_data['rem_mid'].push($(this).val());
+      })
+
+      $('.remote_bottm').each(function(){
+        dht_data['rem_bot'].push($(this).val());
+      })
+
+      $('.man_topx').each(function(){
+        dht_data['man_top'].push($(this).val());
+      })
+
+      $('.man_midx').each(function(){
+        dht_data['man_mid'].push($(this).val());
+      })
+
+      $('.man_botx').each(function(){
+        dht_data['man_bot'].push($(this).val());
+      })
+
+      $('.cond_tempx').each(function(){
+        dht_data['cond_temp'].push($(this).val());
+      })
+
+      var dh_vnamedd            = $('#get_vess_name').html();
+      var dh_voy_numdd          = $('#get_voyage_no').val();
+      var dh_date               = $('#get_dh_date').val();
+      var dht_next_port         = $('#get_next_port').val();
+      var non_cargo_details     = $('#non_cargo_details').val();
+
+      var me_ae_details         = $('#me_ae_details').val();
+      var cargo_heating_details = $('#cargo_heating_details').val();
+      var sea_temp_details      = $('#sea_temp_details').val();
+      var air_temp_details      = $('#air_temp_details').val();
+      var sea_douglas_details   = $('#sea_douglas_details').val();
+      var wind_dir_details      = $('#wind_dir_details').val();
+      var wind_force_details    = $('#wind_force_details').val();
+      var deck_wet_details      = $('#deck_wet_details').val();
+      var remaining_rob_details = $('#remaining_rob_details').val();
+      var deck_cond_details     = $('#deck_cond_details').val();
+      var deck_steam_details    = $('#deck_steam_details').val();
+      var lat_details           = $('#lat_details').val();
+      var lon_details           = $('#lon_details').val();
+      var vess_speed_details    = $('#vess_speed_details').val();
+      var deck_press_details    = $('#deck_press_details').val();
+      var get_next_port         = $('#get_next_port').val();
+      var port_eta_date_details = $('#port_eta_date_details').val();
+      var port_etd_date_details = $('#port_etd_date_details').val();
+      var remarks_details       = $('#remarks_details').val();
+
+      var rob_hsfo              = $('#rob_hsfo').val();
+      var rob_lsfo              = $('#rob_lsfo').val();
+      var rob_vlsfo             = $('#rob_vlsfo').val();
+      var rob_ulsfo             = $('#rob_ulsfo').val();
+      var rob_mgo               = $('#rob_mgo').val();
+      var rob_lsmgo             = $('#rob_lsmgo').val();
+      var rob_lsmdo             = $('#rob_lsmdo').val();
+
+      var boiler_other_hsfo     = $('#boiler_other_hsfo').val();
+
+      var cargo_hsfo            = $('#cargo_hsfo').val();
+      var cargo_lsfo            = $('#cargo_lsfo').val();
+      var cargo_vlsfo           = $('#cargo_vlsfo').val();
+      var cargo_ulsfo           = $('#cargo_ulsfo').val();
+      var cargo_mgo             = $('#cargo_mgo').val();
+      var cargo_lsmgo           = $('#cargo_lsmgo').val();
+      var cargo_lsmdo           = $('#cargo_lsmdo').val();
+
+      var power_hsfo            = $('#power_hsfo').val();
+      var xae_hsfo              = $('#xae_hsfo').val();
+      var xae_lsfo              = $('#xae_lsfo').val();
+      var xae_vlsfo             = $('#xae_vlsfo').val();
+      var xae_ulsfo             = $('#xae_ulsfo').val();
+      var xae_mgo               = $('#xae_mgo').val();
+      var xae_lsmgo             = $('#xae_lsmgo').val();
+      var xae_lsmdo             = $('#xae_lsmdo').val();
+
+      var xme_hsfo              = $('#xme_hsfo').val();
+      var xme_lsfo              = $('#xme_lsfo').val();
+      var xme_vlsfo             = $('#xme_vlsfo').val();
+      var xme_ulsfo             = $('#xme_ulsfo').val();
+      var xme_mgo               = $('#xme_mgo').val();
+      var xme_lsmgo             = $('#xme_lsmgo').val();
+      var xme_lsmdo             = $('#xme_lsmdo').val();
+
+      var xothers_hsfo          = $('#xothers_hsfo').val();
+      var xothers_lsfo          = $('#xothers_lsfo').val();
+      var xothers_vlsfo         = $('#xothers_vlsfo').val();
+      var xothers_ulsfo         = $('#xothers_ulsfo').val();
+      var xothers_mgo           = $('#xothers_mgo').val();
+      var xothers_lsmgo         = $('#xothers_lsmgo').val();
+      var xother_lsmdo          = $('#xother_lsmdo').val();
+
+      var boiler_other_hsfo     = $('#boiler_other_hsfo').val();
+      var boiler_other_lsfo     = $('#boiler_other_lsfo').val();
+      var boiler_other_vlsfo    = $('#boiler_other_vlsfo').val();
+      var boiler_other_ulsfo    = $('#boiler_other_ulsfo').val();
+      var boiler_other_mgo      = $('#boiler_other_mgo').val();
+      var boiler_other_lsmgo    = $('#boiler_other_lsmgo').val();
+      var xothers_lsmdo         = $('#boiler_other_lsmdo').val();
+      var boiler_other_lsmdo    = $('#boiler_other_lsmdo').val();
+
+      var power_hsfo            = $('#power_hsfo').val();
+      var power_lsfo            = $('#power_lsfo').val();
+      var power_vlsfo           = $('#power_vlsfo').val();
+      var power_ulsfo           = $('#power_ulsfo').val();
+      var power_mgo             = $('#power_mgo').val();
+      var power_lsmgo           = $('#power_lsmgo').val();
+      var power_lsmdo           = $('#power_lsmdo').val();
+      if(deck_wet_details==""){
+        deck_wet = 0.0;
+      }else{
+        deck_wet = deck_wet_details;
+      }
+
+
+
+      $.ajax({
+      url:'/hb/mirror_submit_dht/',
+      type:'POST',
+      dataType:'json',
+      data:{
+        'vessel_namex'      : dh_vnamedd,
+        'voyage_nox'        : dh_voy_numdd,
+        'dht_temp_details'  : JSON.stringify(dht_data),
+        'dh_date'           : dh_date,
+        'boil_non_cargo'    : non_cargo_details,//obj['decoded_data']['boil_non_cargo'],
+        'me_ae_cons'        : me_ae_details,//obj['decoded_data']['me_ae_cons'],
+        'carg_heat'         : cargo_heating_details,//obj['decoded_data']['carg_heat'],
+        'dht_sea_temp'      : sea_temp_details,//obj['decoded_data']['dht_sea_temp'],
+        'dht_air_temp'      : air_temp_details,//obj['decoded_data']['dht_air_temp'],
+        'dht_douglas'       : sea_douglas_details,//obj['decoded_data']['dht_douglas'],
+        'dht_wind_dir'      : wind_dir_details,//obj['decoded_data']['dht_wind_dir'],
+        'dht_wind_force'    : wind_force_details,//obj['decoded_data']['dht_wind_force'],
+        'deck_wet'          : deck_wet,//obj['decoded_data']['deck_wet'],
+        'fo_rob'            : remaining_rob_details,//obj['decoded_data']['fo_rob'],
+        'deck_cond'         : deck_cond_details,//obj['decoded_data']['deck_cond'],
+        'deck_steam'        : deck_steam_details,//obj['decoded_data']['deck_steam'],
+        'dht_lat'           : lat_details,//obj['decoded_data']['dht_lat'],
+        'dht_lon'           : lon_details,//obj['decoded_data']['dht_lon'],
+        'avg_vess_speed'    : vess_speed_details,//obj['decoded_data']['avg_vess_speed'],
+        'deck_steam_press'  : deck_press_details,//obj['decoded_data']['deck_steam_press'],
+        'dht_next_port'     : get_next_port,//obj['decoded_data']['dht_next_port'],
+        'dht_port_eta_date' : port_eta_date_details,//obj['decoded_data']['dht_port_eta_date'],
+        'dht_port_etd_date' : port_etd_date_details,//obj['decoded_data']['dht_port_etd_date'],
+        'dht_remarks'       : remarks_details,//obj['decoded_data']['dht_remarks'],
+        'hsfo_rob'          : rob_hsfo,//obj['decoded_data']['rob_details']['hsfo']['hsfo_rob'],
+        'lsfo_rob'          : rob_lsfo,//obj['decoded_data']['rob_details']['lsfo']['lsfo_rob'],
+        'vlsfo_rob'         : rob_vlsfo,//obj['decoded_data']['rob_details']['vlsfo']['vlsfo_rob'],
+        'ulsfo_rob'         : rob_ulsfo,//obj['decoded_data']['rob_details']['ulsfo']['ulsfo_rob'],
+        'mgo_rob'           : rob_mgo,//obj['decoded_data']['rob_details']['mgo']['mgo_rob'],
+        'lsmgo_rob'         : rob_lsmgo,//obj['decoded_data']['rob_details']['lsmgo']['lsmgo_rob'],
+        'hsfo_ae'           : xae_hsfo,//obj['decoded_data']['rob_details']['hsfo']['hsfo_ae'],
+        'lsfo_ae'           : xae_lsfo,//obj['decoded_data']['rob_details']['lsfo']['lsfo_ae'],
+        'vlsfo_ae'          : xae_vlsfo,//obj['decoded_data']['rob_details']['vlsfo']['vlsfo_ae'],
+        'ulsfo_ae'          : xae_ulsfo,//obj['decoded_data']['rob_details']['ulsfo']['ulsfo_ae'],
+        'mgo_ae'            : xae_mgo,//obj['decoded_data']['rob_details']['mgo']['mgo_ae'],
+        'lsmgo_ae'          : xae_lsmgo,//obj['decoded_data']['rob_details']['lsmgo']['lsmgo_ae'],
+        'hsfo_me'           : xme_hsfo,//obj['decoded_data']['rob_details']['hsfo']['hsfo_me'],
+        'lsfo_me'           : xme_lsfo,//obj['decoded_data']['rob_details']['lsfo']['lsfo_me'],
+        'vlsfo_me'          : xme_vlsfo,//obj['decoded_data']['rob_details']['vlsfo']['vlsfo_me'],
+        'ulsfo_me'          : xme_ulsfo,//obj['decoded_data']['rob_details']['ulsfo']['ulsfo_me'],
+        'mgo_me'            : xme_mgo,//obj['decoded_data']['rob_details']['mgo']['mgo_me'],
+        'lsmgo_me'          : xme_lsmgo,//obj['decoded_data']['rob_details']['lsmgo']['lsmgo_me'],
+        'hsfo_others'       : xothers_hsfo,//obj['decoded_data']['rob_details']['hsfo']['hsfo_others'],
+        'lsfo_others'       : xothers_lsfo,//obj['decoded_data']['rob_details']['lsfo']['lsfo_others'],
+        'vlsfo_others'      : xothers_vlsfo,//obj['decoded_data']['rob_details']['vlsfo']['vlsfo_others'],
+        'ulsfo_others'      : xothers_ulsfo,//obj['decoded_data']['rob_details']['ulsfo']['ulsfo_others'],
+        'mgo_others'        : xothers_mgo,//obj['decoded_data']['rob_details']['mgo']['mgo_others'],
+        'lsmgo_others'      : xothers_lsmgo, //obj['decoded_data']['rob_details']['lsmgo']['lsmgo_others'],
+        'lsmdo_others'      : xother_lsmdo,
+        'rob_lsmdo'         : rob_lsmdo,
+        'ae_lsmdo'          : xae_lsmdo,
+        'me_lsmdo'          : xme_lsmdo,
+        'others_lsmdo'      : xothers_lsmdo,
+        'boiler_other_hsfo' : boiler_other_hsfo,
+        'boiler_other_lsfo' : boiler_other_lsfo,
+        'boiler_other_vlsfo': boiler_other_vlsfo,
+        'boiler_other_ulsfo': boiler_other_ulsfo,
+        'boiler_other_mgo'  : boiler_other_mgo,
+        'boiler_other_lsmgo': boiler_other_lsmgo,
+        'boiler_other_lsmdo': boiler_other_lsmdo,
+        'power_hsfo'        : power_hsfo,
+        'power_lsfo'        : power_lsfo,
+        'power_vlsfo'       : power_vlsfo,
+        'power_ulsfo'       : power_ulsfo,
+        'power_mgo'         : power_mgo,
+        'power_lsmgo'       : power_lsmgo,
+        'power_lsmdo'       : power_lsmdo,
+
+        'cargo_lsfo'        : cargo_lsfo,
+        'cargo_vlsfo'       : cargo_vlsfo,
+        'cargo_ulsfo'       : cargo_ulsfo,
+        'cargo_mgo'         : cargo_mgo,
+        'cargo_lsmgo'       : cargo_lsmgo,
+        'cargo_lsmdo'       : cargo_lsmdo,
+        'cargo_hsfo'        : cargo_hsfo,
+      },
+      success:function(obj){
+        $("#loader").css('display','none');
+        if(obj=='already'){
+          alert('DHT successfully updated');
+        }else if(obj=='done'){
+          alert('DHT successfully inserted');
+        }
+
+      },
+      error:function(err){
+          console.log(JSON.stringify(err,null,4));
+        //alert(JSON.stringify(err,null,4));
+      }
+    })
+})
+
+
+
+
+    }else{
+      //alert('ir')
+    $("#table_collections").append("<div class='row'><div class='col-xs-6'>Vessel Name :<b id='get_vess_name' value=" + obj["decoded_data"]['vessel_name'] + ">" + obj["decoded_data"]['vessel_name'] + "</b></div><div class='col-xs-6'>Voyage No :<input type='text' id='get_voyage_no' value="+obj["decoded_data"]['voyage_no']+"></div></div><br><div class = 'form-group table-responsive'><table id = 'grade_details' class = 'table table-bordered table-dark'><thead style='font-size:12px;background-color:blue;color:white'><th>S.No</th><th>Grade Name</th> <th>Loading Port</th><th>ETA Load Port</th><th>Time</th><th>ETD Load Port</th><th>Time</th><th>Discharge Port</th><th>ETA  Disch Port</th><th>Time</th><th>ETD Disch Port</th><th>Time</th><th>Distance</th><th>Quantity</th><th>API</th><th>SG</th><th>Melting Point</th><th>Pour Point</th><th>Cloud Point</th><th>Flash Point</th><th>Load Temp</th><th>Transit Temp</th><th>Disch Temp</th></thead><tbody id ='grade_body'></tbody></table></div><br><div style='font-size:10px'><table><thead><tr><td>Is Vessel fitted with Heating Coil(s)</td><th><input type='text' id='heating_coilx' style='width: 126px;'></th></tr></thead><tbody><tr><td>Is Vessel fitted with Deck Mounted heat exchanger</td><td><input type='text' id='deck_details'></td></tr><tr><td>If Yes, Medium of cargo heating</td><td><input type='text' id='cargo_heating'></td></tr><tr><td>Max. Cargo Temp that can be raised as per coating specifications (<sup>o</sup>C)</td><td><input type='number' id='cargo_temp_details'></td></tr><tr><td>Max. period to which such temp can be maintained (Hrs)</td><td><input type='number' id='max_period'></td></tr></tbody></table><br><div><textarea id='remarks_for_ir' style='margin: 0px; width: 944px; height: 81px;'></textarea></div></div><button class='btn btn-warning col-md-12' id='submit_ir'>Submit</button>")
+
+    for(var t=0;t<obj['decoded_data']['data'].length-1;t++){
+     // console.log(obj['decoded_data']['data'])
+     var eta_load_pt        = obj['decoded_data']['data'][t]['ir_eta_load_port'];
+     var eta_tym            = obj['decoded_data']['data'][t]['eta_load_time'];
+     var etd_load_pt        = obj['decoded_data']['data'][t]['ir_etd_load_port'];
+     var etd_tym            = obj['decoded_data']['data'][t]['etd_load_time'];
+     var loading_port_name  = obj['decoded_data']['data'][t]['loadname'];
+     $('#get_loading_port_'+(t+1)).val(loading_port_name)
+
+     $('#grade_body').append('<tr style="font-size:12px"><td>'+(t+1)+'</td><td class="para_gradename">'+obj['decoded_data']['data'][t]['gradename']+'</td><td><input type="text" id="get_loading_port'+(t+1)+'" value="'+loading_port_name+'" style="width:75px" class="para_loadname ui-autocomplete-input !important"  required autocomplete="off"></td><td><input type="text" value='+eta_load_pt+' id="eta_load_port'+(t+1)+'" class="datepicker date_eta_load_port" style="width:75px"></td><td><input type="text" value='+eta_tym+' style="width:40px" id="eta_load_tym"'+(t+1)+'" class="eta_load_times"></td><td><input type="text" value='+etd_load_pt+' id="etd_load_port'+(t+1)+'" class="datepicker date_etd_load_port" style="width:75px"></td><td><input type="text" value='+etd_tym+' style="width:40px" id="etd_load_tym"'+(t+1)+'" class="etd_load_times"></td><td><input type="text" value="'+obj['decoded_data']['data'][t]['dischargename']+'" class="para_discharge_name ui-autocomplete-input" style="width:75px"></td><td><input type="text" value='+obj['decoded_data']['data'][t]['ir_eta_disch_port']+' style="width:65px" class="datepicker date_ir_eta_disch_port" id="ir_eta_disch_port'+(t+1)+'"></td><td><input type="text" value='+obj['decoded_data']['data'][t]['eta_disch_time']+' style="width:40px" id="eta_disch_time'+(t+1)+'" class="eta_disch_times"></td><td><input type="text" value='+obj['decoded_data']['data'][t]['ir_etd_disch_port']+' style="width:65px" class="datepicker date_ir_etd_disch_port" id="ir_etd_disch_port'+(t+1)+'"></td><td><input type="text" value='+obj['decoded_data']['data'][t]['etd_disch_time']+' style="width:40px" id="etd_disch_time'+(t+1)+'" class="etd_disch_times"></td><td><input type="number" value='+obj['decoded_data']['data'][t]['ir_distance']+' style="width:50px" id="ir_distance'+(t+1)+'" class="param_distance"></td><td><input type="number" value='+obj['decoded_data']['data'][t]['ir_qty']+' style="width:50px" id="ir_qty'+(t+1)+'" class="param_qty"></td><td><input type="number" value='+obj['decoded_data']['data'][t]['ir_api']+' id="ir_api_details'+(t+1)+'" style="width:50px" class="param_api"></td><td><input type="number" value='+obj['decoded_data']['data'][t]['ir_gravity']+' id="ir_sg_details'+(t+1)+'" style="width:50px" class="param_sg"></td><td><input type="number" value='+obj['decoded_data']['data'][t]['ir_melting_point']+' id="melting_point_details'+(t+1)+'" style="width:50px" class="param_melting"></td><td><input type="number" value='+obj['decoded_data']['data'][t]['ir_pour_point']+' id="pour_point_details'+(t+1)+'" style="width:50px" class="param_pour"></td><td><input type="number" value='+obj['decoded_data']['data'][t]['ir_cloud_point']+' id="cloud_point_details'+(t+1)+'" style="width:50px" class="param_cloud"></td><td><input type="number" value='+obj['decoded_data']['data'][t]['ir_flash_point']+' id="flash_point_details'+(t+1)+'" style="width:50px" class="param_flash"></td><td><input type="number" value='+obj['decoded_data']['data'][t]['ir_load_temp']+' id="load_temp_details'+(t+1)+'" style="width:50px" class="param_load_temp"></td><td><input type="number" value='+obj['decoded_data']['data'][t]['ir_trans_temp']+' id="trans_temp_details'+(t+1)+'" style="width:50px" class="param_trans_temp"></td><td><input type="number" value='+obj['decoded_data']['data'][t]['ir_disch_temp']+' id="disch_temp_details'+(t+1)+'" style="width:50px" class="param_disch_temp"></td></tr>')
+    }
+
+
+    $(function() {
+      $(".datepicker").datepicker();
+    });
+
+    heating_coils           = obj['decoded_data']['heating_coil'].toUpperCase();
+    deck_details            = obj['decoded_data']['deck_mounted'].toUpperCase();
+    cargo_heating           = obj['decoded_data']['cargo_heating'].toUpperCase();
+    max_cargo_temp          = obj['decoded_data']['max_cargo_temp'];
+    max_period              = obj['decoded_data']['max_period'];
+    remarks_for_ir          = obj['decoded_data']['handling_remarks'];
+    var str_cargo_heating   = cargo_heating.replace(/_/g, " ");
+
+    $('#heating_coilx').val(heating_coils);
+    $('#deck_details').val(heating_coils);
+    $('#cargo_heating').val(str_cargo_heating);
+    $('#cargo_temp_details').val(max_cargo_temp);
+    $('#max_period').val(max_period);
+    $('#remarks_for_ir').val(remarks_for_ir);
+
+    $('#heating_coilx').css('font-weight','bold');
+    $('#deck_details').css('font-weight','bold');
+    $('#cargo_heating').css('font-weight','bold');
+    $('#cargo_temp_details').css('font-weight','bold');
+    $('#max_period').css('font-weight','bold');
+    $('#remarks_for_ir').css('font-weight','bold');
+
+
+      user = obj['load_array'];
+      var JSONObjectx = JSON.parse(user);
+       for(var jj=0;jj<JSONObjectx.length;jj++){
+        port_name.push(JSONObjectx[jj]["port_name"]);
+      }
+
+
+      $(".para_loadname").autocomplete({
+        source: port_name,
+        minLength:3,
+        change: function (event, ui) {
+          if (!ui.item) {
+            this.value = '';
+          }
+        }
+    });
+
+  $(".para_discharge_name").autocomplete({
+    source: port_name,
+    minLength:3,
+    change: function (event, ui) {
+      if (!ui.item) {
+        this.value = '';
+      }
+    }
+  });
+
+
+
+    $(document).on('click', '#submit_ir', function(){
+      var ship_name = $('#get_vess_name').html();
+      var voyage_no = $('#get_voyage_no').val();
+
+      $("#loader").css('display','none');
+      var grades_data = {
+        grade_name               : [],
+        loading_port             : [],
+        eta_load_port            : [],
+        eta_load_times           : [],
+        date_etd_load_port       : [],
+        etd_load_times           : [],
+        para_discharge_name      : [],
+        date_ir_eta_disch_port   : [],
+        eta_disch_times          : [],
+        date_ir_etd_disch_port   : [],
+        etd_disch_times          : [],
+        param_distance           : [],
+        param_qty                : [],
+        param_api                : [],
+        param_sg                 : [],
+        param_melting            : [],
+        param_pour               : [],
+        param_cloud              : [],
+        param_flash              : [],
+        param_load_temp          : [],
+        param_trans_temp         : [],
+        param_disch_temp         : [],
+    };
+
+      $('.para_gradename').each(function(){
+        grades_data['grade_name'].push($(this).html());
+      })
+
+    $('.para_loadname').each(function(){
+      grades_data['loading_port'].push($(this).val());
+    })
+
+    $('.date_eta_load_port').each(function(){
+      grades_data['eta_load_port'].push($(this).val());
+    })
+
+    $('.eta_load_times').each(function(){
+      grades_data['eta_load_times'].push($(this).val());
+    })
+
+    /////////////////////////////////////////////////////////////
+
+    $('.date_etd_load_port').each(function(){
+      grades_data['date_etd_load_port'].push($(this).val());
+    })
+
+    $('.etd_load_times').each(function(){
+      grades_data['etd_load_times'].push($(this).val());
+    })
+
+    $('.para_discharge_name').each(function(){
+      grades_data['para_discharge_name'].push($(this).val());
+    })
+
+    $('.date_ir_eta_disch_port').each(function(){
+      grades_data['date_ir_eta_disch_port'].push($(this).val());
+    })
+
+    $('.eta_disch_times').each(function(){
+      grades_data['eta_disch_times'].push($(this).val());
+    })
+
+    $('.date_ir_etd_disch_port').each(function(){
+      grades_data['date_ir_etd_disch_port'].push($(this).val());
+    })
+
+    $('.etd_disch_times').each(function(){
+      grades_data['etd_disch_times'].push($(this).val());
+    })
+
+    $('.param_distance').each(function(){
+      grades_data['param_distance'].push($(this).val());
+    })
+
+    $('.param_qty').each(function(){
+      grades_data['param_qty'].push($(this).val());
+    })
+
+    $('.param_api').each(function(){
+      grades_data['param_api'].push($(this).val());
+    })
+
+    $('.param_sg').each(function(){
+      grades_data['param_sg'].push($(this).val());
+    })
+
+
+
+    $('.param_melting').each(function(){
+      grades_data['param_melting'].push($(this).val());
+    })
+
+    $('.param_pour').each(function(){
+      grades_data['param_pour'].push($(this).val());
+    })
+
+    $('.param_cloud').each(function(){
+      grades_data['param_cloud'].push($(this).val());
+    })
+
+    $('.param_flash').each(function(){
+      grades_data['param_flash'].push($(this).val());
+    })
+
+    $('.param_load_temp').each(function(){
+      grades_data['param_load_temp'].push($(this).val());
+    })
+
+    $('.param_trans_temp').each(function(){
+      grades_data['param_trans_temp'].push($(this).val());
+    })
+
+    $('.param_disch_temp').each(function(){
+      grades_data['param_disch_temp'].push($(this).val());
+    })
+
+    $('.param_disch_temp').each(function(){
+      grades_data['param_disch_temp'].push($(this).val());
+    })
+
+    //console.log(JSON.stringify(grades_data))
+    $.ajax({
+    url:'/hb/mirror_submit_ir/',
+    type:'POST',
+    dataType:'json',
+
+    data:{
+      'total_grade'       : t,
+      'ship_name'         : ship_name,
+      'voyage_no'         : voyage_no,
+      'grades_data'       : JSON.stringify(grades_data),
+      'heating_coils'     : heating_coils,
+      'deck_details'      : deck_details,
+      'max_cargo_temp'    : max_cargo_temp,
+      'max_period'        : max_period,
+      'remarks_for_ir'    : remarks_for_ir,
+      'str_cargo_heating' : str_cargo_heating,
+    },
+    success:function(obj){
+      if(obj=='already'){
+        alert('IR successfully updated');
+      }else if(obj=='done'){
+        alert('IR successfully inserted');
+      }
+      $("#loader").css('display','none');
+    },
+    error:function(err){
+        console.log(JSON.stringify(err,null,4));
+      //alert(JSON.stringify(err,null,4));
+    }
+  })
+ })
+}
+}
+</script>
+
+
+{% endblock %}

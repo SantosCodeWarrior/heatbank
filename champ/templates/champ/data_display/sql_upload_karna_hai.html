@@ -1,0 +1,59 @@
+{% extends "admin.html" %}
+{% block content %}
+<script src="/static/js/chosen.jquery.js" type="text/javascript"></script>
+<script src="/static/datetimepicker/js/bootstrap-datetimepicker.min.js"></script>
+<link href="/static/datetimepicker/css/bootstrap-datetimepicker.min.css" rel="stylesheet"/>
+<link href="/static/style/chosen.css" rel="stylesheet"/>
+
+<script src="/static/js/chosen.jquery.js" type="text/javascript"></script>
+<script src="/static/datetimepicker/js/bootstrap-datetimepicker.min.js"></script>
+<link href="/static/datetimepicker/css/bootstrap-datetimepicker.min.css" rel="stylesheet"/>
+<link href="/static/style/chosen.css" rel="stylesheet"/>
+<link rel="stylesheet" href="/static/plugins/bootstrap-wysihtml5/bootstrap3-wysihtml5.min.css">
+<script src="/static/plugins/bootstrap-wysihtml5/bootstrap3-wysihtml5.all.min.js"></script>
+<link href="/static/dist/css/jquery.tagit.css" rel="stylesheet" type="text/css">
+<link href="/static/dist/css/tagit.ui-zendesk.css" rel="stylesheet" type="text/css">
+<script src="https://ajax.googleapis.com/ajax/libs/jqueryui/1.9.2/jquery-ui.min.js" type="text/javascript" charset="utf-8"></script>
+<script src="/static/plugins/tagging/tag-it.js" type="text/javascript" charset="utf-8"></script>
+<script src="/static/plugins/dropzone/dropzone.js"></script>
+<link href="/static/dist/css/dropzone.css" rel="stylesheet" type="text/css">
+<script src="/static/plugins/dropzone/dropzone.js"></script>
+<link href="/static/dist/css/dropzone.css" rel="stylesheet" type="text/css">
+
+<h3>Upload SQL Script</h3>
+<center><i id="loaders" class="fa fa-gear fa-spin fa-4x" style="color:orange;display:none;"></i></center>
+<form action="/champ/upload_log_file/" method="post" enctype="multipart/form-data">
+  <div class="fallback">
+    <input name="file" type="file" id="file" multiple />
+  </div>
+  <br><br>
+  <!--<input type = "submit" id="submit" name="submit">-->
+  <button class="btn btn-success col-md-12" id="submit">Submit</button>
+</form>
+
+<script type="text/javascript">
+  $(document).on('click', '#submit', function(){
+    $("#loaders").css('display','block');
+    $.ajax({
+      url       : '/champ/upload_sql_file',
+      dataType  : 'json',
+      type      : 'get',
+      data:
+      {
+
+      },
+
+      success : function(obj){
+        $("#loaders").css('display','none');
+        //location.href = "/champ/sql_upload_karna_hai"
+
+      },
+      error : function(){
+
+      }
+    });
+  });
+
+  </script>
+
+{% endblock %}

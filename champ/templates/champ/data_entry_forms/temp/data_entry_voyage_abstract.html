@@ -1,0 +1,219 @@
+{% extends "data_entry_forms/base2.html" %}
+{% block content %}
+<script src="/static/jquery-ui.js"></script>
+<link rel="stylesheet" href="/static/jquery-ui.css"></link>
+<div class="row">
+	 <div class="col-lg-12">
+    	<h1 class="page-header">Voyage Abstract</h1>
+ 	</div>
+</div>
+<div class="row">
+		<div class="col-lg-12">
+			<label>Ship</label>	
+				<select class="form-control" name = "ship" id = "ship">
+					{% for ship in ship_list %}
+					<option value = {{ ship.id }}>{{ ship.ship_name }}</option>
+					{% endfor %}
+				</select>
+		</div>
+</div>
+<!--DIV USED TO DISPLAY  SUCCESS MESSAGES-->
+<div id="success" class="alert alert-success alert-dismissable" style = "display : none">
+    <button type="button" class="close" data-dismiss="alert" aria-hidden="true">×</button>
+       Abstract entered successfully
+</div>
+<!--DIV USED TO DISPLAY ERROR MESSAGES-->
+<div id="danger" class="alert alert-danger alert-dismissable" style = "display : none">
+    <button type="button" class="close" data-dismiss="alert" aria-hidden="true">×</button>
+        Something went wrong..
+</div>
+<div class = 'handsontable' style="height: 400px; overflow: auto; margin-top : 30px;" 
+data-originalstyle="height: 300px; overflow: auto"  id = "VA_form" >
+</div>
+
+<button class = "btn btn-default" onclick = "submitVA()">Submit</button>
+<script type="text/javascript">
+	var data = [
+	{
+		sno : 1,
+		date : '',
+		load_disp : 0,
+		observed_speed : 0,
+		logged_distance : 0,
+		engine_distance : 0,
+		observed_distance:0,
+		steaming_hours : 0,
+		avg_rpm : 0,
+		avg_slip : 0,
+		wind_force : 0,
+		wind_direction : 0,
+		wave_height : 0,
+		wave_direction : 0,
+		swell_height : 0,
+		swell_direction : 0,
+		total_fo_consumption : 0,
+		sea_current:0,
+		sea_current_dir:0,
+		power:0,
+		mcr:0
+
+	}
+	];
+    container = document.getElementById('VA_form');
+    
+  	var VA_table = new Handsontable(container, {
+    data: data,
+    minSpareRows: 200,
+    colHeaders: true,
+    stretchH: 'all',
+    colHeaders: ['S.No.', 'Date', 'Displacement', 'Observed Speed', 'Logged Distance','Engine distance','Observed Distance', 'Steaming hours', 'Avg. RPM',  'Avg. slip', 'Beaufort Wind force', 'Direction of Wind force', 'Wave height'
+   	, 'Wave direction', 'Swell height', 'Swell direction', 'Total FO Cons.','Sea current','Sea Current Direction','Engine Power','MCR %'],
+    contextMenu: true,
+   
+    columns: [
+	  	{data: "sno"},
+	  /*	{
+	  		data: "date"
+	  		type: 'date', 
+	  		format: 'YYYY-MM-DD'
+	  	},*/
+	  	{
+	  		data: "date", 
+	  		type: 'date', 
+        	defaultDate: '01/01/1900',
+        	format: 'yy/mm/dd'
+	  	},
+	    {
+	    	data: "load_disp",
+	    	type : 'numeric',
+			format : '0, 0.0'
+	    },
+		{
+			data: "observed_speed",
+			type : 'numeric',
+			format : '0, 0.0'
+	    },
+
+	    {
+	    	data: "logged_distance",
+	    	type : 'numeric',
+			format : '0, 0.0'
+	    },
+	    {
+	    	data: "engine_distance",
+	    	type : 'numeric',
+			format : '0, 0.0'
+	    },
+	    {
+
+	    	data: "observed_distance",
+	    	type : 'numeric',
+			format : '0, 0.0'
+	    },
+	    {
+	    	data: "steaming_hours",
+	    	type : 'numeric',
+			format : '0, 0.0'
+	    },
+	    {
+	    	data: "avg_rpm",
+	    	type : 'numeric',
+			format : '0, 0.0'
+	    },
+	    
+	    {
+	    	data: "avg_slip",
+	    	type : 'numeric',
+			format : '0, 0.0'
+	    },
+	    {
+	    	data: "wind_force",
+	    	type : 'numeric',
+			format : '0, 0.0'
+	    },
+	    {
+	    	data: "wind_direction",
+	    	type : 'numeric',
+			format : '0, 0.0'
+	    },
+	    {
+	    	data: "wave_height",
+	    	type : 'numeric',
+			format : '0, 0.0'
+	    },
+	    {
+	    	data: "wave_direction",
+	    	type : 'numeric',
+			format : '0, 0.0'
+	    },
+	    {
+	    	data: "swell_height",
+	    	type : 'numeric',
+			format : '0, 0.0'
+	    },
+	    {
+	    	data: "swell_direction",
+	    	type : 'numeric',
+			format : '0, 0.0'
+	    },
+	    {
+	    	data: "total_fo_consumption",
+	    	type : 'numeric',
+			format : '0, 0.0'
+	    },
+	    {
+	    	data: "sea_current",
+	    	type : 'numeric',
+			format : '0, 0.0'
+	    },
+	    {
+	    	data: "sea_current_dir",
+	    	type : 'numeric',
+			format : '0, 0'
+	    },
+	    {
+	    	data: "power",
+	    	type : 'numeric',
+			format : '0, 0.0'
+	    },
+	    {
+	    	data: "mcr",
+	    	type : 'numeric',
+			format : '0, 0.0'
+	    },
+	   	
+	  ],
+  });
+  
+
+ function submitVA(){
+ 	//alert("here");
+ 	var ship_select = document.getElementById('ship');
+	var ship_id = ship_select.options[ship_select.selectedIndex].value;
+ 	//alert(voyage_id);
+ 	var VA_data = VA_table.getData();
+ 	// alert(JSON.stringify(data, null, 4));
+ 	$.ajax({
+	    url: '/vast/handle_VA_data',
+	    type: 'get',
+	    dataType : 'json',
+	    data: {
+	    	ship_id : JSON.stringify(ship_id),
+	    	VA_data : JSON.stringify(VA_data)
+	    }, 
+	    success: function(obj_data) {
+	    	 $('#danger').css("display","None");
+                $('#success').css("display","");
+	        // alert(JSON.stringify(obj_data, null, 4));
+
+	    },
+	    failure: function(obj_data) { 
+	      /*  alert('Got an error dude');*/
+	       $('#danger').css("display","");
+                $('#success').css("display","None");
+	    }
+	}); 
+ }
+</script>
+
+{% endblock %}

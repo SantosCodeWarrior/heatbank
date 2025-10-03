@@ -1,0 +1,923 @@
+{% extends "base.html" %}
+{% block content %}
+
+<script type="text/javascript">
+  $(document).on('change', '#client', function(){ 
+    cl_id = $(this).val();   
+    $.ajax({
+      url       : '/hb/pool_selecthandler_ir',
+      dataType  : 'json',
+      type      : 'get',
+      data      : { 'id' : cl_id },
+
+      success : function(obj){      
+        $('#pool').empty();
+        $('#pool').append('<option value ="0">Select Pool</option>')
+        for(var i = 0; i < obj['pool_list'].length; i++){
+          $('#pool').append('<option value ="'+obj['pool_list'][i]['pool_id']+'"">'+obj['pool_list'][i]['pool_name']+'</option>')
+        }
+        
+        $('#vm').empty();
+        $('#vm').append('<option value ="0">Select VM</option>')
+        for(var i = 0; i < obj['vm_list'].length; i++){
+          $('#vm').append('<option value ="'+obj['vm_list'][i]['vm_id']+'"">'+obj['vm_list'][i]['vm_name']+'</option>')
+        }
+        
+      },
+      error : function(){
+
+      }
+    });
+  });
+
+  $(document).on('change', '#pool', function(){   
+    pl_id = $(this).val();    
+    $.ajax({
+      url       : '/hb/ship_selecthandler',
+      dataType  : 'json',
+      type      : 'get',
+      data      : { 'id' : pl_id },
+
+      success : function(obj){       
+        $('#ship').empty();
+        $('#ship').append('<option value ="0">Select Ship</option>')
+        for(var i = 0; i < obj.length; i++){
+          $('#ship').append('<option value ="'+obj[i]['ship_id']+'"">'+obj[i]['ship_name']+'</option>')
+        }        
+      },
+      error : function(){
+
+      }
+    });
+  });
+  console.log(JSON.stringify("{{voyage_det}}",null,4));
+
+</script>
+
+<style>
+  .dataTable thead th{
+    text-align: center;
+    color : white;
+    background-color : #4c9dcc;
+   
+  }
+  
+</style>
+
+<script type="text/javascript">
+function ExportToExcel(mytblId){
+       var htmltable= document.getElementById('view_asr_table');
+       var html = htmltable.outerHTML;
+       window.open('data:application/vnd.ms-excel,' + encodeURIComponent(html));
+    }
+</script>
+
+<div class = "box box-success">
+  <h3 class="box-title">&nbsp;&nbsp;&nbsp;Master Report</h3>
+    <div class="box-header with-border">      
+      <div class="box-header with-border">
+        <div class = "box-body table-responsive">
+          <h3 class="box-title">From</h3>&nbsp;&nbsp;&nbsp;<input type="date" name="pv_complete_date_from" id="pv_complete_date_from">
+          <h3 class="box-title">To</h3>&nbsp;&nbsp;&nbsp;<input type="date" name="pv_complete_date_to" id="pv_complete_date_to">      
+            <div class = "col-md-3">        
+              <select class = "form-control" id = "client">
+                <option value ="0">Select Client</option>
+                {% for cl in client %}
+                  <option value = "{{ cl.1 }}">{{cl.0}}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class = "col-md-3">        
+              <select class = "form-control" id = "pool">
+                <option value = "0">Select Pool</option>
+              </select>
+            </div>
+          <br>&nbsp;&nbsp;&nbsp;&nbsp;
+        <button id="submit" class="btn btn-primary">Submit</button>&nbsp;&nbsp;&nbsp;
+       <!--  <input type="button" id="btn_export" name="btn_export" value="Export"   onclick="ExportToExcel(view_asr_table)"/> -->
+       <button class="btn btn-info" id="download" onclick="document.location.href = '/hb/master_report_download';">Export as Excel</button>
+       <button class="btn btn-success" id="download_figure" onclick="document.location.href = '/hb/master_report_download_figure';">Export Figure</button> 
+      <input type="checkbox" id="master_report" name="master_report"><b>Export</b>
+      <input type="checkbox" id="master_figure" name="master_figure"><b>Figure</b>
+      </div> 
+    </div>
+  </div> 
+</div>  
+
+<script type="text/javascript">
+    $(document).on('click','#master_report',function(){
+      if($('#master_report').is(":checked"))
+      {
+        master_report=1;       
+      }
+      else 
+      {
+        master_report=0;       
+      }
+    });
+    $(document).on('click','#master_figure',function(){
+      if($('#master_figure').is(":checked"))
+      {
+        master_figure=1;       
+      }
+      else 
+      {
+        master_figure=0;     
+      }
+    });
+    </script>
+
+<script src="http://code.highcharts.com/highcharts.js"></script>
+<script src="http://code.highcharts.com/modules/exporting.js"></script>
+<script src="/static/fixedTable/jquery.dataTables.js"></script>
+<script src="/static/fixedTable/dataTables.fixedColumns.js"></script>
+<script src="/static/fixedTable/dataTables.bootstrap.js"></script>
+<link href="/static/fixedTable/dataTables.bootstrap.css" rel="stylesheet"/>
+
+<div class = "box box-success">
+    <div class="box-header with-border">   
+     <div class = "box-body table-responsive">      
+         <table id="view_asr_table" class="table table-hover table-bordered cell-border" style="border-top-color:white;" width="150%">
+
+          <thead>
+          <tr style="background-color:#00FF66;color:white">
+           
+              <th width="141" style="background-color:white; border-color:white;"></th>
+              <th width="143" style="background-color:white; border-color:white;"></th>
+              <th width="143" style="background-color:white; border-color:white;"></th>
+              <th colspan="2" style="background-color:white; border-color:white;"></th>
+              <th colspan="2" style="background-color:white; border-color:white;"></th>
+              <th colspan="2" style="background-color:white; border-color:white;"></th>
+             
+              <!-- <th id="temp_actual_avg"></th> -->
+              <th id="sum_of_qty"></th>
+              <th id="avg_load_temp"></th>
+              <th id="avg_trans_temp"></th>
+              <th id="avg_disch_temp"></th>
+              <th id="avg_no_day"></th>
+              <th id="sum_maintain_actual"></th>
+              <th id="sum_total_actual"></th>
+              <th id="sum_maintain_proj"></th>
+              <th id="sum_total_proj"></th>
+              <th id="sum_of_maintain_bench"></th>
+              <th id="sum_of_bench_raise"></th>
+              <th id="sum_of_bench_total"></th>              
+              <th id="mtday_actual"></th>    
+              <th id="mtday_proj"></th>         
+              <th id="mtday_bench"></th>
+              <th id="avg_ambient"></th>
+              <th id="avg_wind_force"></th>
+              <th id="avg_deck_wetness"></th>
+              <th id="sum_net_saving"></th>
+              <th style="background-color:white; border-color:white;" colspan="2"></th>
+            <th style="background-color:white; border-color:white;" width="143" ></th> 
+              <th id="avg_distance"></th>
+              <th id="total_eeoi_factor"></th>
+            </tr>
+
+
+          <tr style="background-color:#3c8dbc">
+            <td width="141" rowspan="2"><b><center><font color="white">S.No</font></center></b></td>
+            <td width="143" rowspan="2"><b><center><font color="white">Vessel Name</font></center></b></td>
+            <td width="143" rowspan="2"><b><center><font color="white">Voy No</font></center></b></td>
+            <td colspan="2"><b><center><font color="white">Grade</font></center></b></td> 
+            <td colspan="2"><b><center><font color="white">Load</font></center></b></td> 
+            <td colspan="2"><b><center><font color="white">Discharge</font></center></b></td>
+            <td width="143" rowspan="2"><b><center><font color="white">Quantity</font></center></b></td>
+            <td colspan="3"><b><center><font color="white">Cargo Temp as per C/P</font></center></b></td>
+            <td width="143" rowspan="2"><b><center><font color="white">No. of Days<br> Cargo O/board</font></center></b></td>
+            <td colspan="7"><b><center><font color="white">Total Fuel Oil Consumption</center></b></font></td>
+            <td colspan="3"><b><center><font color="white">MT/Day to Maintain</center></b></font></td>
+            <td colspan="3"><b><center><font color="white">Av. Weather & Temp.</center></b></font></td>
+            <td width="143" rowspan="2"><b><center><font color="white">Net <Br> Fuel<br> Saving</center></b></font></td> 
+            <td colspan="2"><b><center><font color="white">Prorated For 80000 MT</center></b></font></td>
+            <td width="143" rowspan="2"><b><center><font color="white">GMS/MT/Day</center></b></font></td> 
+            <td width="143" rowspan="2"><b><center><font color="white">Distance (NM)</center></b></font></td> 
+            <td width="143" rowspan="2"><b><center><font color="white">EEOI Factor</center></b></font></td>
+            <td width="143" rowspan="2"><b><center><font color="white">PI</center></b></font></td> 
+            <td width="143" rowspan="2"><b><center><font color="white">Pool</center></b></font></td> 
+          </tr>
+          <tr style="background-color:#3c8dbc">
+            <td width="162"><b>
+              <center><font color="white">No</center></b></font></td>
+            <td width="162"><b>
+              <center><font color="white">Grade Name</center></b></font></td>
+            <td width="238"><b>
+              <center><font color="white">Port</center></b></font></td>   
+            <td width="238"><b>
+              <center><font color="white">Date</center></b></font></td>   
+            <td width="238"><b>
+              <center><font color="white">Port</center></b></font></td>
+            <td width="238"><b>
+              <center><font color="white">Date</center></b></font></td> 
+            <td width="238"><b>
+              <center><font color="white">Loaded</center></b></font></td>   
+            <td width="196"><b>
+              <center><font color="white">Tran.</center></b></font></td>  
+            <td width="185"><b>
+              <center><font color="white">Disch.</center></b></font></td> 
+               <td colspan="2"><b><center><font color="white">Actual</center></b></font></td> 
+            <td colspan="2"><b><center><font color="white">Projected</center></b></font></td> 
+            <td colspan="3"><b><center><font color="white">Benchmark</center></b></font></td>   
+            <td width="185"><b>
+              <center><font color="white">Actual</center></b></font></td>
+            <td width="185"  ><b>
+              <center><font color="white">Proj</center></b></font></td>
+            <td width="185"  ><b>
+              <center><font color="white">B'mark</center></b></font></td>
+            <td width="185"  ><b>
+              <center><font color="white">Amb.Temp</center></b></font></td> 
+            <td width="185"  ><b>
+              <center><font color="white">Wind Temp</center></b></font></td>
+            <td width="185"  ><b>
+              <center><font color="white">Deck Wetness</center></b></font></td>     
+            <td width="185"  ><b>
+              <center><font color="white">Actual</center></b></font></td> 
+            <td width="185"  ><b>
+              <center><font color="white">Proj</center></b></font></td>
+
+          </tr> 
+           <tr style="background-color:#3c8dbc">
+            <td width="162"><b>
+              <center></center></b></font></td>
+            <td width="162"  ><b>
+              <center></center></b></font></td>
+            <td width="162"  ><b>
+              <center></center></b></font></td>
+            <td width="162"  ><b>
+              <center></center></b></font></td>
+            <td width="162"  ><b>
+              <center></center></b></font></td>
+            <td width="162"  ><b>
+              <center></center></b></font></td>
+            <td width="162"  ><b>
+              <center></center></b></font></td>
+            <td width="162"  ><b>
+              <center></center></b></font></td>
+            <td width="162"  ><b>
+              <center></center></b></font></td>
+            <td width="162"  ><b>
+              <center></center></b></font></td>
+            <td width="162"  ><b>
+              <center></center></b></font></td>
+            <td width="162"  ><b>
+              <center></center></b></font></td>
+            <td width="162"  ><b>
+              <center></center></b></font></td>
+            <td width="162"  ><b>
+              <center></center></b></font></td>
+              
+              <td width="185"  ><b>
+              <center><font color="white">To Maintain</center></b></font></td>   
+            <td width="185"  ><b>
+              <center><font color="white">Total</center></b></font></td>
+               <td width="185"  ><b>
+              <center><font color="white">To Maintain</center></b></font></td>   
+            <td width="185"  ><b>
+              <center><font color="white">Total</center></b></font></td>
+              <td width="185"  ><b>
+              <center><font color="white">To Maintain</center></b></font></td>
+            <td width="185"  ><b>
+              <center><font color="white">To Raise</center></b></font></td>
+            <td width="185"  ><b>
+              <center><font color="white">Total</center></b></font></td>
+               <td width="162"  ><b>
+              <center></center></b></font></td>
+               <td width="162"  ><b>
+              <center></center></b></font></td>
+               <td width="162"  ><b>
+              <center></center></b></font></td>
+              <td width="162"  ><b>
+              <center></center></b></font></td>
+              <td width="162"  ><b>
+              <center></center></b></font></td>
+              <td width="162"  ><b>
+              <center></center></b></font></td>
+              <td width="162"  ><b>
+              <center></center></b></font></td>
+              <td width="162"><b>
+              <center></center></b></font></td>
+               <td width="162"><b>
+              <center></center></b></font></td>
+               <td width="162"><b>
+              <center></center></b></font></td>
+               <td width="162"><b>
+              <center></center></b></font></td>
+               <td width="162"><b>
+              <center></center></b></font></td>      
+              <td width="162"><b>
+              <center></center></b></font></td>  
+              <td width="162"><b>
+              <center></center></b></font></td>      
+              </tr>
+              <!-- <td width="163"><b>
+              <center></center></b></font></td>      
+              </tr> -->
+            </thead>
+      <!-- {% ifnotequal voyage_det 0 %}  -->
+      <tbody id="table_body">
+      {% for v in voyage_det %} 
+      <tr>
+        <td><center><b></b></center></td> 
+        <td><center><b>{{v.ship}}</b></center></td> 
+        <td><center><b>{{v.voyage_no}}</b></center></td> 
+        <td><center><b>{{v.total_grades}}</b></center></td>
+        <td><center>{{v.ee_detail.grade_name}}</center></td>
+        <td><center></center></td>  
+        <td><center></center></td>
+        <td><center></center></td> 
+        <td><center></center></td>      
+        <td><center><b></b></center></td>
+        <td><center></center></td>
+        <td><center></center></td> 
+        <td><center></center></td>    
+        <td><center><b></b></center></td>       
+        <td><center><b></b></center></td>
+        <td><center><b></b></center></td> 
+        <td><center><b></b></center></td> 
+        <td><center><b></b></center></td>
+        <td><center><b></b></center></td>
+        <td><center><b></b></center></td>
+        <td><center><b></b></center></td> 
+        <td><center><b></b></center></td>
+        <td><center><b></b></center></td>
+        <td><center><b></b></center></td>
+        <td><center><b></b></center></td> 
+        <td><center><b></b></center></td> 
+        <td><center><b></b></center></td> 
+        <td><center><b></b></center></td>   
+        <td><center><b></b></center></td>   
+        <td><center><b></b></center></td>  
+        <td><center><b></b></center></td>
+        <td><center><b></b></center></td>
+        <td><center><b></b></center></td>
+        <td><center><b></b></center></td>  
+        <td><center><b></b></center></td>         
+        <td><center><b></b></center></td>
+        <td><center><b></b></center></td>
+         {% endfor %}
+            <td><center></center></td>
+            <td><center></center></td>  
+            <td><center></center></td>
+            <td><center></center></td>     
+            <td></td>
+            <td></td>
+            <td><center></center></td>
+            <td></td>
+            <td><center></center></td>
+            <td><center></center></td>
+            <td><center></center></td>
+            <td><center></center></td>
+            <td><center></center></td>
+            <td><center></center></td>
+            <td><center></center></td>
+            <td><center></center></td>
+            <td><center></center></td>
+            <td><center></center></td>
+            <td><center></center></td>
+            <td><center></center></td>   
+            <td><center></center></td>
+            <td><center></center></td>
+            <td><center></center></td>  
+            <td><center></center></td>
+            <td><center></center></td> 
+            <td><center></center></td>   
+            <td><center></center></td>
+           
+            </tr>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+$("#download").click(function(){  
+  $.ajax({
+   url:'/hb/download',
+   dataType:'json',
+   type:'GET',
+   data:{
+    
+   },   
+   success:function(obj){
+     //alert("Downloaded successfully");
+
+
+   },
+   error:function(err){
+     //alert("Something went wrong!!!");
+
+   }
+  });
+});
+</script>
+
+ <script type="text/javascript">
+$("#submit").click(function(){
+   /* alert("chala");*/
+  var selected_client = $("#client").val();
+  var selected_pool   = $("#pool").val();
+  var start_date      = $("#pv_complete_date_from").val();
+  var end_date        = $("#pv_complete_date_to").val();
+  var total_rows = 0;
+
+  $.ajax({
+    url : '/hb/master_data',
+    type: "GET",
+    dataType : 'json',
+    data: {
+      'client'        : selected_client,
+      'start_date'    : start_date,
+      'end_date'      : end_date,
+      'pool'          : selected_pool,
+      'master_report' : JSON.stringify(master_report),
+      'master_figure' : JSON.stringify(master_figure),
+    },
+    success : function(obj){
+      $('#entry_bad').css("display", "none");
+      $('#table_body').empty();
+      // FILL UP THE TABLE HERE
+      var voyage_data = obj['voyage_data'];
+
+      //console.log(voyage_data);
+      var length = voyage_data.length;
+      for (var i=0; i<length; i++){
+        sum_qty           = 0;
+        sum_total_actual  = 0;
+        sum_total_proj    = 0;
+        sum_day           = 0;
+        sum_raise         = 0;
+        sum_bench         = 0;
+        sum_mtday_actual  = 0;
+        sum_actual_to_maintain=0;
+        sum_proj_to_maintain=0;
+        sum_mtday_proj    = 0;
+        sum_maintain      = 0;
+        count             = 0;
+        sum_total_bench   = 0;
+        avg_load_temp     = 0;
+        sum_trans_temp    = 0;
+        sum_disch_temp    = 0;         
+        sum_total_projected = 0;
+        cal_mtday_actual    = 0;
+        actual_maintain     = 0;
+        mtday_proj          = 0;
+        avg_ambient         = 0;
+        avg_wind_force      = 0;
+        sum_net_saving      = 0;
+        avg_distance        = 0;
+        total_eeoi_factor   = 0;
+        cal_mtday_bench = 0
+              
+
+        var g_len = voyage_data[i]['grade_data'].length
+        for(var k=0; k<g_len; k++){
+
+          sum_qty+=voyage_data[i]['grade_data'][k]['quantity'];
+          sum_actual_to_maintain+=voyage_data[i]['grade_data'][k]['actual_to_maintain'];
+          sum_total_actual+=voyage_data[i]['grade_data'][k]['actual_total'];
+          sum_proj_to_maintain+=voyage_data[i]['grade_data'][k]['proj_projected'];
+          sum_total_proj+=voyage_data[i]['grade_data'][k]['proj_total'];
+          sum_day+=voyage_data[i]['grade_data'][k]['no_of_day'];
+          sum_raise+=voyage_data[i]['grade_data'][k]['bench_to_raise'];
+          sum_bench+=voyage_data[i]['grade_data'][k]['bench_total'];
+          sum_maintain+=voyage_data[i]['grade_data'][k]['bench_to_maintain'];         
+          sum_mtday_actual+=voyage_data[i]['grade_data'][k]['mtday_actual'];
+          sum_mtday_proj+=voyage_data[i]['grade_data'][k]['mtday_proj'];
+          sum_total_bench=sum_bench;
+          avg_load_temp+=voyage_data[i]['grade_data'][k]['load_temp'];
+          sum_trans_temp+=voyage_data[i]['grade_data'][k]['trans_temp'];
+          sum_disch_temp+=voyage_data[i]['grade_data'][k]['discharge_temp'];
+          sum_total_projected+=voyage_data[i]['grade_data'][k]['proj_projected'];   
+          actual_maintain+=voyage_data[i]['grade_data'][k]['actual_to_maintain'];
+          //cal_mtday_actual=(sum_total_actual/sum_day);
+          //
+          avg_ambient+=voyage_data[i]['amb_temp'];
+          avg_wind_force+=voyage_data[i]['wind_temp'];
+          
+          avg_distance+=voyage_data[i]['laden_leg_distance'];
+          
+          cal_mtday_bench=(sum_maintain/sum_day);
+          sum_net_saving+=voyage_data[i]['net_fuel'];
+         // alert(sum_total_actual);
+
+          //cal_mtday_proj = 
+
+         //console.log(sum_net_saving);
+          if(voyage_data[i]['grade_data'][k]['no_of_day']==0)
+          {
+            count++;
+          }          
+        }
+        avg_day=sum_day/(g_len-count);
+        //console.log(sum_net_saving);
+        $('#table_body').append('<tr class="test" style="background-color: #FBEC5D;">'
+                      +'<td>'+voyage_data[i]['s_no']+'</td>'
+                      +'<td><b><a href="/hb/view_hla/?voy_id='+voyage_data[i]['id']+'" target="_blank">'+voyage_data[i]['ship_name']+'</a></b></td>'
+                      +'<td><b>'+voyage_data[i]['voyage_no']+'</b></td>'
+                      +'<td><b>'+voyage_data[i]['total_grades']+'</b></td>' 
+       /* +'<td><center></center></td>'*/
+        +'<td><center></center></td>'  
+        +'<td><center></center></td>'
+        +'<td><center></center></td>' 
+        +'<td><center></center></td>'      
+        +'<td><center><b></b></center></td>'
+        +'<td class="temp_proj">'+sum_qty+'</td>'
+        +'<td><center></center></td>' 
+        +'<td><center></center></td>'    
+        +'<td></td>'
+        +'<td><b class="single_avg_day">'+avg_day.toFixed(1)+'</b></td>'
+        +'<td><b class="single_actual_maintain">'+(sum_actual_to_maintain).toFixed(2)+'</b></td> '
+        +'<td><b class="single_actual_total">'+sum_total_actual.toFixed(1)+'</b></td> '
+        +'<td><b class="single_proj_maintain">'+(sum_proj_to_maintain).toFixed(2)+'</b></td>'
+        +'<td><b class="single_proj_total">'+sum_total_proj.toFixed(1)+'</b></td>'
+        +'<td><b class="bench_maintain">'+(avg_day*voyage_data[i]['total_bench']).toFixed(2)+'</b></td>'
+        +'<td><b class="bench_raise">'+sum_raise.toFixed(2)+'</td> '
+        +'<td><b class="bench_total">'+(sum_raise+avg_day*voyage_data[i]['total_bench']).toFixed(2)+'</td> '
+        +'<td><b>'+sum_mtday_actual.toFixed(2)+'</td> '
+        +'<td><b>'+sum_mtday_proj.toFixed(2)+'</td> '
+        +'<td><b>'+voyage_data[i]['total_bench']+'</b></td> '
+        +'<td><b class="single_amb_temp">'+voyage_data[i]['amb_temp']+'</b></td> '
+        +'<td><b class="single_wind_temp">'+voyage_data[i]['wind_temp']+'</b></td> '
+        +'<td><b class="single_deck_wetness">'+voyage_data[i]['deck_wetness']+'</b></td> '
+        +'<td ><b class="single_net_saving">'+voyage_data[i]['net_fuel']+'</b></td> '         
+        +'<td><b>'+voyage_data[i]['prorate_actual']+'</b></td> '
+        +'<td><b>'+voyage_data[i]['prorated_proj']+'</b></td> '
+        +'<td><b>'+voyage_data[i]['gms_day']+'</b></td> '
+        +'<td class="avg_distance">'+voyage_data[i]['laden_leg_distance']+'</td> '
+        +'<td>'+voyage_data[i]['eeoi']+'</td> '
+        +'<td><b>'+voyage_data[i]['total_pi']+'</b></td> '
+        +'<td><b>'+voyage_data[i]['pool_name']+'</b></td> '       
+        +'</tr>'
+
+      );
+
+     
+      
+        // alert( g_len );
+        for( var j=0; j<g_len; j++){
+          sum_qty+=voyage_data[i]['grade_data'][j]['quantity']
+          $('#table_body').append('<tr>'
+                         +'<td style="visibility:hidden;">'+voyage_data[i]['ship_name']+'</td>'
+                      +'<td style="visibility:hidden;">'+voyage_data[i]['voyage_no']+'</td>'
+        +'<td style="visibility:hidden;">'+voyage_data[i]['total_grades']+'</td>' 
+        +'<td><center></center>'+voyage_data[i]['grade_data'][j]['cargo_grade_no']+'</td>'
+        +'<td><center></center>'+voyage_data[i]['grade_data'][j]['cargo_grade_name']+'</td>'  
+        +'<td><center></center>'+voyage_data[i]['grade_data'][j]['loading_port']+'</td>'
+        +'<td><center></center>'+moment(voyage_data[i]['grade_data'][j]['etd_load_port'],"YYYY-MM-DD HH:mm:SS").format("DD-MM-YYYY")+'</td>' 
+        +'<td><center></center>'+voyage_data[i]['grade_data'][j]['discharging_port']+'</td>'      
+        +'<td><center>'+moment(voyage_data[i]['grade_data'][j]['etd_discharge_port'],"YYYY-MM-DD HH:mm:SS").format("DD-MM-YYYY")+'</center></td>'
+        +'<td><center></center>'+voyage_data[i]['grade_data'][j]['quantity']+'</td>'
+        +'<td class="avg_load_temp" >'+voyage_data[i]['grade_data'][j]['load_temp']+'</td>' 
+        +'<td class="avg_trans_temp" >'+voyage_data[i]['grade_data'][j]['trans_temp']+'</td>'    
+        +'<td class="avg_disch_temp">'+voyage_data[i]['grade_data'][j]['discharge_temp']+'</td>'
+        +'<td class="avg_no_day">'+voyage_data[i]['grade_data'][j]['no_of_day']+'</td>'
+        +'<td class="sum_of_actual">'+voyage_data[i]['grade_data'][j]['actual_to_maintain']+'</td> '
+        +'<td class="sum_of_actual_total">'+voyage_data[i]['grade_data'][j]['actual_total']+'</td> '
+        +'<td class="sum_of_projected">'+voyage_data[i]['grade_data'][j]['proj_projected']+'</td>'
+        +'<td class="sum_of_proj_total">'+voyage_data[i]['grade_data'][j]['proj_total']+'</td>'
+        +'<td class="sum_of_maintain_bench">'+voyage_data[i]['grade_data'][j]['bench_to_maintain']+'</td>'
+        +'<td class="sum_of_bench_raise">'+voyage_data[i]['grade_data'][j]['bench_to_raise']+'</td> '
+        +'<td class="sum_of_bench_total">'+voyage_data[i]['grade_data'][j]['bench_total']+'</td> '
+        +'<td class="mtday_actual">'+voyage_data[i]['grade_data'][j]['mtday_actual']+'</td> '
+        +'<td>'+voyage_data[i]['grade_data'][j]['mtday_proj']+'</td> '
+        +'<td class="cal_mtday_bench">'+voyage_data[i]['grade_data'][j]['mtday_bench']+'</td> '
+        +'<td class="avg_ambient" style="visibility:hidden;">'+voyage_data[i]['amb_temp']+'</td> '
+        +'<td class="avg_wind_force" style="visibility:hidden;">'+voyage_data[i]['wind_temp']+'</td> '
+        +'<td class="avg_deck_wetness" style="visibility:hidden;">'+voyage_data[i]['deck_wetness']+'</td> '
+        +'<td class="sum_net_saving" style="visibility:hidden;">'+voyage_data[i]['net_fuel']+'</td> '
+        +'<td style="visibility:hidden;">'+voyage_data[i]['prorate_actual']+'</td> '
+        +'<td style="visibility:hidden;">'+voyage_data[i]['prorated_proj']+'</td> '
+        +'<td style="visibility:hidden;">'+voyage_data[i]['gms_day']+'</td> '
+        +'<td style="visibility:hidden;">'+voyage_data[i]['grade_data'][j]['']+'</td> '
+        +'<td class="total_eeoi_factor" style="visibility:hidden;">'+voyage_data[i]['eeoi']+'</td> '
+        +'<td style="visibility:hidden;">'+voyage_data[i]['total_pi']+'</td> '
+        +'<td style="visibility:hidden;">'+voyage_data[i]['pool_name']+'</td> '
+        +'</tr>'
+      );
+          
+        }
+      }
+
+      // alert( total_rows );
+      $('#table_rows').html("Showing " + total_rows + " rows.");
+      $('#view_asr_table_filter').addClass("pull-right");
+
+      var table_flag = true;
+  //$("#submit").click(function(){
+  
+    sum_of_qty         = 0;
+    total_avg_temp     = 0;
+    sum_trans_temp     = 0;
+    sum_disch_temp     = 0;
+    avg_load_temp      = 0;
+    sum_day            = 0;
+    sum_maintain_actual=0;
+    sum_total_actual   = 0;
+    count              = 0;
+    sum_maintain_projected   = 0;
+    sum_total_proj     = 0;
+    sum_bench_maintain       = 0;
+    sum_bench_raise          = 0;
+    sum_bench_total     =0
+    cal_mtday_actual   = 0;
+    avg_ambient        = 0;
+    avg_wind_force     = 0;
+    avg_deck_wetness   = 0;
+    sum_net_saving     = 0;
+    avg_distance       = 0;
+    total_eeoi_factor  = 0;
+    cal_mtday_bench    = 0;
+    cal_mtday_bench_2    = 0;
+
+  count=0;
+  $('.temp_proj').each(function() {    
+    if($(this).html()){     
+      if (parseFloat($(this).html())){
+        sum_of_qty += parseFloat($(this).html());              
+        count ++;
+      }
+    }
+  });
+
+  count=0;
+  $('.avg_load_temp').each(function() {    
+    if($(this).html()){
+      if (parseFloat($(this).html())){        
+        avg_load_temp += parseFloat($(this).html());                   
+        
+        count ++;
+      }
+    }
+  });
+  if (count) avg_load_temp /= count;  count = 0;  
+  
+  count=0;
+  $('.avg_trans_temp').each( function() {
+    if($(this).html()){
+      if (parseFloat($(this).html())){
+        sum_trans_temp += parseFloat($(this).html());
+        count ++;
+      }
+    }
+  });
+  if (count) sum_trans_temp /= count; count = 0;
+
+  count=0;
+  $('.avg_disch_temp').each( function() {
+    if($(this).html()){
+      if (parseFloat($(this).html())){
+        sum_disch_temp += parseFloat($(this).html());
+        count ++;
+      }
+    }
+  });
+  if (count) sum_disch_temp /= count; count = 0;
+
+   count=0;
+   $('.single_avg_day').each( function() {
+    if($(this).html()){      
+      if (parseFloat($(this).html())){
+        sum_day += parseFloat($(this).html());
+        count ++;
+      }
+    }
+  });
+  //if (count) sum_day /= count; count = 0;
+  count=0;
+  $('.single_actual_maintain').each( function() {
+    if($(this).html()){      
+      if (parseFloat($(this).html())){
+        sum_maintain_actual += parseFloat($(this).html());
+        count ++;
+      }
+    }
+  });
+
+   count=0;
+   $('.single_actual_total').each( function() {
+    if($(this).html()){      
+      if (parseFloat($(this).html())){
+        sum_total_actual += parseFloat($(this).html());
+        count ++;
+      }
+    }
+  });
+
+ count=0;
+ $('.single_proj_maintain').each( function() {
+    if($(this).html()){      
+      if (parseFloat($(this).html())){
+        sum_maintain_projected += parseFloat($(this).html());
+        count ++;
+      }
+    }
+  });
+
+ count=0;
+ $('.single_proj_total').each( function() {
+    if($(this).html()){      
+      if (parseFloat($(this).html())){
+        sum_total_proj += parseFloat($(this).html());
+        count ++;
+      }
+    }
+  });
+
+count=0;
+$('.bench_maintain').each( function() {
+    if($(this).html()){      
+      if (parseFloat($(this).html())){
+        sum_bench_maintain += parseFloat($(this).html());
+        count ++;
+      }
+    }
+  });
+
+count=0;
+$('.bench_raise').each( function() {
+    if($(this).html()){      
+      if (parseFloat($(this).html())){
+        sum_bench_raise += parseFloat($(this).html());
+        count ++;
+      }
+    }
+  });
+
+count=0;
+$('.bench_total').each( function() {
+    if($(this).html()){      
+      if (parseFloat($(this).html())){
+        sum_bench_total += parseFloat($(this).html());
+        count ++;
+      }
+    }
+  });
+
+cal_mtday_actual = sum_maintain_actual/sum_day;
+cal_mtday_proj = sum_maintain_projected/sum_day;
+cal_mtday_bench_2 = sum_bench_maintain/sum_day;
+//alert(sum_bench_maintain);
+
+/*$('.mtday_actual').each( function() {
+    if($(this).html()){      
+      if (parseFloat($(this).html())){
+        cal_mtday_actual = parseFloat($(this).html());
+        count ++;
+      }
+    }
+  });*/
+count = 0;
+$('.single_amb_temp').each( function() {
+
+    if($(this).html()){    
+      if (parseFloat($(this).html())){
+        avg_ambient += parseFloat($(this).html());
+        count ++;
+       
+      }
+    }
+  });
+if (count) avg_ambient /= count; count = 0;
+
+count=0;
+$('.single_wind_temp').each( function() {
+    if($(this).html()){     
+      if (parseFloat($(this).html())){
+        avg_wind_force += parseFloat($(this).html());
+        count ++;
+      }
+    }
+  });
+if (count) avg_wind_force /= count; count = 0;
+
+count =0;
+$('.single_deck_wetness').each( function() {
+    if($(this).html()){
+      if (parseFloat($(this).html())){
+        avg_deck_wetness += parseFloat($(this).html());
+        count ++;
+      }
+    }
+  });
+if (count) avg_deck_wetness /= count; count = 0;
+
+count = 0;
+$('.single_net_saving').each( function() {
+  // alert($(this).html());
+    if($(this).html()){
+      if (parseFloat($(this).html())){
+        sum_net_saving += parseFloat($(this).html());
+        count ++;
+      }
+    }
+  });
+
+count = 0;
+$('.avg_distance').each( function() {
+    if($(this).html()){     
+      if (parseFloat($(this).html())){
+        avg_distance += parseFloat($(this).html());
+        count ++;
+      }
+    }
+  });
+if (count) avg_distance /= count; count = 0;
+
+count = 0;
+$('.total_eeoi_factor').each( function() {
+    if($(this).html()){     
+      if (parseFloat($(this).html())){
+        total_eeoi_factor += parseFloat($(this).html());
+        count ++;
+      }
+    }
+  });
+
+count = 0;
+$('.cal_mtday_bench').each( function() {
+    if($(this).html()){     
+      if (parseFloat($(this).html())){
+        cal_mtday_bench = parseFloat($(this).html());
+        count ++;
+      }
+    }
+  });
+
+total_eeoi_factor=sum_total_actual/(sum_of_qty*avg_distance);
+
+
+ // 
+  // $('#sum_of_qty').html("Quantity: "+ sum_of_qty.toFixed(2));
+  // $('#avg_load_temp').html("Load Temp: " + sum_load_temp.toFixed(2));
+  // $('#avg_trans_temp').html("Trans Temp: " + sum_trans_temp.toFixed(2));
+  // $('#avg_disch_temp').html("Disch Temp: " + sum_disch_temp.toFixed(2));
+  // $('#avg_no_day').html("No of Day: " + sum_day.toFixed(2));
+  // $('#sum_maintain_actual').html("Act. Main.: " + sum_maintain_actual.toFixed(2));
+  // $('#sum_total_actual').html("Actual Total: " + sum_total_actual.toFixed(2));
+  // $('#sum_maintain_proj').html("Proj. Main. Total: " + sum_maintain_projected.toFixed(2));
+  // $('#sum_total_proj').html("Proj.Total: " + sum_total_proj.toFixed(2));
+  // $('#sum_of_maintain_bench').html("Bmark to Main: " + sum_bench_maintain.toFixed(2));
+  // $('#sum_of_bench_raise').html("Bmark to Raise : " + sum_bench_raise.toFixed(2));
+  // $('#sum_of_bench_total').html("Bmark to Total : " + sum_bench_total.toFixed(2));
+  // $('#mtday_actual').html("MT/Day Act. : " + cal_mtday_actual.toFixed(2));
+  // $('#mtday_proj').html("MT/Day Proj. : " + cal_mtday_proj.toFixed(2)); 
+  // $('#mtday_bench').html("MT/Day Bench : " + cal_mtday_bench.toFixed(2));
+  // $('#avg_ambient').html("Amb.Temp : " + avg_ambient.toFixed(2));
+  // $('#avg_wind_force').html("Wind Force : " + avg_wind_force.toFixed(2));
+  // $('#avg_deck_wetness').html("Deck Wetness : " + avg_deck_wetness.toFixed(2));
+  // $('#sum_net_saving').html("Net Saving : " + sum_net_saving.toFixed(2));
+  // $('#avg_distance').html("Distance : " + avg_distance.toFixed(2));
+  // $('#total_eeoi_factor').html("EEOI Factor : " + total_eeoi_factor.toFixed(10));
+  $('#sum_of_qty').html(sum_of_qty.toFixed(2));
+  $('#avg_load_temp').html(avg_load_temp.toFixed(2));
+  $('#avg_trans_temp').html(sum_trans_temp.toFixed(2));
+  $('#avg_disch_temp').html(sum_disch_temp.toFixed(2));
+  $('#avg_no_day').html( sum_day.toFixed(2));
+  $('#sum_maintain_actual').html( sum_maintain_actual.toFixed(2));
+  $('#sum_total_actual').html(sum_total_actual.toFixed(2));
+  $('#sum_maintain_proj').html(sum_maintain_projected.toFixed(2));
+  $('#sum_total_proj').html(sum_total_proj.toFixed(2));
+  $('#sum_of_maintain_bench').html( sum_bench_maintain.toFixed(2));
+  $('#sum_of_bench_raise').html(sum_bench_raise.toFixed(2));
+  $('#sum_of_bench_total').html( sum_bench_total.toFixed(2));
+  $('#mtday_actual').html(cal_mtday_actual.toFixed(2));
+  $('#mtday_proj').html(cal_mtday_proj.toFixed(2)); 
+  $('#mtday_bench').html( cal_mtday_bench_2.toFixed(2));
+  $('#avg_ambient').html(avg_ambient.toFixed(2));
+  $('#avg_wind_force').html(avg_wind_force.toFixed(2));
+  $('#avg_deck_wetness').html( avg_deck_wetness.toFixed(2));
+  $('#sum_net_saving').html(sum_net_saving.toFixed(2));
+  $('#avg_distance').html( avg_distance.toFixed(2));
+  $('#total_eeoi_factor').html( total_eeoi_factor.toFixed(10));
+        if(!table_flag ){
+        table_flag = true;
+        $('#view_asr_table').dataTable({
+              scrollY         : "700px",
+              scrollX         : true,
+              scrollCollapse  : false,
+              paging          : false,
+              ordering        : false,
+              bInfo           : false,
+        });
+      } 
+
+},
+
+    error : function(err){
+      console.log(JSON.stringify(err,null,4));
+    }
+
+  });
+}); 
+
+
+    
+
+ </script>
+
+<!--  {% endifnotequal %}   -->
+
+{% endblock %}

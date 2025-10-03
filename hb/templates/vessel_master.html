@@ -1,0 +1,589 @@
+{% extends "base.html" %}
+{% block content %}
+
+<script type="text/javascript" language="javascript" src="https://code.jquery.com/jquery-3.5.1.js"></script>
+<script type="text/javascript" language="javascript" src="https://cdn.datatables.net/1.10.21/js/jquery.dataTables.min.js"></script>
+<script type="text/javascript" language="javascript" src="https://cdn.datatables.net/fixedcolumns/3.3.1/js/dataTables.fixedColumns.min.js"></script>
+<script>
+
+
+$(document).ready(function() {
+    var table = $('#vessel-table').DataTable( {
+        scrollY:        "300px",
+        scrollX:        true,
+        scrollCollapse: true,
+        paging:         false,
+    } );
+} );
+
+function isNumberKey(evt){
+    var charCode = (evt.which) ? evt.which : event.keyCode
+    if (charCode > 31 && (charCode != 45 && charCode !=46 && (charCode < 48 || charCode > 57)))
+        return false;
+    return true;
+}
+
+</script>
+<link href="static/style/plugins/iCheck/all.css" rel="stylesheet" type="text/css" />
+ <style>
+      .example-modal .modal {
+        position: relative;
+        top: auto;
+        bottom: auto;
+        right: auto;
+        left: auto;
+        display: block;
+        z-index: 1;
+      }
+      .example-modal .modal {
+        background: transparent!important;
+      }
+ </style>
+<section class="content-header">
+	<h1>
+		Vessel Master
+		<small>Enter new vessel here</small>
+	</h1>
+</section>
+
+<br/>
+
+<section class="container">
+	<div class="col-md-10">
+		<div clas="box">
+			<div class="box-body">
+				<div class="col-md-6">
+					<div class="form-group">
+					  <label>Select Client Name</label>
+					  <select class="form-control" id="client-list-for-vessel-master">
+					  <option value=0>Select Client Name</option>
+					  {%for cl in client_list%}
+					  <option value={{cl.id}}>{{cl.client_name}}</option>
+					  {%endfor%}
+					  </select>
+					</div>
+				</div>
+
+				<div class="col-md-6">
+					<div class="form-group">
+					  <label>Select Pool Name</label>
+					  <select class="form-control" id="pool-list-for-vessel-master">
+					  </select>
+					</div>
+				</div>
+
+				<div class="col-md-6">
+					<div class="form-group">
+				      <label for="vesselName">Vessel Name</label>
+				      <input type="text" class="form-control" id="vesselName" onClick="displayNone();" placeholder="Enter vessel name...">
+				    </div>
+				</div>
+
+				<div class="col-md-6">
+				    <div class="form-group">
+				      <label for="loa">Length Overall</label>
+				      <input type="text" onkeypress="return isNumberKey(event)" class="form-control" id="loa" onClick="displayNone();" placeholder="Enter overall length...">
+				    </div>
+				</div>
+
+				<div class="col-md-6">
+				   	<div class="form-group">
+				      <label for="width">Width</label>
+				      <input type="text" onkeypress="return isNumberKey(event)" class="form-control" id="width" onClick="displayNone();" placeholder="Enter width...">
+				    </div>
+				</div>
+
+				<div class="col-md-6">
+				    <div class="form-group">
+				      <label for="depth">Depth</label>
+				      <input type="text" onkeypress="return isNumberKey(event)" class="form-control" id="depth" onClick="displayNone();" placeholder="Enter depth...">
+				    </div>
+				</div>
+
+				<div class="col-md-6">
+				    <div class="form-group">
+				      <label for="dead_weigth">Dead weight</label>
+				      <input type="text" onkeypress="return isNumberKey(event)" class="form-control" id="dead_weight" onClick="displayNone();" placeholder="Enter dead weight...">
+				    </div>
+				</div>
+
+				<div class="col-md-6">
+				    <div class="form-group">
+				      <label for="num_tanks">Number of Tanks</label>
+				      <input type="text" onkeypress="return isNumberKey(event)" class="form-control" id="num_tanks" onClick="displayNone();" placeholder="Enter number of tanks...">
+				    </div>
+				</div>
+
+				<div class="col-md-6">
+				    <div class="form-group">
+				      <label for="num_tanks">IMO Number:</label>
+				      <input type="text" onkeypress="return isNumberKey(event)" class="form-control" id="imo_num" onClick="displayNone();" placeholder="Enter IMO Number...">
+				    </div>
+				</div>
+
+				<div class="col-md-6">
+				    <div class="form-group">
+				      <label for="num_tanks">MMSI Number:</label>
+				      <input type="text" onkeypress="return isNumberKey(event)" class="form-control" id="mmsi_numx" onClick="displayNone();" placeholder="Enter MMSI Number...">
+				    </div>
+				</div>
+
+				<div class="col-md-6">
+				    <div class="form-group">
+				      <label for="acc_type">Account Tabs:</label>
+				    <select id="account_type" class="form-control">
+				   		<option id="0">SELECT TAB</option>
+				    	{% for a in account_list %}
+				    		<option id="{{a.id}}">{{a.account_tab}}</option>
+				    	{% endfor %}
+				    </select>
+				    </div>
+				</div>
+
+
+				<div class="col-md-2" style="margin-top: 28px;">
+					<label style="font-size:12px">
+					  <input type="checkbox" id="heating_coil" class="minimal"/>
+					  Heating Coil
+					</label>
+				</div>
+
+
+				<div class="col-md-2" style="margin-top: 28px;">
+					<label style="font-size:12px">
+					  <input type="checkbox" id="deck_flag" class="minimal"/>
+				      Deck Mounted
+					</label>
+				</div>
+
+				<div class="col-md-2" style="margin-top: 28px;">
+					<label style="font-size:12px">
+					  <input type="checkbox" id="hot_water_flag" class="minimal"/>
+				      Hot water
+					</label>
+				</div>
+
+
+			    <div class="row">
+				    <div class="form-group">
+				     <!--  <label for="medium_heating">Medium of Heating</label> -->
+				      <input type="text" class="form-control" id="medium_heating" onClick="displayNone();" placeholder="Enter medium of heating...">
+				    </div>
+				</div>
+			</div>
+			<div class="box-footer">
+				<button type="submit" id="submit_vessel" class="btn btn-primary">Submit</button>
+			</div>
+
+			<div class="col-md-5" id="entry_good" style="display:none;">
+				<div class="alert alert-success alert-dismissable">
+					<h4>	<i class="icon fa fa-check"></i> Success! New vessel entered.</h4>
+				</div>
+			</div>
+
+			<div class="col-md-5" id="entry_bad" style="display:none;">
+				<div class="alert alert-warning alert-dismissable">
+					<h4><i class="icon fa fa-warning" id="err-text"></i></h4>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<div class="col-md-11">
+		<div class="box">
+		    <div class="box-header">
+              <h3 class="box-title">Vessel List</h3>
+            </div><!-- /.box-header -->
+		    <div class="box-body">
+		      <table id="vessel-table" class="table table-bordered table-striped">
+		        <thead>
+		          <tr bgcolor="#D3D3D3">
+		            <th>VID</th>
+		            <th>Name</th>
+		            <th>Client</th>
+		            <th>Pool</th>
+		            <th>Length</th>
+		            <th>Width</th>
+		            <th>Depth</th>
+		            <th>DW</th>
+		            <th>Tanks</th>
+		            <th>Heating Coil</th>
+		            <th>Deck Mounted</th>
+		            <th>Hot Water</th>
+		            <th>Medium of Heating</th>
+		            <th>IMO Number</th>
+		            <th>MMSI Number</th>
+		            <th>Account Tab</th>
+		            <th></th>
+		          </tr>
+		        </thead>
+		        <tbody>
+		        {% for vl in vessel_list %}
+		          <tr>
+		            <td class="id">{{ vl.id }}</td>
+		            <td class="ship_name">{{ vl.ship_name }}</td>
+		            <td class="client_namex">{{ vl.pool.client.client_name}}</td>
+		            <td class="pool">{{ vl.pool.pool_name }}</td>
+		            <td class="loa">{{ vl.loa }}</td>
+		            <td class="width">{{ vl.width }}</td>
+		            <td class="depth">{{ vl.depth }}</td>
+		            <td class="weight">{{ vl.dead_weight }}</td>
+		            <td class="tanks">{{ vl.num_of_tanks }}</td>
+		            <td class="heat_coil"><i style="color:white">{{ vl.heating_coil_flag }}</i><input type="checkbox" "{% if vl.heating_coil_flag == True %} checked {% else %}{% endif %}"></td>
+		            <td class="deck_flag"><i style="color:white">{{ vl.deck_mounted_flag }}</i><input type="checkbox" "{% if vl.deck_mounted_flag == True %} checked {% else %}{% endif %}"></td>
+		            <td class="class_of_hot_water"><i style="color:white">{{ vl.hot_water }}</i><input type="checkbox" "{% if vl.hot_water == True %} checked {% else %}{% endif %}"></td>
+		            <td class="heating_medium">{{ vl.medium_of_heating }}</td>
+		            <td class="imo_number">{{ vl.imo_number }}</td>
+		            <td class="mmsi_no">{{ vl.mmsi }}</td>
+		            <td class="account_type">{{ vl.account.account_tab }}</td>
+		            <td><button id="1" class="btn btn-info edit" data-toggle="modal" data-target="#my_Modal">Edit</button></td>
+		          </tr>
+		        {% endfor %}
+		        </tbody>
+		      </table>
+		    </div><!-- /.box-body -->
+		</div>
+	</div>
+</section>
+
+
+<div id="my_Modal" class="modal fade" role="dialog">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <button type="button" class="close" data-dismiss="modal">&times;</button>
+        <h4 class="modal-title">Edit Vessel Details</h4>
+        <font color="grey"><h5 id="client_namec"></h5></font>
+      </div>
+
+      <div class="modal-body">
+       <div class="form-group">
+		  <label>Vessel Name</label>
+		  <input type="text" class="form-control" id="e_vesselName" placeholder="Enter vessel name...">
+		</div>
+		<div class="form-group">
+		  <label>Length Overall</label>
+		  <input type="text" onkeypress="return isNumberKey(event)" class="form-control" id="e_loa" placeholder="Length Overall">
+		</div>
+
+		<div class="form-group">
+		  <label>Width</label>
+		  <input type="text" onkeypress="return isNumberKey(event)" class="form-control" id="e_width" placeholder="width">
+		</div>
+
+		<div class="form-group">
+		  <label>Depth</label>
+		  <input type="text" onkeypress="return isNumberKey(event)" class="form-control" id="e_depth" placeholder="Depth">
+		</div>
+
+		<div class="form-group">
+		  <label>Dead weight</label>
+		  <input type="text" onkeypress="return isNumberKey(event)" class="form-control" id="e_dead_weight" placeholder="dead_weight">
+		</div>
+
+		<div class="form-group">
+		  <label>No. Of Tanks</label>
+		  <input type="text" onkeypress="return isNumberKey(event)" class="form-control" id="e_no_tanks" placeholder="No. Of Tanks">
+		</div>
+
+		<div class="form-group">
+		  <label>IMO Number</label>
+		  <input type="text" onkeypress="return isNumberKey(event)" class="form-control" id="e_imo_num" placeholder="IMO number">
+		</div>
+
+		<div class="form-group">
+		  <label>MMSI Number</label>
+		  <input type="text" onkeypress="return isNumberKey(event)" class="form-control" id="e_mmsi_num" placeholder="MMSI number">
+		</div>
+
+		<div class="form-group">
+		  <label>Account Type</label>
+		  <input type="text" class="form-control" id="e_account_type" placeholder="Account Tab" onkeypress="return isNumberKey(event)" name="selected_account_tab_name">
+		</div>
+
+		<div class="form-group">
+		 <select id="selected_acc_type" class="form-control">
+		 	<option id="0">SELECT TAB</option>
+			 {% for c in account_list %}
+			   <option id="{{c.id}}" class="{{c.account_tab}}">{{c.account_tab}}</option>
+			{% endfor %}
+		 </select>
+		</div>
+
+		<script type="text/javascript">
+			$('#selected_acc_type').click(function(){
+				var selected_type = $(this).val();
+				$('#e_account_type').val(selected_type);
+			});
+		</script>
+
+
+		<div class="form-group">
+		  <label>Heating Coil</label>
+		   <input type="checkbox" id="e_heating_coil" class="flat-red"/>
+
+		   <label>Deck Mounted</label>
+			 <input type="checkbox" id="deck-mounted" class="flat-red"/>
+
+			 <label>Hot Water</label>
+			 <input type="checkbox" id="update_hot_water" class="flat-red"/>
+		</div>
+		<div class="form-group">
+		  <label>Medium of Heating</label>
+		  <input type="text" class="form-control" id="e_heating_medium" placeholder="heating_medium	">
+		</div>
+
+		<div class="form-group">
+		<button type="button" class="btn btn-primary" id="update">Update</button>
+		</div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+
+
+<script>
+
+var sele_id=0;
+function get_vessel_detail(id,ship_name,pool,loa,width,depth,weight,tanks,heat_coil,deck_flag,heating_medium,imo_number,mmsi_num,account_type,hot_water,client_namex)
+{
+	//console.log(id,ship_name,pool,loa,width,depth,weight,tanks,heat_coil,deck_flag,heating_medium,imo_number,mmsi_num,account_type)
+	sele_id=id;
+	$("#e_vesselName").val(ship_name);
+	$("#e_loa").val(loa);
+	$("#e_width").val(width);
+	$("#e_depth").val(depth);
+	$("#e_dead_weight").val(weight);
+	$("#e_no_tanks").val(tanks);
+	$("#e_heating_medium").val(heating_medium);
+	$("#e_imo_num").val(imo_number);
+	$('#e_mmsi_num').val(mmsi_num);
+	$('#e_account_type').val(account_type);
+	$('#client_namec').text(client_namex);
+
+	if(heat_coil == 'True' ){
+		$('#e_heating_coil').prop('checked', true);
+	}
+
+	else{
+		$('#e_heating_coil').prop('checked', false);
+	}
+
+	if(deck_flag == 'True' ){
+		$('#deck-mounted').prop('checked', true);
+	}
+
+	else{
+		$('#deck-mounted').prop('checked', false);
+	}
+
+	if(hot_water == 'True'){
+		$('#update_hot_water').prop('checked', true);
+	}
+
+	else{
+		$('#update_hot_water').prop('checked', false);
+	}
+}
+
+$("#update").click(function(){
+	var heating_coil,deck_mounted=0;
+	if($("#e_heating_coil").is(':checked')==true)
+	{
+		heating_coil = 1;
+	}
+	else
+	{
+		heating_coil = 0;
+	}
+	if($("#deck-mounted").is(':checked')==true)
+	{
+		deck_mounted = 1;
+	}
+	else
+	{
+		deck_mounted = 0;
+	}
+
+	if($("#update_hot_water").is(':checked')==true)
+	{
+		check_hot_water = 1;
+	}
+	else
+	{
+		check_hot_water = 0;
+	}
+
+	$.ajax({
+		url:"/hb/update_vessel",
+		type:'GET',
+		dataType:'JSON',
+		data:{'id':sele_id,'ship_name':$("#e_vesselName").val(),
+			'loa':$("#e_loa").val(),
+			'width':$("#e_width").val(),
+			'depth':$("#e_depth").val(),
+			'dead_weight':$("#e_dead_weight").val(),
+			'num_of_tanks':$("#e_no_tanks").val(),
+			'heating_coil_flag':heating_coil,
+			'deck_mounted_flag':deck_mounted,
+			'medium_of_heating':$("#e_heating_medium").val(),
+			'imo_number':$("#e_imo_num").val(),
+			'e_mmsi_no' : $('#e_mmsi_num').val(),
+			'account_typex' : $('#e_account_type').val(),
+			'update_hot_water' : check_hot_water,
+
+		},
+		success:function(obj){
+			alert(JSON.stringify(obj,null,4));
+		},
+		error:function(err){
+			console.log(JSON.stringify(err,null,4));
+		}
+	});
+
+});
+
+$(".edit").click(function() {
+	var $id 			= $(this).closest("tr").find(".id").text();
+    var $ship_name 		= $(this).closest("tr").find(".ship_name").text();
+	var $pool 			= $(this).closest("tr").find(".pool").text();
+	var $loa 			= $(this).closest("tr").find(".loa").text();
+	var $width 			= $(this).closest("tr").find(".width").text();
+	var $depth 			= $(this).closest("tr").find(".depth").text();
+	var $weight 		= $(this).closest("tr").find(".weight").text();
+  	var $tanks 			= $(this).closest("tr").find(".tanks").text();
+  	var $heat_coil 		= $(this).closest("tr").find(".heat_coil").text();
+  	var $deck_flag 		= $(this).closest("tr").find(".deck_flag").text();
+  	var $hot_water 		= $(this).closest("tr").find(".class_of_hot_water").text();
+  	var $heating_medium = $(this).closest("tr").find(".heating_medium").text();
+  	var $imo_number 	= $(this).closest("tr").find(".imo_number").text();
+  	var $immsi_number 	= $(this).closest("tr").find(".mmsi_no").text();
+  	var $account_type 	= $(this).closest("tr").find(".account_type").text();
+  	var $client_name 	= $(this).closest("tr").find(".client_namex").text();
+    get_vessel_detail($id,$ship_name,$pool,$loa,$width,$depth,$weight,$tanks,$heat_coil,$deck_flag,$heating_medium,$imo_number,$immsi_number,$account_type,$hot_water,$client_name);
+});
+
+$('#submit_vessel').click(function(){
+	var client = $('#client-list-for-vessel-master').val();
+	var pool = $('#pool-list-for-vessel-master').val();
+	var vessel_name = $('#vesselName').val();
+	var loa = $('#loa').val();
+	var width = $('#width').val();
+	var depth = $('#depth').val();
+	var dead_weight = $('#dead_weight').val();
+	var num_tanks = $('#num_tanks').val();
+	var heating_coil = ($('#heating_coil').checked) ? 'True' : 'False';
+	var deck_flag = ($('#deck_flag').checked) ? 'True' : 'False';
+	var medium_heating = $('#medium_heating').val();
+	var imo_number = $('#imo_num').val();
+	var mmsi_numberd = $('#mmsi_numx').val();
+	var account_type = $('#account_type').val();
+	var hot_water_flag = ($('#hot_water_flag').checked) ? 'True' : 'False';
+	var pool_flag = (pool == "" || pool == "Select Vessel Name") ? false : true;
+	var name_flag = (vessel_name == "") ? false : true;
+
+
+	if ( !pool_flag || !name_flag){
+		$('#entry_good').css("display", "none");
+		$('#entry_bad').css("display", "");
+		if ( !pool_flag )	$('#err-text').html(" Select pool.");
+		else if ( !name_flag )	$('#err-text').html(" Enter name.");
+		return;
+	}
+
+	$.ajax({
+		url: '/hb/submit_vessel',
+		type: 'GET',
+		dataType: 'JSON',
+		data: {
+			'client' : client,
+			'pool' : pool,
+			'vessel_name' : vessel_name,
+			'loa' : loa,
+			'width' : width,
+			'depth' : depth,
+			'dead_weight' : dead_weight,
+			'num_tanks' : num_tanks,
+			'heating_coil' : heating_coil,
+			'deck_flag' : deck_flag,
+			'medium_heating' : medium_heating,
+			'imo_num' : imo_number,
+			'mmsi_no' : mmsi_numberd,
+			'account_type' : account_type,
+			'hot_water_flag' : hot_water_flag
+		},
+
+		success: function(obj){
+			/*$('#entry_good').css("display", "");
+			$('#entry_bad').css("display", "none");
+			alert(JSON.stringify(obj,null,4));*/
+			console.log(JSON.stringify(obj,null,4));
+			if (obj=="done")
+				{
+					$("#entry_good").css('display','');
+					$("#entry_good").removeClass("alert-error");
+					$("#entry_good").addClass("alert-success");
+					$("#entry_good").empty();
+					$("#entry_good").html("<h4>	<i class='icon fa fa-check'></i> Vessel Entered succesfully</h4>");
+
+				}
+			else
+				{
+					$("#entry_good").css('display','');
+					$("#entry_good").addClass("alert-error");
+					$("#entry_good").removeClass("alert-success");
+					$("#entry_good").empty();
+					$("#entry_good").html("<h4>	<i class='icon fa fa-times'></i> "+obj+"</h4>");
+				}
+			if (obj=="Already updated")
+				{
+					$("#entry_good").css('display','');
+					$("#entry_good").addClass("alert-error");
+					$("#entry_good").removeClass("alert-success");
+					$("#entry_good").empty();
+					$("#entry_good").html("<h4>	<i class='icon fa fa-times'></i> "+obj+"</h4>");
+				}
+		},
+		error: function(err){
+			alert(JSON.stringify(err,null,4));
+		}
+	});
+});
+
+function displayNone(){
+	$('#entry_good').css("display", "none");
+	$('#entry_bad').css("display", "none");
+}
+
+$(document).on('change','#client-list-for-vessel-master',function(){
+	var selected_id=$(this).val();
+	$.ajax({
+		url:'/hb/pool_selecthandler',
+		type:'GET',
+		dataType:'json',
+		data:{'id':selected_id
+		},
+		success:function(obj){
+			$("#pool-list-for-vessel-master").empty();
+			$("#pool-list-for-vessel-master").append('<option value=0>Select Vessel Name</option>');
+			for (var i=0;i<obj.length;i++){
+				$("#pool-list-for-vessel-master").append('<option value='+obj[i]['pool_id']+'>'+obj[i]['pool_name']+'</option>');
+			}
+
+		},
+		error:function(err){
+
+		}
+
+	});
+});
+
+</script>
+
+{% endblock %}

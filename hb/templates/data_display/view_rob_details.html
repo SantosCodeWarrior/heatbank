@@ -1,0 +1,480 @@
+{% extends "base.html" %}
+{% block content %}
+
+<link rel="stylesheet" media="screen" href="/static/handsontable-master/dist/handsontable.full.css">
+<style>
+
+</style>
+<script>
+
+
+
+</script>
+<!-- <section class="content-header">
+  <h1>
+   	ROB
+    <small></small>
+  </h1>
+</section>
+
+<br/> -->
+        <!-- Main content -->
+
+        <section class="container">
+        	<div class="col-md-12">
+        		<div clas="box">
+        			<div class="box-body">
+        				<div class="col-md-4">
+        					<div class = "form-group">
+        						<label>Ship Name</label><div id="ship_name"></div>
+        					</div>
+        				</div>
+        				<div class="col-md-4">
+        					<div class = "form-group">
+        						<label>Voyage No</label><div id="voyage_no"></div>
+        					</div>
+        				</div>
+
+                  <div class="col-md-4">
+                  <div class = "form-group">
+                    <label>Total Consumption (MT)</label><div id="tot_cons"></div>
+                  </div>
+                </div>
+        			</div>
+        		</div>
+        	</div>
+        </section>
+
+<section class="container">
+<div class="col-md-11">
+    <div class="box">
+    <button class="btn btn-success col-md-6 val" id="update_rob" >Submit</button>
+    <button class="btn btn-danger col-md-6 val" id="delete_rob" >Delete</button>
+    <center><i id="loader" class="fa fa-spinner fa-spin fa-2x" style="color:red;display:none;"></i></center>
+    </div>
+  </div>
+
+<!--  <div class="col-md-12">
+
+      <div class="box">
+          <div class="box-body">
+            <div class='col-md-12'>
+            <div class = 'handsontable'  id = "rob_form"></div>
+            </div>
+          </div>
+      </div>
+    </div> -->
+    <div class="col-md-11">
+		  <div class="box">
+			  <div class="box-header">
+			  <h3 class="box-title">View ROB</h3>
+			</div>
+			<div class="box-body">
+				<div class = 'handsontable' style="height:700px; overflow: auto;" data-originalstyle="height: 200px; overflow: auto"  id = "rob_form"></div>
+			</div>
+		</div>
+
+
+	</div>
+
+</section>
+
+
+<script>
+function parseURLParams(url) {
+    var queryStart = url.indexOf("?") + 1,
+        queryEnd   = url.indexOf("#") + 1 || url.length + 1,
+        query = url.slice(queryStart, queryEnd - 1),
+        pairs = query.replace(/\+/g, " ").split("&"),
+        parms = {}, i, n, v, nv;
+
+    if (query === url || query === "") {
+        return;
+    }
+
+    for (i = 0; i < pairs.length; i++) {
+        nv = pairs[i].split("=");
+        n = decodeURIComponent(nv[0]);
+        v = decodeURIComponent(nv[1]);
+
+        if (!parms.hasOwnProperty(n)) {
+            parms[n] = [];
+        }
+
+        parms[n].push(nv.length === 2 ? v : null);
+    }
+    return parms;
+}
+
+
+var colorRenderer =0;
+
+$(document).ready(function(){{
+  var data = [
+  {
+    dhtid               : false,
+    date                : '',
+    rob_hsfo            : 0.0,
+    rob_lsfo            : 0.0,
+    rob_vlsfo           : 0.0,
+    rob_ulsfo           : 0.0,
+    rob_mgo             : 0.0,
+    rob_lsmgo           : 0.0,
+    rob_mdo             : 0.0,
+
+    ae_hsfo             : 0.0,
+    ae_lsfo             : 0.0,
+    ae_vlsfo            : 0.0,
+    ae_ulsfo            : 0.0,
+    ae_mgo              : 0.0,
+    ae_lsmgo            : 0.0,
+    ae_mdo              : 0.0,
+
+    me_hsfo             : 0.0,
+    me_lsfo             : 0.0,
+    me_lsfo             : 0.0,
+    me_vlsfo            : 0.0,
+    me_usfo             : 0.0,
+    me_mgo              : 0.0,
+    me_lsmgo            : 0.0,
+    me_mdo              : 0.0,
+
+    cargo_hsfo          : 0.0,
+    cargo_lsfo          : 0.0,
+    cargo_vlsfo         : 0.0,
+    cargo_usfo          : 0.0,
+    cargo_mgo           : 0.0,
+    cargo_lsmgo         : 0.0,
+    cargo_mdo           : 0.0,
+
+    power_hsfo          : 0.0,
+    power_lsfo          : 0.0,
+    power_vlsfo         : 0.0,
+    power_usfo          : 0.0,
+    power_mgo           : 0.0,
+    power_lsmgo         : 0.0,
+    power_mdo           : 0.0,
+
+    tank_hsfo           : 0.0,
+    tank_lsfo           : 0.0,
+    tank_lsmgo          : 0.0,
+    tank_mgo            : 0.0,
+    tank_mdo            : 0.0,
+
+    blst_hsfo           : 0.0,
+    blst_lsfo           : 0.0,
+    blst_lsmgo          : 0.0,
+    blst_mgo            : 0.0,
+    blst_mdo            : 0.0,
+
+
+    boiler_other_hsfo   : 0.0,
+    boiler_other_lsfo   : 0.0,
+    boiler_other_vlsfo  : 0.0,
+    boiler_other_usfo   : 0.0,
+    boiler_other_mgo    : 0.0,
+    boiler_other_lsmgo  : 0.0,
+    boiler_other_mdo    : 0.0,
+
+    other_hsfo          : 0.0,
+    other_lsfo          : 0.0,
+    other_vlsfo         : 0.0,
+    other_usfo          : 0.0,
+    other_mgo           : 0.0,
+    other_lsmgo         : 0.0,
+    other_mdo           : 0.0,
+    dht_id              : '',
+    }
+  ];
+
+	var rob_data;
+	var rob_table_container = document.getElementById("rob_form");
+  var rob_hands_on        = new Handsontable(rob_table_container, {
+    data: data,
+    colHeaders: true,
+    stretchH: 'all',
+    colHeaders: ['ID','Date','ROB HSFO','ROB LSFO','ROB VLSFO','ROB ULSFO','ROB MGO','ROB LSMGO','ROB LSMDO','AE HSFO','AE LSFO','AE VLSFO','AE ULSFO','AE MGO','AE LSMGO','AE LSMDO','ME HSFO','ME LSFO','ME VLSFO','ME ULSFO','ME MGO','ME LSMGO','ME LSMDO','CARGO HSFO','CARGO LSFO','CARGO VLSFO','CARGO ULSFO','CARGO MGO','CARGO LSMGO','CARGO LSMDO','POWER HSFO','POWER LSFO','POWER VLSFO','POWER ULSFO','POWER MGO','POWER LSMGO','POWER LSMDO','BOILER OTHER HSFO','BOILER OTHER LSFO','BOILER OTHER VLSFO','BOILER OTHER ULSFO','BOILER OTHER MGO','BOILER OTHER LSMGO','BOILER OTHER LSMDO','OTHER HSFO','OTHER LSFO','OTHER VLSFO','OTHER ULSFO','OTHER MGO','OTHER LSMGO','OTHER LSMDO','DHT_ID'],
+
+    contextMenu: true,
+    columns:
+    [
+      {data: 'dhtid', type:'checkbox'},
+      {data: 'date'},
+      {data: 'rob_hsfo' ,  renderer: colorRenderer},
+      {data: 'rob_lsfo' ,  renderer: colorRenderer},
+      {data: 'rob_vlsfo' ,  renderer: colorRenderer},
+      {data: 'rob_ulsfo' ,  renderer: colorRenderer},
+      {data: 'rob_mgo' ,  renderer: colorRenderer},
+      {data: 'rob_lsmgo' ,  renderer: colorRenderer},
+      {data: 'rob_mdo' ,  renderer: colorRenderer},
+
+      {data: 'ae_hsfo' ,  renderer: colorRenderer},
+      {data: 'ae_lsfo' ,  renderer: colorRenderer},
+      {data: 'ae_vlsfo' ,  renderer: colorRenderer},
+      {data: 'ae_ulsfo' ,  renderer: colorRenderer},
+      {data: 'ae_mgo' ,  renderer: colorRenderer},
+      {data: 'ae_lsmgo' ,  renderer: colorRenderer},
+      {data: 'ae_mdo' ,  renderer: colorRenderer},
+
+      {data: 'me_hsfo',  renderer: colorRenderer},
+      {data: 'me_lsfo',  renderer: colorRenderer},
+      {data: 'me_vlsfo',  renderer: colorRenderer},
+      {data: 'me_ulsfo',  renderer: colorRenderer},
+      {data: 'me_mgo',  renderer: colorRenderer},
+      {data: 'me_lsmgo',  renderer: colorRenderer},
+      {data: 'me_mdo',  renderer: colorRenderer},
+
+      {data: 'cargo_hsfo', renderer: colorRenderer},
+      {data: 'cargo_lsfo', renderer: colorRenderer},
+      {data: 'cargo_vlsfo', renderer: colorRenderer},
+      {data: 'cargo_ulsfo', renderer: colorRenderer},
+      {data: 'cargo_mgo', renderer: colorRenderer},
+      {data: 'cargo_lsmgo', renderer: colorRenderer},
+      {data: 'cargo_mdo', renderer: colorRenderer},
+
+    //   {data: 'tank_lsmgo'},
+    //   {data: 'tank_hsfo'},
+    //   {data: 'tank_lsfo'},
+    //   {data: 'tank_vlsfo'},
+    //   {data: 'tank_ulsfo'},
+    //   {data: 'tank_mgo'},
+    //   {data: 'tank_lsmgo'},
+    //   {data: 'tank_mdo',},
+    //   //{data: 'blst_lsmgo'},
+    //   {data: 'blst_hsfo' ,  renderer: colorRenderer},
+    //   {data: 'blst_lsfo' ,  renderer: colorRenderer},
+    //   {data: 'blst_vlsfo' ,  renderer: colorRenderer},
+    //   {data: 'blst_ulsfo' ,  renderer: colorRenderer},
+    //   {data: 'blst_mgo' ,  renderer: colorRenderer},
+    //   {data: 'blst_lsmgo' ,  renderer: colorRenderer},
+    //   {data: 'blst_mdo' ,  renderer: colorRenderer},
+      {data: 'power_hsfo' ,  renderer: colorRenderer},
+      {data: 'power_lsfo' ,  renderer: colorRenderer},
+      {data: 'power_vlsfo' ,  renderer: colorRenderer},
+      {data: 'power_ulsfo' ,  renderer: colorRenderer},
+      {data: 'power_mgo' ,  renderer: colorRenderer},
+      {data: 'power_lsmgo' ,  renderer: colorRenderer},
+      {data: 'power_mdo' ,  renderer: colorRenderer},
+
+      {data: 'boiler_other_hsfo' ,  renderer: colorRenderer},
+      {data: 'boiler_other_lsfo' ,  renderer: colorRenderer},
+      {data: 'boiler_other_vlsfo' ,  renderer: colorRenderer},
+      {data: 'boiler_other_ulsfo' ,  renderer: colorRenderer},
+      {data: 'boiler_other_mgo' ,  renderer: colorRenderer},
+      {data: 'boiler_other_lsmgo' ,  renderer: colorRenderer},
+      {data: 'boiler_other_mdo' ,  renderer: colorRenderer},
+
+
+      {data: 'other_hsfo' ,  renderer: colorRenderer},
+      {data: 'other_lsfo' ,  renderer: colorRenderer},
+      {data: 'other_vlsfo' ,  renderer: colorRenderer},
+      {data: 'other_ulsfo' ,  renderer: colorRenderer},
+      {data: 'other_mgo' ,  renderer: colorRenderer},
+      {data: 'other_lsmgo' ,  renderer: colorRenderer},
+      {data: 'other_mdo' ,  renderer: colorRenderer},
+      {data: 'dht_id',readOnly: true}
+    ],
+
+});
+
+
+
+
+function colorRenderer(instance, td, row, col, prop, value, cellProperties) {
+    filter = (prop.substring(0, 3));
+    arr = ['#b3ffb3','#ffb3d9','#80ff80','#ffbf80','#80ff80','#b3d9ff','#ffbf80','#ffb3d9']
+    Handsontable.renderers.TextRenderer.apply(this, arguments);
+    var data = instance.getData();
+    var valueAtC = data[row][2];
+    if (valueAtC > value) {
+      td.style.backgroundColor = 'red';
+    } else {
+
+      if(filter=='rob'){
+        td.style.backgroundColor = arr[1];
+        }
+      if (filter=='ae_'){
+        td.style.backgroundColor = arr[2];
+      }
+
+      if (filter=='me_'){
+        td.style.backgroundColor = arr[3];
+      }
+
+      if (filter=='car'){
+        td.style.backgroundColor = arr[4];
+      }
+
+      if (filter=='pow'){
+        td.style.backgroundColor = arr[5];
+      }
+
+      if (filter=='boi'){
+        td.style.backgroundColor = arr[6];
+      }
+
+      if (filter=='oth'){
+        td.style.backgroundColor = arr[7];
+      }
+    }
+
+    return td;
+  };
+
+
+
+function load_rob_data(){
+    var url 	  = window.location.href
+    var voyage_id = parseFloat(parseURLParams(url)['voyage_id'])
+    $.ajax({
+      url       : '/hb/view_rob_detail/',
+      dataType  : 'json',
+      type      : 'GET',
+      data      :
+      {
+        'voyage_id' : voyage_id,
+      },
+
+      success: function(data){
+       console.log(data[0]['tot_rob'])
+        $('#ship_name').html(data[0]['ship_name']);
+        $('#voyage_no').html(data[0]['voyage_no']);
+        rob_hands_on.loadData(data)
+
+
+      },
+      error : function(err){
+        console.log(err);
+      }
+    });
+
+    $('#update_rob').click(function(){
+      $("#loader").css('display','');
+      var rob = rob_hands_on.getData();
+       //alert(JSON.stringify(rob));
+      $.ajax({
+          url       : '/hb/updating_rob_details/',
+          dataType  : 'JSON',
+          type      : 'POST',
+          data:
+          {
+            'voyage_id'   : voyage_id,
+            'rob_details' : JSON.stringify(rob),
+          },
+
+          success: function(obj){
+          	$("#loader").css('display','none');
+            if(obj=="done"){
+              var btn = "button";
+              swal({
+                title : "<b>ROB updated...</b>",
+                text  : '<button type="' + btn + '" id="btnA" >OK</button> ',
+                html  : true,
+                showConfirmButton: false
+              });
+              $(document).on('click', "#btnA", function(){
+              window.location.href=window.location.href;
+           });
+          }
+
+             },
+          error : function(err){
+          	$("#loader").css('display','none');
+            alert(JSON.stringify(err,null,4));
+          }
+        });
+      })
+    }
+load_rob_data()
+
+}
+
+$('#delete_rob').click(function(){
+   var result = confirm("Want to delete?");
+    if (result==true)
+    {
+        var result2 = confirm("Want to delete?");
+        if (result2==true)
+        {
+          delete_rob()
+        }
+      }
+})
+
+
+
+
+function delete_rob(){
+  var url       = window.location.href
+  var voyage_id = parseFloat(parseURLParams(url)['voyage_id'])
+  var rob       = rob_hands_on.getData();
+  $.ajax({
+    url: '/hb/delete_rob_details/',
+    dataType: 'JSON',
+    type: 'POST',
+    data:
+    {
+      'voyage_id'   : voyage_id,
+      'rob_details' : JSON.stringify(rob),
+    },
+    success: function(obj){
+      $("#loader").css('display','none');
+        if(obj=="delete"){
+          var btn = "button";
+          swal({
+            title : "<b>ROB Deleted...</b>",
+            text  : '<button type="' + btn + '" id="btnA" >OK</button> ',
+            html  : true,
+            showConfirmButton: false
+          });
+          $(document).on('click', "#btnA", function(){
+          window.location.href=window.location.href;
+        });
+      }
+      if(obj=="check"){
+          var btn = "button";
+          swal({
+            title : "<b>Please Select Checkbox to delete.</b>",
+            text  : '<button type="' + btn + '" id="btnA" >OK</button> ',
+            html  : true,
+            showConfirmButton: false
+          });
+          $(document).on('click', "#btnA", function(){
+          window.location.href=window.location.href;
+        });
+      }
+    },
+    error : function(err){
+      $("#loader").css('display','none');
+      alert(JSON.stringify(err,null,4));
+    }
+   });
+  }
+});
+
+
+var url       = window.location.href
+var voyage_id = parseFloat(parseURLParams(url)['voyage_id'])
+
+$.ajax({
+      url       : '/hb/total_rob_details/',
+      dataType  : 'JSON',
+      type      : 'POST',
+      data:
+      {
+        'voyage_id'   : voyage_id,
+      },
+
+      success: function(obj){
+          $('#tot_cons').html(obj)
+
+         },
+      error : function(err){
+
+      }
+    });
+
+
+</script>
+
+{% endblock %}

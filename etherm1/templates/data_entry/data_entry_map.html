@@ -1,0 +1,1100 @@
+{% extends "base1.html" %}
+{% block content %}
+<!--<link rel="stylesheet" media="screen" href="/static/handsontable-master/dist/handsontable.full.css">-->
+<!--<script src="http://maps.googleapis.com/maps/api/js"></script>-->
+<!--<script src="https://ajax.googleapis.com/ajax/libs/jquery/1.11.1/jquery.min.js"></script>-->
+<!--<script src="http://handsontable.com//bower_components/moment/moment.js"></script>-->
+<!--<link href="http://handsontable.com//bower_components/pikaday/css/pikaday.css" rel="stylesheet">-->
+<!--<script src="http://handsontable.com//bower_components/pikaday/pikaday.js"></script>-->
+<!--<script src = "/static/style/v3_epoly.js"></script>-->
+<!--<script src="/static/js/hra_points.js" type="text/javascript"></script>-->
+
+<link rel="stylesheet" media="screen" href="/static/handsontable-master/dist/handsontable.full.css">
+<script src="https://maps.googleapis.com/maps/api/js"></script>
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/1.11.1/jquery.min.js"></script>
+<script src="https://handsontable.com//bower_components/moment/moment.js"></script>
+<link href="https://handsontable.com//bower_components/pikaday/css/pikaday.css" rel="stylesheet">
+<script src="https://handsontable.com//bower_components/pikaday/pikaday.js"></script>
+<script src = "/static/style/v3_epoly.js"></script>
+<script src="/static/js/hra_points.js" type="text/javascript"></script>
+
+<style type="text/css">
+
+    #info {
+        display: block;
+        position: relative;
+        margin: 0px auto;
+        width: 50%;
+        /*padding: 2px;*/
+        border: none;
+        border-radius: 3px;
+        font-size: 14px;
+        font-weight:bold;
+        text-align: center;
+        color: #222;
+        background: transparent;
+    }
+	    label.radio_lb {
+	  width: 200px;
+	  border-radius: 3px;
+	  border: 1px solid #D1D3D4
+	}
+</style>
+
+<script type="text/javascript">
+var VA_table=null;
+var polyline;
+var map;
+var path_lat_long = [];
+var routeAndWeather = [];
+var flag = 1;
+var forecast_days = 1;
+var _PremiumApiBaseURL = 'http://api.worldweatheronline.com/premium/v1/';
+var _PremiumApiKey = '84c062f8dbff41fca8a102221161511';
+var start_date = "";
+var port_list = [];
+var complete_way_pts = [];
+var voy_id = 0;
+var markers_array=[];
+//-------------------------- maps ----------------------------------------------------//
+function initialize() {
+	path_lat_long = [];
+	var mapOptions = {
+		zoom: 2,
+		gestureHandling: 'greedy',
+		center: new google.maps.LatLng(51.508742,-0.120850)
+	};
+
+	map = new google.maps.Map(document.getElementById('googleMap'), mapOptions);
+
+	var polyOptions = {
+		strokeColor: '#000000',
+		strokeOpacity: 1.0,
+		strokeWeight: 3
+	};
+	polyline = new google.maps.Polyline(polyOptions);
+	polyline.setMap(map);
+	google.maps.event.addListener(map, 'mousemove', function (event) {
+              displayCoordinates(event.latLng);
+          });
+	// google.maps.event.addListener(map, 'click', addLatLng);
+	draw_seca(map)
+	draw_hra(map)
+}
+
+google.maps.event.addDomListener(window, 'load', initialize);
+
+//---------------------------- maps done -------------------------------------------------//
+
+function getwaypts()
+{
+	va_data=VA_table.getData();
+	data_cleaned = [];
+	var i = 0;
+	while(true){
+		if(va_data[i]['lat'] != null && va_data[i]['lat'] != "" ){
+			data_cleaned.push(va_data[i]);
+			i++;
+		}
+		else{
+			break;
+		}
+	}
+	polyline.setPath([]);
+	var path = polyline.getPath();
+	// console.log(JSON.stringify(data_cleaned,null,4));
+	var center22=new google.maps.LatLng(data_cleaned[0]['lat'],data_cleaned[0]['lon'])
+	// $("#googleMap").map('get','map').setOptions({'center':center22});
+	for (var i=0;i<data_cleaned.length;i++)
+	{
+		var latlng2=new google.maps.LatLng(data_cleaned[i]['lat'],data_cleaned[i]['lon']);
+		var parts=data_cleaned[i]['lat'];
+		var lat = ConvertDMSToDD(parts[0], parts[1], parts[2], parts[3]);
+    	var lng = ConvertDMSToDD(parts[4], parts[5], parts[6], parts[7]);
+    	//console.log("---------------------->",	lat,lng)
+		path.push(latlng2);
+		console.log(JSON.stringify(data_cleaned,null,4));
+		complete_way_pts.push({
+				lat : latlng2.lat(),
+				lon : latlng2.lng(),
+				distance : polyline.Distance()
+
+		});
+
+
+
+	}
+}
+
+
+// function makePolyLine(){
+// 	var a = $('.lat').val();
+// 	var b = $('.lon').val();
+// 	complete_way_pts=[];
+// 	var lat = [];
+// 	var lon = [];
+// 	var port_type = [];
+// 	var port = [];
+// 	var current_speed = [];
+// 	var current_direction = [];
+// 	var is_valid = true;
+// 	getwaypts();
+// 	distance=polyline.Distance();
+// 	getdistance(distance);
+// 	var path2=polyline.getPath();
+// 	path22=google.maps.geometry.spherical.computeLength(path2.getArray())
+// 	path2=google.maps.geometry.spherical.computeArea(path2.getArray())
+// 	// alert(path22*0.000539957);
+// 	$("#distance").val((distance*0.000539957).toFixed(0));
+
+// }
+
+function makePolyLine(){
+
+	char_s="ABCDEFGHIJKLMNOPQRSTUWXYZ"
+	var a = $('.lat').val();
+	var b = $('.lon').val();
+	complete_way_pts=[];
+	var lat = [];
+	var lon = [];
+	var port_type = [];
+	var port = [];
+	var current_speed = [];
+	var current_direction = [];
+
+	var is_valid = true;
+	va_data=VA_table.getData();
+	data_cleaned = [];
+	var i = 0;
+	while(true){
+		if(va_data[i]['lat'] != null && va_data[i]['lat'] != "" ){
+			data_cleaned.push(va_data[i]);
+			i++;
+		}
+		else{
+			break;
+		}
+	}
+	polyline.setPath([]);
+	var path = polyline.getPath();
+	// console.log(JSON.stringify(data_cleaned,null,4));
+	clear_markers()
+	j=0
+	for (var i=0;i<data_cleaned.length;i++)
+	{
+		var latlng2=new google.maps.LatLng(data_cleaned[i]['lat'],data_cleaned[i]['lon']);
+		path.push(latlng2);
+		// console.log(JSON.stringify(data_cleaned,null,4));
+		if ('entry_type' in data_cleaned[i])
+		{
+
+		}
+		else
+		{
+			data_cleaned[i]['entry_type']='manual'
+		}
+		// var marker = new google.maps.Marker({
+		//     position: latlng2,
+		//     label : (i+1).toString(),
+		//     title:"WP no. "+(i+1).toString()
+		// });
+		// marker.setMap(map);
+		if (data_cleaned[i]['Port']!=null && data_cleaned[i]['Port']!="")
+		{
+			complete_way_pts.push({
+					lat : latlng2.lat(),
+					lon : latlng2.lng(),
+					port_type : 'Port',
+					distance : polyline.Distance(),
+					port:data_cleaned[i]['Port'],
+					entry_type:data_cleaned[i]['entry_type']
+			})
+			var marker = new google.maps.Marker({
+			    position: latlng2,
+			    // label : (i+1).toString(),
+			    title:"WP no. "+(i+1).toString(),
+			    icon:"/static/mapsMarker/darkgreen_Marker"+char_s[j]+".png"
+
+			});
+			j+=1
+			marker.setMap(map);
+			var infowindow = new google.maps.InfoWindow({
+			      content: data_cleaned[i]['Port'],
+			      maxWidth: 160
+			    });
+			infowindow.open(map, marker);
+
+		}
+		else
+		{
+			complete_way_pts.push({
+					lat : latlng2.lat(),
+					lon : latlng2.lng(),
+					port_type : 'way_pt',
+					distance : polyline.Distance(),
+					port:'',
+					entry_type:data_cleaned[i]['entry_type']
+				});
+			var marker = new google.maps.Marker({
+			    position: latlng2,
+			    label : (i+1).toString(),
+			    title:"WP no. "+(i+1).toString()
+			});
+			marker.setMap(map);
+
+		}
+		markers_array.push(marker)
+
+	}
+	var infowindow = new google.maps.InfoWindow({
+    // content: contentString
+  });
+	distance=polyline.Distance();
+ 	alert(distance);
+    $("#distance").val((distance*0.000539957).toFixed(0));
+    google.maps.event.addListener(map, 'click', function() {
+    	mLat = event.latLng;
+        console.log(mLat)
+
+	});
+google.maps.event.addListener(map, 'mouseout', function() {
+
+});
+
+
+}
+
+
+function ParseDMS(input) {
+    var parts = input.split(/[^\d\w]+/);
+    var lat = ConvertDMSToDD(parts[0], parts[1], parts[2], parts[3]);
+    var lng = ConvertDMSToDD(parts[4], parts[5], parts[6], parts[7]);
+}
+function ConvertDMSToDD(degrees, minutes, seconds, direction) {
+    var dd = degrees + minutes/60 + seconds/(60*60);
+
+    if (direction == "S" || direction == "W") {
+        dd = dd * -1;
+    } // Don't do anything for N or E
+    return dd;
+}
+function getdistance(distance)
+{
+	distance=(distance*0.000539957).toFixed(0)
+	$("#distance").val(distance);
+}
+
+
+// function submitroute()
+// {
+// 	var voyage_id={{voyage_id}}
+// 	$.ajax({
+// 	    url : "/vast/submit_json_route",
+// 	    type : "get",
+// 	    dataType : "json",
+// 	    data : {
+// 	    	v_id : voyage_id
+// 	    },
+// 	    success : function(data){
+// 			if (data=="route not found")
+// 			{
+// 				$("#distance").val("");
+// 			}
+// 			else
+// 			{
+// 				// alert("Route shown in the below table");
+// 				// alert(data['dtg']);
+// 				VA_table.loadData(data['route']);
+// 				$("#distance").val(data['dtg'].toFixed(0));
+// 				$("#voyage_div").css('display','');
+// 				$("#load_div").css('display','none');
+
+// 			}
+// 	    },
+// 	    error	: function(err){
+
+// 			console.log(JSON.stringify(err,null,4));
+// 	    }
+//   });
+// }
+function addLatLongParam(){
+
+	makePolyLine();
+
+	$('#lat_lon_entry').append('<tr><td><input type="number" step="any" name = "lat" class = "lat"' +
+		'onkeypress="return isNumberKey(event)"></input></td>'+
+		'<td><input type="number" step="any" name = "lon" class = "lon"' +
+		' onkeypress="return isNumberKey(event)"></input></td>' +
+		'onkeypress="return isNumberKey(event)"></input></td>'+
+		'<td><select class="port_drop" name="port_type">'+
+				'<option value="way_pt">WayPt</option>'+
+				'<option value="LoadPort">Load Port</option>'+
+				'<option value="DischargePort">Discharge Port</option>'+
+			'</select><p class="port_type></p>"'+
+		'</td>'+
+		'<td><select class="port" name="port">'+
+				'<option value="none">Select</option>'+
+			'</select>'+
+		'</td>'+
+		'<td><button class = "deleteEntry">delete</td>'+
+		'</tr>');
+}
+
+// function log(message){
+//       document.getElementById("console").innerHTML = message;
+//     }
+
+    // start edit mode with given "ghost" option
+    function startEdit(){
+      var options = {
+        ghosts: document.getElementById("ghosts").checked
+      }
+
+      polyline.edit(true, options);
+
+    }
+
+    // stop edit mode
+    function stopEdit(){
+      polyline.edit(false);
+    }
+
+    // toggle ghosts in edit mode
+    function toggleGhosts(){
+      stopEdit();
+      startEdit();
+    }
+
+    // function addListeners(){
+    //   // when editing started
+    //   google.maps.event.addListener(polyline, 'edit_start', function(){
+    //     log("[edit_start]");
+    //   });
+
+    //   // when editing in finished
+    //   google.maps.event.addListener(polyline, 'edit_end', function(path){
+    //     var coords = [];
+
+    //     path.forEach(function(position){
+    //       coords.push(position.toUrlValue(5));
+    //     });
+
+    //     log("[edit_end]   path: " + coords.join(" | "));
+
+
+    //   });
+
+    //   // when a single point has been moved
+    //   google.maps.event.addListener(polyline, 'update_at', function(index, position){
+    //     log("[update_at]  index: " +  index +  " position: " + position);
+    //     alert(polyline.Distance());
+    //   });
+
+    //   // when a new point has been added
+    //   google.maps.event.addListener(polyline, 'insert_at', function(index, position){
+    //     log("[insert_at]  index: " +  index +  " position: " + position);
+    //     alert(polyline.Distance());
+    //   });
+
+    //   // when a point was deleted
+    //   google.maps.event.addListener(polyline, 'remove_at', function(index, position){
+    //     log("[remove_at]  index: " +  index +  " position: " + position);
+    //   });
+
+    // }
+
+    function makePolyLine(){
+
+	char_s="ABCDEFGHIJKLMNOPQRSTUWXYZ"
+	var a = $('.lat').val();
+	var b = $('.lon').val();
+	complete_way_pts=[];
+	var lat = [];
+	var lon = [];
+	var port_type = [];
+	var port = [];
+	var current_speed = [];
+	var current_direction = [];
+
+	var is_valid = true;
+	va_data=VA_table.getData();
+	data_cleaned = [];
+	var i = 0;
+	while(true){
+		if(va_data[i]['lat'] != null && va_data[i]['lat'] != "" ){
+			data_cleaned.push(va_data[i]);
+			i++;
+		}
+		else{
+			break;
+		}
+	}
+	polyline.setPath([]);
+	var path = polyline.getPath();
+	// console.log(JSON.stringify(data_cleaned,null,4));
+	clear_markers()
+	j=0
+	for (var i=0;i<data_cleaned.length;i++)
+	{
+		var latlng2=new google.maps.LatLng(data_cleaned[i]['lat'],data_cleaned[i]['lon']);
+		path.push(latlng2);
+		// console.log(JSON.stringify(data_cleaned,null,4));
+		if ('entry_type' in data_cleaned[i])
+		{
+
+		}
+		else
+		{
+			data_cleaned[i]['entry_type']='manual'
+		}
+		// var marker = new google.maps.Marker({
+		//     position: latlng2,
+		//     label : (i+1).toString(),
+		//     title:"WP no. "+(i+1).toString()
+		// });
+		// marker.setMap(map);
+		if (data_cleaned[i]['Port']!=null && data_cleaned[i]['Port']!="")
+		{
+			complete_way_pts.push({
+					lat : latlng2.lat(),
+					lon : latlng2.lng(),
+					port_type : 'Port',
+					distance : polyline.Distance(),
+					port:data_cleaned[i]['Port'],
+					entry_type:data_cleaned[i]['entry_type']
+			})
+			var marker = new google.maps.Marker({
+			    position: latlng2,
+			    // label : (i+1).toString(),
+			    title:"WP no. "+(i+1).toString(),
+			    icon:"/static/mapsMarker/darkgreen_Marker"+char_s[j]+".png"
+
+			});
+			j+=1
+			marker.setMap(map);
+			var infowindow = new google.maps.InfoWindow({
+			      content: data_cleaned[i]['Port'],
+			      maxWidth: 160
+			    });
+			infowindow.open(map, marker);
+
+		}
+		else
+		{
+			complete_way_pts.push({
+					lat : latlng2.lat(),
+					lon : latlng2.lng(),
+					port_type : 'way_pt',
+					distance : polyline.Distance(),
+					port:'',
+					entry_type:data_cleaned[i]['entry_type']
+				});
+			var marker = new google.maps.Marker({
+			    position: latlng2,
+			    label : (i+1).toString(),
+			    title:"WP no. "+(i+1).toString()
+			});
+			marker.setMap(map);
+
+		}
+		markers_array.push(marker)
+
+	}
+	var infowindow = new google.maps.InfoWindow({
+    // content: contentString
+  });
+	distance=polyline.Distance();
+// 	alert(distance);
+    $("#distance").val((distance*0.000539957).toFixed(0));
+    google.maps.event.addListener(map, 'click', function() {
+    	mLat = event.latLng;
+        // mLng = event.latLng.lng();
+        console.log(mLat)
+    // mymap represents the map you created using google.maps.Map
+	});
+
+// assuming you want the InfoWindow to close on mouseout
+google.maps.event.addListener(map, 'mouseout', function() {
+    // infowindow.close();
+});
+// get_rhumb_line_points(complete_way_pts);
+
+}
+
+function checkroute(v_id)
+{
+	var voyage_id=v_id;
+	$.ajax({
+	    url : "/etherm/get_route",
+	    type : "get",
+	    dataType : "json",
+	    data : {
+	    	v_id : voyage_id,
+	    	route_type:$("input[name='radio']:checked").val()
+	    },
+	    success : function(data){
+	        // console.log(JSON.stringify(data,null,4));
+			if (data=="route not found")
+			{
+				$("#distance").val("");
+			}
+			else
+			{
+				// alert("Route shown in the below table");
+				// alert(data['dtg']);
+				VA_table.loadData(data['route']);
+				$("#distance").val(data['dtg'].toFixed(0));
+				makePolyLine();
+				$("#load_div").css('display','none');
+
+			}
+	    },
+	    error	: function(err){
+	    	$("#load_div").css('display','none');
+			console.log(JSON.stringify(err,null,4));
+	    }
+  });
+}
+
+$(document).on('click', '.deleteEntry', function(){
+	$(this).parent().parent().remove();
+	makePolyLine();
+});
+
+
+function clear_markers(){
+	if (markers_array) {
+    for (i in markers_array) {
+      markers_array[i].setMap(null);
+    }
+  }
+}
+
+
+function isNumberKey(evt){
+    var charCode = (evt.which) ? evt.which : event.keyCode
+    if (charCode > 31 && (charCode != 45 && charCode !=46 && (charCode < 48 || charCode > 57)))
+        return false;
+    return true;
+}
+var port_l=null;
+
+
+
+
+function submitRoute(){
+	voy_id={{voyage_id}};
+	//alert(voy_id);
+	var start_date=$("#start_date").val();
+	alert(start_date);
+	if(start_date=="")
+	{
+		swal("Error", "Please Enter start Date", "error");
+		return;
+	}
+	makePolyLine();
+	var data = {
+		way_pts : JSON.stringify(complete_way_pts),
+		voy_id : JSON.stringify(voy_id),
+		start_date:start_date,
+		csrfmiddlewaretoken: '{{ csrf_token }}'
+	}
+	//console.log(JSON.stringify(data,null,4));
+	swal({  title: "Are you sure?",
+		text: "Your submission need your API Investments..",
+		type: "warning",
+		showCancelButton: true,
+		confirmButtonColor: "#DD6B55",
+		confirmButtonText: "Yes, Submit it!",
+		cancelButtonText: "No, I have to recheck!",
+		closeOnConfirm: false,
+		closeOnCancel: false },
+		function(isConfirm){
+		 if (isConfirm){
+			 	$.ajax({
+					url : '/etherm/submit_json_route/',
+					type : 'POST',
+					dataType : 'json',
+					data : data,
+					success : function(obj){
+						if (obj!=0)
+						{
+						swal("Submitted!", "Route submitted succesfully", "success");
+						getweather();
+						}
+						else
+						{
+							swal("Error", "No DHT available for selected date", "error");
+						}
+						//load_route();
+
+
+					},
+					error : function(obj){
+
+						console.log(JSON.stringify(obj,null,4));
+						swal("Error", "Something went wrong!! To know that thing contact developer..", "error");
+					}
+				});
+
+		  }
+		else{
+		     swal("Cancelled", "Lets Check it Again!!!", "error");
+		 }
+
+		});
+	// alert(JSON.stringify(complete_way_pts))
+
+}
+
+function nextWay(){
+	voy_id={{voyage_id}};
+
+}
+
+function get_port_stay(speed){
+	var Dis = $("#distance").val();
+	var start_date1 = $("#start_date").val();
+	var Days = (Dis/speed)/24;
+	int_days=parseInt(Days)
+	// alert(Days)
+	// alert(int_days)
+	if (Days>int_days)
+	{
+		Days=int_days+1;
+	}
+	// alert(Days);
+	var joindate = new Date(start_date1);
+	joindate.setDate(joindate.getDate() + Days);
+	var dd = joindate.getDate();
+	var mm = joindate.getMonth() + 1;
+	var y = joindate.getFullYear();
+	var joinFormattedDate = mm + '/' + dd + '/' + y;
+	var port_stay=0
+	swal({
+		title: "Port Stay",
+		  text: "ETA Calculated as per entered Speed: "+joinFormattedDate,
+		    type: "input",
+		    showCancelButton: true,
+		    closeOnConfirm: false,
+		    showLoaderOnConfirm: true,
+		     animation: "slide-from-top",
+		      inputPlaceholder: "Enter Port stay (in days)"
+		  },
+		  function(inputValue){
+		  	if (inputValue === false) return 0;
+		  	if (inputValue === "")
+		  		{
+		  			swal.showInputError("You need to write something!");
+		  			return 0
+		  		}
+		  	$.ajax({
+				url : '/etherm/get_weather/',
+				type : 'GET',
+				dataType : 'json',
+				data : {
+				'speed':speed,
+				'voy_id' : JSON.stringify(voy_id),
+				'port_stay':inputValue
+				},
+				success : function(obj){
+					swal("Submitted!", "Weather/Route..All done!!!", "success");
+					// getweather();
+					load_route();
+
+				},
+				error : function(obj){
+				    console.log(JSON.stringify(obj,null,4))
+					swal("Error", "Something went wrong!! To know that thing contact developer..", "error");
+				}
+			});
+		  });
+
+
+	// var numberOfDaysToAdd = 10;
+	// joindate.setDate(joindate.getDate() + numberOfDaysToAdd);
+	// var dd = joindate.getDate();
+	// var mm = joindate.getMonth() + 1;
+	// var y = joindate.getFullYear();
+	// var joinFormattedDate = mm + '/' + dd + '/' + y;
+	// alert(joinFormattedDate);
+}
+
+function getweather()
+{
+	var speed=null;
+	speed=$("#speed_voyage").val()
+	// alert(speed)
+	if (speed==null || speed=="")
+	{
+		alert("Please Enter the speed");
+		return
+	}
+	else
+	{
+		get_port_stay(speed)
+	}
+	// swal({
+	// 	title: "Vessel Speed",
+	// 	  text: "Enter the Vessel Speed",
+	// 	    type: "input",
+	// 	    showCancelButton: true,
+	// 	    closeOnConfirm: false,
+	// 	    showLoaderOnConfirm: true,
+	// 	     animation: "slide-from-top",
+	// 	      inputPlaceholder: "Enter Speed"
+	// 	  },
+	// 	  function(inputValue){
+	// 	  	if (inputValue === false) return false;
+	// 	  	if (inputValue === "")
+	// 	  		{
+	// 	  			swal.showInputError("You need to write something!");
+	// 	  			return false
+	// 	  		}
+	// 	  		var voy_id={{voyage_id}};
+	// 	  		speed=inputValue;
+	// 	  		// alert(port_stay)
+
+
+	// 	  	});
+}
+
+$(document).on('click','#get_route',function(){
+
+	complete_way_pts=[]
+	getwaypts();
+	var data = {
+		way_pts : JSON.stringify(complete_way_pts),
+		csrfmiddlewaretoken: '{{ csrf_token }}'
+	}
+	$.ajax({
+		url:'/etherm/get_route/',
+		type : 'POST',
+		dataType: 'json',
+		data:data,
+		success:function(obj){
+
+			swal("Route","Route is on the MAP...","success");
+			VA_table.loadData(obj);
+			//console.log(JSON.stringify(obj,null,4));
+			makePolyLine();
+
+		},
+		error:function(err){
+			swal("Error","Something went wrong .. Please contact Developer","error");
+			//console.log(JSON.stringify(err,null,4));
+		}
+
+	})
+});
+</script>
+</head>
+
+<section class="content" style='margin-top: -47px;float:left'>
+<!--<div class="row">
+	<div class="col-md-12">
+       <h1 class="page-header">Mark Route</h1>
+	</div>
+</div>-->
+
+<div class ="row col-md-12">
+	<div style="float:right;margin-top: 37px;">
+		<div class="box">
+			<a href="/hb/view_hla/?voy_id={{voyage_id}}" target="_blank"><button class="btn btn-warning">View HLA</button></a>
+		</div>
+
+	</div>
+</div>
+
+{%csrf_token%}
+
+<!--<div >
+	<pre id='info'></pre>
+	 <div id="googleMap" class="col-sm-12" style="height:350px;"></div>
+</div>-->
+
+<div class = "row">
+	<div class="col-md-12">
+		<div class="box">
+			<div id="googleMap" style="height:350px;"></div>
+		</div>
+	</div>
+</div>
+
+
+<div class="row">
+	<div class="col-md-3">
+		<div class="box box-primary">
+			<div class="box-header">Enter Way Points</div>
+			<div class = "box-body">
+				<div class = 'handsontable' style="height: 300px; overflow: auto;" data-originalstyle="height: 300px; overflow: auto"  id="VA_form4"></div>
+			</div>
+		</div>
+
+	</div>
+	<div class="col-md-9">
+		<div class="box box-success">
+			<div class="box-header">Weather</div>
+			<div class = "box-body">
+			<div class = 'handsontable' style="height: 300px; overflow: auto;" data-originalstyle="height: 300px; overflow: auto"  id="view_form"></div>
+			</div>
+		</div>
+	</div>
+
+
+<div class="col-lg-12">
+	<div class="box box-info">
+
+		<div class="box-body">
+			<div class="col-lg-2">
+			<button class="btn btn-block btn-primary col-md-12" id="get_route">Draw on Map</button><p>&nbsp;</p>
+		    <button class="btn btn-primary btn-info col-lg-12" id="deg_to_dec" style="margin-top: -24px;">Degree to Decimal</button>
+			</div>
+			<div class="col-lg-2">
+				<label>Distance(NM)</label>
+				<input id="distance" name="distance"/>
+			</div>
+			<div class="col-lg-2">
+				<label>Speed</label>
+				<input id="speed_voyage" name="Speed" value={{curr_speed}}>
+			</div>
+
+			<div class="col-lg-3">
+				<label>Start Date</label>
+				<input type="date" id="start_date" value="{{latest_dht_date}}">
+			</div>
+			<div class="col-lg-2">
+				<button class="btn btn-primary btn-block margin-bottom" onclick = "submitRoute()">Submit Route</button>
+			</div>
+			<div class="col-lg-1">
+				<a href="/etherm/comparator/?voyage_id={{ voyage_id }}"><button class="btn btn-primary btn-block margin-bottom" onclick = "nextWay()">Next</button></a>
+			</div>
+		</div>
+	</div>
+</div>
+
+<div class="col-md-12">
+	<button class="btn btn-success col-md-12" onclick = "makePolyLine()">Make Polyline</button>
+</div>
+
+</section>
+<script type="text/javascript">
+gethand();
+function gethand()
+{
+	var data = [
+		{
+			sno : 1,
+			lat : 00000,
+			lon : 00000,
+		}
+	];
+    container    = document.getElementById('VA_form4');
+  	VA_table     = new Handsontable(container, {
+    data         : data,
+    minSpareCols: 1,
+	minSpareRows: 1,
+	rowHeaders: true,
+	colHeaders: true,
+	contextMenu: true,
+    //minSpareRows : 200,
+    colHeaders   : true,
+    stretchH     : 'all',
+    colHeaders   : ['Latitude', 'Longitude', 'Port'],
+    contextMenu  : true,
+
+    columns: [
+	  	// {data: "sno"},
+	    {
+	    	data   : "lat",
+	    	type   : 'text',
+			//format : '0, 0.0'
+	    },
+		{
+			data   : "lon",
+			type   : 'text',
+		//	format : '0, 0.0'
+	    },
+	  ],
+  });
+
+
+}
+
+
+
+
+
+
+var view_container 	= document.getElementById("view_form");
+var view_on   		= new Handsontable(view_container, {
+   colHeaders  	: ['S.No','Latitude','Longitude','Sea Temp','Air Temp','Ambient Temp','Wind Force','Precipitation'],
+    data        	: view_on,
+    stretchH     	: 'all',
+    minSpareRows 	: 200,
+    columns:
+    [
+      {data : 's_no'},
+      {data : 'lat'},
+      {data : 'lon'},
+      {data : 'sea_temp'},
+      {data : 'air_temp'},
+      {data : 'ambient_temp'},
+      {data : 'wind_force'},
+      {data : 'precipitation'},
+    ],
+});
+
+
+// var view_containerr	= document.getElementById("VA_form4");
+// var lat_on   		= new Handsontable(view_containerr, {
+//     colHeaders  	: ['S.No','Latitude','Longitude'],
+//     data        	: lat_on,
+//     stretchH     	: 'all',
+//     minSpareRows 	: 200,
+//     columns:
+//     [
+//       {data : 's_no'},
+//       {data : 'lat'},
+//       {data : 'lon'},
+//     ],
+// });
+
+
+
+
+
+function load_route(){
+   var voyage_id={{voyage_id}};
+   $.ajax({
+        url  : '/etherm/get_weather_details',
+        data :
+        {
+            voyage_id : {{ voyage_id }},
+        },
+        dataType : 'json',
+        success  : function(data){
+            view_on.loadData(data);
+        },
+        error : function(err){
+            alert(err);
+        }
+
+    });
+}
+
+
+function displayCoordinates(pnt) {
+          var coordsLabel = document.getElementById("info");
+          var lat = pnt.lat();
+          lat = lat.toFixed(4);
+          var lng = pnt.lng();
+          lng = lng.toFixed(4);
+          coordsLabel.innerHTML = "Latitude: " + lat + "  Longitude: " + lng;
+      }
+
+
+
+$(document).on("click","#deg_to_dec",function(){
+	manual_data=VA_table.getData();
+	// alert(manual_data)
+	manual_cleaned_data = [];
+	final_data = []
+	var i = 0;
+	while(true){
+		if(manual_data[i]['lat'] != null && manual_data[i]['lat'] != "" ){
+			manual_data[i]['lat']=degToDec(manual_data[i]['lat'])
+			manual_data[i]['lon']=degToDec(manual_data[i]['lon'])
+			manual_cleaned_data.push(manual_data[i]);
+			// manual_cleaned_data[i]['lat']=degToDec(manual_data[i]['lat'])
+
+			i++;
+		}
+		else{
+			break;
+		}
+	}
+	// console.log(manual_cleaned_data)
+	VA_table.loadData(manual_cleaned_data)
+})
+
+function degToDec(str)
+{
+	var deg=0;
+	var regDigit = ".0123456789";
+	var word="";
+	var found;
+	var pond;
+	deg_mul = 1
+
+	if (str.indexOf("S")!=-1){
+		console.log("=========")
+		deg_mul = -1
+	}
+	if (str.indexOf("W")!=-1){
+		console.log("=========")
+		deg_mul = -1
+	}
+	for(var n=1; n<=3; n++ )
+	{
+		pond=1;	//ponderability, divide by 60 or 3600
+		found=false;
+		for(var i=0; i<str.length; i++ )
+			if(regDigit.indexOf(str.charAt(i))!=-1)
+			{
+				found=true;
+				break;
+			}
+		if(!found) return deg*deg_mul;	// no more digits?
+
+		str=str.substring(i,str.length);	// left trimming
+		//find word end
+		for(i=0; i<str.length; i++) if( regDigit.indexOf(str.charAt(i))==-1 )
+			{
+				switch(str.charAt(i))
+				{
+					case "'" : pond=60;
+						break;
+					case "\"": pond=3600;
+				}
+				break;
+			}
+		word=str.substring(0,i);
+		str=str.substring(i,str.length);	//left trim
+		//find the degree type: deg, minute or second
+		if(pond==1)
+		{
+			if(n==2) pond=60;
+			if(n==3) pond=3600;
+		}
+		if(word=="") {deg=0;} else deg+=(parseFloat(word)/pond);
+	}
+	console.log(deg)
+	console.log(deg_mul)
+	return deg*deg_mul;
+}
+
+view_route();
+function view_route(){
+  var voyage_id={{voyage_id}};
+  // alert(voyage_id)
+  $.ajax({
+        url  : '/etherm/view_route',
+        data :
+        {
+            voyage_id : '{{ voyage_id }}',
+        },
+        dataType : 'json',
+        success  : function(data){
+           VA_table.loadData(data);
+           view_on.loadData(data);
+        },
+        error : function(err){
+           alert(JSON.stringify(err,null,4));
+        }
+    });
+}
+
+
+</script>
+{% endblock %}

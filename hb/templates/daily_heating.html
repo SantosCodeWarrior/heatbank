@@ -1,0 +1,452 @@
+{% extends "base.html" %}
+{% block content %}
+<link rel="stylesheet" media="screen" href="/static/handsontable-master/dist/handsontable.full.css">
+
+
+<style type="text/css">
+
+</style>
+<script>
+
+
+</script>
+<section class="content-header">
+  <h1>
+   Daily Heating Consumption(DHC)
+    <small>Update Heating Cons. for each DHT</small>
+  </h1>
+</section>
+
+
+<div id="remark_status" class="modal fade" role="dialog">
+<div class="modal-dialog">
+<div class="modal-content" style="width: 100%;">
+  <div class="modal-header">
+   <div id="get_dht_id" style="display: "></div>
+    <button type="button" class="close" data-dismiss="modal">&times;</button>
+  </div>
+
+  <div class="modal-body">
+     <div class="input-group">
+     	Good Day Captain,<br><br><br>
+		Thank you for your message.<br><br>
+		We appreciate the cooperation extended by everyone during the passage.<br><br>
+		Please confirm the total consumption on cargo heating for the passage is as follows –<br><br>
+     <table class="table table-bordered"><thead>
+		<tr>
+		    <th style="background-color: #dddddd;"></th>
+		    <th style="background-color: #dddddd;">HSFO</th>
+		    <th style="background-color: #dddddd;">LSFO</th>
+		    <th style="background-color: #dddddd;">VLSFO</th>
+		    <th style="background-color: #dddddd;">ULSFO</th>
+		    <th style="background-color: #dddddd;">MGO</th>
+		    <th style="background-color: #dddddd;">LSMGO</th>
+		    <th style="background-color: #dddddd;">LSMDO</th>
+		  </tr></thead>
+		<tbody>
+		  <tr>
+		    <td><b>Boiler</b></td>
+		    <td class="f_hsfo"></td>
+		    <td class="f_lsfo"></td>
+		    <td class="f_vlsfo"></td>
+		    <td class="f_ulsfo"></td>
+		    <td class="f_mgo"></td>
+		    <td class="f_lsmgo"></td>
+		    <td class="f_mdo"></td>
+		  </tr>
+		  <tr>
+		    <td><b>Circulation</b></td>
+		    <td class="c_hsfo"></td>
+		    <td class="c_lsfo"></td>
+		    <td class="c_vlsfo"></td>
+		    <td class="c_ulsfo"></td>
+		    <td class="c_mgo"></td>
+		    <td class="c_lsmgo"></td>
+		    <td class="c_mdo"></td>
+		  </tr>
+		</tbody>
+		</table>
+
+		Also, attached is a sheet containing cargo heating consumption details for your review.<br><br>
+		We await your confirmation. Upon receipt, we will proceed with the preparation of the Post Voyage Report.<br><br>
+		We look forward to working with you again.<br><br>
+    </div>      
+
+    <div class="modal-body">
+      <div class="modal-footer">
+        <button type="button" class="btn btn-default" data-dismiss="modal" id="refresh" style="cursor: pointer">Close</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+</div>
+</div>
+
+
+ <div class="col-md-12">
+      <div class="box">
+          <div class="box-body">
+            <div class="col-md-4">
+              <div class="form-group">
+
+		          <div class="info-box">
+		            <span class="info-box-icon bg-aqua"><i class="fa fa-fw fa-tint"></i></span>
+
+		            <div class="info-box-content">
+		              <span class="info-box-text">Total Consumption</span>
+		              <span id="total_cons" class="info-box-number"></span>
+		            </div>
+
+		            <div class="info-box-content"  style="float:right;margin-right: -516px;margin-top: -51px;">
+		              <span class="info-box-text"></span>
+		              <span id="vessel_name" class="info-box-number" style="float:right;margin-right: -137px;margin-top: -22px;"></span>
+		            </div>
+
+		            <div class="info-box-content"  style="float:right;margin-right: -516px;margin-top: -30px;">
+		              <span class="info-box-text"></span>
+		              <span id="voyage_no" class="info-box-number" style="float:right;margin-right: -137px;margin-top: -22px;"></span>
+		            </div>
+		            <!-- /.info-box-content -->
+		          </div>
+		          <!-- /.info-box -->
+		         <button id="update" class="btn btn-danger col-md-8">UPDATE CONSUMPTIONS</button>
+		          <i id="loader" class="fa fa-spinner fa-spin fa-2x" style="color:red;display:none;"></i>
+
+              </div>
+              <div>
+              <table style="float:right;margin-right: -311px;margin-top: 5px;">
+				<tr>
+				<td style="background-color: #D8FEB6;border: 1px solid">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</td><td>&nbsp;&nbsp;Boiler for Heating&nbsp;&nbsp;&nbsp;&nbsp;</td>
+				<td style="background-color: #80dfff;border: 1px solid">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</td><td>&nbsp;&nbsp;AE/Recirculation for Heating</td>
+				</tr>
+			</table>
+			</div>
+            <br>&nbsp;&nbsp;
+            </div><button class="btn btn-primary" style="float: right;" id="heating_export">Export</button><button class="btn btn-danger" style="float: right;margin-right: 4px;"><b data-toggle="modal" class="edit" data-target="#remark_status" id="select_deleting_invoice" value="" style="cursor: pointer">ROB</b></button>
+            <div class='col-md-12' style="height: 565px">
+            <!-- <div class="row">
+            	<div class="col-md-6">
+            	<label style="margin-left: 334px;">Boiler for Heating</label>
+            	</div>
+
+            	<div class="col-md-6">
+            	  <label style="margin-left: 143px;">AE/Recirculation for Heating</label>
+            	</div>
+            </div>
+ -->
+
+
+
+            <div class = 'handsontable hot htRowHeaders htColumnHeaders'  id = "dht_form" style="overflow-x: scroll;overflow-y: auto;height:550px"></div>
+            </div>
+
+          </div>
+
+          <div class="box-footer">
+
+          </div>
+      </div>
+</div>
+
+
+
+<script>
+
+get_handson5();
+
+//$('table.htCore thead').prepend('<tr><th></th><th></th><th colspan=7> Boiler for Heating</th><th colspan=7> AE/Recirculation for Heating</th><th></th><th></th><th></th></tr>');
+function get_handson5 () {
+
+	$("#dht_form").empty();
+
+	container=document.getElementById('dht_form');
+
+	data5 = [];
+	for(var i = 0; i<1;i++){
+		data5.push({
+			'id'	       : 0,
+			'date'         : null,
+			'fo' 	       : null,
+			'lsfo' 	       : null,
+			'vlsfo'	       : null,
+			'ulsfo'        : null,
+			'mgo' 	       : null,
+			'lsmgo'        : null,
+			'mdo' 	       : null,
+
+			'fo_pck' 	   : null,
+			'lsfo_pck' 	   : null,
+			'vlsfo_pck'	   : null,
+			'ulsfo_pck'    : null,
+			'mgo_pck' 	   : null,
+			'lsmgo_pck'    : null,
+			'mdo_pck' 	   : null,
+			'heating_hrs'  : 0,
+
+			'total'        : null,
+			'air_temp'     : 0.0,
+			'sea_temp'     : 0.0,
+		});
+
+	}
+
+
+
+
+	columns = [{data:'id'},{data : 'date'},{data : 'fo',renderer: colorRenderer},{data : 'lsfo',renderer: colorRenderer},{data : 'vlsfo',renderer: colorRenderer},{data : 'ulsfo',renderer: colorRenderer},{data : 'mgo',renderer: colorRenderer},{data : 'lsmgo',renderer: colorRenderer},{data : 'mdo',renderer: colorRenderer},{data : 'fo_pck',renderer: colorRenderer1},{data : 'lsfo_pck',renderer: colorRenderer1},{data : 'vlsfo_pck',renderer: colorRenderer1},{data : 'ulsfo_pck',renderer: colorRenderer1},{data : 'mgo_pck',renderer: colorRenderer1},{data : 'lsmgo_pck',renderer: colorRenderer1},{data : 'mdo_pck',renderer: colorRenderer1},{data:'heating_hrs',renderer: colorRenderer3},{data : 'total',renderer: colorRenderer2},{data:'air_temp'},{data:'sea_temp'}]
+	colHeaders = ['ID','Date','HSFO','LSFO','VLSFO','ULSFO','MGO','LSMGO','LSMDO','HSFO','LSFO','VLSFO','ULSFO','MGO','LSMGO','LSMDO','Sts.Hrs','TOTAL','Air Temp','Sea Temp']
+
+	VA_table5 = new Handsontable(container, {
+		data : data5,
+		colHeaders: colHeaders,
+		columns : columns,
+		manualColumnFreeze: true,
+        manualColumnMove: true,
+		minSpareRows: 0,
+		afterChange: function(changes,source){
+
+		},
+
+		cells: function (row, col, prop) {
+    	var cellProperties = {}
+    	if(col === 0||col === 1) {
+        cellProperties.readOnly = true;
+    	}
+    	return cellProperties;
+    	}
+ 	});
+
+
+
+ 	VA_table5.updateSettings({
+ 		afterDocumentKeyDown:function(e){
+ 			var selection = VA_table5.getData();
+
+ 			total=0;
+ 			if(e.keyCode===13)
+ 			{
+ 			    var datava5  = VA_table5.getData();
+ 				for(var i=0;i<selection.length;i++)
+ 				{
+ 					total=parseFloat(selection[i]['fo'])+parseFloat(selection[i]['lsmgo'])+parseFloat(selection[i]['mdo'])+parseFloat(selection[i]['lsfo'])+parseFloat(selection[i]['mgo'])+parseFloat(selection[i]['vlsfo'])+parseFloat(selection[i]['ulsfo'])+parseFloat(selection[i]['fo_pck'])+parseFloat(selection[i]['lsmgo_pck'])+parseFloat(selection[i]['mdo_pck'])+parseFloat(selection[i]['lsfo_pck'])+parseFloat(selection[i]['mgo_pck'])+parseFloat(selection[i]['vlsfo_pck'])+parseFloat(selection[i]['ulsfo_pck']);
+ 				    datava5[i]['total'] = total.toFixed(1);
+ 				}
+ 				VA_table5.loadData(datava5); 				
+ 			}
+ 		}
+ 	});
+ 	var p = (("{{dht_cons_list}}").replace(/&(l|g|quo)t;/g, function(a,b){
+        return {
+            l   : '<',
+            g   : '>',
+            quo : '"'
+        }[b];
+    }));
+
+ 	VA_table5.loadData(JSON.parse(p));
+ 	total=0;
+ 	sum_of_cons = 0;
+ 	table_data=VA_table5.getData();
+
+ 	for(var i=0;i<table_data.length;i++)
+	{
+		total=total+parseFloat(table_data[i]['fo'])+parseFloat(table_data[i]['lsmgo'])+parseFloat(table_data[i]['mdo'])+parseFloat(table_data[i]['lsfo'])+parseFloat(table_data[i]['mgo'])+parseFloat(table_data[i]['vlsfo'])+parseFloat(table_data[i]['ulsfo'])+parseFloat(table_data[i]['fo_pck'])+parseFloat(table_data[i]['lsmgo_pck'])+parseFloat(table_data[i]['mdo_pck'])+parseFloat(table_data[i]['lsfo_pck'])+parseFloat(table_data[i]['mgo_pck'])+parseFloat(table_data[i]['vlsfo_pck'])+parseFloat(table_data[i]['ulsfo_pck']);
+
+	}
+
+	$('#vessel_name').text(table_data[0]['vessel_name']);
+	$('#voyage_no').text(table_data[0]['voyage_no']);
+
+	$("#total_cons").html(total.toFixed(2)+' MT');
+
+	//alert(JSON.stringify(VA_table5.getData(),null,4));
+}
+
+
+$("#update").click(function(){
+	 $("#update").css('display','none');
+	 $("#loader").css('display','');
+	cons_data=VA_table5.getData();
+	$.ajax({
+		url:'/hb/update_cons/',
+		type:'POST',
+		dataType:'json',
+
+		data:{
+			'cons_data'	: 	JSON.stringify(cons_data)
+		},
+		success:function(obj){
+			$("#update").css('display','');
+			 $("#loader").css('display','none');
+			alert(JSON.stringify(obj,null,4));
+			location.reload(true);
+		},
+		error:function(err){
+			$("#update").css('display','');
+			 $("#loader").css('display','none');
+			alert(JSON.stringify(err,null,4));
+		}
+	})
+});
+
+
+
+function colorRenderer(instance, td, row, col, prop, value, cellProperties) {
+    Handsontable.renderers.TextRenderer.apply(this, arguments);
+    var data = instance.getData();
+    var valueAtC = data[row][2];
+
+    if (valueAtC > value) {
+      td.style.backgroundColor = 'red';
+    } else {
+      td.style.backgroundColor = '#D8FEB6';
+    }
+    return td;
+  };
+
+  function colorRenderer2(instance, td, row, col, prop, value, cellProperties) {
+    Handsontable.renderers.TextRenderer.apply(this, arguments);
+    var data = instance.getData();
+    var valueAtC = data[row][2];
+
+    if (valueAtC > value) {
+      td.style.backgroundColor = 'red';
+    } else {
+      td.style.backgroundColor = '#ffc266';
+    }
+    return td;
+  };
+
+  function colorRenderer1(instance, td, row, col, prop, value, cellProperties) {
+    Handsontable.renderers.TextRenderer.apply(this, arguments);
+    var data = instance.getData();
+    var valueAtC = data[row][2];
+
+    if (valueAtC > value) {
+      td.style.backgroundColor = 'red';
+    } else {
+      td.style.backgroundColor = '#80dfff';
+    }
+    return td;
+  };
+
+
+
+   function colorRenderer3(instance, td, row, col, prop, value, cellProperties) {
+    Handsontable.renderers.TextRenderer.apply(this, arguments);
+    var data = instance.getData();
+    var valueAtC = data[row][2];
+
+    if (valueAtC > value) {
+      td.style.backgroundColor = 'red';
+    } else {
+      td.style.backgroundColor = '#f5a9c5';
+    }
+    return td;
+  };
+
+
+
+  $('#heating_export').click(function(){
+  		table_dat  = VA_table5.getData();
+  		total_cons = $('#total_cons').html();
+  		$.ajax({
+		url:'/hb/heating_export/',
+		type:'POST',
+		dataType:'json',
+		data:{
+			'table_dat'	 : JSON.stringify(table_dat),
+			'total_cons' : JSON.stringify(total_cons),
+		},
+		success:function(obj){
+			alert('Done')
+      		location.href = "/hb/export_heating_download";
+		},
+		error:function(err){			
+			alert(JSON.stringify(err,null,4));
+		}
+	})
+  })
+
+$('.edit').click(function(){	 
+	table_data=VA_table5.getData();
+	s_fo = 0;
+	s_lsfo=0;	
+	s_vlsfo = 0;
+	s_ulsfo = 0;
+	s_mgo = 0;
+	s_lsmgo = 0;
+	s_mdo = 0;
+	s_fo_pck = 0;
+	s_lsfo_pck = 0;
+	s_vlsfo_pck = 0;
+	s_ulsfo_pck = 0;
+	s_mgo_pck = 0;
+	s_lsmgo_pck = 0;
+	s_mdo_pck = 0;
+
+	for(var t=0;t<table_data.length;t++){
+		s_fo+=table_data[t]['fo'];
+		s_lsfo+=table_data[t]['lsfo'];
+		s_vlsfo+=table_data[t]['vlsfo'];
+		s_ulsfo+=table_data[t]['ulsfo'];
+		s_mgo+=table_data[t]['mgo'];
+		s_lsmgo+=table_data[t]['lsmgo'];		
+		s_mdo+=table_data[t]['mdo'];
+		s_fo_pck+=table_data[t]['fo_pck'];
+		s_lsfo_pck+=table_data[t]['lsfo_pck'];
+		s_vlsfo_pck+=table_data[t]['vlsfo_pck'];
+		s_ulsfo_pck+=table_data[t]['ulsfo_pck'];
+		s_mgo_pck+=table_data[t]['mgo_pck'];
+		s_lsmgo_pck+=table_data[t]['lsmgo_pck'];
+		s_mdo_pck+=table_data[t]['mdo_pck'];	
+
+	}
+	
+	$('.f_hsfo').html(s_fo.toFixed(1));
+	$('.f_lsfo').html(s_lsfo.toFixed(1));
+	$('.f_vlsfo').html(s_vlsfo.toFixed(1));
+	$('.f_ulsfo').html(s_ulsfo.toFixed(1));
+	$('.f_mgo').html(s_mgo.toFixed(1));
+	$('.f_lsmgo').html(s_lsmgo.toFixed(1));
+	$('.f_mdo').html(s_mdo.toFixed(1));
+
+	$('.c_hsfo').html(s_fo_pck.toFixed(1));
+	$('.c_lsfo').html(s_lsfo_pck.toFixed(1));
+	$('.c_vlsfo').html(s_vlsfo_pck.toFixed(1));
+	$('.c_ulsfo').html(s_ulsfo_pck.toFixed(1));
+	$('.c_mgo').html(s_mgo_pck.toFixed(1));
+	$('.c_lsmgo').html(s_lsmgo_pck.toFixed(1));
+	$('.c_mdo').html(s_mdo_pck.toFixed(1));
+
+})
+
+
+
+ function parseURLParams(url) {
+    var queryStart = url.indexOf("?") + 1,
+        queryEnd   = url.indexOf("#") + 1 || url.length + 1,
+        query = url.slice(queryStart, queryEnd - 1),
+        pairs = query.replace(/\+/g, " ").split("&"),
+        parms = {}, i, n, v, nv;
+
+    if (query === url || query === "") {
+      return;
+    }
+
+    for (i = 0; i < pairs.length; i++) {
+        nv = pairs[i].split("=");
+        n = decodeURIComponent(nv[0]);
+        v = decodeURIComponent(nv[1]);
+        if (!parms.hasOwnProperty(n)) {
+            parms[n] = [];
+        }
+        parms[n].push(nv.length === 2 ? v : null);
+    }
+    return parms;
+}
+
+</script>
+
+{% endblock %}

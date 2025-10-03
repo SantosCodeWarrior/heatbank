@@ -1,0 +1,217 @@
+{% extends "base.html" %}
+{% block content %}
+
+<script src="/static/js/chosen.jquery.js" type="text/javascript"></script>
+<script src="/static/datetimepicker/js/bootstrap-datetimepicker.min.js"></script>
+<link href="/static/datetimepicker/css/bootstrap-datetimepicker.min.css" rel="stylesheet"/>
+<link href="/static/style/chosen.css" rel="stylesheet"/>
+<link rel="stylesheet" href="/static/plugins/bootstrap-wysihtml5/bootstrap3-wysihtml5.min.css">
+<script src="/static/plugins/bootstrap-wysihtml5/bootstrap3-wysihtml5.all.min.js"></script>
+<link href="/static/dist/css/jquery.tagit.css" rel="stylesheet" type="text/css">
+<link href="/static/dist/css/tagit.ui-zendesk.css" rel="stylesheet" type="text/css">
+<script src="https://ajax.googleapis.com/ajax/libs/jqueryui/1.9.2/jquery-ui.min.js" type="text/javascript" charset="utf-8"></script>
+<script src="/static/plugins/tagging/tag-it.js" type="text/javascript" charset="utf-8"></script>
+<script src="/static/plugins/dropzone/dropzone.js"></script>
+<link href="/static/dist/css/dropzone.css" rel="stylesheet" type="text/css">
+<script src="/static/plugins/dropzone/dropzone.js"></script>
+<link href="/static/dist/css/dropzone.css" rel="stylesheet" type="text/css">
+
+
+ <style>
+    #leftbox {
+        float:left;
+
+        width:25%;
+        height:50px;
+    }
+    #middlebox{
+        float:left;
+
+        width:25%;
+        height:50px;
+    }
+    #rightbox{
+        float:left;
+
+        width:25%;
+        height:50px;
+    }
+    h1{
+        color:green;
+        text-align:center;
+    }
+</style>
+<html>
+    <head>
+        <title>CHM Documents </title>
+    </head>
+    <body>
+
+
+<section class="container">
+        <div class="col-md-11">
+            <div class="box">
+                <h3>CHM Documents</h3>
+                <form action="/hb/chm_document/" method="post" enctype="multipart/form-data">
+                <input type='hidden' name='csrfmiddlewaretoken' value='3Guk9LI2yxtlsBQywbpjHuQUZfVH0i2U'/>
+
+                    <div id="boxes">
+                        <div id = "leftbox">
+                            <select class="form-control" id="client_list" name="client_list">
+                            </select>
+                            <!-- <select class="form-control col-md-4" id="plan_list" name="plan_list">
+                                  <option value=0>Select Documents</option>
+                                    <option value="Standard Template">Standard Template</option>
+                                    <option value="CHP Template">CHP Template</option>
+                                </select> -->
+                        </div>
+
+                        <!-- <div id = "middlebox">
+
+                         <select class="form-control col-md-4" id="type_list" name="type_list" style="display: none">
+                              <option value=0>Template Type</option>
+                                <option value="Deck Heater">Deck Heater</option>
+                                <option value="Heating Coils">Heating Coils</option>
+                            </select>
+                        </div>  -->
+
+                        <div id = "rightbox">
+
+                        </div>
+                    </div>
+
+
+                    <p></p>
+                    <div class="form-group col-md-12">
+
+                    <p></p>
+                    <p><label for="docfile">Select a file:</label> </p>
+                    <p>
+                       <input id="docfile" name="docfile" type="file" />
+                    </p>
+                    <p><input type="submit" value="Upload"></p>
+
+                  </div>
+
+                </form>
+              <p>&nbsp;</p>
+            </div>
+        </div>
+
+
+        <div class="col-md-11">
+            <div class="box">
+                <div class="abc"><a href="#">
+                <div id="get_doc_details"></div>
+                </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+
+
+    </body>
+    <script type="text/javascript">
+    var config = {
+        '.chosen-select': {},
+        '.chosen-select-deselect': { allow_single_deselect: true },
+        '.chosen-select-no-single': { disable_search_threshold: 10 },
+        '.chosen-select-no-results': { no_results_text: 'Oops, nothing found!' },
+        '.chosen-select-width': { width: "95%" }
+    }
+    for (var selector in config) {
+        $(selector).chosen(config[selector]);
+    }
+
+
+</script>
+
+</html>
+
+<script type="text/javascript">
+ function getQueryVariable(variable) {
+  var query = window.location.search.substring(1);
+  var vars = query.split("&");
+  for (var i=0;i<vars.length;i++) {
+    var pair = vars[i].split("=");
+    if (pair[0] == variable) {
+      return pair[1];
+    }
+    else
+    {
+      return 0;
+    }
+  }
+}
+</script>
+
+<style type="text/css">
+.abc{padding:0; margin:0; box-sizing:border-box; width:100%;}
+.bcd{display:inline-block;width:20%;}
+@media all and (max-width: 5px){
+    .bcd
+    {
+        display:inline-block;
+        width:10%;
+    }
+}
+
+</style>
+
+<script>
+$('#refresh_btn').click(function(){
+    window.location.href=window.location.href;
+})
+
+
+ $.ajax({
+    url:'/hb/view_chm_documents/',
+    dataType:'json',
+    type:'get',
+    data:{
+
+    },
+    success:function(obj)
+    {   console.log(obj)
+
+        $("#get_doc_details").empty();
+        for(var i=0;i<obj.length;i++){
+           $("#get_doc_details").append('<div class="bcd" style="overflow:auto"><a href="/hb/view_document_details/?client='+obj[i]['cl_id']+'"><center><img src="/static/img/folder.jpg" class="img1" style="width:50%"></a><br>'+obj[i]['client_name']+'</center>');
+        }
+
+
+    },
+    error:function(err)
+    {
+
+    }
+});
+
+ $( document ).ready(function() {
+    $.ajax({
+        url:'/hb/client_details/',
+        type:'GET',
+        dataType:'json',
+        data:{
+        },
+        success:function(obj){
+            console.log(obj)
+            $("#client_list").empty();
+            $("#client_list").append('<option value=0>Select Client Name</option>');
+            for (var i=0;i<obj.length;i++){
+                $("#client_list").append('<option value='+obj[i]['id']+'>'+obj[i]['client_name']+'</option>');
+            }
+        },
+        error:function(err){
+
+        }
+
+    });
+
+})
+
+
+</script>
+
+{% endblock %}

@@ -1,0 +1,2292 @@
+{% extends "base.html" %}
+{% block content %}
+ {% load mathfilters %}
+<!-- <script src="http://code.highcharts.com/highcharts.js"></script>
+<script src="http://code.highcharts.com/modules/exporting.js"></script> -->
+<script src="/static/js/jquery.tabletojson.min.js"></script>
+<script src="/static/js/highcharts.js"></script>
+<script src="/static/js/exporting.js"></script>
+<script src="/static/fixedTable/jquery.dataTables.js"></script>
+<script src="/static/fixedTable/dataTables.fixedColumns.js"></script>
+<script src="/static/fixedTable/dataTables.bootstrap.js"></script>
+<link href="/static/fixedTable/dataTables.bootstrap.css" rel="stylesheet"/>
+
+<script src="/static/js/chosen.jquery.js" type="text/javascript"></script>
+<script src="/static/datetimepicker/js/bootstrap-datetimepicker.min.js"></script>
+<link href="/static/datetimepicker/css/bootstrap-datetimepicker.min.css" rel="stylesheet"/>
+<link href="/static/style/chosen.css" rel="stylesheet"/>
+  <script src="/static/star/star-rating.js"></script>
+<link href="/static/star/star-rating.css" rel="stylesheet"/>
+<link href="https://gitcdn.github.io/bootstrap-toggle/2.2.2/css/bootstrap-toggle.min.css" rel="stylesheet">
+<script src="https://gitcdn.github.io/bootstrap-toggle/2.2.2/js/bootstrap-toggle.min.js"></script>
+
+<link href="/static/js/select2/select2.css" rel="stylesheet"/>
+<script src="/static/js/select2/select2.full.js"></script>
+<script src="/static/js/select2/select2.js"></script>
+<script src="https://maps.googleapis.com/maps/api/js"></script>
+<link rel="stylesheet" href="/static/js/leaflet.css"/>
+<script src="/static/js/leaflet.js" defer></script>
+
+
+
+<script src="/static/js/weather_vis.js" defer></script>
+
+<!-- <link rel="stylesheet" href="/static/css/leaf/leaflet.css" />
+<link rel="stylesheet" href="/static/css/leaf/leaflet-routing-machine.css" />
+<script src="/static/css/leaf/leaflet.js"></script>
+<script src="/static/css/leaf/leaflet-routing-machine.js"></script> -->
+
+<style type="text/css">
+#daily_data td, th {
+  white-space: nowrap;
+  overflow: hidden;
+}
+.fullscreen-modal .modal-dialog {
+  margin: 0;
+  margin-right: auto;
+  margin-left: auto;
+  width: 100%;
+}
+@media (min-width: 768px) {
+  .fullscreen-modal .modal-dialog {
+    width: 750px;
+  }
+}
+@media (min-width: 992px) {
+  .fullscreen-modal .modal-dialog {
+    width: 970px;
+  }
+}
+@media (min-width: 1200px) {
+  .fullscreen-modal .modal-dialog {
+     width: 1070px;
+
+  }
+}
+
+.dataTables_scrollBody{
+    height: auto;
+}
+
+
+.rating-container rating-lg rating-animate{
+    font-size:24px;
+}
+
+</style>
+
+
+
+
+<script type="text/javascript">
+
+/*$(document).on('change','#ship_list',function(){
+    var id=$("#ship_list").val();
+    $.ajax({
+        url:'/hb/voyage_selecthandler/',
+        type:'GET',
+        dataType:'json',
+        data:{'id':id},
+        success:function(obj)
+        {
+            $("#voyage_list").empty();
+            $("#voyage_list").append('<option value=0>Select Voyage No.</option>');
+            for (var i=0;i<obj.length;i++)
+                {
+                    $("#voyage_list").append('<option value='+obj[i]['id']+'>'+obj[i]['voyage_no']+'</option>');
+                }
+
+        },
+        error:function(err)
+        {
+
+        }
+    });
+});*/
+
+    $(document).on('change', '#pool_list', function(){
+        id = $(this).val();
+        //alert(id);
+        $.ajax({
+            url : '/hb/pool_handler',
+            dataType : 'json',
+            type : 'get',
+            data : { 'id' : id },
+            success : function(obj){
+                $('#pool').empty();
+                $('#pool').append('<option value ="0">Select Pool</option>')
+                for(var i = 0; i < obj['pool_list'].length; i++){
+                    $('#pool').append('<option value ="'+obj['pool_list'][i]['pool_id']+'"">'+obj['pool_list'][i]['pool_name']+'</option>')
+                }
+            },
+            error : function(){
+
+            }
+        });
+    });
+
+    $(document).on('change', '#pool_list', function(){
+        pl_id = $(this).val();
+        $.ajax({
+            url         : '/hb/ship_handler',
+            dataType    : 'json',
+            type        : 'get',
+            data        :
+            {
+                'id' : pl_id
+            },
+            success : function(obj){
+                ///alert(JSON.stringify(obj));
+                $('#ship_list').empty();
+                $('#ship_list').append('<option value ="0">Select Ship</option>')
+                for(var i = 0; i < obj.length; i++){
+                    $('#ship_list').append('<option value ="'+obj[i]['ship_id']+'"">'+obj[i]['ship_name']+'</option>')
+                }
+            },
+            error : function(){
+
+            }
+        });
+    });
+
+
+
+$(document).on('change','#ship_list',function(){
+    id = $('#ship_list').val();
+    //alert(id);
+    $.ajax({
+        url         :'/hb/voyage_handler',
+        type        :'GET',
+        dataType    :'json',
+        data        :
+        {
+            'id':id
+        },
+        success:function(obj)
+        {
+            // console.log(obj);
+            $("#voyage_list").empty();
+            $("#voyage_list").append('<option value=0>Select Voyage No.</option>');
+            for (var i=0;i<obj.length;i++)
+            {
+                $("#voyage_list").append('<option value='+obj[i]['id']+'>'+obj[i]['voyage_no']+'</option>');
+            }
+
+        },
+        error:function(err)
+        {
+
+        }
+    });
+});
+
+
+$(document).on('click','#find_hla',function(){
+    var v_id=$("#voyage_list").val();
+    if(v_id!=null)
+    {
+        window.location.href="/hb/view_hla/?voy_id="+v_id;
+   }
+   else
+   {
+        swal("Error","Please select voyage no.","error");
+   }
+});
+
+</script>
+
+
+<div class = "box box-success">
+    <!-- <h3 class="box-title">&nbsp;&nbsp;&nbsp;View HLA</h3> -->
+    <div class="box-header with-border">
+     <div class = "box-body " >
+       <!-- <div class="col-md-4">
+            <select class="form-control chosen-select" id="ship_list">
+              <option value=0>Select Ship Name</option>
+              {% for sh in ship_list %}
+              <option value="{{sh.id}}">{{sh.ship_name}}</option>
+              {% endfor %}
+            </select>
+       </div> -->
+       
+        <div class="col-md-4" >
+            <div class = "form-group">
+                <label>Select Ship Name</label>
+                <select class="form-control chosen-select" id="ship_list_array">
+                  <option value=0>Select Ship Name</option>
+                  {%for sh in ship_list%}
+                    <option value={{sh.id}}>{{sh.ship_name}} -- {{sh.pool_name}}</option>
+                  {%endfor%}
+                </select>
+            </div>
+        </div>
+
+        <!--<div class="col-md-3" >
+            <div class="form-group">
+              <label>Select Ship Name</label>
+              <select class="form-control" id="ship_list">
+              </select>
+            </div>
+        </div>-->
+
+        <div class="col-md-3">
+            <div class="form-group">
+              <label>Select Voyage No.</label>
+               <select class="form-control" id="voyage_list">
+              </select>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <button id="find_hla" class="btn btn-primary" style="margin-top: 25px;">Find HLA</button>
+            <div id="get_voyage_id" style="margin-top: -27px;margin-left: 102px;color:orange;font-size: 19px;"><b>(Voyage ID: {{voyage_header_data.id}})</b></div>
+        </div>
+     </div>
+    </div>
+</div>
+
+
+
+
+<script type="text/javascript">
+    var config = {
+        '.chosen-select': {},
+        '.chosen-select-deselect': { allow_single_deselect: true },
+        '.chosen-select-no-single': { disable_search_threshold: 10 },
+        '.chosen-select-no-results': { no_results_text: 'Oops, nothing found!' },
+        '.chosen-select-width': { width: "95%" }
+    }
+    for (var selector in config) {
+        $(selector).chosen(config[selector]);
+    }
+
+    $("#ship_list").select2();
+</script>
+<script language="JavaScript" type="text/javascript">
+function Pops(url, win)
+{
+   var pr = window.open(url, win,'width=620,height=550,top=0,left=0');
+   return false;
+}
+</script>
+
+
+    <div class="box-header with-border">
+     <div class = "box-body table-responsive">
+        <table class = "table table-striped table-bordered"  style="overflow:auto;font-size:12px">
+            <thead style="background-color : #d3d3d3;">
+                <th>Vessel Name</th>
+                <th>Voy No</th>
+                <th>Total Proj. FO Cons</th>
+                <th>Total Act FO Cons</th>
+                <th>Additional.FO Cons</th>
+                <!--<th>Heating System</th>-->
+                <th>Client Name</th>
+                <th>Pool</th>
+                <th>Heating Coil</th>
+                <th>Deck Mounted</th>
+                <th>Hot Water</th>
+                <th style="white-space:nowrap">Max.Cargo temp.</th>
+                <th style="white-space:nowrap">Max.Period</th>
+
+            </thead>
+            <tr>
+                {% ifnotequal voyage_header_data 0 %}
+                <td style="white-space:nowrap"><center>{{ voyage_header_data.ship_name }}</center></td>
+                <td style="white-space:nowrap"><center>{{ voyage_header_data.voyage_no }}</center></td>
+                <!--  <td>{{ chpdata.total_foc }}</td> -->
+                <td style="white-space:nowrap"><center>{{ chpdata.sum_total_foc_add_foc|floatformat:"1"}}</center></td>
+                <!--   <td>{{total_foc_till_date_proj| floatformat:"1"}}</td> -->
+                <td style="white-space:nowrap"><center>{{ total_actual_foc| floatformat:"1" }}</center></td>
+                <td style="white-space:nowrap"><center>{{ chpdata.add_foc | floatformat:"1"}}</center></td>
+                <!--<td style="white-space:nowrap"><center>{{ voyage_header_data.heating_system }}</center></td>-->
+                <td style="white-space:nowrap"><center>{{ voyage_header_data.client }}</center></td>
+                <!-- <td>{{ sum_consumption  | floatformat:"1"}} MT</td> -->
+                <td style="white-space:nowrap"><center>{{ voyage_header_data.pool.pool_name}} </center></td>
+                <td style="white-space:nowrap"><center><input type="checkbox" {{ voyage_header_data.heating_flag}} id="heating_flagx" disabled> </center></td>
+                <td style="white-space:nowrap"><center><input type="checkbox" {{ voyage_header_data.deck_flag}} id="deck_flagx" disabled> </center></td>
+                <td style="white-space:nowrap"><center><input type="checkbox" {{ voyage_header_data.hot_water}} id="hot_waterx" disabled> </center></td>
+                <td style="white-space:nowrap"><center>{{ voyage_header_data.max_temp|default_if_none:''}} </center></td>
+                <td style="white-space:nowrap"><center>{{ voyage_header_data.no_of_day|default_if_none:''}} </center></td>
+                <!--  <td>{{ voyage_header_data.con_foc }}</td> -->
+                {% endifnotequal %}
+            </tr>
+        </table>
+    </div>
+</div>
+<!-- </div> -->
+<!-- <div class = "box box-success"> -->
+    <div class="box-header with-border">
+        <div class = "box-body table-responsive">
+            <table class = "table table-striped table-bordered" id="cons_details" style="font-size:12px">
+                <thead style="background-color : #d3d3d3;">
+                    <th>FO</th>
+                    <th>LSFO</th>
+                    <th>VLSFO</th>
+                    <th>ULSFO</th>
+                    <th>MGO</th>
+                    <th>LSMGO</th>
+                    <th>LSMDO</th>
+                </thead>
+                <tr>
+                    <td>{{sum_fo}}</td>
+                    <td>{{sum_lsfo}}</td>
+                    <td>{{sum_vlsfo}}</td>
+                    <td>{{sum_ulsfo}}</td>
+                    <td>{{sum_mgo}}</td>
+                    <td>{{sum_lsmgo}}</td>
+                    <td>{{sum_lsmdo}}</td>
+                </tr>
+            </table>
+        </div>
+        <div class="col-md-12 " style="display: block;height: auto" id="leaflet_map_canvas">
+          <div id="map" style="height:400px">
+        </div> 
+    </div>
+
+<script type="text/javascript">
+ 
+
+
+</script>
+ 
+
+    <center style="font-size:12px">
+        <!--  -->
+        <!-- <a href = "{{ir}}" target="_blank"><input type="button" class="btn btn-info" name="IR" value="View IR"></a>&nbsp;
+        <a href = "{{pv}}" target="_blank"><input type="button" class ="btn btn-success" name="pv" value="View PV"></a>&nbsp;
+        <a href = "{{view_chp}}" target="_blank"><input type="button" class ="btn btn-warning" name="CHP" value="View CHP"></a>
+        <a href = "{{daily_heating}}" target="_blank"><input type="button" class ="btn btn-danger" name="DHC" value="View DHC"></a>
+        <a href = "{{view_rob_detail}}" target="_blank"><input type="button" class ="btn btn-primary" name="View ROB" value="View ROB"></a> -->
+        <a href = "{{ir}}" target="_blank"><input type="button" class="btn btn-info" name="IR" value="View IR"></a>&nbsp;
+        <a href = "{{pv}}" target="_blank"><input type="button" class ="btn btn-success" name="pv" value="View PV"></a>&nbsp;
+        <a href = "{{view_chp}}" target="_blank"><input type="button" class ="btn btn-warning" name="CHP" value="View CHP"></a>
+        <a href = "{{daily_heating}}" target="_blank"><input type="button" class ="btn btn-danger" name="DHC" value="View DHC"></a>
+        <a href = "{{view_rob_detail}}" target="_blank"><input type="button" class ="btn btn-primary" name="View ROB" value="View ROB"></a>
+        <a href = "{{view_dht_detail}}" target="_blank"><input type="button" class ="btn btn-info" name="View DHT" value="View DHT"></a>
+        <a href = "{{bunker_detail}}" target="_blank"><input type="button" class ="btn btn-warning" name="Bunker Entry" value="Bunker Entry"></a>
+        <a href = "/hb/dht_route/?voy_id={{daily_data.0.voyage_id}}" target="_blank"><input type="button" class ="btn btn-primary" name="" value="DHT Routes"></a>
+        <input type="button" class ="btn btn-primary" name="HLA Export" value="HLA Export" id="hla_export">
+        <a id="urls" target="_blank"><input type="button" class ="btn btn-danger" name="Raise Factor" value="Raise Factor" id="raise_mt_raise_factor" style="display:none"></a>
+        <!--   <a id="" target="_blank"><input type="button" class ="btn btn-danger" name="Fuel Gas" value="Total Fuel/Gas" id="fuel_gas" style="display:none"></a> -->
+    </center>
+
+<div class="modal fade" id="exampleModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+  <div class="modal-dialog" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="exampleModalLabel">Details</h5>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body">
+        ...
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- </div> -->
+<center><i id="loader" class="fa fa-spinner fa-spin fa-2x" style="color:red;display:none;"></i></center>
+<p>.</p>
+
+
+<div class="container" style="width: 20%;">
+    <div class="row">
+        <div class="col-xs-6">
+            <div style="border-top: 7px solid blue;font-size: 11px;width: 120px">Planned Route</div> 
+        </div>
+        <div class="col-xs-6">
+            <div style="border-top: 7px solid green;font-size: 11px;width: 120px">Actual Route</div> 
+        </div>
+    </div>
+</div>
+
+<div class = "box box-success">
+    <div class="box-header with-border">
+    <!-- <h3 class="box-title">Grade Details</h3> -->
+    <div class = "box-body table-responsive">
+        <table id = "grade_data" class = "table table-bordered" style="font-size:12px">
+            <thead style="background-color : #d3d3d3;">
+                <th>Cargo Grade</th>
+                <th>Load Port</th>
+                <th>ETB Load Port</th>
+                <th>ETD Load Port</th>
+                <th>Disch Port</th>
+                <th>ETA Disch. Port</th>
+                <th>ETD Disch. Port</th>
+                <th>Distance</th>
+                <th>Quantity</th>
+                <th>SG</th>
+                <th>Melting/PourPoint</th>
+                <th>Cloud Point</th>
+                <th>Load Temp</th>
+                <th>Transit Temp</th>
+                <th>Disch Temp</th>
+            </thead>
+
+            <tbody>
+                {% ifnotequal grades_IR 0  %}
+                {% for grade in grades_IR %}
+                <tr>
+                    <td style="background-color : white;">{{ grade.cargo_grade_name }}</td>
+                    <td>{{ grade.loading_port }}</td>
+                    <td>{{ grade.etb_load_port |date:"d-M-Y" }}</td>
+                    <td>{{ grade.etd_load_port |date:"d-M-Y" }}</td>
+                    <td>{{ grade.discharging_port }}</td>
+                    <td>{{ grade.eta_discharge_port |date:"d-M-Y" }}</td>
+                    <td>{{ grade.etd_discharge_port |date:"d-M-Y" }}</td>
+                    <td>{{ grade.laden_leg_distance |default_if_none:""}}</td>
+                    <td>{{ grade.quantity }}</td>
+                    <td>{{ grade.specific_gravity }}</td>
+                    <td>{{ grade.p_pt }}</td>
+                    <td>{{ grade.cloud_point }}</td>
+                    <td>{{ grade.load_temp }}</td>
+                    <td>{{ grade.trans_temp }}</td>
+                    <td>{{ grade.discharge_temp }}</td>
+                </tr>
+
+                <center><div><font color="red"><b>{{msg}}</b></font></div></center>
+
+                {% endfor %}
+                {% endifnotequal %}
+            </tbody>
+
+        </table>
+     </div>
+    </div>
+</div>
+
+<script type="text/javascript">
+
+
+
+/*cells     = table.getElementsByTagName('td');
+
+for (var i=0,len=cells.length; i<len; i++){
+    cells[i].onclick = function(){
+        console.log(this.innerHTML);
+
+
+    }
+}*/
+
+
+
+</script>
+
+<style type="text/css">
+.led {
+    margin: 20px auto;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background-color: rgba(255, 255, 255, 0.25);
+    box-shadow: #000 0 -1px 6px 1px;
+}
+.led-green {
+    background-color: #80FF00;
+    box-shadow: #000 0 -1px 6px 1px, inset #460 0 -1px 8px, #80FF00 0 3px 11px;
+    cursor:pointer;
+}
+.led-red {
+    background-color: #F00;
+    box-shadow: #000 0 -1px 6px 1px, inset #600 0 -1px 8px, #F00 0 3px 11px;
+    cursor:pointer;
+}
+
+.led-yellow {
+    background-color: yellow;
+    box-shadow: #000 0 -1px 6px 1px, inset #600 0 -1px 8px, #F00 0 3px 11px;
+    cursor:pointer;
+}
+
+</style>
+
+<script>
+
+  $(function() {
+    $('#amb').change(function() {
+        if($(this).prop('checked'))
+        {
+            // $('.ambient_hide').css('display','none');
+            $('.dht_hide').css('display','none');
+            $('.bench_details').css('display','none');
+            $('.grade_hide').css('display','none');
+        }
+        else
+        {
+            //$('.ambient_hide').css('display','');
+            $('.dht_hide').css('display','');
+            $('.bench_details').css('display','');
+            $('.grade_hide').css('display','');
+        }
+    })
+
+     $('#grade').change(function() {
+        if($(this).prop('checked'))
+        {
+            //$('.grade_hide').css('display','none');
+            $('.ambient_hide').css('display','none');
+            $('.dht_hide').css('display','none');
+            $('.bench_details').css('display','none');
+        }
+        else
+        {
+            //$('.grade_hide').css('display','');
+            $('.ambient_hide').css('display','');
+            $('.dht_hide').css('display','');
+            $('.bench_details').css('display','');
+        }
+    })
+
+      $('#dht').change(function() {
+        if($(this).prop('checked'))
+        {
+            //$('.dht_hide').css('display','none');
+            $('.grade_hide').css('display','none');
+            $('.ambient_hide').css('display','none');
+            $('.bench_details').css('display','none');
+        }
+        else
+        {
+            $('.dht_hide').css('display','');
+            $('.grade_hide').css('display','');
+            $('.ambient_hide').css('display','');
+            $('.bench_details').css('display','');
+        }
+    })
+
+      $('#view_excel_hla').change(function() {
+        if($(this).prop('checked'))
+        {
+            $('.hide_drop').css('display','none');
+        }
+        else
+        {
+            $('.hide_drop').css('display','');
+
+        }
+    })
+  })
+
+
+function onlyOne(checkbox) {
+  var checkboxes = document.getElementsByName('chkbox')
+  checkboxes.forEach((item) => {
+    item.checked = false;      
+  })
+  checkbox.checked = true;
+}
+
+
+
+
+
+</script>
+
+
+
+<div id="remark_status" class="modal fade" role="dialog">
+<div class="modal-dialog">
+<div class="modal-content" style="width: 40%;">
+  <div class="modal-header">
+   <div id="get_dht_id" style="display: "></div>
+    <button type="button" class="close" data-dismiss="modal">&times;</button>
+  </div>
+
+  <div class="modal-body">
+     <div class="input-group">
+      <table id="pending_list" class="table table-condensed table-striped">           
+        <tr>
+            <textarea style="width: 209px;height: 170px;resize: none;" id="follow_up_remarks" placeholder="Remarks"></textarea>                
+        </tr>    
+        <tr>
+            <td><button class="btn btn-primary" id="btn_remarks">SUBMIT</button></td>
+        </tr>      
+
+      </table>
+    </div>      
+
+    <div class="modal-body">
+      <div class="modal-footer">
+        <button type="button" class="btn btn-default" data-dismiss="modal" id="refresh" style="cursor: pointer">Close</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+</div>
+</div>
+
+
+<!-- <div id="remark_status" class="modal fade" role="dialog">
+  <div class="modal-dialog">
+    <div class="modal-content" style="width: 136%;">
+      <div class="modal-header">
+       
+        <button type="button" class="close" data-dismiss="modal">&times;</button>
+      </div>
+
+      <div class="modal-body">
+         <div class="input-group">
+          <table id="pending_list" class="table table-condensed table-striped">
+            <thead>
+              <th>Remarks</th>           
+            </thead>
+            <tr>
+                <textarea style="width: 209px;height: 170px;resize: none;"></textarea>
+            </tr>          
+
+          </table>
+        </div>      
+
+        <div class="modal-body">
+          <div class="modal-footer">
+            <button type="button" class="btn btn-default" data-dismiss="modal" id="refresh" style="cursor: pointer">Close</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div> -->
+
+
+<div class = "box box-success">
+    <div class="box-header with-border">
+      <label class="checkbox-inline grade">
+        <input type="checkbox" class="grade" data-toggle="toggle" id="grade">Show Grade
+      </label>
+
+      <label class="checkbox-inline amb">
+        <input type="checkbox" data-toggle="toggle" class="amb" id="amb">Show Ambient
+      </label>
+
+      <label class="checkbox-inline remark">
+        <input type="checkbox" data-toggle="toggle" class="remark" id="dht">Show DHT Head
+      </label>
+
+       <label class="checkbox-inline remark">
+        <input type="checkbox" data-toggle="toggle" class="remark" id="view_excel_hla">View Excel HLA
+      </label>
+    
+    <input id="rating-input" type="number" value="{{voyage_header_data.rating}}" style="font-size:24px">
+
+    {% for t in daily_grade_data %}
+         <input type="checkbox" name="" id="{{forloop.counter}}" class="show_{{forloop.counter}}" value="{{forloop.counter}}">Grade {{forloop.counter}}
+
+     {% endfor %}
+
+
+     <center><img id="fuel_loader" style="display:none;" src="/static/img/meter.gif"/></center>
+      <div class = "box-body table-responsive">
+        <table id = "daily_data" class="table table-striped table-bordered" cellspacing="0" width="100%" style="font-size:12px">
+            <thead style="background-color:#3c8dbc">
+                <th>Date </th>
+
+                {% for rec in daily_data %}
+                <th class=""><center><a href="{{rec.url}}" target="_blank"><b data-toggle="modal" class="edit" data-target="#remark_status" id="select_deleting_invoice" value="{{rec.url}},{{rec.follow_remark}}" style="cursor: pointer;">
+                    <input type="checkbox" name="chkbox" id="ss" onclick="onlyOne(this)" value="{{rec.url}}"></b><br><font color="{{rec.color_side}}">{{rec.date |date:"d-M-y"}}</font></a></center></th>
+                {% endfor %}
+            </thead>
+           <!-- <br><input type="checkbox" class="raise_factor" value="{{rec.id}}" name="chb[]">-->
+            <tbody>
+                <tr class="grade{{forloop.counter}} grade_hide hide_drop">
+                    <td><font color="black"><b>Fuel Indicator</b></font></td>
+                    {% for v in daily_data %}
+                    <td>
+                       {% if v.valid == '2' %}
+                       <div id="{{v.id}};{{v.date|date:"d-M-Y"}}" class="background-color:white">NA</div>
+                       {% elif v.valid == 0 %}
+                       <div id="{{v.id}};{{v.date|date:"d-M-Y"}}" data="{{v.date|date:"d-M"}}" class="led led-red"></div>
+                       {% elif v.valid == 3 %}
+                       <div id="{{v.id}};{{v.date|date:"d-M-Y"}}" class="led led-yellow" data="{{v.date|date:"d-M-Y"}}"></div>
+                       {% else %}
+                       <div id="{{v.id}};{{v.date|date:"d-M-Y"}}" class="led led-green" data="{{v.date|date:"d-M-Y"}}"></div>
+                       {%endif%}
+                    </td>
+                    {% endfor %}
+                </tr>
+
+               <!--  {% for i in diff_arr%}
+                <tr>
+                    <td>{{i.diff_avg_temp}}</td>
+                {% endfor %}
+                </tr>  -->
+
+
+                {% for grade in daily_grade_data %}
+
+                <tr class="grade{{forloop.counter}} grade_hide hide_drop chek{{ forloop.counter }}" > 
+
+                    <td><font color="black"><b>Grade {{ forloop.counter }} </b></font>&nbsp;&nbsp;&nbsp;Drop <input type="checkbox" name="" class="check_{{ forloop.counter }}" value='{{ forloop.counter }}'></td>
+                    {% for day in grade %}
+                    <td style="{{day.valid}}">
+                        {{day.diff | floatformat:"1"}}
+                    </td>
+                    {% endfor %}
+                </tr>
+
+                <tr class = "grade{{forloop.counter}} grade_hide chek{{ forloop.counter }}">
+                    <td><font color="black"><b>Grade {{ forloop.counter }}</b></font>&nbsp;&nbsp;&nbsp;AVG Temp &nbsp;&nbsp;&nbsp;</td>
+                    {% for day in grade %}
+                    <td class="total_avg_temp">
+                        {{day.avg_temp| floatformat:"1"}}
+                    </td>
+                    {% endfor %}
+
+                    <!--<b class="avg_temp_details_{{forloop.counter}}"></b>-->
+                </tr>
+
+                <tr class = "grade{{forloop.counter}} grade_hide chek{{ forloop.counter }}">
+                    <td><font color="black"><b>Grade {{ forloop.counter }}</b></font>&nbsp;&nbsp;&nbsp;Min Temp</td>
+                    {% for day in grade %}
+                    <td>
+                        <font color="black">{{ day.min_temp | floatformat:"1"}}
+                    </td>
+                    {% endfor %}
+                </tr>
+
+                <tr class = "grade{{forloop.counter}} grade_hide chek{{ forloop.counter }}" style="background-color:#d3d3d3">
+                    <td><font color="black"><b>Grade {{ forloop.counter }}</b></font>&nbsp;&nbsp;&nbsp;Proj Temp</td>
+                    {% for day in grade %}
+                    <td>
+                        <b>{{ day.proj_temp | floatformat:"1"}} </b>
+                    </td>
+                    {% endfor %}
+                </tr>
+
+                <!-- <tr class = "grade{{forloop.counter}} grade_hide hide_drop chek{{ forloop.counter }}" style="background-color:#d3d3d3;display: none" id="hide_bench">
+                    <td><font color="black"><b>Grade {{ forloop.counter }}</b></font>&nbsp;&nbsp;&nbsp;Bench Cons.</td>
+                    {% for day in grade %}
+                    <td>
+                        <b>{{ day.bench_cons | floatformat:"2"}}</b>
+                    </td>
+                    {% endfor %}
+                </tr> -->
+
+                <tr class = "grade{{forloop.counter}} grade_hide hide_drop chek{{ forloop.counter }}" style="background-color:#f79317" id="hide_bench">
+                    <td  style="background-color:#f7e9bc"><font color="black"><b>Grade {{ forloop.counter }}</b></font>&nbsp;&nbsp;&nbsp;Proj.Cons.</td>
+                    {% for day in grade %}
+                    <td style="background-color:#f7e9bc">
+                        <b>{{ day.chp_focs | floatformat:"2"}}</b>
+                    </td>
+                    {% endfor %}
+                </tr>
+
+
+                 <tr class = "grade{{forloop.counter}} grade_hide hide_drop chek{{ forloop.counter }}" style="background-color:#f09f84" id="hide_bench">
+                    <td  style="background-color:#f09f84"><font color="black"><b>Grade {{ forloop.counter }}</b></font>&nbsp;&nbsp;&nbsp;Prorated Cons.</td>
+                    {% for day in grade %}
+                    <td style="background-color:#f09f84">
+                        <b>{% if day.proj_diff == 0 %} {% else %} {{day.chp_focs|div:day.proj_diff|mul:day.diff|floatformat:"1"}}{% endif %}</b>
+                    </td>
+                    {% endfor %}
+                </tr>
+
+                {% endfor %}
+
+                <!-- <tr style="background-color:#FFB888;" class="bench_details hide_drop">
+                    <td style="background-color:#FFB888"><b>BenchMark Cons.</b></td>
+                    {% for rec in daily_data %}
+                        <td>{{ rec.benchmark | floatformat:"2"}}</td>
+                    {% endfor %}
+                </tr>
+
+                <tr style="background-color:#FFB888;" class="bench_details hide_drop">
+                    <td style="background-color:#FFB888"><b>Total B'Mark till date</b></td>
+                    {% for rec in daily_data %}
+                        <td>{{ rec.total_bench_till_date | floatformat:"2"}}</td>
+                    {% endfor %}
+                </tr>
+                 <tr style="background-color:#FFB878;" class="bench_details hide_drop">
+                    <td style="background-color:#FFB878"><b>VEF BenchMark Cons.</b></td>
+                    {% for rec in daily_data %}
+                        <td>{{ rec.benchmark_vef | floatformat:"2"}}</td>
+                    {% endfor %}
+                </tr>
+
+                <tr style="background-color:#FFB878;" class="bench_details hide_drop">
+                    <td style="background-color:#FFB878"><b>Total VEF B'Mark till date</b></td>
+                    {% for rec in daily_data %}
+                        <td>{{ rec.total_bench_vef_till_date | floatformat:"2"}}</td>
+                    {% endfor %}
+                </tr> -->
+
+
+                <tr style="background-color:#FF99CC;" class="dht_hide">
+                    <td style="background-color:#FF99CC"><b>Actual Heating Hours</b></td>
+                    {% for rec in daily_data %}
+                        <td>{{ rec.heating_hours | floatformat:"0"}}</td>
+                    {% endfor %}
+                </tr>
+                <tr class="dht_hide">
+                    <td style="background-color:#d3d3d3;"><b>Projected Heating Hours</b></td>
+                    {% for rec in daily_data %}
+                        <td style="background-color:#d3d3d3;">{{ rec.proj_heating_hours | floatformat:"0"}}</td>
+                    {% endfor %}
+                </tr>
+                <tr class="bench_details">
+                    <td style="background-color:#d3d3d3;"><b>Actual FO</b></td>
+                    {% for rec in daily_data %}
+                        <td>{{ rec.boiler_cargo_heating_foc | floatformat:"1"}}</td>
+                    {% endfor %}
+                </tr>
+                <tr class="dht_hide">
+                    <td style="background-color:#d3d3d3;"><b>Total Actual FO till date</b></td>
+                    {% for rec in daily_data %}
+                        <td>{{ rec.total_foc_till_date | floatformat:"1"}}</td>
+                    {% endfor %}
+                </tr>
+                <tr class="dht_hide">
+                    <td style="background-color:#d3d3d3;"><b>Proj. FO</b></td>
+                    {% for rec in daily_data %}
+                        <td style="background-color:#d3d3d3;">{{ rec.proj_foc | floatformat:"1"}}</td>
+                    {% endfor %}
+                </tr>
+
+                <tr class="">
+                    <td style="background-color:#EAEF7B;"><b>API Proj.FO</b></td>
+                    {% for rec in daily_data %}
+                        <td style="background-color:#EAEF7B;">{{ rec.api_proj_foc | floatformat:"1"}}</td>
+                    {% endfor %}
+                </tr>
+
+                <tr class="">
+                    <td style="background-color:#6BF7A8;"><b>API Prorated Cons (Total)</b></td>
+                    {% for rec in daily_data %}
+                        <td style="background-color:#6BF7A8;"><b>{{rec.api_prorated_foc| floatformat:"1"}}</b></td>
+                    {% endfor %}
+                </tr>
+                
+                {% for grade in daily_grade_data %}
+
+                <tr class = "grade{{forloop.counter}} grade_hide hide_drop">
+                    <td><font color="black"><b>Prorated Cons{{ forloop.counter }}</b></font>&nbsp;&nbsp;&nbsp; </td>
+                    {% for day in grade %}
+                    <td>
+                       {{ day.prorata_foc | floatformat:"1"}}
+                    </td>
+                    {% endfor %}
+                </tr>
+                 {% endfor %}
+
+                <tr class="dht_hide">
+                    <td style="background-color:#d3d3d3;"><b>Total Proj FO till date</b></td>
+                    {% for rec in daily_data %}
+                        <td>{{ rec.total_foc_till_date_proj | floatformat:"1"}}</td>
+                    {% endfor %}
+                </tr>
+                <tr class="dht_hide">
+                    <td style="background-color:#d3d3d3;"><b>Boiler Cons Cargo Heating</b></td>
+                    {% for rec in daily_data %}
+                        <td>{{ rec.boiler_cargo_heating_foc | floatformat:"1"}}</td>
+                    {% endfor %}
+                </tr>
+                <tr class="dht_hide">
+                    <td style="background-color:#d3d3d3;"><b>Boiler Cons Non Cargo Heating</b></td>
+                    {% for rec in daily_data %}
+                        <td>{{ rec.boiler_non_cargo_heating_foc | floatformat:"1"}}</td>
+                    {% endfor %}
+                </tr>
+                <tr class="dht_hide">
+                    <td style="background-color:#d3d3d3;"><b>FOC from ME and AUX</b></td>
+                    {% for rec in daily_data %}
+                        <td>{{ rec.foc_me_aux | floatformat:"1"}}</td>
+                    {% endfor %}
+                </tr>
+
+                <tr style = "background-color : #99CCFF;" class = "ambient {{forloop.counter}} ambient_hide">
+                    <td><b>Sea Temp</b></td>
+                    {% for rec in daily_data %}
+                        <td>{{ rec.sea_temp | floatformat:"1"}}</td>
+                    {% endfor %}
+                </tr>
+
+                <tr style = "background-color : #FFB888;" class = "ambient {{forloop.counter}} ambient_hide hide_drop">
+                    <td><b>Proj.Sea Temp</b></td>
+                    {% for rec in daily_data %}
+                        <td><b>{{ rec.proj_sea_temp | floatformat:"1"}}</b></td>
+                    {% endfor %}
+                </tr>
+
+                <tr style = "background-color : #99CCFF;"  class = "ambient {{forloop.counter}} ambient_hide">
+                    <td><b>Air Temp</b></td>
+                    {% for rec in daily_data %}
+                        <td>{{ rec.air_temp | floatformat:"1"}}</td>
+                    {% endfor %}
+                </tr>
+
+                <tr style = "background-color : #FFB888;" class = "ambient {{forloop.counter}} ambient_hide hide_drop">
+                    <td><b>Proj.Air Temp</b></td>
+                    {% for rec in daily_data %}
+                        <td><b>{{ rec.proj_air_temp | floatformat:"1"}}</b></td>
+                    {% endfor %}
+                </tr>
+
+                <tr style = "background-color : #99CCFF;" class = "ambient {{forloop.counter}} ambient_hide">
+                    <td><b>Wind Force</b></td>
+                    {% for rec in daily_data %}
+                        <td>{{ rec.wind_force | floatformat:"1"}}</td>
+                    {% endfor %}
+                </tr>
+
+                <tr style = "background-color : #FFB888;" class = "ambient {{forloop.counter}} ambient_hide hide_drop">
+                    <td><b>Proj.Wind Force</b></td>
+                    {% for rec in daily_data %}
+                        <td><b>{{ rec.proj_wind_force | floatformat:"1"}}</b></td>
+                    {% endfor %}
+                </tr>
+
+                <tr style = "background-color : #99CCFF;" class = "ambient {{forloop.counter}} ambient_hide">
+                    <td><b>Wind Dir</b></td>
+                    {% for rec in daily_data %}
+                        <td>{{ rec.wind_direction | floatformat:"1"}}</td>
+                    {% endfor %}
+                </tr>
+
+                <tr style = "background-color : #FFB888;" class = "ambient {{forloop.counter}} ambient_hide hide_drop">
+                    <td><b>Proj.Wind Dir</b></td>
+                    {% for rec in daily_data %}
+                        <td><b>{{ rec.proj_wind_dir | floatformat:"1"}}</b></td>
+                    {% endfor %}
+                </tr>
+
+                <!-- <tr style = "background-color : #d3d3d3;">
+                    <td><b>Sea Temp</b></td>
+                    {% for rec in daily_data %}
+                        <td>{{ rec.sea_temp | floatformat:"1"}}</td>
+                    {% endfor %}
+                </tr>
+                <tr style = "background-color : #FFFF99;">
+                    <td><b>Air Temp</b></td>
+                    {% for rec in daily_data %}
+                        <td>{{ rec.air_temp | floatformat:"1"}}</td>
+                    {% endfor %}
+                </tr>
+                <tr style = "background-color : #99CCFF;">
+                    <td><b>Wind Force</b></td>
+                    {% for rec in daily_data %}
+                        <td>{{ rec.wind_force | floatformat:"1"}}</td>
+                    {% endfor %}
+                </tr>
+                 <tr style = "background-color : #FFB888;">
+                    <td><b>Wind Dir</b></td>
+                    {% for rec in daily_data %}
+                        <td>{{ rec.wind_direction | floatformat:"1"}}</td>
+                    {% endfor %}
+                </tr> -->
+
+                <!-- <tr style = "background-color : #FFCCFF;">
+                    <td><b>Deck Wetness</b></td>
+                    {% for rec in daily_data %}
+                        <td>{{ rec.deck_wetness | floatformat:"1"}}</td>
+                    {% endfor %}
+                </tr> -->
+                <tr class = "ambient {{forloop.counter}} ambient_hide" >
+                    <td style="background-color:#d3d3d3;"><b>Deck Wetness</b></td>
+                    {% for rec in daily_data %}
+                        <td>{{ rec.deck_wetness | floatformat:"1"}}</td>
+                    {% endfor %}
+                </tr>
+
+                <!-- <tr>
+                    <td style="background-color:#d3d3d3;"><b>FO ROB</b></td>
+                    {% for rec in daily_data %}
+                        <td>{{ rec.fo_rob | floatformat:"1"}}</td>
+                    {% endfor %}
+                </tr>
+                <tr>
+                    <td style="background-color:#d3d3d3;"><b>Deck Cond. Temp</b></td>
+                    {% for rec in daily_data %}
+                        <td>{{ rec.condensate_temp_dm | floatformat:"1"}}</td>
+                    {% endfor %}
+                </tr>
+                <tr>
+                    <td style="background-color:#d3d3d3;"><b>Deck Main Steam Temp</b></td>
+                    {% for rec in daily_data %}
+                        <td>{{ rec.steam_temp_dm | floatformat:"1"}}</td>
+                    {% endfor %}
+                </tr>
+                <tr>
+                    <td style="background-color:#d3d3d3;"><b>Latitude</b></td>
+                    {% for rec in daily_data %}
+                        <td>{{ rec.lat }}</td>
+                    {% endfor %}
+                </tr>
+                <tr>
+                    <td style="background-color:#d3d3d3;"><b>Longitude</b></td>
+                    {% for rec in daily_data %}
+                        <td>{{ rec.lon}}</td>
+                    {% endfor %}
+                </tr>
+                <tr>
+                    <td style="background-color:#d3d3d3;"><b>AVG Speed</b></td>
+                    {% for rec in daily_data %}
+                        <td>{{ rec.vessel_speed | floatformat:"1"}}</td>
+                    {% endfor %}
+                </tr>
+                <tr>
+                    <td style="background-color:#d3d3d3;"><b>Deck Steam Pressure</b></td>
+                    {% for rec in daily_data %}
+                        <td>{{ rec.steam_pressure_dm | floatformat:"1"}}</td>
+                    {% endfor %}
+                </tr>
+                <tr>
+                    <td style="background-color:#d3d3d3;"><b>Next Port</b></td>
+                    {% for rec in daily_data %}
+                        <td>{{ rec.port_next|default_if_none:""}}</td>
+                    {% endfor %}
+                </tr>
+                <tr>
+                    <td style="background-color:#d3d3d3;"><b>ETA Disch Port</b></td>
+                    {% for rec in daily_data %}
+                        <td>{{ rec.eta_next_port|date:"d-M-Y" }}</td>
+                    {% endfor %}
+                </tr>
+                <tr>
+                    <td style="background-color:#d3d3d3;"><b>Remark</b></td>
+                    {% for rec in daily_data %}
+                        <td><textarea value="" cols="12" rows="8">{{ rec.remark|default_if_none:""}}</textarea></td>
+                    {% endfor %}
+                </tr> -->
+                <tr class="dht_hide">
+                    <td style="background-color:#d3d3d3;"><b>FO ROB</b></td>
+                    {% for rec in daily_data %}
+                        <td>{{ rec.fo_rob | floatformat:"1"}}</td>
+                    {% endfor %}
+                </tr>
+
+                <tr class="dht_hide">
+                    <td style="background-color:#d3d3d3;"><b>Deck Cond. Temp</b></td>
+                    {% for rec in daily_data %}
+                        <td>{{ rec.condensate_temp_dm | floatformat:"1"}}</td>
+                    {% endfor %}
+                </tr>
+
+                <tr class="dht_hide">
+                    <td style="background-color:#d3d3d3;"><b>Deck Main Steam Temp</b></td>
+                    {% for rec in daily_data %}
+                        <td>{{ rec.steam_temp_dm | floatformat:"1"}}</td>
+                    {% endfor %}
+                </tr>
+
+                <tr class="dht_hide">
+                    <td style="background-color:#d3d3d3;"><b>Latitude</b></td>
+                    {% for rec in daily_data %}
+                        <td>{{ rec.lat }}</td>
+                    {% endfor %}
+                </tr>
+
+                <tr class="dht_hide">
+                    <td style="background-color:#d3d3d3;"><b>Longitude</b></td>
+                    {% for rec in daily_data %}
+                        <td>{{ rec.lon}}</td>
+                    {% endfor %}
+                </tr>
+
+                <tr class="dht_hide">
+                    <td style="background-color:#d3d3d3;"><b>AVG Speed</b></td>
+                    {% for rec in daily_data %}
+                        <td>{{ rec.vessel_speed | floatformat:"1"}}</td>
+                    {% endfor %}
+                </tr>
+
+                <tr class="dht_hide">
+                    <td style="background-color:#d3d3d3;"><b>Deck Steam Pressure</b></td>
+                    {% for rec in daily_data %}
+                        <td>{{ rec.steam_pressure_dm | floatformat:"1"}}</td>
+                    {% endfor %}
+                </tr>
+
+                <tr class="dht_hide">
+                    <td style="background-color:#d3d3d3;"><b>Next Port</b></td>
+                    {% for rec in daily_data %}
+                        <td>{{ rec.port_next|default_if_none:""}}</td>
+                    {% endfor %}
+                </tr>
+
+                <tr class="dht_hide">
+                    <td style="background-color:#d3d3d3;"><b>ETA Disch Port</b></td>
+                    {% for rec in daily_data %}
+                        <td>{{ rec.eta_next_port|date:"d-M-Y" }}</td>
+                    {% endfor %}
+                </tr>
+
+                <tr class="dht_hide">
+                    <td style="background-color:#d3d3d3;"><b>Remark</b></td>
+                    {% for rec in daily_data %}
+                        <td><textarea  cols="12" rows="8" class="gRemarks" data-toggle="modal" data-target="#exampleModal2" value="{{rec.remark}}">{{ rec.remark|default_if_none:""}}</textarea></td>
+                    {% endfor %}
+                </tr>
+            </tbody>
+        </table>
+
+     </div>
+    </div>
+</div>
+
+<div class="modal fade" id="exampleModal2" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="exampleModalLabel"><b>Remarks</b></h5>
+          <!-- <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button> -->
+        </div>
+        <div class="modal-body">
+          <p id="get_remarks_only"></p>
+        </div>
+       
+        <!-- <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+          <button type="button" class="btn btn-primary">Save changes</button>
+        </div> -->
+      </div>
+    </div>
+  </div>
+
+
+
+<div class="modal fullscreen-modal fade" id="fuel" tabindex="1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+
+                <button type="button" class="close" data-dismiss="modal" aria-hidden="true">×</button>
+                <!-- <h4 class="modal-title" id="myModalLabel">ROB Details</h4> -->
+            </div>
+            <div class="modal-body" style="padding-top: 0px;">
+                <center><img id="fuel_loader" style="display:none;" src="/static/fuel_meter.gif"/></center>
+                <!-- <h3>Consumption Details : <b id="c_date"></b></h3> -->
+                <!-- <div class="table-responsive">
+                    <table class="table table-bordered">
+                      <thead style="background-color : #d3d3d3;">
+                        <th style="width: 30px;"></th>
+                        <th style="width: 20px;">M/E</th>
+                        <th style="width: 20px;">A/E</th>
+                        <th style="width: 20px;">Tank <br/>Cleaning</th>
+                        <th style="width: 20px;">Cargo <br/>Heating</th>
+                        <th style="width: 20px;">Other</th>
+                        <th style="width: 20px;">Boiler<br>Other</th>
+                        <th style="width: 20px;">Total</th>
+                      </thead>
+                        <tbody>
+                            <tr>
+                            </tr>
+                            <tr id="fuel_hsfo">
+                                <th>HSFO</th>
+                            </tr>
+                            <tr id="fuel_lsfo">
+                                <th>LSFO</th>
+                            </tr>
+
+                            <tr id="fuel_vlsfo">
+                                <th>VLSFO</th>
+                            </tr>
+
+                            <tr id="fuel_ulsfo">
+                                <th>ULSFO</th>
+                            </tr>
+                            <tr id="fuel_mgo">
+                                <th>MGO</th>
+                            </tr>
+                            <tr id="fuel_lsmgo">
+                                <th>LSMGO</th>
+                            </tr>
+                            <tr id="fuel_mdo">
+                                <th>LSMDO</th>
+                            </tr>
+
+                        </tbody>
+
+                    </table>
+                </div>
+                 <h3>Bunkering Details</h3>
+                <div class="table-responsive">
+                    <table class="table table-bordered">
+                        <thead style="">
+                            <th style="width: 30px;">Date</th>
+                            <th style="width: 20px;">HSFO</th>
+                            <th style="width: 20px;">LSFO</th>
+                            <th style="width: 20px;">VLSFO</th>
+                            <th style="width: 20px;">ULSFO</th>
+                            <th style="width: 20px;">MGO</th>
+                            <th style="width: 20px;">LSMGO</th>
+                            <th style="width: 20px;">LSMDO</th>
+
+
+                        </thead>
+                        <tbody id="bunker_details">
+                        </tbody>
+
+                    </table>
+                </div> -->
+                <!-- <button class="btn btn-danger" id="call_alert">Alert</button> -->
+                <!-- <h3>Fuel Details : <b id="date"></b></h3> -->
+               <!--  <div class="table-responsive"> -->
+                 <!--  <table class="table table-bordered" id="get_error_bunker">
+                      <thead>
+                        <tr >
+                          <th style="border:1px solid #979797" rowspan="3"></th>
+                          <th colspan="3" style="background-color:#d3d3d3;border:1px solid #979797"><center>Actual (MT)</center></th>
+                          <th colspan="4" style="background-color:#CED9D8;border:1px solid #979797"><center>As per Blue Water Benchmark (MT)</center></th>
+                          <th colspan="4" style="background-color:#E0F0EE;border:1px solid #979797"><center>As per Vessel Past Experience (MT)</center></th>
+                          <th style="background-color:#B5F9C9;border:1px solid #979797"></th>
+                        </tr>
+                        <tr>
+                         
+                          <td style="background-color:#d3d3d3;border:1px solid #979797">ROB Previous Day</td>
+                          <td style="background-color:#d3d3d3;border:1px solid #979797">Current ROB</td>
+                          <td style="background-color:#d3d3d3;border:1px solid #979797">Cargo Heating Cons.</td>
+                          <td style="background-color:#CED9D8;border:1px solid #979797">Previous ROB</td>
+                          <td style="background-color:#CED9D8;border:1px solid #979797">Current ROB</td>
+                          <td style="background-color:#CED9D8;border:1px solid #979797">Cargo Heating Cons.</td>
+                          <td style="background-color:#CED9D8;border:1px solid #979797">Virtual Saving</td>
+                          <td style="background-color:#E0F0EE;border:1px solid #979797">Previous ROB</td>
+                          <td style="background-color:#E0F0EE;border:1px solid #979797">Current ROB</td>
+                          <td style="background-color:#E0F0EE;border:1px solid #979797">Cargo Heating Cons.</td>
+                          <td style="background-color:#E0F0EE;border:1px solid #979797">Saving as per<br> V/L Experience</td>
+                          <td style="background-color:#B5F9C9;border:1px solid #979797">Difference<br></td>
+                        </tr>
+                        <tr>
+                        
+                          <td style="background-color:#d3d3d3;border:1px solid #979797"><center>A</center></td>
+                          <td style="background-color:#d3d3d3;border:1px solid #979797"><center>B</center></td>
+                          <td style="background-color:#d3d3d3;border:1px solid #979797"><center>C</center></td>
+                          <td style="background-color:#CED9D8;border:1px solid #979797"><center>D</center></td>
+                          <td style="background-color:#CED9D8;border:1px solid #979797"><center>E</center></td>
+                          <td style="background-color:#CED9D8;border:1px solid #979797"><center>F</center></td>
+                          <td style="background-color:#CED9D8;border:1px solid #979797"><center>(B-E)</center></td>
+                          <td style="background-color:#E0F0EE;border:1px solid #979797"><center>H</center></td>
+                          <td style="background-color:#E0F0EE;border:1px solid #979797"><center>I</center></td>
+                          <td style="background-color:#E0F0EE;border:1px solid #979797"><center>J</center></td>
+                          <td style="background-color:#E0F0EE;border:1px solid #979797"><center>(B-I)</center></td>
+                          <td style="background-color:#B5F9C9;border:1px solid #979797"><center>(A-(C+B))</center></td>
+                        </tr>
+                        
+                        </thead> 
+                        <tbody>
+                            <tr>
+                            </tr>
+                            <tr id="total_hsfo">
+                                <th>HSFO</th>
+                            </tr>
+                            <tr id="total_lsfo">
+                                <th>LSFO</th>
+                            </tr>
+                            <tr id="total_vlsfo">
+                                <th>VLSFO</th>
+                            </tr>
+                            <tr id="total_ulsfo">
+                                <th>ULSFO</th>
+                            </tr>
+                            <tr id="total_mgo">
+                                <th>MGO</th>
+                            </tr>
+                            <tr id="total_lsmgo">
+                                <th>LSMGO</th>
+                            </tr>
+                            <tr id="total_mdo">
+                                <th>LSMDO</th>
+                            </tr>
+                        </tbody>
+
+                    </table> -->
+              <!--   </div> -->
+                <div class="table-responsive">
+                    <table class="table table-bordered">              
+                    <thead>
+                      <tr>
+                        Good day Captain,<br><br>
+                        <h5>With reference to the following ROB discrepancy in the DHT report(s):</h5>
+                        <h3 style="font-size:14px">Period: From <b id="st_date"></b> to <b id="date"></b></h3>
+                        <th colspan="8">Consumption Details: <b id="c_date"></b></th>
+                      </tr>
+                    </thead>        
+                    <tbody>
+                      <thead style="background-color: #cfd4d3;">
+                        <th>ROB Grades</th>
+                        <th>M/E (MT)</th>
+                        <th>A/E (MT)</th>
+                        <th>Cargo Heating (MT)</th>
+                        <th>AE/Rec. (MT)</th>
+                        <th>Boiler (MT)</th>
+                        <th>Other Cons. (MT)</th>
+                        <th>Total (MT)</th>
+                     </thead>
+                       
+                        <tr id="get_hsfo">
+                            <th>HSFO</th>
+                        </tr>
+                        
+                        <tr id="get_lsfo">
+                            <th>LSFO</th>
+                        </tr>
+                        
+                        <tr id="get_vlsfo">
+                            <th>VLSFO</th>
+                        </tr>
+                       
+                        <tr id="get_ulsfo">
+                            <th>ULSFO</th>
+                        </tr>
+                        
+                        <tr id="get_mgo">
+                            <th>MGO</th>
+                        </tr>
+                        
+                        <tr id="get_lsmgo">
+                            <th>LSMGO</th>
+                        </tr>
+                        
+                        <tr id="get_mdo">
+                          <th>LSMDO</th>
+                        </tr>
+                        </tbody> 
+                        </table>
+                        </div>                      
+                        
+                        <div class="table-responsive">
+                        <table class="table table-bordered">
+                        <thead>
+                            <th colspan="8">ROB Validation: <b id="dates"></b></th>
+                        </thead>
+
+                        <tr style="background-color: #cfd4d3;">
+                        <td>ROB Grades</td>
+                        <td>Previous Reported ROB (MT)</td>
+                        <td colspan="2">Reported Consumption (MT)</td>
+                        <td colspan="2">Reported ROB (MT)</td>
+                        <td colspan="2">Difference (MT)</td>
+                      </tr> 
+                        <tbody>                   
+                            
+                            <tr id="prev_hsfo">
+                                <th>HSFO</th>
+                            </tr>
+                        
+                            <tr id="prev_lsfo">
+                                <th>LSFO</th>
+                            </tr>
+                            
+                            <tr id="prev_vlsfo">
+                                <th>VLSFO</th>
+                            </tr>
+                            
+                            <tr id="prev_ulsfo">
+                                <th>ULSFO</th>
+                            </tr>
+                            
+                            <tr id="prev_mgo">
+                                <th>MGO</th>
+                            </tr>
+                            
+                            <tr id="prev_lsmgo">
+                                <th>LSMGO</th>
+                            </tr>
+
+                            <tr id="prev_mdo">
+                                <th>LSMDO</th> 
+                            </tr>                      
+                    </tbody>
+                </table> 
+            </div>
+                
+
+                <h5>Kindly review the consumption and ROB details. Please verify and confirm the same through the DHT for our records and reference.</h5>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script type="text/javascript">
+
+$('#call_alert').click(function(){
+    prev_dht_id     = $('.led').parent().prev().children().last().attr('id').split(';')[0];
+    var dht_date    = $('#date').html();    
+    var voyage_id   = "{{voyage_header_data.id}}";
+    
+    $.ajax({
+      url      : '/hb/bunker_error_log/',
+      dataType : 'JSON',
+      type     : 'GET',
+      data:{
+        'voy_id'   : JSON.stringify(voyage_id),
+        'dht_date' : JSON.stringify(dht_date),
+    },
+
+    success : function(obj){
+       // $('#loader').css('display','none');
+       // location.href = '/hb/hla_download/?voy_id='+JSON.stringify(voy_id);
+    },
+    error : function(err){
+      $('#loader').css('display','none');
+    }
+  });
+})
+
+
+
+
+$(document).on('click', '.led', function(){
+    $('#fuel_loader').css('display','')
+    ids       = this.id;
+    ids       = ids.split(';')
+    dht_id    = ids[0];
+    curr_date = ids[1];
+    r_date    = ids[1];
+    
+
+
+    $("#date").html(curr_date);
+    $("#c_date").html(curr_date);
+    $('#dates').html(curr_date);
+    prev_dht_id = $(this).parent().prev().children().attr('id').split(';')[0];
+    prev_dht_datess = $(this).parent().prev().children().attr('id').split(';')[1];
+    $("#st_date").html(prev_dht_datess);
+    voyage="{{voyage_header_data.id}}";
+    $.ajax({
+        url:'/hb/get_fuel_detail',
+        type:'get',
+        dataType:'json',
+        data:{
+          'current_id'  : dht_id,
+          'prev_dht_id' : prev_dht_id,
+          'voyage_id'   : voyage,
+        },
+
+        success:function(obj){
+            console.log(obj['blst_vlsfo']);
+            $("#fuel_hsfo").empty();
+            $("#fuel_lsfo").empty();
+            $("#fuel_mgo").empty();
+            $("#fuel_lsmgo").empty();
+            $("#fuel_mdo").empty();
+            $("#fuel_vlsfo").empty();
+            $("#fuel_ulsfo").empty();
+            
+            $("#total_hsfo").empty();
+            $("#total_mgo").empty();
+            $("#total_lsmgo").empty();
+            $("#total_mdo").empty();
+            $("#total_lsfo").empty();
+            $("#total_vlsfo").empty();
+            $("#total_ulsfo").empty();
+
+            $('#get_hsfo').empty();
+            $('#get_lsfo').empty();
+            $('#get_vlsfo').empty();
+            $('#get_ulsfo').empty();
+            $('#get_mgo').empty();
+            $('#get_lsmgo').empty();
+            $('#get_mdo').empty();
+
+            $('#prev_hsfo').empty();
+            $('#prev_lsfo').empty();
+            $('#prev_vlsfo').empty();
+            $('#prev_ulsfo').empty();
+            $('#prev_mgo').empty();
+            $('#prev_lsmgo').empty();
+            $('#prev_mdo').empty();
+
+
+
+
+            bunker_details = obj['bunker_details'];
+            $('#fuel_loader').css('display','none')
+            /*$("#bunker_details").empty()
+            for(i=0;i<bunker_details.length;i++)
+            {
+                $("#bunker_details").append('<tr><td>'+bunker_details[i]['date']+'</td><td>'+bunker_details[i]['hsfo']+'</td><td>'+bunker_details[i]['lsfo']+'</td><td>'+bunker_details[i]['vlsfo']+'</td><td>'+bunker_details[i]['ulsfo']+'</td><td>'+bunker_details[i]['mgo']+'</td><td>'+bunker_details[i]['lsmgo']+'</td><td>'+bunker_details[i]['mdo']+'</td></tr>')
+            }*/
+
+            total_hsfo  = obj['me_hsfo']+obj['ae_hsfo']+obj['cargo_hsfo']+obj['boiler_other_hsfo']+obj['other_hsfo']+obj['power_hsfo'];
+            total_lsfo  = obj['me_lsfo']+obj['ae_lsfo']+obj['cargo_lsfo']+obj['boiler_other_lsfo']+obj['other_lsfo']+obj['power_lsfo'];
+            total_lsmgo = obj['me_lsmgo']+obj['ae_lsmgo']+obj['cargo_lsmgo']+obj['boiler_other_lsmgo']+obj['other_lsmgo']+obj['power_lsmgo'];
+            total_mgo   = obj['me_mgo']+obj['ae_mgo']+obj['cargo_mgo']+obj['boiler_other_mgo']+obj['other_mgo']+obj['power_mgo'];
+            total_mdo   = obj['me_mdo']+obj['ae_mdo']+obj['cargo_mdo']+obj['boiler_other_mdo']+obj['other_mdo']+obj['power_mdo'];
+            total_vlsfo = obj['me_vlsfo']+obj['ae_vlsfo']+obj['cargo_vlsfo']+obj['boiler_other_vlsfo']+obj['other_vlsfo']+obj['power_vlsfo'];
+            total_ulsfo = obj['me_ulsfo']+obj['ae_ulsfo']+obj['cargo_ulsfo']+obj['boiler_other_ulsfo']+obj['other_ulsfo']+obj['power_lsfo'];
+
+
+
+           /* $("#fuel_hsfo").append('<th>HSFO</th><center><td>'+obj['me_hsfo']+'</center></td><td>'+obj['ae_hsfo']+'</td><td>'+obj['tank_hsfo']+'</td><td>'+obj['cargo_hsfo']+'</td><td>'+obj['other_hsfo']+'</td><td>'+obj['boiler_other_hsfo']+'</td><td>'+total_hsfo.toFixed(1)+'</td>');
+            $("#fuel_lsfo").append('<th>LSFO</th><center><td>'+obj['me_lsfo']+'</center></td><td>'+obj['ae_lsfo']+'</td><td>'+obj['tank_lsfo']+'</td><td>'+obj['cargo_lsfo']+'</td><td>'+obj['other_lsfo']+'</td><td>'+obj['boiler_other_lsfo']+'</td><td>'+total_lsfo.toFixed(1)+'</td>');
+            $("#fuel_mgo").append('<th>MGO</th><center><td>'+obj['me_mgo']+'</center></td><td>'+obj['ae_mgo']+'</td><td>'+obj['tank_mgo']+'</td><td>'+obj['cargo_mgo']+'</td><td>'+obj['other_mgo']+'</td><td>'+obj['boiler_other_mgo']+'</td><td>'+total_mgo.toFixed(1)+'</td>');
+            $("#fuel_lsmgo").append('<th>LSMGO</th><center><td>'+obj['me_lsmgo']+'</center></td><td>'+obj['ae_lsmgo']+'</td><td>'+obj['tank_lsmgo']+'</td><td>'+obj['cargo_lsmgo']+'</td><td>'+obj['other_lsmgo']+'</td><td>'+obj['boiler_other_lsmgo']+'</td><td>'+total_lsmgo.toFixed(1)+'</td>');
+            $("#fuel_mdo").append('<th>MDO</th><center><td>'+obj['me_mdo']+'</center></td><td>'+obj['ae_mdo']+'</td><td>'+obj['tank_mdo']+'</td><td>'+obj['cargo_mdo']+'</td><td>'+obj['other_mdo']+'</td><td>'+obj['boiler_other_mdo']+'</td><td>'+total_mdo.toFixed(1)+'</td>');
+            $("#fuel_vlsfo").append('<th>VLSFO</th><center><td>'+obj['me_vlsfo']+'</center></td><td>'+obj['ae_vlsfo']+'</td><td>'+obj['tank_vlsfo']+'</td><td>'+obj['cargo_vlsfo']+'</td><td>'+obj['other_vlsfo']+'</td><td>'+obj['boiler_other_vlsfo']+'</td><td>'+total_vlsfo.toFixed(1)+'</td>');
+            $("#fuel_ulsfo").append('<th>ULSFO</th><center><td>'+obj['me_ulsfo']+'</center></td><td>'+obj['ae_ulsfo']+'</td><td>'+obj['tank_ulsfo']+'</td><td>'+obj['cargo_ulsfo']+'</td><td>'+obj['other_ulsfo']+'</td><td>'+obj['boiler_other_ulsfo']+'</td><td>'+total_ulsfo.toFixed(1)+'</td>');
+*/
+            /*========================================================24 Sep 2024 ===========================================================================*/
+            $('#get_hsfo').append('<th style="background-color:white;border:1px solid #979797">HSFO</th><td style="background-color:white;border:1px solid #979797"><center>'+obj['me_hsfo']+'</center></td>');
+            $('#get_lsfo').append('<th style="background-color:white;border:1px solid #979797">LSFO</th><td style="background-color:white;border:1px solid #979797"><center>'+obj['me_lsfo']+'</center></td>');
+            $('#get_mgo').append('<th style="background-color:white;border:1px solid #979797">MGO</th><td style="background-color:white;order:1px solid #979797"><center>'+obj['me_mgo']+'</center></td>');
+            $('#get_lsmgo').append('<th style="background-color:white;border:1px solid #979797">LSMGO</th><td style="background-color:white;border:1px solid #979797"><center>'+obj['me_lsmgo']+'</center></td>');
+            $('#get_mdo').append('<th style="background-color:white;border:1px solid #979797">MDO</th><td style="background-color:white;order:1px solid #979797"><center>'+obj['me_mdo']+'</center></td>');
+            $('#get_vlsfo').append('<th style="background-color:white;border:1px solid #979797">VLSFO</th><td style="background-color:white;border:1px solid #979797"><center>'+obj['me_vlsfo']+'</center></td>');
+            $('#get_ulsfo').append('<th style="background-color:white;border:1px solid #979797">ULSFO</th><td style="background-color:white;border:1px solid #979797"><center>'+obj['me_ulsfo']+'</center></td>');
+
+            $('#get_hsfo').append('<td style="background-color:white;;border:1px solid #979797"><center>'+obj['ae_hsfo']+'</center></td>');
+            $('#get_lsfo').append('<td style="background-color:white;;border:1px solid #979797"><center>'+obj['ae_lsfo']+'</center></td>');
+            $('#get_mgo').append('<td style="background-color:white;;border:1px solid #979797"><center>'+obj['ae_mgo']+'</center></td>');
+            $('#get_lsmgo').append('<td style="background-color:white;;border:1px solid #979797"><center>'+obj['ae_lsmgo']+'</center></td>');
+            $('#get_mdo').append('<td style="background-color:white;;border:1px solid #979797"><center>'+obj['ae_mdo']+'</center></td>');
+            $('#get_vlsfo').append('<td style="background-color:white;;border:1px solid #979797"><center>'+obj['ae_vlsfo']+'</center></td>');
+            $('#get_ulsfo').append('<td style="background-color:white;;border:1px solid #979797"><center>'+obj['ae_ulsfo']+'</center></td>');
+
+            $('#get_hsfo').append('<td style="background-color:white;border:1px solid #979797"><center>'+obj['cargo_hsfo']+'</center></td>');
+            $('#get_lsfo').append('<td style="background-color:white;border:1px solid #979797"><center>'+obj['cargo_lsfo']+'</center></td>');
+            $('#get_mgo').append('<td style="background-color:white;border:1px solid #979797"><center>'+obj['cargo_mgo']+'</center></td>');
+            $('#get_lsmgo').append('<td style="background-color:white;border:1px solid #979797"><center>'+obj['cargo_lsmgo']+'</center></td>');
+            $('#get_mdo').append('<td style="background-color:white;border:1px solid #979797"><center>'+obj['cargo_mdo']+'</center></td>');
+            $('#get_vlsfo').append('<td style="background-color:white;border:1px solid #979797"><center>'+obj['cargo_vlsfo']+'</center></td>');
+            $('#get_ulsfo').append('<td style="background-color:white;border:1px solid #979797"><center>'+obj['cargo_ulsfo']+'</center></td>');
+
+            $('#get_hsfo').append('<td style="background-color:white;border:1px solid #979797"><center>'+obj['power_hsfo']+'</center></td>');
+            $('#get_lsfo').append('<td style="background-color:white;border:1px solid #979797"><center>'+obj['power_lsfo']+'</center></td>');
+            $('#get_mgo').append('<td style="background-color:white;border:1px solid #979797"><center>'+obj['power_mgo']+'</center></td>');
+            $('#get_lsmgo').append('<td style="background-color:white;border:1px solid #979797"><center>'+obj['power_lsmgo']+'</center></td>');
+            $('#get_mdo').append('<td style="background-color:white;border:1px solid #979797"><center>'+obj['power_mdo']+'</center></td>');
+            $('#get_vlsfo').append('<td style="background-color:white;border:1px solid #979797"><center>'+obj['power_vlsfo']+'</center></td>');
+            $('#get_ulsfo').append('<td style="background-color:white;border:1px solid #979797"><center>'+obj['power_ulsfo']+'</center></td>');
+
+            $('#get_hsfo').append('<td style="background-color:white;border:1px solid #979797"><center>'+obj['boiler_other_hsfo']+'</center></td>');
+            $('#get_lsfo').append('<td style="background-color:white;border:1px solid #979797"><center>'+obj['boiler_other_lsfo']+'</center></td>');
+            $('#get_mgo').append('<td style="background-color:white;border:1px solid #979797"><center>'+obj['boiler_other_mgo']+'</center></td>');
+            $('#get_lsmgo').append('<td style="background-color:white;border:1px solid #979797"><center>'+obj['boiler_other_lsmgo']+'</center></td>');
+            $('#get_mdo').append('<td style="background-color:white;border:1px solid #979797"><center>'+obj['boiler_other_mdo']+'</center></td>');
+            $('#get_vlsfo').append('<td style="background-color:white;border:1px solid #979797"><center>'+obj['boiler_other_vlsfo']+'</center></td>');
+            $('#get_ulsfo').append('<td style="background-color:white;border:1px solid #979797"><center>'+obj['boiler_other_ulsfo']+'</center></td>');
+
+            $('#get_hsfo').append('<td style="background-color:white;border:1px solid #979797"><center>'+obj['other_hsfo']+'</center></td>');
+            $('#get_lsfo').append('<td style="background-color:white;border:1px solid #979797"><center>'+obj['other_lsfo']+'</center></td>');
+            $('#get_mgo').append('<td style="background-color:white;border:1px solid #979797"><center>'+obj['other_mgo']+'</center></td>');
+            $('#get_lsmgo').append('<td style="background-color:white;border:1px solid #979797"><center>'+obj['other_lsmgo']+'</center></td>');
+            $('#get_mdo').append('<td style="background-color:white;border:1px solid #979797"><center>'+obj['other_mdo']+'</center></td>');
+            $('#get_vlsfo').append('<td style="background-color:white;border:1px solid #979797"><center>'+obj['other_vlsfo']+'</center></td>');
+            $('#get_ulsfo').append('<td style="background-color:white;border:1px solid #979797"><center>'+obj['other_ulsfo']+'</center></td>');
+
+            $('#get_hsfo').append('<td style="background-color:white;border:1px solid #979797"><center>'+total_hsfo.toFixed(1)+'</center></td>');
+            $('#get_lsfo').append('<td style="background-color:white;border:1px solid #979797"><center>'+total_lsfo.toFixed(1)+'</center></td>');
+            $('#get_mgo').append('<td style="background-color:white;border:1px solid #979797"><center>'+total_mgo.toFixed(1)+'</center></td>');
+            $('#get_lsmgo').append('<td style="background-color:white;border:1px solid #979797"><center>'+total_lsmgo.toFixed(1)+'</center></td>');
+            $('#get_mdo').append('<td style="background-color:white;border:1px solid #979797"><center>'+total_mdo.toFixed(1)+'</center></td>');
+            $('#get_vlsfo').append('<td style="background-color:white;border:1px solid #979797"><center>'+total_vlsfo.toFixed(1)+'</center></td>');//========
+            $('#get_ulsfo').append('<td style="background-color:white;border:1px solid #979797"><center>'+total_ulsfo.toFixed(1)+'</center></td>');
+
+            /*=====================================================================================================================================*/
+
+            // $("#total_hsfo").append('<th style="border:1px solid #979797">HSFO</th><td style="background-color:#d3d3d3;;border:1px solid #979797"><center>'+obj['hsfo_rob_prev']+'</center></td>');
+            // $("#total_lsfo").append('<th style="border:1px solid #979797">LSFO</th><td style="background-color:#d3d3d3;;border:1px solid #979797"><center>'+obj['lsfo_rob_prev']+'</center></td>');
+            // $("#total_mgo").append('<th style="border:1px solid #979797">MGO</th><td style="background-color:#d3d3d3;;border:1px solid #979797"><center>'+obj['mgo_rob_prev']+'</center></td>');
+            // $("#total_lsmgo").append('<th style="border:1px solid #979797">LSMGO</th><td style="background-color:#d3d3d3;;border:1px solid #979797"><center>'+obj['lsmgo_rob_prev']+'</center></td>');
+            // $("#total_mdo").append('<th style="border:1px solid #979797">MDO</th><td style="background-color:#d3d3d3;;border:1px solid #979797"><center>'+obj['mdo_rob_prev']+'</center></td>');
+            // $("#total_vlsfo").append('<th style="border:1px solid #979797">VLSFO</th><td style="background-color:#d3d3d3;;border:1px solid #979797"><center>'+obj['vlsfo_rob_prev']+'</center></td>');
+            // $("#total_ulsfo").append('<th style="border:1px solid #979797">ULSFO</th><td style="background-color:#d3d3d3;;border:1px solid #979797"><center>'+obj['ulsfo_rob_prev']+'</center></td>');
+
+            // $("#total_hsfo").append('<td style="background-color:#d3d3d3;border:1px solid #979797"><center>'+obj['hsfo_rob_now']+'</center></td>');
+            // $("#total_lsfo").append('<td style="background-color:#d3d3d3;border:1px solid #979797"><center>'+obj['lsfo_rob_now']+'</center></td>');
+            // $("#total_mgo").append('<td style="background-color:#d3d3d3;border:1px solid #979797"><center>'+obj['mgo_rob_now']+'</center></td>');
+            // $("#total_lsmgo").append('<td style="background-color:#d3d3d3;border:1px solid #979797"><center>'+obj['lsmgo_rob_now']+'</center></td>');
+            // $("#total_mdo").append('<td style="background-color:#d3d3d3;border:1px solid #979797"><center>'+obj['mdo_rob_now']+'</center></td>');
+            // $("#total_vlsfo").append('<td style="background-color:#d3d3d3;border:1px solid #979797"><center>'+obj['vlsfo_rob_now']+'</center></td>');
+            // $("#total_ulsfo").append('<td style="background-color:#d3d3d3;border:1px solid #979797"><center>'+obj['ulsfo_rob_now']+'</center></td>');
+
+            // $("#total_hsfo").append('<td style="background-color:#d3d3d3;border:1px solid #979797"><center>'+obj['cargo_hsfo']+'</center></td>');
+            // $("#total_lsfo").append('<td style="background-color:#d3d3d3;border:1px solid #979797"><center>'+obj['cargo_lsfo']+'</center></td>');
+            // $("#total_mgo").append('<td style="background-color:#d3d3d3;border:1px solid #979797"><center>'+obj['cargo_mgo']+'</center></td>');
+            // $("#total_lsmgo").append('<td style="background-color:#d3d3d3;border:1px solid #979797"><center>'+obj['cargo_lsmgo']+'</center></td>');
+            // $("#total_mdo").append('<td style="background-color:#d3d3d3;border:1px solid #979797"><center>'+obj['cargo_mdo']+'</center></td>');
+            // $("#total_vlsfo").append('<td style="background-color:#d3d3d3;border:1px solid #979797"><center>'+obj['cargo_vlsfo']+'</center></td>');
+            // $("#total_ulsfo").append('<td style="background-color:#d3d3d3;border:1px solid #979797"><center>'+obj['cargo_ulsfo']+'</center></td>');
+
+            // $("#total_hsfo").append('<td style="background-color:#CED9D8;border:1px solid #979797"><center>'+obj['hsfo_rob_prev_bench'].toFixed(1)+'</center></td>');
+            // $("#total_lsfo").append('<td style="background-color:#CED9D8;border:1px solid #979797"><center>'+obj['lsfo_rob_prev_bench'].toFixed(1)+'</center></td>');
+            // $("#total_mgo").append('<td style="background-color:#CED9D8;border:1px solid #979797"><center>'+obj['mgo_rob_prev_bench'].toFixed(1)+'</center></td>');
+            // $("#total_lsmgo").append('<td style="background-color:#CED9D8;border:1px solid #979797"><center>'+obj['lsmgo_rob_prev_bench'].toFixed(1)+'</center></td>');
+            // $("#total_mdo").append('<td style="background-color:#CED9D8;border:1px solid #979797"><center>'+obj['mdo_rob_prev_bench'].toFixed(1)+'</center></td>');
+            // $("#total_vlsfo").append('<td style="background-color:#CED9D8;border:1px solid #979797"><center>'+obj['vlsfo_rob_prev_bench'].toFixed(1)+'</center></td>');
+            // $("#total_ulsfo").append('<td style="background-color:#CED9D8;border:1px solid #979797"><center>'+obj['ulsfo_rob_prev_bench'].toFixed(1)+'</center></td>');
+
+            // $("#total_hsfo").append('<td style="background-color:#CED9D8;border:1px solid #979797"><center>'+obj['current_hsfo_bench_rob'].toFixed(1)+'</center></td>');
+            // $("#total_lsfo").append('<td style="background-color:#CED9D8;border:1px solid #979797"><center>'+obj['current_lsfo_bench_rob'].toFixed(1)+'</center></td>');
+            // $("#total_mgo").append('<td style="background-color:#CED9D8;border:1px solid #979797"><center>'+obj['current_mgo_bench_rob'].toFixed(1)+'</center></td>');
+            // $("#total_lsmgo").append('<td style="background-color:#CED9D8;border:1px solid #979797"><center>'+obj['current_lsmgo_bench_rob'].toFixed(1)+'</center></td>');
+            // $("#total_mdo").append('<td style="background-color:#CED9D8;border:1px solid #979797"><center>'+obj['current_mdo_bench_rob'].toFixed(1)+'</center></td>');
+            // $("#total_vlsfo").append('<td style="background-color:#CED9D8;border:1px solid #979797"><center>'+obj['current_vlsfo_bench_rob'].toFixed(1)+'</center></td>');
+            // $("#total_ulsfo").append('<td style="background-color:#CED9D8;border:1px solid #979797"><center>'+obj['current_ulsfo_bench_rob'].toFixed(1)+'</center></td>');
+
+            // $("#total_hsfo").append('<td style="background-color:#CED9D8;border:1px solid #979797"><center>'+obj['bench_today_hsfo'].toFixed(1)+'</center></td>');
+            // $("#total_lsfo").append('<td style="background-color:#CED9D8;border:1px solid #979797"><center>'+obj['bench_today_lsfo'].toFixed(1)+'</center></td>');
+            // $("#total_mgo").append('<td style="background-color:#CED9D8;border:1px solid #979797"><center>'+obj['bench_today_mgo'].toFixed(1)+'</center></td>');
+            // $("#total_lsmgo").append('<td style="background-color:#CED9D8;border:1px solid #979797"><center>'+obj['bench_today_lsmgo'].toFixed(1)+'</center></td>');
+            // $("#total_mdo").append('<td style="background-color:#CED9D8;border:1px solid #979797"><center>'+obj['bench_today_mdo'].toFixed(1)+'</center></td>');
+            // $("#total_vlsfo").append('<td style="background-color:#CED9D8;border:1px solid #979797"><center>'+obj['bench_today_vlsfo'].toFixed(1)+'</center></td>');
+            // $("#total_ulsfo").append('<td style="background-color:#CED9D8;border:1px solid #979797"><center>'+obj['bench_today_ulsfo'].toFixed(1)+'</center></td>');
+
+            // diff_hsfo_rob  = (obj['hsfo_rob_now']-obj['current_hsfo_bench_rob']);
+            // diff_lsfo_rob  = (obj['lsfo_rob_now']-obj['current_lsfo_bench_rob']);
+            // diff_mgo_rob   = (obj['mgo_rob_now']-obj['current_mgo_bench_rob']);
+            // diff_lsmgo_rob = (obj['lsmgo_rob_now']-obj['current_lsmgo_bench_rob']);
+            // diff_mdo_rob   = (obj['mdo_rob_now']-obj['current_mdo_bench_rob']);
+            // diff_vlsfo_rob = (obj['vlsfo_rob_now']-obj['current_vlsfo_bench_rob']);
+            // diff_ulsfo_rob = (obj['ulsfo_rob_now']-obj['current_ulsfo_bench_rob']);
+
+            // $("#total_hsfo").append('<td style="background-color:#CED9D8;border:1px solid #979797"><center>'+diff_hsfo_rob.toFixed(1)+'</center></td>');
+            // $("#total_lsfo").append('<td style="background-color:#CED9D8;border:1px solid #979797"><center>'+diff_lsfo_rob.toFixed(1)+'</center></td>');
+            // $("#total_mgo").append('<td style="background-color:#CED9D8;border:1px solid #979797"><center>'+diff_mgo_rob.toFixed(1)+'</center></td>');
+            // $("#total_lsmgo").append('<td style="background-color:#CED9D8;border:1px solid #979797"><center>'+diff_lsmgo_rob.toFixed(1)+'</center></td>');
+            // $("#total_mdo").append('<td style="background-color:#CED9D8;border:1px solid #979797"><center>'+diff_mdo_rob.toFixed(1)+'</center></td>');
+            // $("#total_vlsfo").append('<td style="background-color:#CED9D8;border:1px solid #979797"><center>'+diff_vlsfo_rob.toFixed(1)+'</center></td>');
+            // $("#total_ulsfo").append('<td style="background-color:#CED9D8;border:1px solid #979797"><center>'+diff_ulsfo_rob.toFixed(1)+'</center></td>');
+
+            // $("#total_hsfo").append('<td style="background-color:#E0F0EE;border:1px solid #979797"><center>'+obj['hsfo_rob_prev_bench_vef'].toFixed(1)+'</center></td>');
+            // $("#total_lsfo").append('<td style="background-color:#E0F0EE;border:1px solid #979797"><center>'+obj['lsfo_rob_prev_bench_vef'].toFixed(1)+'</center></td>');
+            // $("#total_mgo").append('<td style="background-color:#E0F0EE;border:1px solid #979797"><center>'+obj['mgo_rob_prev_bench_vef'].toFixed(1)+'</center></td>');
+            // $("#total_lsmgo").append('<td style="background-color:#E0F0EE;border:1px solid #979797"><center>'+obj['lsmgo_rob_prev_bench_vef'].toFixed(1)+'</center></td>');
+            // $("#total_mdo").append('<td style="background-color:#E0F0EE;border:1px solid #979797"><center>'+obj['mdo_rob_prev_bench_vef'].toFixed(1)+'</center></td>');
+            // $("#total_vlsfo").append('<td style="background-color:#E0F0EE;border:1px solid #979797"><center>'+obj['vlsfo_rob_prev_bench_vef'].toFixed(1)+'</center></td>');
+            // $("#total_ulsfo").append('<td style="background-color:#E0F0EE;border:1px solid #979797"><center>'+obj['ulsfo_rob_prev_bench_vef'].toFixed(1)+'</center></td>');
+
+            // $("#total_hsfo").append('<td style="background-color:#E0F0EE;border:1px solid #979797"><center>'+obj['current_hsfo_bench_vef_rob'].toFixed(1)+'</center></td>');
+            // $("#total_lsfo").append('<td style="background-color:#E0F0EE;border:1px solid #979797"><center>'+obj['current_lsfo_bench_vef_rob'].toFixed(1)+'</center></td>');
+            // $("#total_mgo").append('<td style="background-color:#E0F0EE;border:1px solid #979797"><center>'+obj['current_mgo_bench_vef_rob'].toFixed(1)+'</center></td>');
+            // $("#total_lsmgo").append('<td style="background-color:#E0F0EE;border:1px solid #979797"><center>'+obj['current_lsmgo_bench_vef_rob'].toFixed(1)+'</center></td>');
+            // $("#total_mdo").append('<td style="background-color:#E0F0EE;border:1px solid #979797"><center>'+obj['current_mdo_bench_vef_rob'].toFixed(1)+'</center></td>');
+            // $("#total_vlsfo").append('<td style="background-color:#E0F0EE;border:1px solid #979797"><center>'+obj['current_vlsfo_bench_vef_rob'].toFixed(1)+'</center></td>');
+            // $("#total_ulsfo").append('<td style="background-color:#E0F0EE;border:1px solid #979797"><center>'+obj['current_ulsfo_bench_vef_rob'].toFixed(1)+'</center></td>');
+
+            // $("#total_hsfo").append('<td style="background-color:#E0F0EE;border:1px solid #979797"><center>'+obj['bench_today_vef_hsfo'].toFixed(1)+'</center></td>');
+            // $("#total_lsfo").append('<td style="background-color:#E0F0EE;border:1px solid #979797"><center>'+obj['bench_today_vef_lsfo'].toFixed(1)+'</center></td>');
+            // $("#total_mgo").append('<td style="background-color:#E0F0EE;border:1px solid #979797"><center>'+obj['bench_today_vef_mgo'].toFixed(1)+'</center></td>');
+            // $("#total_lsmgo").append('<td style="background-color:#E0F0EE;border:1px solid #979797"><center>'+obj['bench_today_vef_lsmgo'].toFixed(1)+'</center></td>');
+            // $("#total_mdo").append('<td style="background-color:#E0F0EE;border:1px solid #979797"><center>'+obj['bench_today_vef_mdo'].toFixed(1)+'</center></td>');
+            // $("#total_vlsfo").append('<td style="background-color:#E0F0EE;border:1px solid #979797"><center>'+obj['bench_today_vef_vlsfo'].toFixed(1)+'</center></td>');
+            // $("#total_ulsfo").append('<td style="background-color:#E0F0EE;border:1px solid #979797"><center>'+obj['bench_today_vef_ulsfo'].toFixed(1)+'</center></td>');
+
+            // diff_hsfo_rob_vef   = (obj['hsfo_rob_now']-obj['current_hsfo_bench_vef_rob']);
+            // diff_lsfo_rob_vef   = (obj['lsfo_rob_now']-obj['current_lsfo_bench_vef_rob']);
+            // diff_mgo_rob_vef    = (obj['mgo_rob_now']-obj['current_mgo_bench_vef_rob']);
+            // diff_lsmgo_rob_vef  = (obj['lsmgo_rob_now']-obj['current_lsmgo_bench_vef_rob']);
+            // diff_mdo_rob_vef    = (obj['mdo_rob_now']-obj['current_mdo_bench_vef_rob']);
+            // diff_vlsfo_rob_vef  = (obj['vlsfo_rob_now']-obj['current_vlsfo_bench_vef_rob']);
+            // diff_ulsfo_rob_vef  = (obj['ulsfo_rob_now']-obj['current_ulsfo_bench_vef_rob']);
+
+
+            // $("#total_hsfo").append('<td style="background-color:#E0F0EE;border:1px solid #979797"><center>'+diff_hsfo_rob_vef.toFixed(1)+'</center></td>');
+            // $("#total_lsfo").append('<td style="background-color:#E0F0EE;border:1px solid #979797"><center>'+diff_lsfo_rob_vef.toFixed(1)+'</center></td>');
+            // $("#total_mgo").append('<td style="background-color:#E0F0EE;border:1px solid #979797"><center>'+diff_mgo_rob_vef.toFixed(1)+'</center></td>');
+            // $("#total_lsmgo").append('<td style="background-color:#E0F0EE;border:1px solid #979797"><center>'+diff_lsmgo_rob_vef.toFixed(1)+'</center></td>');
+            // $("#total_mdo").append('<td style="background-color:#E0F0EE;border:1px solid #979797"><center>'+diff_mdo_rob_vef.toFixed(1)+'</center></td>');
+            // $("#total_vlsfo").append('<td style="background-color:#E0F0EE;border:1px solid #979797"><center>'+diff_vlsfo_rob_vef.toFixed(1)+'</center></td>');
+            // $("#total_ulsfo").append('<td style="background-color:#E0F0EE;border:1px solid #979797"><center>'+diff_ulsfo_rob_vef.toFixed(1)+'</center></td>');
+
+            // $("#total_hsfo").append('<td style="background-color:#B5F9C9;border:1px solid #70BD87"><center>'+obj['diff_hsfo']+'</center></td>');
+            // $("#total_lsfo").append('<td style="background-color:#B5F9C9;border:1px solid #70BD87"><center>'+obj['diff_lsfo']+'</center></td>');
+            // $("#total_mgo").append('<td style="background-color:#B5F9C9;border:1px solid #70BD87"><center>'+obj['diff_mgo']+'</center></td>');
+            // $("#total_lsmgo").append('<td style="background-color:#B5F9C9;border:1px solid #70BD87"><center>'+obj['diff_lsmgo']+'</center></td>');
+            // $("#total_mdo").append('<td style="background-color:#B5F9C9;border:1px solid #70BD87"><center>'+obj['diff_mdo']+'</center></td>');
+            // $("#total_vlsfo").append('<td style="background-color:#B5F9C9;border:1px solid #70BD87"><center>'+obj['diff_vlsfo']+'</center></td>');
+            // $("#total_ulsfo").append('<td style="background-color:#B5F9C9;border:1px solid #70BD87"><center>'+obj['diff_ulsfo']+'</center></td>');
+
+
+            /*=========================================================24/Sep 2024==================================================================*/
+            $("#prev_hsfo").append('<th style="background-color:white;border: 1px solid gray;">HSFO</th><td  style="background-color:white;border:1px solid gray"><center>'+obj['hsfo_rob_prev']+'</center></td>');
+            $("#prev_lsfo").append('<th style="background-color:white;border: 1px solid gray;">LSFO</th><td  style="background-color:white;border:1px solid gray"><center>'+obj['lsfo_rob_prev']+'</center></td>');
+            $("#prev_mgo").append('<th style="background-color:white;border: 1px solid gray;">MGO</th><td  style="background-color:white;border:1px solid gray"><center>'+obj['mgo_rob_prev']+'</center></td>');
+            $("#prev_lsmgo").append('<th style="background-color:white;border: 1px solid gray;">LSMGO</th><td  style="background-color:white;border:1px solid gray"><center>'+obj['lsmgo_rob_prev']+'</center></td>');
+            $("#prev_mdo").append('<th style="background-color:white;border: 1px solid gray;">MDO</th><td  style="background-color:white;border:1px solid gray"><center>'+obj['mdo_rob_prev']+'</center></td>');
+            $("#prev_vlsfo").append('<th style="background-color:white;border: 1px solid gray;">VLSFO</th><td  style="background-color:white;border:1px solid gray"><center>'+obj['vlsfo_rob_prev']+'</center></td>');
+            $("#prev_ulsfo").append('<th style="background-color:white;border: 1px solid gray;">ULSFO</th><td  style="background-color:white;border:1px solid gray"><center>'+obj['ulsfo_rob_prev']+'</center></td>');
+
+            $("#prev_hsfo").append('<td colspan="2" style="background-color:white;border:1px solid gray"><center>'+total_hsfo.toFixed(1)+'</center></td>');
+            $("#prev_lsfo").append('<td colspan="2" style="background-color:white;border:1px solid gray"><center>'+total_lsfo.toFixed(1)+'</center></td>');
+            $("#prev_mgo").append('<td colspan="2" style="background-color:white;border:1px solid gray"><center>'+total_mgo.toFixed(1)+'</center></td>');
+            $("#prev_lsmgo").append('<td colspan="2" style="background-color:white;border:1px solid gray"><center>'+total_lsmgo.toFixed(1)+'</center></td>');
+            $("#prev_mdo").append('<td colspan="2" style="background-color:white;border:1px solid gray"><center>'+total_mdo.toFixed(1)+'</center></td>');
+            $("#prev_vlsfo").append('<td colspan="2" style="background-color:white;border:1px solid gray"><center>'+total_vlsfo.toFixed(1)+'</center></td>');
+            $("#prev_ulsfo").append('<td colspan="2" style="background-color:white;border:1px solid gray"><center>'+total_ulsfo.toFixed(1)+'</center></td>');
+
+            $("#prev_hsfo").append('<td colspan="2" style="background-color:white;border:1px solid #979797"><center>'+obj['hsfo_rob_now']+'</center></td>');
+            $("#prev_lsfo").append('<td colspan="2" style="background-color:white;border:1px solid #979797"><center>'+obj['lsfo_rob_now']+'</center></td>');
+            $("#prev_mgo").append('<td colspan="2" style="background-color:white;border:1px solid #979797"><center>'+obj['mgo_rob_now']+'</center></td>');
+            $("#prev_lsmgo").append('<td colspan="2" style="background-color:white;border:1px solid #979797"><center>'+obj['lsmgo_rob_now']+'</center></td>');
+            $("#prev_mdo").append('<td colspan="2" style="background-color:white;border:1px solid #979797"><center>'+obj['mdo_rob_now']+'</center></td>');
+            $("#prev_vlsfo").append('<td colspan="2" style="background-color:white;border:1px solid #979797"><center>'+obj['vlsfo_rob_now']+'</center></td>');
+            $("#prev_ulsfo").append('<td colspan="2" style="background-color:white;border:1px solid #979797"><center>'+obj['ulsfo_rob_now']+'</center></td>');
+
+            diff_hsfo_robx  = ((obj['hsfo_rob_now']-obj['hsfo_rob_prev'])+total_hsfo);
+            diff_lsfo_robx  = ((obj['lsfo_rob_now']-obj['lsfo_rob_prev'])+total_lsfo);
+            diff_mgo_robx   = ((obj['mgo_rob_now']-obj['mgo_rob_prev'])+total_mgo);
+            diff_lsmgo_robx = ((obj['lsmgo_rob_now']-obj['lsmgo_rob_prev'])+total_lsmgo);
+            diff_mdo_robx   = ((obj['mdo_rob_now']-obj['mdo_rob_prev'])+total_mdo);
+            diff_vlsfo_robx = ((obj['vlsfo_rob_now']-obj['vlsfo_rob_prev'])+total_vlsfo);
+            diff_ulsfo_robx = ((obj['ulsfo_rob_now']-obj['ulsfo_rob_prev'])+total_ulsfo);
+            
+            $("#prev_hsfo").append('<td colspan="2" style="background-color:white;border:1px solid #979797" id="alert_hsfo"><center>'+diff_hsfo_robx.toFixed(1)+'</center></td>');
+            $("#prev_lsfo").append('<td colspan="2" style="background-color:white;border:1px solid #979797" id="alert_lsfo"><center>'+diff_lsfo_robx.toFixed(1)+'</center></td>');  
+            $("#prev_mgo").append('<td colspan="2" style="background-color:white;border:1px solid #979797" id="alert_mgo"><center>'+diff_mgo_robx.toFixed(1)+'</center></td>');    
+            $("#prev_lsmgo").append('<td colspan="2" style="background-color:white;border:1px solid #979797" id="alert_lsmgo"><center>'+diff_lsmgo_robx.toFixed(1)+'</center></td>');  
+            $("#prev_mdo").append('<td colspan="2" style="background-color:white;border:1px solid #979797" id="alert_mdo"><center>'+diff_mdo_robx.toFixed(1)+'</center></td>');  
+            $("#prev_vlsfo").append('<td colspan="2" style="background-color:white;border:1px solid #979797" id="alert_vlsfo"><center>'+diff_vlsfo_robx.toFixed(1)+'</center></td>');  
+            $("#prev_ulsfo").append('<td colspan="2" style="background-color:white;border:1px solid #979797" id="alert_ulsfo"><center>'+diff_ulsfo_robx.toFixed(1)+'</center></td>');  
+
+            if(diff_hsfo_robx<0){
+                $("#alert_hsfo").css('color','red');
+                invalid = 1;
+            }
+
+            if(diff_lsfo_robx<0){
+                $("#alert_lsfo").css('color','red');
+                invalid = 1;
+            }
+
+            if(diff_mgo_robx<0){
+                $("#alert_mgo").css('color','red');
+                invalid = 1;
+            }
+
+            if(diff_lsmgo_robx<0){
+                $("#alert_lsmgo").css('color','red');
+                invalid = 1;
+            }
+
+            if(diff_mdo_robx<0){
+                $("#alert_mdo").css('color','red');
+                invalid = 1;
+            }
+
+            if(diff_vlsfo_robx<0){
+                $("#alert_vlsfo").css('color','red');
+                invalid = 1;
+            }
+
+            if(diff_ulsfo_robx<0){
+                $("#alert_ulsfo").css('color','red');
+                invalid = 1;
+            }
+            
+            var ck_hsfo = (obj['me_hsfo']+obj['ae_hsfo']+obj['cargo_hsfo']+obj['power_hsfo']+obj['boiler_other_hsfo']+obj['other_hsfo']);           
+            if(ck_hsfo==0.0){
+               $("#get_hsfo").css('display','none');
+            }
+            
+            var ck_lsfo = (obj['me_lsfo']+obj['ae_lsfo']+obj['cargo_lsfo']+obj['power_lsfo']+obj['boiler_other_lsfo']+obj['other_lsfo']);
+            if(ck_lsfo==0.0){
+               $("#get_lsfo").css('display','none');
+            }
+            
+            var ck_mgo = (obj['me_mgo']+obj['ae_mgo']+obj['cargo_mgo']+obj['power_mgo']+obj['boiler_other_mgo']+obj['other_mgo']);
+            if(ck_mgo==0.0){
+               $("#get_mgo").css('display','none');
+            }
+
+            var ck_lsmgo= (obj['me_lsmgo']+obj['ae_lsmgo']+obj['cargo_lsmgo']+obj['power_lsmgo']+obj['boiler_other_lsmgo']+obj['other_lsmgo']);            
+            if(ck_lsmgo=='0.0'){
+               $("#get_lsmgo").css('display','none');
+            }
+
+            var ck_mdo= (obj['me_mdo']+obj['ae_mdo']+obj['cargo_mdo']+obj['power_mdo']+obj['boiler_other_mdo']+obj['other_mdo']);
+            if(ck_mdo==0.0){
+                $("#get_mdo").css('display','none');
+            }
+
+            var ck_vlsfo = (obj['me_vlsfo']+obj['ae_vlsfo']+obj['cargo_vlsfo']+obj['power_vlsfo']+obj['boiler_other_vlsfo']+obj['other_vlsfo']);
+            if(ck_vlsfo==0.0){
+                $("#get_vlsfo").css('display','none');
+            }
+
+            var ck_ulsfo = (obj['me_ulsfo']+obj['ae_ulsfo']+obj['cargo_ulsfo']+obj['power_ulsfo']+obj['boiler_other_ulsfo']+obj['other_ulsfo']);
+            if(ck_ulsfo==0.0){
+                $("#get_ulsfo").css('display','none');
+            }
+
+            var res_hsfo = obj['hsfo_rob_prev']+total_hsfo+obj['hsfo_rob_now']+diff_hsfo_robx;
+            if(res_hsfo==0){
+                $('#prev_hsfo').css('display','none');
+            }
+           
+            var res_lsfo = obj['lsfo_rob_prev']+total_lsfo+obj['lsfo_rob_now']+diff_lsfo_robx;
+            if(res_lsfo==0){
+                $('#prev_lsfo').css('display','none');
+            }
+            
+            var res_mgo = obj['mgo_rob_prev']+total_mgo+obj['mgo_rob_now']+diff_mgo_robx;
+            if(res_mgo==0){
+                $('#prev_mgo').css('display','none');
+            }
+            
+            var res_lsmgo = obj['lsmgo_rob_prev']+total_lsmgo+obj['lsmgo_rob_now']+diff_lsmgo_robx;
+            if(res_lsmgo==0){
+                $('#prev_lsmgo').css('display','none');
+            }
+            
+            var res_mdo = obj['mdo_rob_prev']+total_mdo+obj['mdo_rob_now']+diff_mdo_robx;
+            if(res_mdo==0){
+                $('#prev_mdo').css('display','none');
+            }
+            
+            var res_vlsfo = obj['vlsfo_rob_prev']+total_vlsfo+obj['vlsfo_rob_now']+diff_vlsfo_robx;
+            if(res_vlsfo==0){
+                $('#prev_vlsfo').css('display','none');
+            }
+
+            
+            var res_ulsfo = obj['ulsfo_rob_prev']+total_ulsfo+obj['ulsfo_rob_now']+diff_ulsfo_robx;
+            if(res_ulsfo==0){
+                $('#prev_ulsfo').css('display','none');
+            }
+
+            $('#fuel').modal('show')
+           
+
+        },
+        error:function(err){
+            console.log(JSON.stringify(err,null,4));
+        }
+    });
+});
+
+</script>
+
+
+<div class = "box box-success">
+    <div class="box-header with-border">
+     <h3 class="box-title">Temperature Variation</h3>
+     <div class = "box-body">
+       <div id = "tempGraph"></div>
+     </div>
+    </div>
+</div>
+
+<script type="text/javascript">
+    var table = $('#daily_data').DataTable( {
+        //scrollY:        false,
+        scrollY:        '500px',
+        scrollX:        true,
+        scrollCollapse: true,
+        paging:         false,
+        ordering: false,
+        bFilter : false,
+        // "aoColumnDefs": [{ 'bSortable': false, 'aTargets': [ 0,7,9 ] }],
+        "sDom": '<"top"i>rt<"bottom"flp><"clear">'
+    } );
+    new $.fn.dataTable.FixedColumns( table );
+
+    var table2 = $('#grade_data').DataTable( {
+        //scrollY:        "500px",
+        scrollX:        true,
+        scrollCollapse: true,
+        paging:         false,
+        ordering: false,
+        bFilter : false,
+        // "aoColumnDefs": [{ 'bSortable': false, 'aTargets': [ 0,7,9 ] }],
+        "sDom": '<"top"i>rt<"bottom"flp><"clear">'
+    } );
+    // alert('{{voyage_header_data.total_grades}}');
+
+    colors = ['#b6e3f2', '#c0ebd2', '#e6bbad', '#d8e6ad', '#FFCCB2']
+    for(var i = '1'; i <= '{{voyage_header_data.total_grades}}'; i++){
+        // alert('.grade' + i);
+        $('.grade' + i).css('background-color', colors[(i-1) % colors.length]);
+    }
+    new $.fn.dataTable.FixedColumns( table2 );
+
+    var temp_data = JSON.parse((("{{json_temp}}").replace(/&(l|g|quo)t;/g, function(a,b){
+        return {
+            l   : '<',
+            g   : '>',
+            quo : '"'
+        }[b];
+    })));
+
+    var series = [];
+    // alert(temp_data[0   ].length);
+
+    // Date.UTC(sd.year(), sd.month(), sd.date())
+    var counter = 0;
+    for(var i = 0; i < temp_data.length; i++){
+        date = '{{ daily_data.0.date | date:"Y-m-d" }}';
+
+        // console.log(date);
+        var year = date.substring(0, 4);
+        var month = date.substring(5, 7);
+        var day = date.substring(8, 10);
+        //console.log(day)
+        //console.log(day +" dsf " +year+ "fgsg"+month);
+
+        date = Date.UTC( parseInt(year), parseInt(month - 1), parseInt(day) );
+
+        //console.log(date);
+        // alert(date);
+        series.push({
+            type : 'line',
+            name : "Grade " + (i+1) + " Act. Temp",
+            pointInterval : 24 * 3600 * 1000,
+            pointStart : date,
+            data :[]
+        });
+        var ac_counter = counter;
+        counter++;
+        series.push({
+            type : 'line',
+            name : "Grade " + (i+1) + " Proj. Temp",
+            pointInterval : 24 * 3600 * 1000,
+            pointStart : date,
+            data: []
+        });
+
+        var pj_counter = counter;
+        counter++;
+        var float_watt = new Array();
+        for(var j = 0; j < temp_data[i].length; j++){
+            //float_watt = parseFloat(temp_data[i][j]['avg_temp']).toFixed(2);
+            //console.log(temp_data[i][j]['avg_temp']);
+            series[ac_counter]['data'].push(temp_data[i][j]['avg_temp']);
+            series[pj_counter]['data'].push(temp_data[i][j]['proj_temp']);
+        }
+    }
+    // alert(JSON.stringify(series, null, 4));
+    makeGraph( '{{ daily_data.0.date | date:"Y-m-d"}}', series, 'tempGraph');
+    jQuery(document).ready(function () {
+
+
+        $('#rating-input').rating({
+              min: 0,
+              max: 5,
+              step: 1,
+              size: 'lg',
+              showClear: false
+           });
+
+
+    });
+
+      $('#rating-input').on('rating.change', function() {
+           rating=$('#rating-input').val();
+           voyage="{{voyage_header_data.id}}";
+
+           $.ajax({
+            url      : '/hb/submit_rate',
+            datatype : 'json',
+            type     : 'GET',
+            data:
+            {
+                'voyage_id'     : voyage,
+                'rating'        :  rating
+            },
+            success:function(obj){
+               alert(obj);
+            },
+            error:function(err){
+                console.log(JSON.stringify(err,null,4));
+            }
+           })
+        });
+    function makeGraph(sd, series, container){
+        // alert(sd);
+        // alert("hmm");
+
+        //console.log(JSON.stringify(series,null,4));
+        $('#'+container).highcharts({
+            chart: {
+                zoomType: 'x',
+                backgroundColor : '#fafafa',
+                polar : true
+            },
+              credits: {
+                        enabled: false
+                    },
+            title: {
+                    text : ''
+            },
+            subtitle: {
+                text: document.ontouchstart === undefined ?
+                        'Click and drag in the plot area to zoom in' :
+                        'Pinch the chart to zoom in'
+            },
+            xAxis: {
+                type: 'datetime',
+                // minRange: 2 * 24 * 3600000 // fourteen days
+                // pointStart: Date.UTC(2016, 24, 6, 10),
+                  // min: new Date(sd).getTime(),
+                  // max: new Date('2010/10/22').getTime(),
+            },
+            yAxis: {
+                        title: {
+
+                        },
+                    },
+           tooltip: {
+                crosshairs: {
+                    color: 'green',
+                    dashStyle: 'solid'
+                },
+                valueDecimals: 2,
+                shared: true
+            },
+
+            series: series
+        });
+    }
+
+
+</script>
+
+<script type="text/javascript">
+function parseURLParams(url) {
+    var queryStart = url.indexOf("?") + 1,
+        queryEnd   = url.indexOf("#") + 1 || url.length + 1,
+        query = url.slice(queryStart, queryEnd - 1),
+        pairs = query.replace(/\+/g, " ").split("&"),
+        parms = {}, i, n, v, nv;
+
+    if (query === url || query === "") {
+      return;
+    }
+
+    for (i = 0; i < pairs.length; i++) {
+        nv = pairs[i].split("=");
+        n = decodeURIComponent(nv[0]);
+        v = decodeURIComponent(nv[1]);
+        if (!parms.hasOwnProperty(n)) {
+            parms[n] = [];
+        }
+        parms[n].push(nv.length === 2 ? v : null);
+    }
+    return parms;
+}
+
+
+
+$('#hla_export').click(function(){
+
+    $('#loader').css('display','');
+    var curr_url = window.location.href
+    var voy_id   = parseURLParams(curr_url)['voy_id'];
+    $.ajax({
+      url      : '/hb/export_hla_details/',
+      dataType : 'JSON',
+      type     : 'POST',
+      data:{
+        'voy_id'  : JSON.stringify(voy_id),
+      },
+
+      success : function(obj){
+        $('#loader').css('display','none');
+        location.href = '/hb/hla_download/?voy_id='+JSON.stringify(voy_id);
+      },
+      error : function(err){
+        $('#loader').css('display','none');
+      }
+  });
+})
+
+
+ function download(){
+       var curr_url = window.location.href;
+       var voyage   = parseURLParams(curr_url)['voy_id'];
+
+       $.ajax({
+        url:'/hb/hla_download/',
+        type:'GET',
+        dataType:'JSON',
+        data:{
+            'voy_id':JSON.stringify(voyage),
+        },
+        success:function(obj)
+        {
+            location.href = '/hb/hla_download/?voy_id='+JSON.stringify(voyage);
+        },
+        error:function(err)
+        {
+           $('#loader').css('display','none');
+        }
+       });
+    }
+
+
+$('#raise_mt_raise_factor').click(function(){
+  var curr_url = window.location.href;
+  var voyage   = parseURLParams(curr_url)['voy_id'];
+  var selected_value = [];
+    $(".raise_factor:checked").each(function(){
+        selected_value.push($(this).val());
+    });
+
+    $('#urls').attr({"href" : '/hb/for_raise_factor/?select_value=['+selected_value+"]&voyage_id=[" + voyage+"]"});
+
+ });
+
+ $('.raise_factor').click(function(){
+    if ($(this).prop('checked')) {
+        $('#raise_mt_raise_factor').css('display','');
+    }
+    else {
+       $('#raise_mt_raise_factor').css('display','none');
+    }
+})
+
+var ccl = $('.raise_factor').val();
+
+
+//  function chief_double(num){
+//     var n = parseFloat(num);
+//     if (isNaN(n)) {
+//         return "0";
+//     }
+//     else {
+//         return parseFloat(num).toFixed(1);
+//     }
+// }
+</script>
+
+<script type="text/javascript">
+//     $(document).ready(function(){
+//         var curr_url = window.location.href;
+//         var voyage   = parseURLParams(curr_url)['voy_id'];
+//         var tot_voyages = '{{voyage_header_data.tot_voyages}}';
+
+
+//         $.ajax({
+//             url : '/hb/get_hla_averge/',
+//             type: 'GET',
+//             dataType:'JSON',
+//             data:{
+//                 'voyage_id' : JSON.stringify(voyage),
+//             },
+//             success:function(obj){
+//                 for(var i=0;i<tot_voyages;i++){
+//                     $('.avg_temp_details_'+(i+1)).html(chief_double(obj[i]['avg_temp']));
+//                 }
+//             },
+//             error:function(err){
+
+//             }
+//         })
+//     })*/
+
+$(document).on('change','#ship_list_array',function(){
+ id = $('#ship_list_array').val();
+  $.ajax({
+    url         :'/hb/voyage_handler',
+    type        :'GET',
+    dataType    :'json',
+    data        :
+    {
+      'id':id
+    },
+    success:function(obj)
+    {
+      $("#voyage_list").empty();
+      $("#voyage_list").append('<option value=0>Select Voyage No.</option>');
+      for (var i=0;i<obj.length;i++)
+      {
+        $("#voyage_list").append('<option value='+obj[i]['id']+'>'+obj[i]['merge_voyage']+'</option>');
+      }
+
+     
+
+
+      /*if(first_time == 1){
+        $('#voyage_list').val('{{ ship_list_details.0.id }}').trigger('chosen:updated');
+          first_time = 0;
+      }*/
+    },
+    error:function(err)
+    {
+
+    }
+  });
+});
+
+$(".edit").click(function(){
+    var rem     = $('#follow_up_remarks').val();
+    var ids     = $(this).attr('value');
+    splits      = ids.split('/');
+    get_split   = splits[3].split('?dht_id=');
+    ab          = (get_split[1]);
+    bc          = ab.split(',')
+    $('#get_dht_id').html(bc[0]);
+    if(bc[1]!="None"){
+       $('#follow_up_remarks').val(bc[1]);  
+    }else{
+        $('#follow_up_remarks').val("");
+   }   
+
+})
+
+$('#btn_remarks').click(function(){
+    var remarks = $('#follow_up_remarks').val();
+    var dht_id  = $('#get_dht_id').html();    
+    $.ajax({
+    url         :'/hb/get_follow_remarks',
+    type        :'GET',
+    dataType    :'json',
+    data        :
+    {
+      'dht_id'  : dht_id,
+      'remarks' : remarks,
+    },
+    success:function(obj)
+    {
+        alert(obj)
+      
+    },
+    error:function(err)
+    {
+
+    }
+  });
+})
+
+var tt = "{{daily_data.0.total_gradess}}";
+for(var xx=1;xx<tt+1;xx++){
+    grade_no = parseInt(xx);
+    $('.check_'+xx).change(function() {        
+        get_value = $(this).val();
+        $('.chek'+get_value).css('display','none');       
+    })
+}
+
+var grd = "{{daily_data.0.total_gradess}}";
+for(var q=1;q<grd+1;q++){ 
+    $('.show_'+q).change(function(){
+        get_values = $(this).val();
+        $('.chek'+get_values).show();
+        //console.log('.chek'+get_values)
+    })
+}
+
+
+
+</script>
+
+<script type='text/javascript'>
+    $('.gRemarks').click(function(){        
+        var remarks_list = $(this).attr('value');
+        var rem_list = remarks_list.replace(/ *, */g, '<br>');           
+        $('#get_remarks_only').html(rem_list);  
+         
+    })
+
+
+// var curr_urlss = window.location.href
+// var voy_idss   = parseURLParams(curr_urlss)['voy_id'];
+
+// $("#voyage_list").val(voy_idss);
+
+</script>
+
+{% endblock %}

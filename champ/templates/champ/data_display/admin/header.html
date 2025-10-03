@@ -1,0 +1,225 @@
+{% extends "champ/admin.html" %}
+{% block content %}
+<!--  -->
+<link href="http://cdnjs.cloudflare.com/ajax/libs/summernote/0.8.1/summernote.css" rel="stylesheet">
+<script src="http://cdnjs.cloudflare.com/ajax/libs/summernote/0.8.1/summernote.js"></script>
+
+<script src="http://cdn.datatables.net/1.10.12/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/1.10.9/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/responsive/1.0.7/js/dataTables.responsive.min.js"></script>
+<script src="https://cdn.datatables.net/fixedheader/3.0.0/js/dataTables.fixedHeader.min.js"></script>
+
+
+<style>
+::-webkit-scrollbar {
+    width: 12px;
+}
+::-webkit-scrollbar-track {
+    -webkit-box-shadow: inset 0 0 6px rgba(0,0,0,0.3);
+    border-radius: 10px;
+}
+::-webkit-scrollbar-thumb {
+    border-radius: 10px;
+    -webkit-box-shadow: inset 0 0 6px rgba(0,0,0,0.5);
+}
+
+.dataTables_info{
+  display: none;
+}
+
+
+</style>
+
+<script>
+$(function () {
+
+  $('#table-1').dataTable({
+    "bPaginate": false,
+    "bLengthChange": false,
+    "bFilter": true,
+    "bSort": true,
+    "bInfo": false,
+    "bAutoWidth": true
+  });
+});
+
+</script>
+
+<script type="text/javascript">
+  $(document).on('change', '#client_list', function(){
+    cl_id = $(this).val();
+    $.ajax({
+      url       : '/champ/pool_selecthandler_ir',
+      dataType  : 'json',
+      type      : 'get',
+      data      : { 'id' : cl_id },
+
+      success : function(obj){
+        $('#pool_list').empty();
+        $('#pool_list').append('<option value ="0">Select Pool</option>')
+        for(var i = 0; i < obj['pool_list'].length; i++){
+          $('#pool_list').append('<option value ="'+obj['pool_list'][i]['pool_id']+'"">'+obj['pool_list'][i]['pool_name']+'</option>')
+        }
+      },
+      error : function(){
+
+      }
+    });
+  });
+
+
+
+</script>
+
+
+
+
+<div class="col-md-12">
+  <center><h2>Annual/Quarterly Report Headers</h2></center>
+
+
+  <select class="form-control" id="report_list">
+    <option value=0>Select Quarter</option>
+    <!--<option value='03'>1 Quarterly Report</option>-->
+    <option value='06'>2 Quarterly Report</option>
+    <option value='09'>3 Quarterly Report</option>
+    <option value='12'> Annual Report</option>
+  </select>
+  <p> &nbsp; </p>
+  <select class="form-control" id="client_list">
+    <option value=0>Select Client Name</option>
+    {%for cl in client_list %}
+    <option value={{cl.id}}>{{cl.client_name}}</option>
+    {%endfor%}
+  </select>
+  <p> &nbsp; </p>
+    <div class = "form-group">
+        <select class="form-control chosen-select" id="pool_list">
+          <option value=0>Select Pool Name</option>
+          {%for pl in pool_list%}
+          <option value={{pl.id}}>{{pl.pool_name}}</option>
+          {%endfor%}
+        </select>
+    </div>
+</div>
+
+
+<p> &nbsp; </p>
+<div style="col-md-12">
+<label>Foreword:</label><br>
+<div id="heading1"></div>
+
+<p> &nbsp; </p>
+<div style="col-md-12">
+<label>Comparison:</label><br>
+<div id="heading2"></div>
+
+<div style="col-md-12">
+<label>Performance Analytics:</label><br>
+ <div id="heading4"></div>
+</div>
+
+<div style="col-md-12">
+<label>Going Forward:</label><br>
+ <div id="heading3"></div>
+</div>
+
+<div class="col-md-2">
+    <button id="submit_header" class="btn btn-primary" style="margin-top: 25px;">Submit</button>
+</div>
+
+<script type="text/javascript">
+$('#submit_header').click(function(){
+  var client_list = $('#client_list').val();
+  var pool_list   = $('#pool_list').val();
+  var time        = $('#report_list').val();
+  var head1       = $('#heading1').summernote('code');
+  var head2       = $('#heading2').summernote('code');
+  var head3       = $('#heading3').summernote('code');
+  var head4       = $('#heading4').summernote('code');
+
+
+  if(report_list==0){
+     swal('Error','Please Select Quarterly Report Status','error');
+    return;
+  }
+
+  if (client_list==0){
+    swal('Error','Please Select Client','error');
+    return;
+  }
+
+  $.ajax({
+      url: '/champ/submit_admin_header/',
+      type: "POST",
+      dataType: "JSON",
+      data:{
+        'timez'  : time,
+        'client' : client_list,
+        'head1'  : head1,
+        'head4'  : head2,
+        'head5'  : head3,
+        'per'    : head4,
+        'pool'   : pool_list,
+      },
+
+      success:function(obj){
+        if(obj=='done'){
+         swal('Success','Going Forward details successfully inserted','success')
+        }
+      },
+      error:function(err){
+
+    }
+  });
+});
+
+
+$(document).ready(function(){
+ $('#heading1').summernote()
+ $('#heading2').summernote()
+ $('#heading3').summernote()
+ $('#heading4').summernote()
+
+})
+
+
+</script>
+
+<script type="text/javascript">
+  $('#pool_list').change(function(){
+  var client_list = $('#client_list').val();
+  var time        = $('#report_list').val();
+  var pool_list   = $('#pool_list').val();
+
+  $.ajax({
+      url: '/champ/view_header_details/',
+      type: 'GET',
+      dataType: 'JSON',
+      data:{
+        'clients' : client_list,
+        'time'    : time,
+        'pool'    : pool_list,
+      },
+
+      success:function(obj){
+        foreword   = (obj[0]['foreword']);
+        comparison = (obj[0]['comparison']);
+        going_fwd  = (obj[0]['going_fwd']);
+        perform    = (obj[0]['perform']);
+
+        $('#heading1').summernote('code',foreword)
+        $('#heading2').summernote('code',comparison)
+        $('#heading3').summernote('code',going_fwd)
+        $('#heading4').summernote('code',perform)
+
+      },
+      error:function(err){
+
+    }
+  });
+});
+
+</script>
+
+{% endblock %}

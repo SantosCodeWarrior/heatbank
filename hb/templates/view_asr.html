@@ -1,0 +1,465 @@
+{% extends "base.html" %}
+{% block content %}
+
+<!-- scripts -->
+<script src="/static/style/moment.min.js" type="text/javascript"></script>
+<script src="/static/custom.js" type="text/javascript"></script>
+<script src="/static/exporttable.js" type="text/javascript"></script>
+
+<!-- try local first, fallback to CDN to avoid 404 styling break -->
+<link rel="stylesheet" href="/static/plugins/icheck-bootstrap/icheck-bootstrap.min.css" onerror="this.onerror=null;this.href='https://cdnjs.cloudflare.com/ajax/libs/icheck-bootstrap/3.0.1/icheck-bootstrap.min.css'">
+
+<script type="text/javascript">
+//function ExportToExcel(mytblId){
+	 // var htmltable1= document.getElementById('view_asr_table');
+      //var html = htmltable1.outerHTML
+     // window.open('data:application/vnd.ms-excel,' + encodeURIComponent(html));
+   // }
+</script>
+
+<script>
+$(function () {
+	// any onload initialization if needed
+});
+</script>
+
+<style>
+	.dataTable thead th{
+		text-align: center;
+		color : white;
+		background-color : #4c9dcc;
+		width : 100px;
+	}
+	td{
+		width : 100px;
+	}
+
+
+	/* give vertical spacing between table rows, and separate voyage header style */
+#view_asr_table {
+  border-collapse: separate !important;
+  border-spacing: 0 8px; /* 8px vertical gap between rows */
+}
+
+/* voyage-level header row */
+.voyage-row td {
+  background-color: #FBEC5D; /* same as before */
+  font-weight: 600;
+  padding: 8px 6px;
+  border-radius: 6px;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.06);
+}
+
+/* grade rows */
+.grade-row td {
+  background-color: #ffffff;
+  padding: 6px;
+  border-radius: 6px;
+  border: 1px solid #eee;
+}
+
+/* make sure hidden 'toremove' cells don't affect spacing */
+.toremove { padding: 0; margin: 0; border: none; }
+
+</style>
+
+<section>
+	<div class="box box-info">
+		<div class="box-body">
+			<h4>View ASR</h4>
+			<div class="form-group">
+				<select class="form-control" id="client-list">
+				<option value=0>Select Client Name</option>
+				{% for cl in client_list %}
+					<option value="{{ cl.id }}">{{ cl.client_name }}</option>
+				{% endfor %}
+				</select>
+			</div>
+		</div>
+
+		<div class="box-body">
+        	<button class="btn btn-info" id="download" style="float:right">Export as Excel</button>
+        	<button type="submit" id="view_asr_button" class="btn btn-primary" style="float:right">View ASR</button>
+
+        	<div class="icheck-primary col-md-2 form-group" style="">
+        		<input type="checkbox" id="asr_export" name="asr_export" class="minimal"><label for="asr_export" id="label_for_export"></label><b id="label_export">EXPORT</b>
+        	</div>
+
+        	<div class="icheck-primary col-md-2 form-group" style="display: none;">
+        		<input type="checkbox" id="concise_export" name="asr_export" class="minimal"><label for="concise_export" id="label_for_concise_export"></label><b id="label_concise_export">CONCISE EXPORT</b>
+           	</div>
+
+        	<div class="icheck-primary col-md-2 form-group" style="display: none;">
+        		<input type="checkbox" id="cons_cal" name="cons_cal" class="minimal"><label for="cons_cal"></label><b>CONS CAL</b>
+        	</div>
+		</div>
+	</div>
+
+	<script type="text/javascript">
+		// initialize flags to avoid undefined
+		var cons_cal = 0;
+		var asr_export = 0;
+		var concise_export = 0;
+		var table_flag = false;
+	</script>
+
+	<!-- for warning  -->
+	<div class="row">
+	    <div class="col-md-5" style="display:none;" id="entry_bad">
+	        <div class="alert alert-warning alert-dismissable">
+	          <h4><i class="icon fa fa-warning" id="err-text"></i></h4>
+	        </div>
+	    </div>
+	</div>
+
+	<div class="container">
+		<center><img src="/static/loader.gif" id="loader" style="display:none;width: 50px;height: 50px"></center>
+	</div>
+
+	<div class="box box-success" style="display:none;" id="table-box">
+	    <div class="box-body">
+	        <table id="view_asr_table" class="table table-hover table-bordered cell-border" style="border-top-color:white;" width="100%">
+		        <thead>
+		        	<tr>
+			        	<th style="background-color:white; border-color:white;"></th>
+			            <th style="background-color:white; border-color:white;"></th>
+			            <th style="background-color:white; border-color:white;"></th>
+			            <th style="background-color:white; border-color:white;"></th>
+			            <th style="background-color:white; border-color:white;"></th>
+			            <th style="background-color:white; border-color:white;"></th>
+			            <th style="background-color:white; border-color:white;"></th>
+			            <th style="background-color:white; border-color:white;"></th>
+			            <th style="background-color:white; border-color:white;"></th>
+			            <th style="background-color:white; border-color:white;"></th>
+			            <th id="temp_actual_avg"></th>
+			            <th id="temp_proj_avg"></th>
+			            <th id="discharge_temp_avg"></th>
+			            <th id="foc_actual"></th>
+			            <th id="foc_proj"></th>
+			            <th style="background-color:white; border-color:white;"></th>
+			            <th style="background-color:white; border-color:white;"></th>
+			            <th style="background-color:white; border-color:white;"></th>
+			            <th style="background-color:white; border-color:white;"></th>
+		        	</tr>
+		          <tr>
+		          	<th rowspan="2">S.No</th>
+		            <th rowspan="2">Vessel Name</th>
+		            <th rowspan="2">Voyage No.</th>
+		            <th rowspan="2">Voyage Manager</th>
+		            <th rowspan="2">Total Grades</th>
+		            <th rowspan="2">Grades List</th>
+	            	<th colspan="2">Load</th>
+	            	<th colspan="3">Discharge</th>
+	            	<th colspan="2">Temperature</th>
+		            <th rowspan="2">Discharge Temperture</th>
+	            	<th colspan="2">FO Consumption</th>
+		            <th rowspan="2">DHT Update date</th>
+		            <th rowspan="2">CHP Update date</th>
+		            <th rowspan="2">Client</th>
+		            <th rowspan="2">Tasks</th>
+		            <th rowspan="2">Remark</th>
+		            <th rowspan="2">Cons Cal</th>
+		          </tr>
+		          <tr>
+		          	<th>Port</th>
+		          	<th>ETD</th>
+		          	<th>Port</th>
+		          	<th>ETA</th>
+		            <th>ETD</th>
+		          	<th>Actual</th>
+		            <th>Projected</th>
+					<th>Actual</th>
+		            <th>Projected</th>
+		          </tr>
+		        </thead>
+		        <tbody id="table_body">
+		        </tbody>
+	        </table>
+	    </div><!-- /.box-body -->
+	    <div class="box-footer">
+	    	<p id="table_rows"></p>
+	    </div>
+	</div>
+</section>
+
+<script>
+	// ensure flags exist (in case user clicks before toggling checkboxes)
+	if (typeof cons_cal === "undefined") cons_cal = 0;
+	if (typeof asr_export === "undefined") asr_export = 0;
+	if (typeof concise_export === "undefined") concise_export = 0;
+
+	// robust date formatter: handles null/"None", uses parseZone (avoids moment fallback)
+	function formatDate(dateStr, toLocal=true, monthUpper=false){
+	    // reject null/undefined/empty and string "None"
+	    if(!dateStr || dateStr === 'None'){
+	        return '-';
+	    }
+	    try{
+	        var s = dateStr;
+
+	        // If string looks like "YYYY-MM-DD HH:mm:ss..." convert first space to 'T' for ISO
+	        if(s.indexOf('T') === -1 && /\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}/.test(s)){
+	            s = s.replace(' ', 'T'); // only first
+	        }
+
+	        // parse with parseZone so timezone offset is honored
+	        var m = moment.parseZone(s);
+
+	        // strict fallback with explicit format (covers "YYYY-MM-DDTHH:mm:ss+00:00")
+	        if(!m.isValid()){
+	            m = moment.parseZone(s, "YYYY-MM-DDTHH:mm:ssZ", true);
+	        }
+
+	        if(!m.isValid()){
+	            console.warn("formatDate: invalid date string:", dateStr);
+	            return '-';
+	        }
+
+	        if(toLocal){
+	            m = m.local();
+	        }
+
+	        var out = m.format("DD-MMM-YYYY"); // e.g. 20-Mar-2025
+	        if(monthUpper){
+	            out = out.toUpperCase();
+	        }
+	        return out;
+	    }catch(e){
+	        console.error("formatDate error for", dateStr, e);
+	        return '-';
+	    }
+	}
+
+	// trigger when client selection changes
+	$('#client-list').on('change', function(){
+		$("#asr_export").prop('checked', false);
+		asr_export = 0;
+		call_asr();
+	});
+
+	$('#view_asr_button').click(function(){
+		call_asr();
+	});
+
+	function call_asr(){
+		$("#table-box").css("display", "");
+		$("#loader").css("display", "");
+		var selected_client = $('#client-list').val();
+		var total_rows 	= 0;
+		var today 		= new Date();
+	    var dd 			= today.getDate();
+	    var mm 			= today.getMonth()+1; //January is 0!
+	    var yyyy 		= today.getFullYear();
+
+	    if(dd<10){
+	        dd='0'+dd
+	    }
+	    if(mm<10){
+	        mm='0'+mm
+	    }
+	    var today = yyyy+'-'+mm+'-'+dd;
+
+		if(concise_export==2){
+			asr_export =  JSON.stringify(concise_export);
+		}else{
+			asr_export =  JSON.stringify(asr_export);
+		}
+
+		$.ajax({
+			url : '/hb/view_asr',
+			type: "GET",
+			dataType : 'json',
+			data: {
+				'id' 		 : selected_client,
+				'today' 	 : today,
+				'cons_cal'   : JSON.stringify(cons_cal),
+				'asr_export' : asr_export,
+			},
+
+			success : function(obj){
+				$('#view_asr_table').css("display", "");
+				$('#loader').css("display", "none");
+
+				$('#entry_bad').css("display", "none");
+				$('#table_body').empty();
+
+				var voyage_data = obj['voyage_data'] || [];
+				var length = voyage_data.length;
+				for (var i=0; i<length; i++){
+					// guard values and format dates robustly
+					var dht_raw = voyage_data[i]['dht_update_date'];
+					var chp_raw = voyage_data[i]['chp_update_date'];
+
+					var dht_disp = formatDate(dht_raw, true, false); // toLocal=true (convert to browser local)
+					var chp_disp = formatDate(chp_raw, true, false);
+
+					$('#table_body').append('<tr class="test" style="background-color: #FBEC5D;">'
+						+'<td>'+ (voyage_data[i]['s_no'] || '') +'</td>'
+						+'<td><a href="/hb/view_hla/?voy_id='+ (voyage_data[i]['id'] || '') +'">'+ (voyage_data[i]['ship_name'] || '') +'</a></td>'
+						+'<td>'+ (voyage_data[i]['voyage_no'] || '') +'</td>'
+						+'<td>'+ (voyage_data[i]['manager_name'] || '') +'</td>'
+						+'<td>'+ (voyage_data[i]['total_grades'] || '') +'</td>'
+						+'<td></td>'	//grade name (main heading row)
+						+'<td></td>'	//load port
+						+'<td></td>'	//load etb
+						+'<td></td>'	//discharge port
+						+'<td></td>'	//discharge eta
+						+'<td></td>'	//discharge etd
+						+'<td></td>'	//temp actual
+						+'<td></td>'	//temp proj
+						+'<td></td>'	//discharge temp
+						+'<td class="foc_total_actual">'+ (voyage_data[i]['foc_total_actual'] || 0) +'</td>'
+						+'<td class="foc_total_proj">'+ (voyage_data[i]['foc_total_proj'] || 0) +'</td>'
+						+'<td style="white-space:nowrap">'+ dht_disp +'</td>'
+						+'<td style="white-space:nowrap">'+ chp_disp +'</td>'
+						+'<td>'+ (voyage_data[i]['client_name'] || '') +'</td>'
+						+'<td>'+ (voyage_data[i]['edit_tasks'] || '') +'</td>'
+						+'<td>'+ (voyage_data[i]['remark'] || '') +'</td>'
+						+'<td>'+ ( (typeof voyage_data[i]['con_cal'] === 'number') ? voyage_data[i]['con_cal'].toFixed(2) : (voyage_data[i]['con_cal'] || '') ) +'</td>'
+					+'</tr>'
+					);
+
+					for( var j=0; j< (voyage_data[i]['total_grades'] || 0); j++){
+						var grade = voyage_data[i]['grade_data'] && voyage_data[i]['grade_data'][j] ? voyage_data[i]['grade_data'][j] : {};
+
+						// format grade-level date fields too
+						var load_etb_disp = formatDate(grade['load_port_etb'], true, false);
+						var disc_eta_disp = formatDate(grade['discharge_port_eta'], true, false);
+						// if you have a separate discharge_port_etd field, format that too (else it may be same as eta)
+						var disc_etd_raw = grade['discharge_port_etd'] || grade['discharge_port_etd']; // adjust if field name differs
+						var disc_etd_disp = formatDate(disc_etd_raw, true, false);
+
+						$('#table_body').append('<tr>'
+							+'<td class="toremove" style="visibility:hidden;">'+ (voyage_data[i]['s_no'] || '') +'</td>'
+							+'<td class="toremove" style="visibility:hidden;">'+ (voyage_data[i]['ship_name'] || '') +'</td>'
+							+'<td class="toremove" style="visibility:hidden;">'+ (voyage_data[i]['voyage_no'] || '') +'</td>'
+							+'<td class="toremove" style="visibility:hidden;">'+ (voyage_data[i]['manager_name'] || '') +'</td>'
+							+'<td class="toremove" style="visibility:hidden;">'+ (voyage_data[i]['total_grades'] || '') +'</td>'
+							+'<td>'+ (grade['cargo_grade_name'] || '') +'</td>'	//grade name
+							+'<td>'+ (grade['load_port_name'] || '') +'</td>'	//load port
+							+'<td>'+ load_etb_disp +'</td>'	//load etb (formatted)
+							+'<td>'+ (grade['discharge_port_name'] || '') +'</td>'	//discharge port
+							+'<td>'+ disc_eta_disp +'</td>'	//discharge eta (formatted)
+							+'<td>'+ disc_etd_disp +'</td>'	//discharge etd (formatted)
+							+'<td class="temp_actual">'+ (grade['temp_actual'] || '') +'</td>'	//temp actual
+							+'<td class="temp_proj">'+ (grade['temp_proj'] || '') +'</td>'	//temp proj
+							+'<td class="discharge_temp">'+ (grade['discharge_temp'] || '') +'</td>'	//discharge temp
+							+'<td class="toremove" style="visibility:hidden;"></td>'
+							+'<td class="toremove" style="visibility:hidden;"></td>'
+							+'<td class="toremove" style="visibility:hidden;"></td>'
+							+'<td class="toremove" style="visibility:hidden;"></td>'
+							+'<td class="toremove" style="visibility:hidden;"></td>'
+							+'<td class="toremove" style="visibility:hidden;"></td>'
+							+'<td></td>'
+							+'<td></td>'
+						+'</tr>'
+						);
+					}
+				}
+				if(!table_flag ){
+					table_flag = true;
+					$('#view_asr_table').dataTable({
+					  	scrollY 		: "700px",
+				        scrollX 		: true,
+				        scrollCollapse 	: false,
+				        paging 			: false,
+				        ordering 		: false,
+				        bInfo 			: false,
+					});
+				}
+
+				$('#table_rows').html("Showing " + total_rows + " rows.");
+				$('#view_asr_table_filter').addClass("pull-right");
+			},
+
+			error : function(err){
+				$('#loader').css("display", "none");
+				alert("Something went wrong!!!!..")
+				console.log(JSON.stringify(err,null,4));
+			}
+
+		});
+	}
+
+	$('#download').click(function(){
+		var cv = parseInt(asr_export);
+		location.href = '/hb/download/?flag='+cv
+		
+
+		$.ajax({
+			url      : '/hb/download/',
+			type     : "GET",
+			dataType : 'json',
+			data: {
+			  'flag' : JSON.stringify(asr_export),
+			},
+			success : function(obj){
+
+			},
+			error : function(err){
+
+			}
+		});
+	})
+
+	$('#view_asr_table').on('draw.dt', function(){
+		total_foc_actual   = 0;
+		total_foc_proj     = 0;
+		temp_actual_avg    = 0;
+		temp_proj_avg 	   = 0;
+		discharge_temp_avg = 0;
+		count 			   = 0;
+
+		$('.foc_total_actual').each( function() {
+			if($(this).html()){
+				 if (parseFloat($(this).html())) total_foc_actual += parseFloat($(this).html());
+			}
+		});
+
+		$('.foc_total_proj').each( function() {
+			if($(this).html()){
+				if (parseFloat($(this).html())) total_foc_proj += parseFloat($(this).html());
+			}
+		});
+
+		$('.temp_actual').each( function() {
+			if($(this).html()){
+				if (parseFloat($(this).html())){
+					temp_actual_avg += parseFloat($(this).html());
+					count ++;
+				}
+			}
+		});
+		if (count) temp_actual_avg /= count;	count = 0;
+
+		$('.temp_proj').each( function() {
+			if($(this).html()){
+				if (parseFloat($(this).html())){
+					temp_proj_avg += parseFloat($(this).html());
+					count ++;
+				}
+			}
+		});
+		if (count) temp_proj_avg /= count;	count = 0;
+
+		$('.discharge_temp').each( function() {
+			if($(this).html()){
+				if (parseFloat($(this).html())){
+					discharge_temp_avg += parseFloat($(this).html());
+					count ++;
+				}
+			}
+		});
+		if (count) discharge_temp_avg /= count;	count = 0;
+
+		$('#temp_proj_avg').html("Average: " + temp_proj_avg.toFixed(2));
+		$('#temp_actual_avg').html("Average: " + temp_actual_avg.toFixed(2));
+		$('#discharge_temp_avg').html("Average: " + discharge_temp_avg.toFixed(2));
+		$('#foc_proj').html("Total: " + total_foc_proj.toFixed(2));
+		$('#foc_actual').html("Total: " + total_foc_actual.toFixed(2));
+
+	});
+
+</script>
+
+{% endblock %}

@@ -1,0 +1,367 @@
+{% extends "champ/admin.html" %}
+{% block content %}
+
+<script src="/static/style/moment.min.js" type="text/javascript"></script>
+<script src="/static/custom.js" type="text/javascript"></script>
+<script src="/static/exporttable.js" type="text/javascript"></script>
+ <script src='/static/js/jquery.dataTables.min.js'></script>
+
+ <script src="http://ajax.googleapis.com/ajax/libs/jquery/1.7.1/jquery.min.js"></script>
+<link rel="stylesheet" href="http://cdn.datatables.net/1.10.2/css/jquery.dataTables.min.css"></style>
+<script type="text/javascript" src="http://cdn.datatables.net/1.10.2/js/jquery.dataTables.min.js"></script>
+<script type="text/javascript" src="https://cdn.datatables.net/1.10.12/js/jquery.dataTables.min.js"></script>
+
+
+<style>
+::-webkit-scrollbar {
+    width: 12px;
+}
+::-webkit-scrollbar-track {
+    -webkit-box-shadow: inset 0 0 6px rgba(0,0,0,0.3);
+    border-radius: 5px;
+}
+::-webkit-scrollbar-thumb {
+    border-radius: 5px;
+    -webkit-box-shadow: inset 0 0 6px rgba(0,0,0,0.5);
+}
+#loader
+{
+    position:relative;
+    left:50%;
+    top:50%;
+}
+table.dataTable tbody th, table.dataTable tbody td
+{
+    padding:3px;
+}
+</style>
+<style type="text/css">
+  #gridView tr:hover {background-color:#E4E4E4;}
+</style>
+
+<style type="text/css">
+  #gridView tr:hover {background-color:#E4E4E4;}
+</style>
+
+<script>
+$(function () {
+
+});
+
+</script>
+
+<style>
+	.dataTable thead th{
+		text-align: center;
+		color : white;
+		background-color : #99d6F0;
+		font-size:1.1em;
+
+
+	}
+	.datatable td{
+	    font-size: 1.1em;
+	}
+	table.dataTable thead th, table.dataTable thead td {
+    padding: 10px 18px;
+    border-bottom: 1px solid white;
+}
+.datatable {
+    width: 100%;
+    font-family: Arial, Helvetica, sans-serif;
+     border-color: transparent;
+}
+
+table.dataTable thead th, table.dataTable thead td
+{
+    padding:4px;
+}
+
+</style>
+
+<div><center><b><div name="vm" id="vm"></div></b></center></div>
+
+
+
+<div class="row">
+            <div class="box col-md-12">
+                <div class="box-inner">
+                    <div class="box-header well">
+                        <center><h2><i class="glyphicon glyphicon-info-sign"></i> View ASR</h2></center>
+                       <!--  <div class="box-icon">
+                            <a href="#" class="btn btn-setting btn-round btn-default"><i
+                                    class="glyphicon glyphicon-cog"></i></a>
+                            <a href="#" class="btn btn-minimize btn-round btn-default"><i
+                                    class="glyphicon glyphicon-chevron-up"></i></a>
+                            <a href="#" class="btn btn-close btn-round btn-default"><i
+                                    class="glyphicon glyphicon-remove"></i></a>
+                        </div> -->
+                    </div>
+                    <div class="box-content row">
+                        <div class="col-lg-12">
+
+	<div class="box box-success" style="display:none;" id="table-box">
+
+	    <div class="box-body">
+			<!--<div style="width:100%; float:left; overflow:scroll; overflow-x:  scroll;overflow-y:  scroll; width:100%; height:520px;">-->
+
+		    	<table id="view_asr_table" class="table table-bordered" style="display:none;" width="100%">
+
+			        <thead>
+			        	<tr>
+			        	<th style="background-color:white; border-color:white;"></th>
+			            <th style="background-color:white; border-color:white;"></th>
+			            <th style="background-color:white; border-color:white;"></th>
+			            <th style="background-color:white; border-color:white;"></th>
+			            <th style="background-color:white; border-color:white;"></th>
+			            <th style="background-color:white; border-color:white;"></th>
+			            <th style="background-color:white; border-color:white;"></th>
+			            <th style="background-color:white; border-color:white;"></th>
+			            <th style="background-color:white; border-color:white;"></th>
+			            <th style="background-color:white; border-color:white;"></th>
+			            <th style="background-color:white; border-color:white;"></th>
+			           <!-- <th id="temp_actual_avg"></th>
+			            <th id="temp_proj_avg"></th>
+			            <th id="discharge_temp_avg"></th>
+			            <th id="foc_actual"></th>
+			            <th id="foc_proj"></th>-->
+			        	</tr>
+
+			          	<tr>
+			          	     <img src="/static/img/squares.gif" id="loader" style="display:none;">
+				          	<th rowspan="2">S.No</th>
+				            <th rowspan="2">Vessel Name</th>
+				            <th rowspan="2">Voyage No.</th>
+				            <th rowspan="2">Voyage Manager</th>
+				            <th rowspan="2">Total Grades</th>
+				            <th rowspan="2">Grades</th>
+			            	<th colspan="2">Load</th>
+			            	<th colspan="3">Discharge</th>
+			            	<th colspan="3">Temperature <sup>o</sup>C</th>
+			            	<!--<th rowspan="2">Disch.<br>Temp</th>-->
+			            	<th colspan="2">FO Cons. till Date (MT)</th>
+			            	<!--<th rowspan="2">Con Cal</th>-->
+				       </tr>
+			           <tr>
+			          	<th>Port</th>
+			          	<th>ETD</th>
+			          	<th>Port</th>
+			          	<th>ETA</th>
+			            <th>ETD</th>
+			          	<th>Act.</th>
+			            <th>Proj.</th>
+			            <th>Disch.</th>
+						<th>Act.</th>
+			            <th>Proj.</th>
+			          </tr>
+			        </thead>
+
+			        <tbody id="table_body">
+			        </tbody>
+		        </table>
+	    	<!--</div>-->
+			    <div class="box-footer">
+			    	<p id="table_rows"></p>
+			    </div>
+		</div>
+	</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+
+<script>
+
+var table_flag = false;
+$( document ).ready(function() {
+/*$('#view_asr_button').click(function(){*/
+	$("#table-box").css("display", "");
+	$("#loader").css("display", "");
+	var selected_client = $('#client-list').val();
+	var total_rows = 0;
+	var today = new Date();
+    var dd = today.getDate();
+    var mm = today.getMonth()+1; //January is 0!
+    var yyyy = today.getFullYear();
+
+    if(dd<10){
+        dd='0'+dd
+    }
+    if(mm<10){
+        mm='0'+mm
+    }
+    var today = yyyy+'-'+mm+'-'+dd;
+    // alert(today);
+
+	$.ajax({
+		url : '/champ/admin_view_asr',
+		type: "GET",
+		dataType : 'json',
+		data: {
+			'id' : selected_client,
+			'today' : today
+		},
+
+		success : function(obj){
+			$('#entry_bad').css("display", "none");
+			$('#view_asr_table').css("display", "");
+			$('#loader').css("display", "none");
+			$('#table_body').empty();
+			// FILL UP THE TABLE HERE
+			var voyage_data = obj['voyage_data'];
+			var length = voyage_data.length;
+			for (var i=0; i<length; i++){
+				$('#table_body').append('<tr class="test" style="background-color: #def0f9;">'
+											+'<td><b><center>'+voyage_data[i]['s_no']+'</center></b></td>'
+											+'<td style="white-space:nowrap"><b><a href="/champ/view_hla/?voy_id='+voyage_data[i]['id']+'" target="_blank">'+voyage_data[i]['ship_name']+'</center></b></a></td>'
+											+'<td><b><center>'+voyage_data[i]['voyage_no']+'</center></b></td>'
+											+'<td style="white-space:nowrap"><b><center>'+voyage_data[i]['manager_name']+'</center></b></td>'
+											+'<td><b><center>'+voyage_data[i]['total_grades']+'</center></b></td>'
+											+'<td></td>'	//grade name
+											+'<td></td>'	//load port
+											+'<td></td>'	//load etb
+											+'<td></td>'	//discharge port
+											+'<td></td>'	//discharge eta
+											+'<td></td>'	//discharge etd
+											+'<td></td>'	//temp actual
+											+'<td></td>'	//temp proj
+											+'<td></td>'	//discharge temp
+											+'<td><b><center>'+voyage_data[i]['till_date_actual_foc']+'</center></b></td>'
+											+'<td style="white-space:nowrap"><b><center>'+voyage_data[i]['till_date_proj_foc']+'</center></b></td>'
+										/*	+'<td class="foc_total_actual">'+voyage_data[i]['foc_total_actual']+'</td>'
+											+'<td class="foc_total_proj">'+voyage_data[i]['foc_total_proj']+'</td>'*/
+											/*+'<td>'+moment(voyage_data[i]['dht_update_date'],"YYYY-MM-DD HH:mm:SS").format("DD-MM-YYYY")+'</td>'*/
+											/*+'<td>'+moment(voyage_data[i]['chp_update_date'],"YYYY-MM-DD HH:mm:SS").format("DD-MM-YYYY")+'</td>' */
+											/*+'<td>'+voyage_data[i]['client_name']+'</td>'*/
+											/*+'<td>'+voyage_data[i]['remark']+'</td>'*/
+											/*+'<td>'+voyage_data[i]['con_cal'].toFixed(2)+'</td>'*/
+										+'</tr>'
+								);
+
+				var g_len = voyage_data[i]['grade_data'].length
+
+				// alert( g_len );
+				for( var j=0; j<voyage_data[i]['total_grades']; j++){
+
+					total_rows++;
+					$('#table_body').append('<tr>'
+						+'<td class="toremove" style="visibility:hidden;">'+voyage_data[i]['s_no']+'</td>'
+						+'<td class="toremove" style="visibility:hidden;">'+voyage_data[i]['ship_name']+'</td>'
+						+'<td class="toremove" style="visibility:hidden;">'+voyage_data[i]['voyage_no']+'</td>'
+						+'<td class="toremove" style="visibility:hidden;">'+voyage_data[i]['manager_name']+'</td>'
+						+'<td class="toremove" style="visibility:hidden;">'+voyage_data[i]['total_grades']+'</td>'
+						+'<td><center>'+voyage_data[i]['grade_data'][j]['cargo_grade_name']+'</center></td>'	//grade name
+						+'<td><center>'+voyage_data[i]['grade_data'][j]['load_port_name']+'</center></td>'	//load port
+						+'<td style="white-space:nowrap"><center>'+moment(voyage_data[i]['grade_data'][j]['load_port_etd'],"YYYY-MM-DD HH:mm:SS").format("DD-MM-YYYY").substring(0,10)
+						+'</center></td>'	//load etb
+						+'<td><center>'+voyage_data[i]['grade_data'][j]['discharge_port_name']+'</center></td>'	//discharge port
+						+'<td style="white-space:nowrap"><center>'+moment(voyage_data[i]['grade_data'][j]['discharge_port_eta'],"YYYY-MM-DD HH:mm:SS").format("DD-MM-YYYY").substring(0,10)+'</center></td>'	//discharge eta
+						+'<td style="white-space:nowrap"><center>'+moment(voyage_data[i]['grade_data'][j]['discharge_port_etd'],"YYYY-MM-DD HH:mm:SS").format("DD-MM-YYYY").substring(0,10)+'</center></td>'	//discharge etd
+						+'<td class="temp_actual"><center>'+voyage_data[i]['grade_data'][j]['temp_actual']+'</center></td>'	//temp actual
+						+'<td class="temp_proj"><center>'+voyage_data[i]['grade_data'][j]['temp_proj']+'</center></td>'	//temp proj
+						+'<td class="discharge_temp"><center>'+voyage_data[i]['grade_data'][j]['discharge_temp']+'</center></td>'	//discharge temp
+						+'<td class="toremove" style="visibility:hidden;">'+voyage_data[i]['foc_total_actual']+'</td>'
+						+'<td class="toremove" style="visibility:hidden;">'+voyage_data[i]['foc_total_proj']+'</td>'
+						/*+'<td class="toremove" style="visibility:hidden;">'+voyage_data[i]['dht_update_date']+'</td>'*/
+				/*		+'<td class="toremove" style="visibility:hidden;">'+voyage_data[i]['chp_update_date']+'</td>'*/
+					   /*+'<td class="toremove" style="visibility:hidden;">'+voyage_data[i]['con_cal']+'</td>'*/
+						/*+'<td></td>'*/
+					+'</tr>'
+					);
+
+				}
+			}
+			if( !table_flag ){
+				table_flag = true;
+				var table = $('#view_asr_table').dataTable({
+				  	scrollY:        "600px",
+			        scrollX:        true,
+			        scrollCollapse: true,
+			        paging:         false,
+			        ordering: 		false,
+			        bInfo: 			false,
+			        bPaginate: false,
+
+				});
+
+			}
+			// alert( total_rows );
+			$('#table_rows').html("Showing " + total_rows + " rows.");
+			$('#view_asr_table_filter').addClass("pull-right");
+			$('#view_asr_table_next').css('padding-left','40px');
+			$('#view_asr_table_next').css('cursor','pointer');
+			$('#view_asr_table_previous').css('cursor','pointer');
+			$('#vm').html("Total No. of Current Voyages : " + length);
+		},
+
+		error : function(err){
+			//console.log( JSON.stringify(err,null,4));
+		}
+
+	});
+});
+
+$('#view_asr_table').on('draw.dt', function(){
+	total_foc_actual = 0;
+	total_foc_proj = 0;
+	temp_actual_avg = 0;
+	temp_proj_avg = 0;
+	discharge_temp_avg = 0;
+
+	count = 0;
+
+	$('.foc_total_actual').each( function() {
+		if($(this).html()){
+			 if (parseFloat($(this).html())) total_foc_actual += parseFloat($(this).html());
+		}
+	});
+
+	$('.foc_total_proj').each( function() {
+		if($(this).html()){
+			if (parseFloat($(this).html())) total_foc_proj += parseFloat($(this).html());
+		}
+	});
+
+	$('.temp_actual').each( function() {
+		if($(this).html()){
+			if (parseFloat($(this).html())){
+				temp_actual_avg += parseFloat($(this).html());
+				count ++;
+			}
+		}
+	});
+	if (count) temp_actual_avg /= count;	count = 0;
+
+	$('.temp_proj').each( function() {
+		if($(this).html()){
+			if (parseFloat($(this).html())){
+				temp_proj_avg += parseFloat($(this).html());
+				count ++;
+			}
+		}
+	});
+	if (count) temp_proj_avg /= count;	count = 0;
+
+	$('.discharge_temp').each( function() {
+		if($(this).html()){
+			if (parseFloat($(this).html())){
+				discharge_temp_avg += parseFloat($(this).html());
+				count ++;
+			}
+		}
+	});
+	if (count) discharge_temp_avg /= count;	count = 0;
+
+	//alert( "foc_actual: " + total_foc_actual + "\nfoc_proj: " + total_foc_proj + "\ntemp_actual_avg: " + temp_actual_avg + "\ntemp_proj_avg: " + temp_proj_avg + "\ndischarge_temp_avg: " + discharge_temp_avg);
+	$('#temp_proj_avg').html("AVG Proj: " + temp_proj_avg.toFixed(1));
+	$('#temp_actual_avg').html("AVG Act.: " + temp_actual_avg.toFixed(1));
+	$('#discharge_temp_avg').html("AVG Disch. Temp: " + discharge_temp_avg.toFixed(1));
+	$('#foc_proj').html("Total FOC Proj.: " + total_foc_proj.toFixed(1));
+	$('#foc_actual').html("Total FOC Act.: " + total_foc_actual.toFixed(1));
+
+});
+
+</script>
+</div>
+{% endblock %}

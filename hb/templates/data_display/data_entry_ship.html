@@ -1,0 +1,921 @@
+{% extends "base.html" %}
+{% block content %}
+
+<link rel="stylesheet" media="screen" href="/static/handsontable-master/dist/handsontable.full.css">
+<!-- <script src="http://code.highcharts.com/highcharts.js"></script>
+<script src="http://code.highcharts.com/modules/exporting.js"></script> -->
+<script src="/static/js/highcharts.js"></script>
+<script src="/static/js/exporting.js"></script>
+<script src="/static/fixedTable/jquery.dataTables.js"></script>
+<script src="/static/fixedTable/dataTables.fixedColumns.js"></script>
+<script src="/static/fixedTable/dataTables.bootstrap.js"></script>
+<link href="/static/fixedTable/dataTables.bootstrap.css" rel="stylesheet"/>
+
+<script src="/static/js/chosen.jquery.js" type="text/javascript"></script>
+<script src="/static/datetimepicker/js/bootstrap-datetimepicker.min.js"></script>
+<link href="/static/datetimepicker/css/bootstrap-datetimepicker.min.css" rel="stylesheet"/>
+<link href="/static/style/chosen.css" rel="stylesheet"/>
+  <script src="/static/star/star-rating.js"></script>
+<link href="/static/star/star-rating.css" rel="stylesheet"/>
+<link href="https://gitcdn.github.io/bootstrap-toggle/2.2.2/css/bootstrap-toggle.min.css" rel="stylesheet">
+<script src="https://gitcdn.github.io/bootstrap-toggle/2.2.2/js/bootstrap-toggle.min.js"></script>
+
+<link href="/static/js/select2/select2.css" rel="stylesheet"/>
+<script src="/static/js/select2/select2.full.js"></script>
+<script src="/static/js/select2/select2.js"></script>
+
+<style type="text/css">
+
+    .Table
+    {
+        display: table;
+        /* width: 100px; */
+        width: 93%;
+    }
+    .Title
+    {
+        display: table-caption;
+        /*text-align: center;*/
+        font-weight: bold;
+        font-size: larger;
+    }
+    .Heading
+    {
+        display: table-row;
+       /* font-weight: bold;*/
+       /* text-align: center;*/
+    }
+    .Row
+    {
+        display: table-row;
+    }
+    .Cell
+    {
+        display: table-cell;
+        border: solid #0000001c;
+        border-width: thin;
+        /*padding-left: 5px;
+        padding-right: 5px;*/
+    }
+
+    input{font-weight: bold;}
+    #get_ship_list{
+      width: 869px;
+    }
+
+    .select2-selection__rendered {
+      font-size: 12px;
+    }
+
+    input {
+    background-color: #fceab6;
+    border: 1px solid;   
+}
+
+</style>
+
+
+<div class="col-md-12">
+  <div class = "box box-success">
+    <div class="box-header with-border">
+      <div class="Table">
+        <div class="Title">
+            <h4>SHIP ENTRY</h4>
+            <select class="form-control col-md-4" id="get_ship_list">
+                <option value="0" style="font-size: 12px; background-color: #fceab6;">Ship Name - Pool Name</option>
+                {% for x in ship_list %}
+                {% if x.ship_name != None %}
+                  <option value="{{x.id}}" style="font-size: 12px">{{x.ship_name}} -<b> {{x.pool.pool_name}}</b> </option>
+                {% else %}
+                {% endif %}
+                {% endfor %}
+            </select>
+            <input type="checkbox" name="for_clone" value="Clone" id="get_clone_id"><label style="font-size: 12px">Clone</label>
+        </div>
+        <br>
+
+        <div class="Heading">
+          <div class="Cell"><p style="text-align: right;">Client Name</p></div>
+            <div class="Cell">
+              <p>
+                <select class="form-control" id="get_client_list"  style="background-color: #fceab6;border:1px solid">
+                <option value="0">Client Name</option>
+                {% for c in client_list %}
+                <option value="{{c.id}}">{{c.client_name}} </option>
+                {% endfor %}
+                </select>
+              </p>
+            </div>
+
+
+            <div class="Cell"><p style="text-align: right;">Vessel Name</p></div>
+            <div class="Cell">
+              <p><input type="text" name="" style="width: 196px;height: 32px;" id="get_ship_name"></p>
+            </div>
+
+
+            <div class="Cell"><p style="text-align: right;">Pool Name </p></div>
+              <div class="Cell" style='width:122px'>
+                  <p>
+                    <select class="form-control" id="get_pool_list"  style="background-color: #fceab6;border:1px solid">
+                      <option value="0">Pool Name</option>
+                      {% for p in pool_list %}
+                      <option value="{{p.id}}">{{p.pool_name}}</option>
+                      {% endfor %}
+                    </select>
+                  </p>
+              </div>
+
+              <div class="Cell" style="display: none;" id="show_pool_label"><p style="text-align: right;">Vessel Pool</p></div>
+              <div class="Cell" style='width:152px;display: none' id="show_other_pool">
+                  <p>
+                    <select class="form-control" id="get_other_pool_list"  style="background-color: #fceab6;border:1px solid">
+                      <option value="0"></option>                     
+                      <option value="Capetankers">Capetankers Fleet</option>
+                      <option value="Panamax">Panamax</option>
+                      <option value="Aframax">Aframax</option> 
+                      <option value="Others">Others </option>
+                    </select>
+                  </p>
+              </div>
+          </div>
+        
+          <div class="Row">
+            <div class="Cell"><p style="white-space: nowrap;text-align: right;">Length Overall</p></div>            
+            <div class="Cell">
+              <p><input type="number" name="" id="get_length"></p>
+            </div>
+            
+            <div class="Cell"><p style="text-align: right;">Width</p></div>            
+            <div class="Cell">
+              <p><input type="number" name="" id="get_width"></p>
+            </div>
+
+            <div class="Cell"><p style="text-align: right;">Depth</p></div>
+              <div class="Cell">
+                <p><input type="number" name="" id="get_depth"></p>
+              </div>
+          </div>
+        
+
+          <div class="Row">
+            <div class="Cell"><p style="white-space: nowrap;text-align: right;">Dead weight</p></div>
+            <div class="Cell">
+              <p><input type="number" name="" id="get_dead_weight"></p>
+            </div>
+            
+            <div class="Cell"><p style="white-space: nowrap;text-align: right;">Number of Tanks</p></div>
+            
+            <div class="Cell">
+              <p><input type="number" name="" id="get_no_tanks"></p>
+            </div>
+
+            <div class="Cell"><p style="white-space: nowrap;text-align: right;">IMO Number</p></div>
+            <div class="Cell">
+              <p><input type="number" name="" id="get_imo_number"></p>
+            </div>
+          </div>
+
+          
+
+
+
+          <div class="Row">
+            <div class="Cell"><p style="white-space: nowrap;text-align: right;">MMSI Number</p></div>
+            <div class="Cell">
+              <p><input type="number" name="" id="get_mmsi_number"></p>
+            </div>
+
+            <div class="Cell" id="show_account_details"><p style="text-align: right;">Account Tabs</p></div>
+            <div class="Cell">
+              <p>
+                <select class="form-control" id="get_account_name" style="background-color: #fceab6;border:1px solid">
+                  <option value="0">Account Name</option>
+                  {% for a in account_details %}
+                  <option value="{{a.accID}}">{{a.account_name}} </option>
+                  {% endfor %}
+                </select>
+              </p>
+            </div>
+          </div>
+
+          <div class="Row">
+            <div class="Cell">
+              <p><input type="checkbox"  id="check_heating_coil" style="text-align: right;">Heating Coil</p>
+            </div>
+            
+            <div class="Cell">
+              <p><input type="checkbox" name="" id="get_deck_mounted" style="text-align: right;">Deck Mounted</p>
+            </div>
+            
+            <div class="Cell">
+              <p><input type="checkbox" name="" id="get_hot_water" style="text-align: right;">Hot water</p>
+            </div>
+            
+            <div class="Cell"><p style="text-align: right;">Medium of Heating</p></div>
+            
+            <div class="Cell">
+              <p><input type="text" name="" id="get_medium_heating"></p>
+            </div>
+            
+            <div class="Cell">
+              <p><div id="get_ship_id_details"></div></p>
+            </div>
+          </div>
+
+          <div class="Row">
+            <div class="Cell"><p style="white-space: nowrap;text-align: right;">Number of Electrical Parts</p></div>
+            <div class="Cell">
+              <p><input type="number" name="" id="get_electrical_parts"></p>
+            </div>
+            
+            <div class="Cell"><p style="white-space: nowrap;text-align: right;">Number of Power Packs</p></div>
+            
+            <div class="Cell">
+              <p><input type="number" name="" id="get_power_packs"></p>
+            </div>
+
+            
+          </div>
+          
+        <div id="get_ship_id"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+  <div class="col-md-12">
+    <div class = "box box-success">
+      <div class="box-header with-border">
+        <table class="table table-bordered col-md-12" style="font-size: 12px;width: 100%;">        
+          <thead>
+            <tr>
+              <th colspan="6"></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>(1) Number of Auxillary Boiler for cargo heating</td>
+              <td><input type="number" id="no_auxillary_boiler" value="0"></td>
+              <td></td>
+              <td>(5) Steam Generation Capacity</td>
+              <td><input type="number" id="steam_generation_capacity" value="0"></td>
+              <td></td>
+            </tr>
+            <tr>
+              <td>(2) Optimum boiler load as per boiler specs</td>
+              <td><input type="number" id="optimum_boiler_load" value="0"></td>
+              <td></td>
+              <td>(6) Designed Heating Capability</td>
+              <td>
+                <select class="form-control" id="designed_heating_capacity" style="width: 95%;background-color: #fceab6;border:1px solid">
+                  <option value="0"></option>
+                  <option value="records">As per records</option>
+                  <option value="specs">As per specs</option>                  
+                </select>               
+              </td>
+              
+              <td style="text-align: left"> <input type="number" id="designed_capacity_txt" value="0"></td>
+            </tr>
+            <tr>
+              <td>(3) Auxillar Engine consumption used to run cargo heating boiler</td>
+              <td><input type="text" id="aux_engine_consumption" value="0">
+                <!-- <select class="form-control" style="width:174px;font-size: 12px;height: 27px" id="aux_engine_consumption">
+                  <option value="0"></option>
+                  <option value="yes">Yes</option>
+                  <option value="no">No</option>
+                </select> -->
+              </td>
+              <td></td>
+              <td>(7) Boiler Maintaience Date</td>
+              <td><input type="date" style="width:174px;font-size: 12px;height: 27px" id="boiler_maintenance_date"></td>
+              <td></td>
+            </tr>
+           <!--  <tr>
+              <td colspan="6"></td>
+            </tr> -->
+            <tr>
+              <td>(4) How many pumps can be run simultaneously at full capacity?</td>
+              <td><input type="number" id="full_capacity_deck_heater" value="0"></td>
+              <td></td>
+              <td>(8) Capacity of the pump ?</td>
+              <td><input type="number" id="pump_capacity_deck_heater" value="0"></td>
+              <td></td>                          
+
+            </tr>
+
+            <tr>
+              <td>(4.1) In port</td>
+              <td><input type="number" id="in_port" value="0"></td>
+              <td></td>
+              <td>(9) Capacity of Auxillary engines </td>
+              <td><input type="text" id="capacity_auxillary_engines" value="0"></td>
+              <td></td>
+              <!-- <td>(10) Number of Auxillary Engines</td>
+              <td><input type="number" id="pump_capacity_deck_heater" value="0"></td>
+              <td></td> -->
+            </tr>
+
+            <tr>
+              <td>(4.2) At Sea</td>
+              <td><input type="number" id="at_sea" value="0"></td>
+              <td></td>              
+              <td>(10) Number of Auxillary Engines</td>
+              <td><input type="text" id="no_auxillary_engines" value="0"></td>
+              <td></td>
+            </tr>
+            
+
+            <tr>
+              <td></td>
+              <td></td>
+              <td></td>              
+            </tr>
+            
+            <tr>
+              <td></td>
+              <td></td>
+              <td></td>              
+            </tr>
+
+          </tbody>
+          </table>
+
+          <center><i id="loader_1" class="fa fa-spinner fa-spin fa-5x" style="color:brown;display:none;"></i></center>      
+          <br>
+          <button class="btn btn-success" id="btn_submit">SUBMIT</button>&nbsp;
+          <button class="btn btn-warning" id="btn_update">UPDATE</button>&nbsp;
+          <button class="btn btn-danger" id="btn_clone" style="display: none" value="2">Clone</button>&nbsp;
+          <button class="btn btn-info" id="btn_export">EXPORT</button>&nbsp;
+         
+        </div>
+    </div>
+  </div>
+
+  <div class="col-md-12">
+    <div class = "box box-success">
+      <div class="row">
+        <div class="col-md-3 col-sm-6 col-xs-12">
+          <div class="info-box">
+            <span class="info-box-icon bg-aqua"><i class="fa fa-ship" aria-hidden="true"></i></span>
+            <div class="info-box-content">
+              <span class="info-box-text">Total Ships</span>
+              <span class="info-box-number">{{ship_count}}</span>
+            </div>
+          </div>
+        </div>  
+      </div>
+    </div>
+  </div>
+
+
+
+
+
+<script type="text/javascript">
+$('#get_clone_id').click(function(){
+  if($('#get_clone_id').is(":checked"))
+  {
+   $("#btn_submit").prop('disabled', false);
+    $('#get_client_list').prop('disabled', false);
+    $('#get_pool_list').prop('disabled', false);
+    $('#get_ship_id_details').css('display','none');
+  }
+  else
+  {
+    $("#btn_submit").prop('disabled', true);
+    $('#get_client_list').prop('disabled', true);
+    $('#get_pool_list').prop('disabled', true);
+    $('#get_ship_id_details').css('display','');
+  }
+})
+
+
+
+
+
+
+
+
+
+// $('#btn_clone').click(function(){
+//   var shipID            = $('#get_ship_list').val();
+//   var clientID          = $('#get_client_list').val();
+//   var ship_name         = $('#get_ship_name').val();
+//   var poolID            = $('#get_pool_list').val();
+//   var get_length        = $('#get_length').val();
+//   var get_width         = $('#get_width').val();
+//   var get_depth         = $('#get_depth').val();
+//   var get_dead_weight   = $('#get_dead_weight').val();
+//   var get_no_tanks      = $('#get_no_tanks').val();
+//   var get_imo_number    = $('#get_imo_number').val();
+//   var get_mmsi_number   = $('#get_mmsi_number').val();
+//   var get_account_name  = $('#get_account_name').val();
+//   var medium_heat       = $('#get_medium_heating').val();
+
+//   $('#get_client_list').prop('disabled', false);
+//   $('#get_pool_list').prop('disabled', false);
+//   $('#get_ship_id_details').css('display','none');
+
+//    if($('#get_hot_water').is(":checked"))
+//     {
+//       hot_water=1;
+//     }
+//     else
+//     {
+//       hot_water=0;
+//     }
+
+//     if($('#check_heating_coil').is(":checked"))
+//     {
+//       check_coil=1;
+//     }
+//     else
+//     {
+//       check_coil=0;
+//     }
+
+//     if($('#get_deck_mounted').is(":checked"))
+//     {
+//       deck_mounted=1;
+//     }
+//     else
+//     {
+//       deck_mounted=0;
+//     }
+
+//     $.ajax({
+//         url:"/hb/clone_ship_details/",
+//         type: "get",
+//         dataType:"json",
+//         data:{
+//           'client_id'      : clientID,
+//           'vess_name'      : ship_name,
+//           'pool_name'      : poolID,
+//           'lengthx'        : get_length,
+//           'width'          : get_width,
+//           'depth'          : get_depth,
+//           'dwdt'           : get_dead_weight,
+//           'num_tank'       : get_no_tanks,
+//           'num_imo'        : get_imo_number,
+//           'num_mmsi'       : get_mmsi_number,
+//           'acc_name'       : get_account_name,
+//           'medium_heating' : medium_heat,
+//           'ch_coil'        : check_coil,
+//           'deck'           : deck_mounted,
+//           'ch_water'       : hot_water,
+//         },
+//         success : function(obj){
+//           swal("Success","Succcessfully cloned","success")
+
+//         },
+//         error:function(err){
+//           console.log(JSON.stringify(err,null,4));
+//         }
+//     });
+
+// })
+
+
+
+
+$('#get_ship_list').change(function(){
+    var shipID   = $(this).val();
+    if(shipID==0){
+        //$('#btn_clone').css('display','none');
+        $("#btn_submit").prop('disabled', false);
+        $('#get_client_list').prop('disabled', false);
+        $('#get_pool_list').prop('disabled', false);
+        $('#get_client_list').val(0);
+        $('#get_pool_list').val(0);
+        $('#get_ship_name').val('');
+        $('#get_clone_id').prop('checked', false);
+
+    }else{
+    //$('#btn_clone').css('display','none');
+    $('#btn_submit').attr('disabled','disabled');
+    $('#get_client_list').attr('disabled','disabled');
+    $('#get_pool_list').attr('disabled','disabled');
+    $('#get_clone_id').prop('checked', false);
+}
+
+    $.ajax({
+        url:"/hb/ship_details/",
+        type: "get",
+        dataType:"json",
+        data: {
+            'shipID'  : shipID,
+        },
+        success : function(obj){
+        //console.log(obj)
+            $('#get_ship_id').val(obj[0]['ship_id']);
+            $('#get_ship_name').val(obj[0]['ship_name'].trim());
+            $('#get_client_list').val(obj[0]['client_id'])
+            $('#get_pool_list').val(obj[0]['pool_id'])
+            $('#get_length').val(obj[0]['length'])
+            $('#get_width').val(obj[0]['width'])
+            $('#get_depth').val(obj[0]['depth'])
+            $('#get_dead_weight').val(obj[0]['dead_weight'])
+            $('#get_no_tanks').val(obj[0]['num_of_tanks'])
+            $('#get_imo_number').val(obj[0]['imo_number'])            
+            $('#get_account_name').val((obj[0]['account_id']))
+          
+
+            $('#get_medium_heating').val(obj[0]['medium_of_heating'].trim())
+            $('#get_mmsi_number').val(obj[0]['mmsi'])
+            $('#get_ship_id_details').text("SHIP ID :"+obj[0]['ship_id']);
+            $('#get_ship_id_details').css('font-weight','bold')
+            if(obj[0]['display']=='yes'){
+                $('#show_account_details').css('display','')
+            }else{
+                $('#show_account_details').css('display','')
+
+            }
+
+            //get_client_list
+           //
+
+           if(obj[0]['heating_coil_flag']==true){
+              document.getElementById("check_heating_coil").checked = true;
+            }else{
+              document.getElementById("check_heating_coil").checked = false;
+            }
+
+            if(obj[0]['hot_water']==true){
+              document.getElementById("get_hot_water").checked = true;
+            }else{
+              document.getElementById("get_hot_water").checked = false;
+            }
+
+            if(obj[0]['deck_mounted_flag']==true){
+              document.getElementById("get_deck_mounted").checked = true;
+            }else{
+              document.getElementById("get_deck_mounted").checked = false;
+            }
+
+            $('#no_auxillary_boiler').val(obj[0]['no_auxillary_boiler'])
+            $('#steam_generation_capacity').val(obj[0]['steam_generation_capacity'])
+            $('#optimum_boiler_load').val(obj[0]['optimum_boiler_load'])
+            $('#designed_heating_capacity').val(obj[0]['designed_heating_capacity'])
+            $('#aux_engine_consumption').val(obj[0]['aux_engine_consumption'])
+            $('#boiler_maintenance_date').val(obj[0]['boiler_maintenance_date'])
+            $('#full_capacity_deck_heater').val(obj[0]['full_capacity_deck_heater'])
+            $('#pump_capacity_deck_heater').val(obj[0]['pump_capacity_deck_heater'])
+            $('#capacity_auxillary_engines').val(obj[0]['capacity_auxillary_engine'])
+            $('#no_auxillary_engines').val(obj[0]['no_auxillary_engines'])
+            $('#designed_capacity_txt').val(obj[0]['designed_capacity_txt'])
+
+
+            $('#get_electrical_parts').val(obj[0]['electrical_parts'])
+            $('#get_power_packs').val(obj[0]['power_packs'])
+
+
+            if(obj[0]['client_id']==8){
+              $('#show_pool_label').css('display','');
+              $('#show_other_pool').css('display','');
+              $('#get_other_pool_list').val(obj[0]['vessel_pool'])
+            }else{
+              $('#show_pool_label').css('display','none');
+              $('#show_other_pool').css('display','none');
+              $('#get_other_pool_list').val(0)
+            }
+
+
+
+            $('#in_port').val(obj[0]['in_port'])
+            $('#at_sea').val(obj[0]['at_sea'])     
+        },
+        error:function(err){
+          console.log(JSON.stringify(err,null,4));
+        }
+    });
+
+})
+
+
+
+$(document).on('change','#get_client_list',function(){
+  var selected_id=$(this).val();  
+  if (selected_id==8){
+    $('#show_pool_label').css('display','');
+    $('#show_other_pool').css('display','');
+  }else{
+    $('#show_pool_label').css('display','none');
+    $('#show_other_pool').css('display','none');
+  }
+
+
+  $.ajax({
+    url:'/hb/pool_selecthandler',
+    type:'GET',
+    dataType:'json',
+    data:{'id':selected_id
+    },
+    success:function(obj){
+      $("#get_pool_list").empty();
+      $("#get_pool_list").append('<option value=0>Select Vessel Name</option>');
+      for (var i=0;i<obj.length;i++){
+        $("#get_pool_list").append('<option value='+obj[i]['pool_id']+'>'+obj[i]['pool_name']+'</option>');
+      }
+
+    },
+    error:function(err){
+        console.log(JSON.stringify(err,null,4));
+    }
+
+  });
+});
+
+
+$("#get_ship_list").select2();
+
+$('#btn_update').click(function(){
+  var client_id                    = $('#get_client_list').val();
+  var vess_name                    = $('#get_ship_name').val();
+  var pool_name                    = $('#get_pool_list').val();
+  var loa                          = $('#get_length').val();
+  var width                        = $('#get_width').val();
+  var depth                        = $('#get_depth').val();
+  var dwdt                         = $('#get_dead_weight').val();
+  var num_tank                     = $('#get_no_tanks').val();
+  var num_imo                      = $('#get_imo_number').val();
+  var num_mmsi                     = $('#get_mmsi_number').val();
+  var acc_name                     = $('#get_account_name').val();
+  var ch_coilx                     = $('#check_heating_coil').val();
+  var deckx                        = $('#get_deck_mounted').val();
+  var ch_water                     = $('#get_hot_water').val();
+  var medium_heating               = $('#get_medium_heating').val();
+  var shipID                       = $('#get_ship_id').val();
+
+  var no_auxillary_boiler_s        = $('#no_auxillary_boiler').val()
+  var steam_generation_capacity_s  = $('#steam_generation_capacity').val()
+  var optimum_boiler_load_s        = $('#optimum_boiler_load').val()
+  var designed_heating_capacity_s  = $('#designed_heating_capacity').val()
+  var aux_engine_consumption_s     = $('#aux_engine_consumption').val()
+  var boiler_maintenance_date_s    = $('#boiler_maintenance_date').val()
+  var full_capacity_deck_heater_s  = $('#full_capacity_deck_heater').val()
+  var pump_capacity_deck_heater_S  = $('#pump_capacity_deck_heater').val()
+  var in_port_s                    = $('#in_port').val();
+  var at_sea_s                     = $('#at_sea').val();
+  var capacity_auxillary_engine_p  = $('#capacity_auxillary_engines').val()
+  var no_auxillary_engines_p       = $('#no_auxillary_engines').val()
+  var capacity_text                = $('#designed_capacity_txt').val();
+  var vessel_pool_s                = $('#get_other_pool_list').val();
+
+  var get_electrical_parts         = $('#get_electrical_parts').val();
+  var get_power_packs              = $('#get_power_packs').val();
+
+
+
+  if($('#get_hot_water').is(":checked"))
+  {
+    get_hot_water=1;
+    //alert(get_hot_water);
+  }
+  else
+  {
+    get_hot_water=0;
+    //alert(get_hot_water);
+  }
+
+  if($('#check_heating_coil').is(":checked"))
+  {
+    ch_coilx=1;
+   // alert(ch_coilx);
+  }
+  else
+  {
+    ch_coilx=0;
+    //alert(ch_coilx);
+  }
+
+  if($('#get_deck_mounted').is(":checked"))
+  {
+    deckx=1;
+    //alert(deckx);
+  }
+  else
+  {
+    deckx=0;
+    //alert(deckx);
+  }
+
+    $.ajax({
+        url:"/hb/update_ship_details/",
+        type: "get",
+        dataType:"json",
+        data: {
+            'client_id'                   : client_id,
+            'vess_name'                   : vess_name,
+            'pool_name'                   : pool_name,
+            'lengthx'                     : loa,
+            'width'                       : width,
+            'depth'                       : depth,
+            'dwdt'                        : dwdt,
+            'num_tank'                    : num_tank,
+            'num_imo'                     : num_imo,
+            'num_mmsi'                    : num_mmsi,
+            'acc_name'                    : acc_name,
+            'medium_heating'              : medium_heating,
+            'ch_coil'                     : ch_coilx,
+            'deck'                        : deckx,
+            'ch_water'                    : get_hot_water,
+            'shipID'                      : shipID,
+
+            'no_auxillary_boiler'         : no_auxillary_boiler_s,
+            'steam_generation_capacity'   : steam_generation_capacity_s,
+            'optimum_boiler_load'         : optimum_boiler_load_s,
+            'designed_heating_capacity'   : designed_heating_capacity_s,
+            'aux_engine_consumption'      : aux_engine_consumption_s,
+            'boiler_maintenance_date'     : boiler_maintenance_date_s,
+            'full_capacity_deck_heater'   : full_capacity_deck_heater_s,
+            'pump_capacity_deck_heater'   : pump_capacity_deck_heater_S,
+            'in_port_s'                   : in_port_s,
+            'at_sea_s'                    : at_sea_s,
+            'capacity_auxillary_engine_p' : capacity_auxillary_engine_p,
+            'no_auxillary_engines_p'      : no_auxillary_engines_p,
+            'capacity_text'               : capacity_text,
+            'vessel_pool_s'               : vessel_pool_s,
+            'get_electrical_parts'        : get_electrical_parts,
+            'get_power_packs'             : get_power_packs,
+        },
+        success : function(obj){
+           swal("Success","Succcessfully updated","success")
+
+        },
+        error:function(err){
+            console.log(JSON.stringify(err,null,4));
+        }
+    });
+})
+
+$('#btn_submit').click(function(){
+    var client_id       = $('#get_client_list').val();
+    var vess_name       = $('#get_ship_name').val();
+    var pool_name       = $('#get_pool_list').val();
+    var loa             = $('#get_length').val();
+    var width           = $('#get_width').val();
+    var depth           = $('#get_depth').val();
+    var dwdt            = $('#get_dead_weight').val();
+    var num_tank        = $('#get_no_tanks').val();
+    var num_imo         = $('#get_imo_number').val();
+    var num_mmsi        = $('#get_mmsi_number').val();
+    var acc_name        = $('#get_account_name').val();
+    var ch_coilx        = $('#check_heating_coil').val();
+    var deckx           = $('#get_deck_mounted').val();
+    var ch_water        = $('#get_hot_water').val();
+    var medium_heating  = $('#get_medium_heating').val();
+    var btn_clones      = $('#btn_clone').val();
+    var capacity_txt    = $('#designed_capacity_txt').val();
+    var vessel_pool     = $('#get_other_pool_list').val();
+    var g_electricals   = $('#get_electrical_parts').val();
+    var g_power_packs   = $('#get_power_packs').val();
+
+
+    if($('#get_hot_water').is(":checked"))
+      {
+        get_hot_water=1;
+        //alert(get_hot_water);
+      }
+      else
+      {
+        get_hot_water=0;
+        //alert(get_hot_water);
+      }
+
+      if($('#check_heating_coil').is(":checked"))
+      {
+        ch_coilx=1;
+       // alert(ch_coilx);
+      }
+      else
+      {
+        ch_coilx=0;
+        //alert(ch_coilx);
+      }
+
+      if($('#get_deck_mounted').is(":checked"))
+      {
+        deckx=1;
+        //alert(deckx);
+      }
+      else
+      {
+        deckx=0;
+        //alert(deckx);
+      }
+
+      var no_auxillary_boiler_s        = $('#no_auxillary_boiler').val()
+      var steam_generation_capacity_s  = $('#steam_generation_capacity').val()
+      var optimum_boiler_load_s        = $('#optimum_boiler_load').val()
+      var designed_heating_capacity_s  = $('#designed_heating_capacity').val()
+      var aux_engine_consumption_s     = $('#aux_engine_consumption').val()
+      var boiler_maintenance_date_s    = $('#boiler_maintenance_date').val()
+      var full_capacity_deck_heater_s  = $('#full_capacity_deck_heater').val()
+      var pump_capacity_deck_heater_S  = $('#pump_capacity_deck_heater').val()
+      var in_port_s                    = $('#in_port').val()
+      var at_sea_s                     = $('#at_sea').val()
+      var capacity_auxillary_engine_s  = $('#capacity_auxillary_engines').val()
+      var no_auxillary_engines_s       = $('#no_auxillary_engines').val()
+
+
+    $.ajax({
+        url:"/hb/submit_ship_details/",
+        type: "get",
+        dataType:"json",
+        data: {
+            'client_id'                     : client_id,
+            'vess_name'                     : vess_name,
+            'pool_name'                     : pool_name,
+            'lengthx'                       : loa,
+            'width'                         : width,
+            'depth'                         : depth,
+            'dwdt'                          : dwdt,
+            'num_tank'                      : num_tank,
+            'num_imo'                       : num_imo,
+            'num_mmsi'                      : num_mmsi,
+            'acc_name'                      : acc_name,
+            'medium_heating'                : medium_heating,
+            'ch_coil'                       : ch_coilx,
+            'deck'                          : deckx,
+            'ch_water'                      : get_hot_water,            
+            'btn_clones'                    : btn_clones,
+            
+            'no_auxillary_boiler_s'         : no_auxillary_boiler_s,
+            'steam_generation_capacity_s'   : steam_generation_capacity_s,
+            'optimum_boiler_load_s'         : optimum_boiler_load_s,
+            'designed_heating_capacity_s'   : designed_heating_capacity_s,
+            'aux_engine_consumption_s'      : aux_engine_consumption_s,
+            'boiler_maintenance_date_s'     : boiler_maintenance_date_s,
+            'full_capacity_deck_heater_s'   : full_capacity_deck_heater_s,
+            'pump_capacity_deck_heater_S'   : pump_capacity_deck_heater_S,
+            'in_port_s'                     : in_port_s,
+            'at_sea_s'                      : at_sea_s,
+            'capacity_auxillary_engine_s'   : capacity_auxillary_engine_s,
+            'no_auxillary_engines_s'        : no_auxillary_engines_s,
+            'capacity_txt'                  : capacity_txt,
+            'vessel_pool'                   : vessel_pool,
+            
+            'g_electricals'                 : g_electricals,
+            'g_power_packs'                 : g_power_packs,
+        },
+        success : function(obj){
+          swal("Success","Succcessfully submitted","success")
+          $("#btn_submit").prop('disabled', true);
+          if(btn_clones==2){
+            swal("Success","Succcessfully cloned","success")
+          }else{
+             swal("Success","Succcessfully submitted","success")
+          }
+
+        },
+        error:function(err){
+            console.log(JSON.stringify(err,null,4));
+        }
+    });
+
+})
+
+
+
+$('#btn_export').click(function(){
+    $('#loader_1').css('display','');
+     $.ajax({
+        url:"/hb/export_ship_details/",
+        type: "get",
+        dataType:"json",
+        data: {
+
+        },
+        success : function(obj){
+          swal("Success","Succcessfully Exported","success")
+          location.href='/hb/ship_details_download/'
+          $('#loader_1').css('display','none');
+
+        },
+        error:function(err){
+            console.log(JSON.stringify(err,null,4));
+        }
+    });
+})
+
+
+
+
+</script>
+
+<script type="text/javascript">
+    var config = {
+        '.chosen-select': {},
+        '.chosen-select-deselect': { allow_single_deselect: true },
+        '.chosen-select-no-single': { disable_search_threshold: 10 },
+        '.chosen-select-no-results': { no_results_text: 'Oops, nothing found!' },
+        '.chosen-select-width': { width: "95%" },
+    }
+    for (var selector in config) {
+        $(selector).chosen(config[selector]);
+    }
+</script>
+
+{% endblock %}

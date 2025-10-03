@@ -1,0 +1,150 @@
+
+<div class="row">
+  <div class="col-md-12">
+    <div class="box">
+      <div class="box-body">
+     
+        <table class="features-table" id="plan1">
+          <tr>
+              <td rowspan="{{plan1.summary.total_grades}}" bgcolor="{{i.color}}" class="col-md-4"><b><a href="{{plan1.summary.href}}" target="_blank">Plan {{plan1.summary.plan_type}}</a></b></td>
+              <td rowspan="{{plan1.summary.total_grades}}"><b>FOC</b> <br>{{plan1.summary.total_foc}}</td>
+              <td bgcolor="{{i.bg_color}}"><b>Grade</b></td>
+              <td bgcolor="{{i.bg_color}}"><b>Grade Name</b></td>
+              <td bgcolor="{{i.bg_color}}"><b>Min. Temp.</b></td>
+              <td bgcolor="{{i.bg_color}}"><b>Max. Temp.</b></td>
+              <td bgcolor="{{i.bg_color}}"><b>Avg. Temp.</b></td>
+              <td bgcolor="{{i.bg_color}}"><b>Quantity</b></td>
+              <!-- <td bgcolor="{{i.bg_color}}"><b>E</b></td> -->
+                   
+          </tr>
+         {%for key,value in plan1.summary.grade_wise_summary.items %}
+          <tr>
+            <td bgcolor="{{i.bg_color}}"><b>Grade {{value.cargo_grade_no}} </b></td>
+            <td>{{value.cargo_name}} </td>
+            <td>{{value.min_temp|floatformat:1}} </td>
+            <td>{{value.max_temp|floatformat:1}}</td>
+            <td>{{value.avg_temp|floatformat:1}}</td>
+            <td>{{value.quantity|floatformat:0}}</td>
+            <!-- <td>{{g.quantity}}</td> -->
+           
+          
+          </tr>
+            {%endfor%}
+        </table>
+        <table class="features-table" id="plan2">
+          <tr>
+              <td rowspan="{{plan2.summary.total_grades}}" bgcolor="{{i.color}}" class="col-md-4"><b><a href="{{plan2.summary.href}}" target="_blank">Plan {{plan2.summary.plan_type}}</a></b></td>
+              <td rowspan="{{plan2.summary.total_grades}}"><b>FOC</b> <br>{{plan2.summary.total_foc}}</td>
+              <td bgcolor="{{i.bg_color}}"><b>Grade</b></td>
+              <td bgcolor="{{i.bg_color}}"><b>Grade Name</b></td>
+              <td bgcolor="{{i.bg_color}}"><b>Min. Temp.</b></td>
+              <td bgcolor="{{i.bg_color}}"><b>Max. Temp.</b></td>
+              <td bgcolor="{{i.bg_color}}"><b>Avg. Temp.</b></td>
+              <td bgcolor="{{i.bg_color}}"><b>Quantity</b></td>
+              <!-- <td bgcolor="{{i.bg_color}}"><b>E</b></td> -->
+                   
+          </tr>
+         {%for key,value in plan2.summary.grade_wise_summary.items %}
+           <tr>
+            <td bgcolor="{{i.bg_color}}"><b>Grade {{value.cargo_grade_no}} </b></td>
+            <td>{{value.cargo_name}} </td>
+            <td>{{value.min_temp|floatformat:1}} </td>
+            <td>{{value.max_temp|floatformat:1}}</td>
+            <td>{{value.avg_temp|floatformat:1}}</td>
+            <td>{{value.quantity|floatformat:0}}</td>
+            <!-- <td>{{g.quantity}}</td> -->
+           
+          
+          </tr>
+            {%endfor%}
+        </table>
+        <table class="features-table" id="plan3">
+          <tr>
+              <td rowspan="{{plan3.summary.total_grades}}" bgcolor="{{i.color}}"><b><a href="{{plan3.summary.href}}" target="_blank">Plan {{plan3.summary.plan_type}}</a></b></td>
+              <td rowspan="{{plan3.summary.total_grades}}"><b>FOC</b> <br>{{plan3.summary.total_foc}}</td>
+              <td bgcolor="{{i.bg_color}}"><b>Grade</b></td>
+              <td bgcolor="{{i.bg_color}}"><b>Grade Name</b></td>
+              <td bgcolor="{{i.bg_color}}"><b>Min. Temp.</b></td>
+              <td bgcolor="{{i.bg_color}}"><b>Max. Temp.</b></td>
+              <td bgcolor="{{i.bg_color}}"><b>Avg. Temp.</b></td>
+              <td bgcolor="{{i.bg_color}}"><b>Quantity</b></td>
+              <!-- <td bgcolor="{{i.bg_color}}"><b>E</b></td> -->
+                   
+          </tr>
+         {%for key,value in plan3.summary.grade_wise_summary.items %}
+          <tr>
+            <td bgcolor="{{i.bg_color}}"><b>Grade {{value.cargo_grade_no}} </b></td>
+            <td>{{value.cargo_name}} </td>
+            <td>{{value.min_temp|floatformat:1}} </td>
+            <td>{{value.max_temp|floatformat:1}}</td>
+            <td>{{value.avg_temp|floatformat:1}}</td>
+            <td>{{value.quantity|floatformat:0}}</td>
+            <!-- <td>{{g.quantity}}</td> -->
+           
+          
+          </tr>
+            {%endfor%}
+        </table>
+        <table class="features-table" id="plan4">
+          <tr>
+              <td rowspan="{{plan4.summary.total_grades}}" bgcolor="{{i.color}}"><b><a href="{{plan4.summary.href}}" target="_blank">Plan {{plan4.summary.plan_type}}</a></b></td>
+              <td rowspan="{{plan4.summary.total_grades}}"><b>FOC</b> <br>{{plan4.summary.total_foc}}</td>
+              <td bgcolor="{{i.bg_color}}"><b>Grade</b></td>
+              <td bgcolor="{{i.bg_color}}"><b>Grade Name</b></td>
+              <td bgcolor="{{i.bg_color}}"><b>Min. Temp.</b></td>
+              <td bgcolor="{{i.bg_color}}"><b>Max. Temp.</b></td>
+              <td bgcolor="{{i.bg_color}}"><b>Avg. Temp.</b></td>
+              <td bgcolor="{{i.bg_color}}"><b>Quantity</b></td>
+              <!-- <td bgcolor="{{i.bg_color}}"><b>E</b></td> -->
+                   
+          </tr>
+         {%for key,value in plan4.summary.grade_wise_summary.items %}
+          <tr>
+            <td bgcolor="{{i.bg_color}}"><b>Grade {{value.cargo_grade_no}} </b></td>
+            <td>{{value.cargo_name}} </td>
+            <td>{{value.min_temp|floatformat:1}} </td>
+            <td>{{value.max_temp|floatformat:1}}</td>
+            <td>{{value.avg_temp|floatformat:1}}</td>
+            <td>{{value.quantity|floatformat:0}}</td>
+            <!-- <td>{{g.quantity}}</td> -->
+           
+          
+          </tr>
+            {%endfor%}
+        </table>
+        <table class="features-table" id="plan5">
+          <tr>
+              <td rowspan="{{plan5.summary.total_grades}}" bgcolor="{{i.color}}"><b><a href="{{plan5.summary.href}}" target="_blank">Plan {{plan5.summary.plan_type}}</a></b></td>
+              <td rowspan="{{plan5.summary.total_grades}}"><b>FOC</b> <br>{{plan5.summary.total_foc}}</td>
+              <td bgcolor="{{i.bg_color}}"><b>Grade</b></td>
+              <td bgcolor="{{i.bg_color}}"><b>Grade Name</b></td>
+              <td bgcolor="{{i.bg_color}}"><b>Min. Temp.</b></td>
+              <td bgcolor="{{i.bg_color}}"><b>Max. Temp.</b></td>
+              <td bgcolor="{{i.bg_color}}"><b>Avg. Temp.</b></td>
+              <td bgcolor="{{i.bg_color}}"><b>Quantity</b></td>
+              <!-- <td bgcolor="{{i.bg_color}}"><b>E</b></td> -->
+                   
+          </tr>
+         {%for key,value in plan5.summary.grade_wise_summary.items %}
+          <tr>
+            <td bgcolor="{{i.bg_color}}"><b>Grade {{value.cargo_grade_no}} </b></td>
+            <td>{{value.cargo_name}} </td>
+            <td>{{value.min_temp|floatformat:1}} </td>
+            <td>{{value.max_temp|floatformat:1}}</td>
+            <td>{{value.avg_temp|floatformat:1}}</td>
+            <td>{{value.quantity|floatformat:0}}</td>
+            <!-- <td>{{g.quantity}}</td> -->
+           
+          
+          </tr>
+            {%endfor%}
+        </table>
+     
+      
+      </div>
+    </div>
+  </div>
+</div>
+
+
+

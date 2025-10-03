@@ -1,0 +1,262 @@
+{% extends "base.html" %}
+{% block content %}
+
+<link rel="stylesheet" media="screen" href="/static/handsontable-master/dist/handsontable.full.css">
+<link href="/static/fixedTable/dataTables.bootstrap.css" rel="stylesheet"/>
+<script src="/static/js/chosen.jquery.js" type="text/javascript"></script>
+<script src="/static/datetimepicker/js/bootstrap-datetimepicker.min.js"></script>
+<link href="/static/datetimepicker/css/bootstrap-datetimepicker.min.css" rel="stylesheet"/>
+<link href="/static/style/chosen.css" rel="stylesheet"/>
+
+
+<div class="col-md-12">
+    <div class="box">
+        <div class="box-body">
+			<center><h3>Kinematic Viscocity Calculator</h3></center>
+		</div>
+	</div>
+</div>
+
+
+<div class="col-md-12">
+    <div class="box">
+        <div class="box-body">
+			<div class="form-group">
+	           <select class="form-control chosen-select" id="grade_list">
+	             <option value=0>Select Grade Name</option>
+	             {%for pl in grade %}
+	             <option value={{pl.id}}>{{pl.grade_name}}</option>
+	             {%endfor%}
+	           </select>
+         	</div>
+        </div>
+    </div>
+</div>
+
+<div class="col-md-12" style="display:none">
+    <div class="box">
+        <div class="box-body">
+			<div class="form-group">
+	           <label class="label-inline" id="k1">Kinematic 1</label><br><div  id="kv_value"></div>  
+	           <label class="label-inline" id="k2">Kinematic 2</label><br><div  id="kv_value1"></div>         
+	          
+         	</div>
+        </div>
+    </div>
+</div>
+
+<div class="col-md-12" style="display:none">
+    <div class="box">
+        <div class="box-body">
+			<div class="form-group">
+	           <label class="label-inline" id="c1">Cargo Temp 1</label><br><div  id="cargo_value"></div>
+	           <label class="label-inline" id="c2">Cargo Temp 2</label><br><div  id="cargo_value1"></div>
+         	</div>
+        </div>
+    </div>
+</div>
+
+<div class="col-md-12">
+    <div class="box">
+        <div class="box-body">
+			<div class="form-group">
+			<label>Input Cargo Temp.</label>
+	         <input type="text" id="LT" class="form-control">	         
+         	</div>
+        </div>
+    </div>
+</div>
+
+<div class="col-md-12">
+    <div class="box">
+        <div class="box-body">
+			<div class="form-group">
+			<label>Kinematic Viscocity (Cst)</label>
+	         <input type="text" id="result" class="form-control" readonly="enable" style="font-weight:bold" value="0.0">	       
+         	</div>
+        </div>
+    </div>
+</div>
+
+
+<div class="col-md-12">
+    <div class="box">
+        <div class="box-body">
+			<div class="form-group">
+	          <button type="button" class="btn btn-success col-md-12" id="calc">Submit</button>
+         	</div>
+        </div>
+    </div>
+</div>
+
+<script type="text/javascript">
+    var config = {
+		'.chosen-select' : {},
+        '.chosen-select-deselect': { allow_single_deselect: true },
+        '.chosen-select-no-single': { disable_search_threshold: 10 },
+        '.chosen-select-no-results': { no_results_text: 'Oops, nothing found!' },
+        '.chosen-select-width': { width: "95%" }
+    }
+    for (var selector in config) {
+        $(selector).chosen(config[selector]);
+    }
+</script>
+
+<script type="text/javascript">
+	$('#grade_list').change(function(){
+		var id = $('#grade_list').val();		
+		$.ajax({
+	    url  : '/hb/function_kv_calc',
+	    type : 'GET',
+	    datatype : 'JSON',
+	    data:{
+	    	'grade_id' : JSON.stringify(id),   
+	    },
+	    success: function(obj){	 
+	    	obj=JSON.parse(obj); 
+	    	for(var i=0;i<obj.length;i++)
+	    	{
+				var ct   = obj;
+				var none = ct[i]['dis'];
+				$('#kv_value').text(ct[i]['kv1']);
+				$('#kv_value1').text(ct[i]['kv2']);
+				$('#cargo_value').text(ct[i]['ct1']);	
+				$('#cargo_value1').text(ct[i]['ct2']);
+				$('#cargo_value1').css('display',none);
+				$('#kv_value1').css('display',none);
+				$('#c2').css('display',none);
+				$('#k2').css('display',none);
+			}	
+	    },
+	    error: function(err){
+	      $('#kv_value1').text('');
+		  $('#cargo_value1').text('');
+		  $('#kv_value').text('');
+		  $('#cargo_value').text('');
+	    }
+	  });
+	});
+</script>
+
+<script type="text/javascript">
+	$(document).ready(function(){
+		$('#cargo_value1').css('display','none')
+		$('#kv_value1').css('display','none')
+		$('#c2').css('display','none')
+		$('#k2').css('display','none')
+
+	})
+</script>
+
+<script type="text/javascript">
+	$('#calc').click(function(){
+		var inp 	  = $('#LT').val();
+		var grd 	  = $('#grade_list').val();
+		var kv_valid  = $('#kv_value').text();
+		var kv_valid1 = $('#kv_value1').text();
+		var ct_valid  = $('#cargo_value').text();
+		var ct_valid1 = $('#cargo_value1').text();
+
+
+		if(grd==0){
+			swal('Error','Please Select Cargo Grade','error')	
+			$('#result').val(0.0);
+			$('#LT').val('');	
+			$('select').prop('selectedIndex', 0);
+			return 0;				
+		}	
+		else if(inp=='')
+		{
+			swal('Error','Please Insert Cargo Temp','error')	
+			$('#result').val(0.0);
+			$('#LT').val('');
+			$('select').prop('selectedIndex', 0);
+			return 0;					
+		}
+		else if(kv_valid=='' || kv_valid1==''){
+			swal('Error','No record available','error')
+			$('#result').val(0.0);
+			$('#LT').val('');
+			$('select').prop('selectedIndex', 0);
+			return 0;			
+		}
+		else if(ct_valid=='' || ct_valid1==''){
+			swal('Error','No record available','error')
+			$('#result').val(0.0);			
+			$('#LT').val('');
+			$('select').prop('selectedIndex', 0);
+			return 0;			
+		}
+
+		calc();
+	})
+
+
+function calc()
+{
+
+	var KV1 = $('#kv_value').text();
+	var T1  = $('#cargo_value').text();
+	var KV2 = $('#kv_value1').text();
+	var T2  = $('#cargo_value1').text();	
+	var LogValFactorAT;
+	var ConstBFactor    = 0;	
+	var AT1 	 	    = parseFloat(T1)+273;
+	var AT2 	 	    = parseFloat(T2)+273;
+	var FactorAT 	    = (AT2/AT1).toFixed(4);
+	LogValFactorAT      = Math.log10(FactorAT);
+	var AKV1  		    = parseFloat(KV1)+0.8;
+	var LogValAKV1 		= Math.log10(AKV1);
+	var FinalLogValAKV1 = Math.log10(LogValAKV1);
+	var AKV2 			= parseFloat(KV2)+0.8;
+	var LogValAKV2  	= Math.log10(AKV2);
+	FinalLogValAKV2 	= Math.log10(LogValAKV2);
+	var BFactor  		= (FinalLogValAKV1-FinalLogValAKV2)/LogValFactorAT;
+	ConstBFactor 		= BFactor;
+	ConstBFactor 		= BFactor.toFixed(3);
+	var KVi 			= KV1; 
+	var Ti  			= T1; 
+	var BFactori 		= ConstBFactor;
+	var Tinput 			= parseFloat(document.getElementById("LT").value);
+	KVi 	 			= KV1;
+	Ti  	 			= T1;
+	BFactori 			= BFactor.toFixed(3);
+	KV 		 			= KV1;
+	T 		 			= T1;
+	BFactor  			= BFactor.toFixed(3);
+	var ATinput;
+	var ATT;
+	var FactorATT_Tinput;
+	var LogValueFactorATT_Tinput;
+	var prodLogValueFactorATT_Tinput_BFactor;
+	var AKV;
+	var LogValueAK;
+	var FinalLogValueAKV;
+	var D;
+	var Dpower10;
+	var FinalDpower10;
+	var CKV;
+	
+	ATinput 		 		 			 = parseFloat(Tinput)+273;
+	ATT 			 		 			 = parseFloat(T) + 273;
+	FactorATT_Tinput 		 			 = ATinput/ATT;
+	LogValueFactorATT_Tinput 			 = Math.log10(FactorATT_Tinput);
+	prodLogValueFactorATT_Tinput_BFactor = BFactor * LogValueFactorATT_Tinput;
+	AKV 			 					 = parseFloat(KV)+0.8;
+	LogValueAKV 	 					 = Math.log10(AKV);
+	FinalLogValueAKV 					 = Math.log10(LogValueAKV);
+	D 				 					 = FinalLogValueAKV - prodLogValueFactorATT_Tinput_BFactor;
+	Dpower10 		 					 = Math.pow(10, D);
+	FinalDPower10 	 					 = Math.pow(10, Dpower10);
+	CKV 			 					 = (FinalDPower10 - 0.8).toFixed(3);
+	//var r 			 				 = document.getElementById("result");
+	//r.value = CKV;
+	if(CKV=='NaN'){
+		$('#result').val(0.0);
+	}else{
+	$('#result').val(CKV);
+	}
+}
+</script>
+
+{% endblock %}

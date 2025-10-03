@@ -1,0 +1,362 @@
+{% extends "base.html" %}
+{% block content %}
+<!--  -->
+<link rel="stylesheet" media="screen" href="/static/handsontable-master/dist/handsontable.full.css">
+<script src="/static/handsontable.full.js"></script>
+
+<script src="https://code.jquery.com/jquery-1.11.1.min.js"></script>
+<script src="https://momentjs.com/downloads/moment.js"></script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pikaday/1.8.0/pikaday.js"></script>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/pikaday/1.8.0/css/pikaday.css" rel="stylesheet"/>
+
+<script src="/static/js/chosen.jquery.js" type="text/javascript"></script>
+<script src="/static/datetimepicker/js/bootstrap-datetimepicker.min.js"></script>
+<link href="/static/datetimepicker/css/bootstrap-datetimepicker.min.css" rel="stylesheet"/>
+<link href="/static/style/chosen.css" rel="stylesheet"/>
+
+<link href="/static/js/select2/select2.css" rel="stylesheet"/>
+<script src="/static/js/select2/select2.full.js"></script>
+<script src="/static/js/select2/select2.js"></script>
+
+<script>
+
+
+
+$(document).on('change','#ship_list',function(){
+    id = $('#ship_list').val();   
+    $.ajax({
+      url     :'/hb/voyage_handler',
+        type    :'GET',
+        dataType  :'json',
+        data    :
+        {
+          'id':id
+        },
+        success:function(obj)
+        {
+          console.log(obj);
+            $("#voyage_list").empty();
+            $("#voyage_list").append('<option value=0>Select Voyage No.</option>');
+            for (var i=0;i<obj.length;i++)
+            {
+                $("#voyage_list").append('<option value='+obj[i]['id']+'>'+obj[i]['voyage_no']+'</option>');
+            }
+
+        },
+        error:function(err)
+        {
+
+        }
+    });
+});
+
+
+
+var dynamic_columns=0;
+$(document).on('change','#voyage_list',function(){
+	var v_id=$("#voyage_list").val();
+	$("#entry_good").empty();
+    $('#hla').show();
+    $('#view_part').show();
+	$.ajax({
+		url:'/hb/total_gradeselecthandler',
+		type:'GET',
+		dataType:'json',
+		data:{'id':v_id},
+		success:function(obj){
+			dynamic_columns=parseInt(obj[0]['tot_grade']);
+			get_handson();
+			get_handson_2();		
+			get_chp_data();
+		},
+
+		error:function(err){
+			alert(JSON.stringify(err,null,4));
+		}
+	})
+});
+
+var VA_table1;
+var VA_table;
+//var grade_temp =0;
+function get_handson()
+{
+	container=document.getElementById('chp_form');
+	$("#chp_form").empty();
+	data = [];
+	for(var i = 0; i < 200; i++){
+		data.push({
+			'date' 				: '',
+			'cargo_qty' 		: '0',
+			'heat_from' 		: null,
+			'heat_to' 			: null,
+			'total_hours' 		: null,
+            'air_temp'    		: null,
+            'sea_temp'    		: null,
+            'wind_force'  		: null,
+            'wind_dir'    		: null,
+			'pp' 				: null,
+			'total_fo' 			: null,
+			'load' 				: null,
+			'MT_Hour' 			: null,
+			'EFF' 				: null,
+      		//'rec_heating_hours' : '',
+      		//'grade_temp' 		: "",      		
+		});
+
+		data[i]['grade_temp'] 	= {};
+		data[i]['grade_foc']  	= {};
+		data[i]['CT'] 			= {};
+		for(var j=0;j<dynamic_columns;j++)
+		{
+			data[i]['CT'][j]         = null;
+			data[i]['grade_foc'][j]  = null;
+			data[i]['grade_temp'][j] = null;
+		}
+	}
+
+	columns     = [ {data : 'date'}, {data : 'cargo_qty'}]
+	colHeaders  = ['Date', 'Cargo Qty']
+	for(var i= 0;i<dynamic_columns;i++)
+	{
+		//console.log('grade_temp' + i)
+		columns.push({data:'grade_temp'});
+		colHeaders.push('Grade '+ (i+1) +' Temp');
+	}
+
+	columns.push({data : 'heat_from'});
+	columns.push({data : 'heat_to'});
+
+	colHeaders.push('Heat From');
+	colHeaders.push('Heat To');
+
+  	//colHeaders.push('Rec.Heat Hours');
+  	//.push({data : 'rec_heating_hours'});
+
+	colHeaders.push('Total Hours');
+	columns.push({data : 'total_hours'});
+
+	for(var i=0;i<dynamic_columns;i++)
+	{		
+		columns.push( { data : 'grade_foc.' + i});		
+		colHeaders.push('Grade '+ (i+1) +' FOC');
+	}
+	columns.push({data : 'pp'});
+	columns.push({data : 'total_fo'});
+	colHeaders.push('PP');
+	colHeaders.push('Total FO');
+	for(var i=0;i<dynamic_columns;i++)
+	{		
+		columns.push( { data : 'CT.' + i});		
+		colHeaders.push('CT'+ (i+1));
+	}
+
+	columns.push({data : 'air_temp'});
+    columns.push({data : 'sea_temp'});
+	columns.push({data : 'wind_force'});
+	columns.push({data : 'wind_dir'});
+    colHeaders.push('Air Temp');
+	colHeaders.push('Sea Temp');
+	colHeaders.push('Wind Force');
+	colHeaders.push('Wind Dir.(True)');
+	columns.push({data : 'load'});
+	columns.push({data : 'MT_Hour'});
+	columns.push({data : 'EFF'});
+	colHeaders.push('Load');
+	colHeaders.push('MT Hours');
+	colHeaders.push('EFF');
+
+	
+	VA_table1 = new Handsontable(container, {
+		stretchH   : 'all',
+		data       : data,
+		columns    : columns,
+		colHeaders : colHeaders,
+		colWidths  : [110, 100,100,120,120,100,100,80,80,80,80,80,80,80,80,80,100,80,80,80],
+ 	});	
+}
+
+
+$(document).on('click','#submit_vessel',function(){
+	submit_chp();
+});
+
+
+$(document).on('click','#hla',function(){
+	var voy_id = $("#voyage_list").val();
+	var link   = '/hb/view_hla/?voy_id='+voy_id;
+	window.open(link,'_blank');
+});
+
+// var VA_table=null;
+
+function get_handson_2()
+{
+	$("#chp_head_form").empty();
+	data = [];
+	columns = [{data : 'name', readOnly: true},{data : 'cargo', readOnly: true}, {data : 'start', type: 'date', dateFormat: 'YYYY-MM-DD', correctFormat: true}, {data : 'end', type: 'date', dateFormat: 'YYYY-MM-DD', correctFormat: true}];
+colHeaders = ['Grade','Cargo', 'Start', 'End'];
+container  = document.getElementById('chp_head_form');
+VA_table   = new Handsontable(container,{
+	data : data,
+	colHeaders : colHeaders,
+	stretchH : 'all',
+	contextMenu : true,
+	columns : columns,
+});
+	var v_id=$("#voyage_list").val();
+	$.ajax({
+		url 		: '/hb/chp_start_end_date',
+		type 		: 'GET',
+		dataType 	: 'json',
+		data:
+		{
+			'voy_id' : v_id
+		},
+		success:function(obj){
+		for(var i=0;i<obj.length;i++)
+		{
+			data.push({
+				name  : "Grade "+(i+1),
+				start : obj[i]['start'],
+				end   : obj[i]['end'],
+        		cargo : obj[i]['cargo'],
+        		ir_id : obj[i]['ir_id'],
+			})
+		}
+		    get_chp_details(data);
+			VA_table.loadData(data);
+		},
+		error:function(err){
+
+		}
+	});
+}
+
+function hide(){
+	$('#entry_good').hide();
+}
+
+
+function get_chp_data(){
+	var voy_id = $("#voyage_list").val();
+	$.ajax({
+		url 		: '/hb/get_chp_details',
+		type 		: 'GET',
+		dataType 	: 'json',
+		data:
+		{
+			'voy_id' : voy_id
+		},
+		success:function(obj){
+			//console.log(obj)			
+			//for(var r=0;r<obj['chp_data'].length;r++){
+				//(obj['chp_data'][r]['grade_temp'],obj['chp_data'][r]['date'])
+				
+
+				VA_table1.loadData(JSON.parse(JSON.stringify(obj['chp_data'])))
+				//VA_table1.loadData(obj['grade_temp'])
+			//}
+		},
+		error:function(err){
+
+		}
+	});
+}
+
+
+function get_chp_details(data){
+	$(document).on('click','#update_chp_date',function(){
+		var voyage=$("#voyage_list").val();
+		$.ajax({
+			url 		: '/hb/update_chp_start_end_date/',
+			type 		: 'POST',
+			dataType 	: 'JSON',
+			data:
+			{
+				'voy_id' : voyage,
+				'data'   : JSON.stringify(data),
+			},
+			success:function(obj){
+				if(obj=='done'){					
+					$("#entry_good").css('display','');
+        			$("#entry_good").removeClass("alert-error");
+        			$("#entry_good").addClass("alert-success");
+        			$("#entry_good").empty();
+        			$("#entry_good").html("<h4>	<i class='icon fa fa-check'></i>CHP Start Date and CHP End Date succesfully updated.</h4>");
+				}
+			},
+			error:function(err){
+				alert(JSON.stringify(err,null,4));
+			}
+		});
+	})
+}
+</script>
+
+<section class="container">
+	<div class="col-md-10">
+		<div clas="box">
+			<h3>UPDATE CHP</h3>
+			<div class="box-body">
+			    <div class="col-md-5" >
+		            <div class = "form-group">		                
+		                <select class="form-control chosen-select" id="ship_list">
+		                  <option value=0>Select Ship Name</option>
+		                  {%for sh in ship_list%}
+		                  <option value={{sh.id}}>{{sh.ship_name}} - {{sh.pool_name}} - {{sh.client_name}}</option>
+		                  {%endfor%}
+		                </select>
+		            </div>
+			    </div>
+
+	        <div class="col-md-3">
+	            <div class="form-group">	             
+	               <select class="form-control" id="voyage_list">
+	              </select>
+	            </div>
+	        </div>
+
+			<script type="text/javascript">
+			    var config = {
+			        '.chosen-select': {},
+			        '.chosen-select-deselect': { allow_single_deselect: true },
+			        '.chosen-select-no-single': { disable_search_threshold: 10 },
+			        '.chosen-select-no-results': { no_results_text: 'Oops, nothing found!' },
+			        '.chosen-select-width': { width: "95%" }
+			    }
+			    for (var selector in config) {
+			        $(selector).chosen(config[selector]);
+			    }
+
+          
+			</script>
+
+	<div class="col-md-12">
+		<div class="box">
+			<div class="box-header">
+			
+			</div>
+			<div class="box-body">
+				<div class = 'handsontable' style="height:200px; overflow: auto;" data-originalstyle="height: 200px; overflow: auto"  id = "chp_form"></div>
+			</div>
+		</div>
+	</div>
+
+	
+
+	<div class="col-md-12" style="display: none;">
+		<div class="box" style="height:200px">
+			<div class="box-header">			
+			</div>
+			<div class="box-body" style="height:200px">
+				<div class = 'handsontable' style="overflow: auto; height:150px" data-original style="height:200px; overflow: auto"  id = "chp_head_form"></div>
+			</div>
+		</div>
+	</div>
+
+	
+</section>
+
+{% endblock %}

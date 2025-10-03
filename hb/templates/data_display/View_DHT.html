@@ -1,0 +1,1103 @@
+{% extends "base.html" %}
+{% block content %}
+<style type="text/css">
+#dht_trans_data  thead th{
+    text-align: center;
+}
+</style>
+
+<link rel="stylesheet" media="screen" href="/static/handsontable-master/dist/handsontable.full.css">
+<link href="/static/style/chosen.css" rel="stylesheet"/>
+<script src="/static/handsontable.full.js"></script>
+<script src="/static/jquery.nicescroll.min.js"></script>
+<script src="/static/jquery.nicescroll.plus.js"></script>
+<script src="/static/js/jquery.tabletojson.min.js"></script>
+<script src="https://code.highcharts.com/highcharts.js"></script>
+<script src="https://code.highcharts.com/modules/exporting.js"></script>
+<script src="/static/js/editabletable.js"></script>
+<script src="/static/fixedTable/jquery.dataTables.js"></script>
+<script src="/static/fixedTable/dataTables.fixedColumns.js"></script>
+<script src="/static/fixedTable/dataTables.bootstrap.js"></script>
+<link href="/static/fixedTable/dataTables.bootstrap.css" rel="stylesheet"/>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/sweetalert/1.1.3/sweetalert.min.css" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/sweetalert/1.1.3/sweetalert.min.js"></script>
+<script src="/static/js/jquery.tabletojson.min.js"></script>
+
+
+
+
+<div class = "box box-success">
+    <div class="box-header with-border">
+    <h3 class="box-title">Daily Heating Telegram</h3>
+     <div class = "box-body table-responsive">
+        <table class = "table table-bordered">
+            <thead>
+                <th>Date</th>
+                <th>Time</th>
+                <th>Vessel Name</th>
+                <th>Voy No</th>
+                <th>No.of Tanks</th>
+                <th>Remote/Manual</th>
+            </thead>
+            <tr>
+                <td>{{ dht_head.date |date:"d-M-Y" }}</td>
+                <td>12:00:00</td>
+                <td>{{ship_name}}</td>
+                <td>{{voy_no}}</td>
+                <td>{{tank}}</td>
+                <td>
+                  {% if dht_trans_data.0.remote == 1 %}
+                    <font color="orange"><b>Remote</b></font>
+                  {% elif dht_trans_data.0.manual == 1 %}
+                    <font color="green"><b>Manual</b></font>
+                  {% elif dht_trans_data.0.remote == 0 and  dht_trans_data.0.remote == 0  %}
+                   <font color="red"><b>Remote Manual</b></font>
+                  {% endif %}
+                </td>
+            </tr>
+        </table>
+     </div>
+    </div>
+</div>
+
+<div class="container">
+  <div class="row">
+    <center>
+      <label class="checkbox-inline"><input type="checkbox" name="car" id="remote" onclick="OnChangeCheckbox(this)"  {{check_rem}}/><b> Remote</b></label>
+      <label class="checkbox-inline"><input type="checkbox" name="car" id="manual" onclick="OnChangeCheckbox(this)"  {{check_man}}/><b> Manual</b></label>
+      <div style="display:{{show}}"><label class="checkbox-inline"><input type="checkbox" name="car" id="convert_degree" onclick="OnChangeCheckbox1(this)" {{check_faren}}/><b>&#8451;</b></label></div>
+    </center>
+  </div>
+</div>
+
+<script type="text/javascript">
+function OnChangeCheckbox1()
+{
+    if($('#convert_degree').is(":checked"))
+    {
+      degree=1;
+    }
+    else
+    {
+      degree=0;
+    }
+}
+</script>
+
+
+<script type="text/javascript">
+  function OnChangeCheckbox(){
+    if($('#remote').is(":checked"))
+    {
+      remote=1;
+    }
+    else
+    {
+      remote=0;
+    }
+
+    if($('#manual').is(":checked"))
+    {
+      manual=1;
+    }
+    else
+    {
+      manual=0;
+    }
+
+    if($('#convert_degree').is(":checked"))
+    {
+      degree=1;
+    }
+    else
+    {
+      degree=0;
+    }
+
+    var remote = remote;
+    var manual = manual;
+    var _url   = window.location.href
+    var dhtID  = parseURLParams(_url)['dht_id']
+    $.ajax({
+      url      : '/hb/update_remote_manual_tank/',
+      type     : 'GET',
+      dataType : 'JSON',
+      data:{
+        'remote' : JSON.stringify(remote),
+        'manual' : JSON.stringify(manual),
+        'DHT_ID' : JSON.stringify(dhtID),
+      },
+      success:function(obj){
+
+      },
+      error:function(err){
+
+      }
+  });
+}
+</script>
+
+
+<div class = "box box-success">
+    <div class="box-header with-border">
+    <h3 class="box-title">Tank wise Temp Details</h3>
+     <div class = "box-body table-responsive" style="height:100%">
+        <div id = "edit_dht_tank"></div>
+     </div>
+    </div>
+</div>
+
+<style type="text/css">
+.handsontable col.rowHeader {
+  width: 180px;
+}
+</style>
+
+<script type="text/javascript">
+	$(document).ready(function(){
+		OnChangeCheckbox1();
+	})
+</script>
+
+
+<script type="text/javascript">
+
+
+   function update_dht(){
+        var container = edit_dht.getData();
+        var curr_url  = window.location.href
+        var dht_id    = parseURLParams(curr_url)['dht_id']
+
+        try{
+        	var deg = degree;
+        }
+        catch(err){
+        	deg = 0
+        }
+        $.ajax({
+          url      : '/hb/update_edit_dht/',
+          type     : 'GET',
+          dataType : 'JSON',
+          data:{
+            'dht_details' : JSON.stringify(container),
+            'dhtID'       : JSON.stringify(dht_id),
+            'degree' 		: JSON.stringify(deg),
+          },
+          success:function(obj){
+            //console.log(JSON.stringify(obj,null,4));
+          },
+          error:function(err){
+            //console.log(JSON.stringify(err,null,4));
+          }
+      })
+    }
+</script>
+
+<script type="text/javascript">
+function get_Edit_DHT(){
+    var dht_handson;
+    var curr_url = window.location.href
+    var dht_id   = parseURLParams(curr_url)['dht_id']
+    $.ajax({
+        url      : '/hb/get_dht_details/',
+        type     : 'GET',
+        dataType : 'json',
+        data:
+        {
+          'dht_id' : JSON.stringify(dht_id),
+        },
+        success:function(obj){
+            $("#edit_dht_tank").empty();
+            container = document.getElementById('edit_dht_tank');
+            data      = [];
+            for(var i = 0; i< obj.length;i++){
+                data.push({
+                  'tank'        : obj[i]['tank'],
+                  'qty'         : obj[i]['qty'],
+                  'cargo_grade' : obj[i]['cargo_name'],
+                  'grade_no'    : obj[i]['grade_no'],
+                  'rem_top'     : obj[i]['rem_top'],
+                  'rem_middle'  : obj[i]['rem_middle'],
+                  'rem_bottom'  : obj[i]['rem_bottom'],
+                  'man_top'     : obj[i]['man_top'],
+                  'man_middle'  : obj[i]['man_middle'],
+                  'man_bottom'  : obj[i]['man_bottom'],
+                  'cond_temp'   : obj[i]['cond_temp'],
+                  'avg_temp'    : obj[i]['avg_temp'],
+                  'remote'      : obj[i]['remote'],
+                  'manual'      : obj[i]['manual'],
+                  'cargo'       : obj[i]['cargo_id'],
+                });
+            }
+
+            columns       = [{data : 'tank', renderer: bgcolor},{data : 'qty', renderer: bgcolor},{data : 'cargo_grade', renderer: bgcolor},{data : 'grade_no', renderer: bgcolor},{data : 'rem_top'},{data : 'rem_middle'},{data : 'rem_bottom'},{data : 'man_top'},{data : 'man_middle'},{data : 'man_bottom'},{data : 'cond_temp'},{data : 'avg_temp' , editor: false, renderer: bgcolor}]
+            colHeaders    = ['Tank','Quantity','Cargo Grade','Grade No','R_Top','R_Middle','R_Bottom','M_Top','M_Middle','M_Bottom','Cond.Temp','AVG Temp']
+            edit_dht      = new Handsontable(container,{
+            data          : data,
+            colHeaders    : colHeaders,
+            columns       : columns,
+            columnSorting : true,
+          });
+        },
+        error:function(err){
+
+        }
+    });
+}
+
+function bgcolor(instance, td, row, col, prop, value, cellProperties) {
+    Handsontable.renderers.TextRenderer.apply(this, arguments);
+    var data     = instance.getData();
+    var valueAtC = data[row][2];
+
+    if (valueAtC > value) {
+      td.style.backgroundColor = 'red';
+    } else {
+      td.style.backgroundColor = '#ffffb3';
+    }
+    return td;
+  };
+
+
+function get_edit_remark_with_cons(){
+    var curr_url = window.location.href
+    var dht_id   = parseURLParams(curr_url)['dht_id']
+     $.ajax({
+        url      : '/hb/get_edit_dht_head/',
+        type     : 'GET',
+        dataType : 'json',
+        data:
+        {
+          'dht_id' : JSON.stringify(dht_id),
+        },
+        success:function(obj){
+            $("#remark").text(obj[0]['remark']);
+            $("#remark_details_with_consumption").empty();
+            container = document.getElementById('remark_details_with_consumption');
+            data      = [];
+            data.push({
+              'fo'    : obj[0]['ch_FO'],
+              'lsfo'  : obj[0]['ch_LSFO'],
+              'vlsfo' : obj[0]['ch_vlsfo'],
+              'ulsfo' : obj[0]['ch_ulsfo'],
+              'mgo'   : obj[0]['ch_MGO'],
+              'lsmgo' : obj[0]['ch_LSMGO'],
+              'mdo'   : obj[0]['ch_MDO'],
+              'total' : obj[0]['ch_tot_cons'],
+            });
+
+              columns    = [{data : 'fo'},{data : 'lsfo'},{data : 'vlsfo'},{data : 'ulsfo'},{data : 'mgo'},{data : 'mdo'},{data : 'lsmgo'},{data : 'total'}]
+              //colHeaders = ['FO','LSFO','MDO','MGO','LSMGO','VLSFO','ULSFO','Total']
+              colHeaders = ['FO','LSFO','VLSFO','ULSFO','MGO','LSMGO','LSMDO','Total']
+              remark_with_cons   = new Handsontable(container,{
+              data          : data,
+              colHeaders    : colHeaders,
+              columns       : columns,
+              columnSorting : true,
+            });
+
+            remark_with_cons.updateSettings({
+            afterDocumentKeyDown:function(e){
+                var selection = remark_with_cons.getData();
+                if(e.keyCode===13)
+                {
+                    var datava2         = remark_with_cons.getData();
+                    //var datava5       = hot3.getData();
+                    var someArray       = [selection[0]['fo'],selection[0]['lsfo'],selection[0]['mdo'],selection[0]['mgo'],selection[0]['lsmgo'],selection[0]['vlsfo'],selection[0]['ulsfo']];
+                    if(selection[0]['fo']==null)
+                    {
+                      selection[0]['fo']=0;
+                    }
+                    if(selection[0]['lsfo']==null)
+                    {
+                      selection[0]['lsfo']=0;
+                    }
+                    if(selection[0]['mdo']==null)
+                    {
+                      selection[0]['mdo']=0;
+                    }
+                    if(selection[0]['mgo']==null)
+                    {
+                      selection[0]['mgo']=0;
+                    }
+                    if(selection[0]['lsmgo']==null)
+                    {
+                      selection[0]['lsmgo']=0;
+                    }
+                    if(selection[0]['ulsfo']==null)
+                    {
+                      selection[0]['ulsfo']=0;
+                    }
+                    if(selection[0]['vlsfo']==null)
+                    {
+                      selection[0]['vlsfo']=0;
+                    }
+
+                    total               = parseFloat(selection[0]['fo'])+parseFloat(selection[0]['lsfo'])+parseFloat(selection[0]['mdo'])+parseFloat(selection[0]['mgo'])+parseFloat(selection[0]['lsmgo'])+parseFloat(selection[0]['vlsfo'])+parseFloat(selection[0]['ulsfo']);
+                    datava2[0]['total'] = total.toFixed(2);
+                    remark_with_cons.loadData(datava2);
+                }
+            }
+        });
+
+        },
+        error:function(err){
+
+        }
+    });
+}
+
+function get_edit_power_with_cons(){
+    var curr_url = window.location.href
+    var dht_id   = parseURLParams(curr_url)['dht_id']
+      $.ajax({
+        url      : '/hb/get_power_dht_head/',
+        type     : 'GET',
+        dataType : 'json',
+        data:
+        {
+          'dht_id' : JSON.stringify(dht_id),
+        },
+        success:function(obj){
+            $("#power_consumption").empty();
+            container = document.getElementById('power_consumption');
+            data      = [];
+            data.push({
+              'fo_pck'    : obj[0]['fo_pck'],
+              'lsfo_pck'  : obj[0]['lsfo_pck'],
+              'vlsfo_pck' : obj[0]['vlsfo_pck'],
+              'ulsfo_pck' : obj[0]['ulsfo_pck'],
+              'mgo_pck'   : obj[0]['mgo_pck'],
+              'lsmgo_pck' : obj[0]['lsmgo_pck'],
+              'lsmdo_pck' : obj[0]['lsmdo_pck'],
+              'total_pck' : obj[0]['tot_cons_pck'],
+            });
+
+            columns    = [{data : 'fo_pck'},{data : 'lsfo_pck'},{data : 'vlsfo_pck'},{data : 'ulsfo_pck'},{data : 'mgo_pck'},{data : 'lsmgo_pck'},{data : 'lsmdo_pck'},{data : 'total_pck'}]
+            colHeaders = ['FO','LSFO','VLSFO','ULSFO','MGO','LSMGO','LSMDO','Total']
+            power_cons   = new Handsontable(container,{
+            data          : data,
+            colHeaders    : colHeaders,
+            columns       : columns,
+            columnSorting : true,
+          });
+
+            power_cons.updateSettings({
+            afterDocumentKeyDown:function(e){
+                var selection_pck = power_cons.getData();
+
+                if(e.keyCode===13)
+                {
+                    var datava_pck      = power_cons.getData();
+                    //var datava5       = hot3.getData();
+                    var someArray       = [selection_pck[0]['fo_pck'],selection_pck[0]['lsfo_pck'],selection_pck[0]['lsmdo_pck'],selection_pck[0]['mgo_pck'],selection_pck[0]['lsmgo_pck'],selection_pck[0]['vlsfo_pck'],selection_pck[0]['ulsfo_pck']];
+                    if(selection_pck[0]['fo_pck']==null)
+                    {
+                      selection_pck[0]['fo_pck']=0;
+                    }
+                    if(selection_pck[0]['lsfo_pck']==null)
+                    {
+                      selection_pck[0]['lsfo_pck']=0;
+                    }
+                    if(selection_pck[0]['lsmdo_pck']==null )
+                    {
+                      selection_pck[0]['lsmdo_pck']=0;
+                    }
+                    if(selection_pck[0]['mgo_pck']==null )
+                    {
+                      selection_pck[0]['mgo_pck']=0;
+                    }
+                    if(selection_pck[0]['lsmgo_pck']==null)
+                    {
+                      selection_pck[0]['lsmgo_pck']=0;
+                    }
+                    if(selection_pck[0]['ulsfo_pck']==null)
+                    {
+                      selection_pck[0]['ulsfo_pck']=0;
+                    }
+                    if(selection_pck[0]['vlsfo_pck']==null)
+                    {
+                      selection_pck[0]['vlsfo_pck']=0;
+                    }
+
+                   total_pck                  = parseFloat(selection_pck[0]['fo_pck'])+parseFloat(selection_pck[0]['lsfo_pck'])+parseFloat(selection_pck[0]['lsmdo_pck'])+parseFloat(selection_pck[0]['mgo_pck'])+parseFloat(selection_pck[0]['lsmgo_pck'])+parseFloat(selection_pck[0]['vlsfo_pck'])+parseFloat(selection_pck[0]['ulsfo_pck']);
+                   datava_pck[0]['total_pck'] = total_pck.toFixed(2);
+                   power_cons.loadData(datava_pck);
+                }
+            }
+        });
+
+        },
+        error:function(err){
+          console.log(JSON.stringify(err,null,4))
+          //alert(JSON.stringify(err,null,4));
+      }
+  });
+}
+
+$(document).ready(function(){
+  get_Edit_DHT();
+  get_dht_head();
+  get_edit_power_with_cons();
+  get_edit_remark_with_cons();
+});
+
+
+function get_dht_head(){
+    var curr_url = window.location.href
+    var dht_id   = parseURLParams(curr_url)['dht_id']
+    $.ajax({
+        url      : '/hb/get_edit_dht_head/',
+        type     : 'GET',
+        dataType : 'json',
+        data:
+        {
+          'dht_id' : JSON.stringify(dht_id),
+        },
+        success:function(obj){
+            for(var j = 0; j< obj.length;j++){
+              var objectData = [
+                  {id: 'Time of Observation', name: '12:00', symbol: 'Hrs'},
+                  {id: 'Bolier Cons-Cargo', name: obj[j]['bc_heat_foc'], symbol: 'MT'},
+                  {id: 'Bolier Cons-Non Cargo', name:obj[j]['non_cargo_foc'] , symbol: 'MT'},
+                  {id: 'FO Cons for ME  Aux.', name: obj[j]['foc_me_aux'], symbol: 'MT'},
+                  {id: 'Cargo Heating Hours', name: obj[j]['heating_hours'], symbol: 'Hrs'},
+                  {id: 'Av SW Temp', name:obj[j]['sea_temp'] , symbol: '℃ '},
+                  {id: 'Av Air Temp', name: obj[j]['air_temp'], symbol: '℃ '},
+                  {id: 'Wind Force', name:obj[j]['wind_force'] , symbol: 'Beaufort'},
+                  {id: 'Relative Wind Dir', name: obj[j]['wind_dir'], symbol: ''},
+                  {id: 'Deck Wetness', name: obj[j]['deck_wetness'], symbol: ''},
+                  {id: 'FO ROB', name: obj[j]['fo_rob'], symbol: ''},
+                  {id: 'Deck Main Condensate', name: obj[j]['cond_temp_dm'], symbol: '℃ '},
+                  {id: 'Deck Main Steam', name: obj[j]['steam_temp_dm'], symbol: '℃ '},
+                  {id: 'Latitude', name: obj[j]['lat'], symbol: ''},
+                  {id: 'Longitude', name: obj[j]['lon'], symbol: ''},
+                  {id: 'Vessel Speed', name: obj[j]['vessel_speed'], symbol: 'Knots'},
+                  {id: 'Deck Main Steam', name: obj[j]['st_press_dm'], symbol: 'kg/cm2'},
+                  {id: 'Next Port', name: obj[j]['port_next'], symbol: ''},
+                  {id: 'ETA Next Disch Port', name: obj[j]['eta_next_port'], symbol: '',type:'date', dateFormat: 'yyyy-mm-dd',Date: "2013-10-08T16:21Z"},
+                ],
+
+
+              container3 = document.getElementById('dht_head'),
+              hot3;
+              hot3 = new Handsontable(container3, {
+              data: objectData,
+              columnSorting: true,
+              // cells: function (row, col, prop) {
+              //     var cellProperties = {};
+              //     if(row === 1) {
+              //       cellProperties.readOnly = true;
+              //     }
+
+              //     return cellProperties;
+              //   },
+              cells: function (row, col, prop) {
+		    	var cellProperties = {}
+		    	if(col === 2 || col === 0 || row === 1) {
+		        cellProperties.readOnly = true;
+
+		    	}
+		    	return cellProperties;
+		    	},
+
+            afterChange: function(change, source) {
+            if (source === 'loadData') {
+                return;
+            }
+
+            var curr_url = window.location.href
+            var dht_id   = parseURLParams(curr_url)['dht_id']
+            $.ajax({
+                url: '/hb/get_updating_dht_head/',
+                type: "GET",
+                dataType: "JSON",
+                contentType: 'application/json; charset=utf-8',
+                data:{
+                    'data'   : JSON.stringify(hot3.getData()),
+                    'dht_id' : JSON.stringify(dht_id)
+                },
+                success:function(obj){
+
+                },
+                error:function(err){
+
+                }
+              });
+             }
+            });
+          }
+        },
+        error:function(err){
+
+        }
+    });
+}
+</script>
+
+<div class = "box box-success ">
+    <div class="box-header with-border ">
+    <h3 class="box-title">Cargo Details</h3>
+     <div class = "box-body  table-responsive">
+        <table class = "table table-bordered">
+            <thead style="background-color:#3c8dbc">
+              <th><center><font color="white">Cargo Details</font></center></th>
+              <th><center><font color="white">Cargo Qty</font></center></th>
+              <th><center><font color="white">AVG TEMP</font></center></th>
+              <th><center><font color="white">MIN TEMP</font></center></th>
+            </thead>
+            {% for dh in dht_grade_wise_data %}
+            <tr>
+              <td><center>{{dh.name}}</center></td>
+              <td><center>{{dh.quantity}}</center></td>
+              <td><center>{{dh.avg_temp| floatformat:2}}</center></td>
+              <td><center>{{dh.min_temp| floatformat:2 }}</center></td>
+            </tr>
+            {% endfor %}
+        </table>
+     </div>
+    </div>
+</div>
+
+<script type="text/javascript">
+$('.editable').each(function(){
+    this.contentEditable = true;
+});
+</script>
+
+
+<div class="container ">
+    <div class="row ">
+        <div class="col-xs-4 box-body table-responsive" style="height:100%;overflow:hidden;">
+            <div id="dht_head" ></div>
+        </div>
+        <div class="col-xs-5 box-body table-responsive" style="overflow:hidden;">
+            <label style="color:grey">Boiler Cons. for Cargo Heating(MT)</label>
+            <div id="remark_details_with_consumption" style="height:60px;"></div>
+        </div>
+        <div class="col-xs-5 box-body table-responsive" style="overflow:hidden;">
+            <label style="color:grey">Boiler Cons. for Hyd. Powerpacks(MT)</label>
+            <div id="power_consumption" style="height: 52px;"></div>
+        </div>
+    </div>
+</div>
+
+<div class="col-xs-12 box-body table-responsive" style="overflow:hidden;">
+  <div class="editable form-control custom-control" contenteditable="true" id="remark" style="height:50px;background-color:white;border: 1px solid black;"></div>
+</div>
+
+
+<script type="text/javascript">
+  $("#remark_details_with_consumption").change(function(){
+    var curr_url = window.location.href
+    var dht_id   = parseURLParams(curr_url)['dht_id']
+    $.ajax({
+      url: '/hb/get_updating_cons_details_with_remark/',
+      type: "GET",
+      dataType: "JSON",
+      contentType: 'application/json; charset=utf-8',
+      data:{
+        'data'     : JSON.stringify(remark_with_cons.getData()),
+        'dht_id'   : JSON.stringify(dht_id),
+      },
+      success:function(obj){
+
+      },
+      error:function(err){
+
+      }
+    });
+  });
+
+  $("#power_consumption").change(function(){
+    var curr_url = window.location.href
+    var dht_id   = parseURLParams(curr_url)['dht_id']
+    $.ajax({
+      url: '/hb/get_updating_power_cons/',
+      type: "GET",
+      dataType: "JSON",
+      contentType: 'application/json; charset=utf-8',
+      data:{
+        'data'   : JSON.stringify(power_cons.getData()),
+        'dht_id' : JSON.stringify(dht_id),
+      },
+      success:function(obj){
+
+      },
+      error:function(err){
+          alert(JSON.stringify(err,null,4))
+      }
+    });
+  });
+
+
+</script>
+
+
+<div class="row">
+  <div class="col-md-12">
+    <div class="box box-primary">
+      <div class="box-body">
+          <h4>ROB Details</h4>
+          <div class="form-group" style="overflow-x:scroll;">
+          <div id="rob_table" class="hot handsontable htColumnHeaders"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row">
+  <div class="col-md-12">
+    <div class="box box-primary">
+      <div class="box-body">
+        <h4>IR Details</h4>
+          <div class="form-group" style="height:90px;overflow-y:scroll;overflow-x:auto;">
+            <div id="ir_table"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row">
+  <div class="col-md-12">
+    <div class="box box-primary">
+      <div class="box-body">
+        <button id = "submit_DHT" class = "btn btn-primary col-md-12">Submit</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+
+
+<script type="text/javascript">
+$('#dht_trans_data').editableTableWidget();
+$('#daily_data').editableTableWidget();
+
+$(document).on( 'click', '#submit_DHT', function(){
+    var dht_tank = $('#dht_trans_data').tableToJSON({
+        headings : ['tank','qty','grade','grade_no','r_top','r_middle','r_bottom','m_top','m_middle','m_bottom','condensate_temp','avg_temp','tank_id','man','rem']
+    });
+    var tank_name=[]
+    $('.tankname').each(function(){
+        tank_name.push($(this).val());
+    });
+
+    var hd1             = $('#daily_data').tableToJSON();
+    var rob_container   = rob_hands_on.getData();
+    var ir_raise_data   = ir_raise_handson.getData();
+    var curr_url        = window.location.href
+    var dht_id          = parseURLParams(curr_url)['dht_id']
+    var rm 			     	  = $('#remark').text();
+    var power_data      = power_cons.getData();
+
+    $.ajax({
+        url : '/hb/update_dht',
+        data : {
+            'dht_id'         : JSON.stringify(dht_id),
+            'dht_trans_data' : JSON.stringify(dht_tank),
+            'tank_name'      : JSON.stringify(tank_name),
+            'hd1'            : JSON.stringify(hd1),
+            'rob'            : JSON.stringify(rob_container),
+            'ir_raise_data'  : JSON.stringify(ir_raise_data),
+            'remark'         : JSON.stringify(rm),
+            'power_data'     : JSON.stringify(power_data),
+            },
+        dataType : 'json',
+        type : 'get',
+        success : function(obj){
+            update_dht();
+            if(obj=="done"){
+              var btn = "button";
+              swal({
+               title : "<b>Successfully updated...</b>",
+               text  : '<button type="' + btn + '" id="btnA" >OK</button> ',
+               html  : true,
+               showConfirmButton: false
+              });
+              $(document).on('click', "#btnA", function(){
+                  window.location.href=window.location.href;
+                });
+            }
+        },
+        error : function(err){
+            console.log(JSON.stringify(err));
+        }
+
+    });
+});
+
+function parseURLParams(url) {
+    var queryStart = url.indexOf("?") + 1,
+        queryEnd   = url.indexOf("#") + 1 || url.length + 1,
+        query = url.slice(queryStart, queryEnd - 1),
+        pairs = query.replace(/\+/g, " ").split("&"),
+        parms = {}, i, n, v, nv;
+
+    if (query === url || query === "") {
+        return;
+    }
+
+    for (i = 0; i < pairs.length; i++) {
+        nv = pairs[i].split("=");
+        n = decodeURIComponent(nv[0]);
+        v = decodeURIComponent(nv[1]);
+
+        if (!parms.hasOwnProperty(n)) {
+            parms[n] = [];
+        }
+
+        parms[n].push(nv.length === 2 ? v : null);
+    }
+    return parms;
+}
+
+var ir_raise_handson;
+
+$(document).ready(function(){
+var ir_raise_container = document.getElementById("ir_table");
+ir_raise_handson        = new Handsontable(ir_raise_container, {
+    colHeaders  : ['Grade ID','Grade Name','Raise'],
+    columns:
+    [
+      {data: 'cargo_id'},
+      {data: 'cargo_name'},
+      {data: 'raise_tem',type:'numeric',format:'0.00'},
+
+    ],
+});
+load_ir_data()
+
+});
+
+
+
+var rob_data;
+var rob_table_container = document.getElementById("rob_table");
+var rob_hands_on        = new Handsontable(rob_table_container, {
+
+  colHeaders : true,
+
+
+  colHeaders  :
+   // [{label: 'Header', colspan: 4}],
+
+      ['ROB HSFO','ROB LSFO','ROB VLSFO','ROB ULSFO','ROB MGO','ROB LSMGO','ROB LSMDO',
+      'AE HSFO','AE LSFO','AE VLSFO','AE ULSFO','AE MGO','AE LSMGO','AE LSMDO',
+      'ME HSFO','ME LSFO','ME VLSFO','ME ULSFO','ME MGO','ME LSMGO','ME LSMDO',
+      'CARGO HSFO','CARGO LSFO','CARGO VLSFO','CARGO ULSFO','CARGO MGO','CARGO LSMGO','CARGO LSMDO',
+      'POWER HSFO','POWER LSFO','POWER VLSFO','POWER ULSFO','POWER MGO','POWER LSMGO','POWER LSMDO',
+      'Boiler OTHER HSFO','Boiler OTHER LSFO','Boiler OTHER VLSFO','Boiler OTHER ULSFO','Boiler OTHER MGO','Boiler OTHER LSMGO','Boiler OTHER LSMDO',
+      'OTHER HSFO','OTHER LSFO','OTHER VLSFO','OTHER ULSFO','OTHER MGO','OTHER LSMGO','OTHER LSMDO'],
+
+    nestedHeaders: [
+    [{
+      label: 'ROB',
+      colspan: 7
+    }, {
+      label: 'AE',
+      colspan: 7
+    }, {
+      label: 'ME',
+      colspan: 7
+    }, {
+      label: 'CARGO',
+      colspan: 7
+    }, {
+      label: 'POWER',
+      colspan: 7
+    }, {
+      label: 'BOILER OTHER',
+      colspan: 7
+    }, {
+      label: 'OTHER',
+      colspan: 7
+    }],
+     [
+      'HSFO','LSFO','VLSFO','ULSFO','MGO','LSMGO','LSMDO',
+      'HSFO','LSFO','VLSFO','ULSFO','MGO','LSMGO','LSMDO',
+      'HSFO','LSFO','VLSFO','ULSFO','MGO','LSMGO','LSMDO',
+      'HSFO','LSFO','VLSFO','ULSFO','MGO','LSMGO','LSMDO',
+      'HSFO','LSFO','VLSFO','ULSFO','MGO','LSMGO','LSMDO',
+      'HSFO','LSFO','VLSFO','ULSFO','MGO','LSMGO','LSMDO',
+      'HSFO','LSFO','VLSFO','ULSFO','MGO','LSMGO','LSMDO'
+    ]
+ ],
+
+    columns:
+    [
+      {data: 'rob_hsfo', renderer: colorRendererx},
+      {data: 'rob_lsfo', renderer: colorRendererx},
+      {data: 'rob_vlsfo', renderer: colorRendererx},
+      {data: 'rob_ulsfo', renderer: colorRendererx},
+      {data: 'rob_mgo', renderer: colorRendererx},
+      {data: 'rob_lsmgo', renderer: colorRendererx},
+      {data: 'rob_mdo', renderer: colorRendererx},
+
+      {data: 'ae_hsfo',renderer: colorRenderer1},
+      {data: 'ae_lsfo',renderer: colorRenderer1},
+      {data: 'ae_vlsfo', renderer: colorRenderer1},
+      {data: 'ae_ulsfo', renderer: colorRenderer1},
+      {data: 'ae_mgo',renderer: colorRenderer1},
+      {data: 'ae_lsmgo',renderer: colorRenderer1},
+      {data: 'ae_mdo',renderer: colorRenderer1},
+
+      {data: 'me_hsfo',renderer: colorRenderer4},
+      {data: 'me_lsfo',renderer: colorRenderer4},
+      {data: 'me_vlsfo', renderer: colorRenderer4},
+      {data: 'me_ulsfo', renderer: colorRenderer4},
+      {data: 'me_mgo',renderer: colorRenderer4},
+      {data: 'me_lsmgo',renderer: colorRenderer4},
+      {data: 'me_mdo',renderer: colorRenderer4},
+
+
+      {data: 'cargo_hsfo', renderer: colorRenderer},
+      {data: 'cargo_lsfo', renderer: colorRenderer},
+      {data: 'cargo_vlsfo', renderer: colorRenderer},
+      {data: 'cargo_ulsfo', renderer: colorRenderer},
+      {data: 'cargo_mgo', renderer: colorRenderer},
+      {data: 'cargo_lsmgo', renderer: colorRenderer},
+      {data: 'cargo_mdo', renderer: colorRenderer},
+
+      {data: 'power_hsfo',renderer: colorRenderer2},
+      {data: 'power_lsfo',renderer: colorRenderer2},
+      {data: 'power_vlsfo', renderer: colorRenderer2},
+      {data: 'power_ulsfo', renderer: colorRenderer2},
+      {data: 'power_mgo',renderer: colorRenderer2},
+      {data: 'power_lsmgo',renderer: colorRenderer2},
+      {data: 'power_mdo',renderer: colorRenderer2},
+
+      {data: 'boiler_other_hsfo', renderer: colorRenderer3},
+      {data: 'boiler_other_lsfo', renderer: colorRenderer3},
+      {data: 'boiler_other_vlsfo', renderer: colorRenderer3},
+      {data: 'boiler_other_ulsfo', renderer: colorRenderer3},
+      {data: 'boiler_other_mgo', renderer: colorRenderer3},
+      {data: 'boiler_other_lsmgo', renderer: colorRenderer3},
+      {data: 'boiler_other_mdo', renderer: colorRenderer3},
+
+
+      {data: 'other_hsfo',renderer: colorRenderer2},
+      {data: 'other_lsfo',renderer: colorRenderer2},
+      {data: 'other_vlsfo', renderer: colorRenderer2},
+      {data: 'other_ulsfo', renderer: colorRenderer2},
+      {data: 'other_mgo',renderer: colorRenderer2},
+      {data: 'other_lsmgo',renderer: colorRenderer2},
+      {data: 'other_mdo',renderer: colorRenderer2},
+    ],
+});
+rob = {
+        'rob_hsfo'           : 0.0,
+        'rob_lsfo'           : 0.0,
+        'rob_vlsfo'          : 0.0,
+        'rob_ulsfo'          : 0.0,
+        'rob_mgo'            : 0.0,
+        'rob_lsmgo'          : 0.0,
+        'rob_mdo'            : 0.0,
+
+        'ae_hsfo'            : 0.0,
+        'ae_lsfo'            : 0.0,
+        'ae_vlsfo'           : 0.0,
+        'ae_ulsfo'           : 0.0,
+        'ae_mgo'             : 0.0,
+        'ae_lsmgo'           : 0.0,
+        'ae_mdo'             : 0.0,
+
+        'me_hsfo'            : 0.0,
+        'me_lsfo'            : 0.0,
+        'me_vlsfo'           : 0.0,
+        'me_ulsfo'           : 0.0,
+        'me_mgo'             : 0.0,
+        'me_lsmgo'           : 0.0,
+        'me_mdo'             : 0.0,
+
+
+        'tank_hsfo'          : 0.0,
+        'tank_lsfo'          : 0.0,
+        'tank_vlsfo'         : 0.0,
+        'tank_ulsfo'         : 0.0,
+        'tank_mgo'           : 0.0,
+        'tank_lsmgo'         : 0.0,
+        'tank_mdo'           : 0.0,
+
+        'blst_hsfo'          : 0.0,
+        'blst_lsfo'          : 0.0,
+        'blst_vlsfo'         : 0.0,
+        'blst_ulsfo'         : 0.0,
+        'blst_mgo'           : 0.0,
+        'blst_lsmgo'         : 0.0,
+        'blst_mdo'           : 0.0,
+
+        'cargo_hsfo'         : 0.0,
+        'cargo_lsfo'         : 0.0,
+        'cargo_vlsfo'        : 0.0,
+        'cargo_ulsfo'        : 0.0,
+        'cargo_mgo'          : 0.0,
+        'cargo_lsmgo'        : 0.0,
+        'cargo_mdo'          : 0.0,
+
+        'power_hsfo'          : 0.0,
+        'power_lsfo'          : 0.0,
+        'power_vlsfo'         : 0.0,
+        'power_ulsfo'         : 0.0,
+        'power_mgo'           : 0.0,
+        'power_lsmgo'         : 0.0,
+        'power_mdo'           : 0.0,
+
+        'boiler_other_hsfo'  : 0.0,
+        'boiler_other_lsfo'  : 0.0,
+        'boiler_other_vlsfo' : 0.0,
+        'boiler_other_ulsfo' : 0.0,
+        'boiler_other_mgo'   : 0.0,
+        'boiler_other_lsmgo' : 0.0,
+        'boiler_other_mdo'   : 0.0,
+
+        'other_hsfo'          : 0.0,
+        'other_lsfo'          : 0.0,
+        'other_vlsfo'         : 0.0,
+        'other_ulsfo'         : 0.0,
+        'other_mgo'           : 0.0,
+        'other_lsmgo'         : 0.0,
+        'other_mdo'           : 0.0,
+    };
+
+
+function colorRenderer(instance, td, row, col, prop, value, cellProperties) {
+    Handsontable.renderers.TextRenderer.apply(this, arguments);
+    var data = instance.getData();
+    var valueAtC = data[row][2];
+
+    if (valueAtC > value) {
+      td.style.backgroundColor = 'red';
+    } else {
+      td.style.backgroundColor = '#ffe0b3';
+    }
+    return td;
+  };
+
+function colorRendererx(instance, td, row, col, prop, value, cellProperties) {
+    Handsontable.renderers.TextRenderer.apply(this, arguments);
+    var data = instance.getData();
+    var valueAtC = data[row][2];
+
+    if (valueAtC > value) {
+      td.style.backgroundColor = 'red';
+    } else {
+      td.style.backgroundColor = '#e6ff99';
+    }
+    return td;
+  };
+
+  function colorRenderer1(instance, td, row, col, prop, value, cellProperties) {
+    Handsontable.renderers.TextRenderer.apply(this, arguments);
+    var data = instance.getData();
+    var valueAtC = data[row][2];
+
+    if (valueAtC > value) {
+      td.style.backgroundColor = 'red';
+    } else {
+      td.style.backgroundColor = '#e6f9ff';
+    }
+    return td;
+  };
+
+
+  function colorRenderer2(instance, td, row, col, prop, value, cellProperties) {
+    Handsontable.renderers.TextRenderer.apply(this, arguments);
+    var data = instance.getData();
+    var valueAtC = data[row][2];
+
+    if (valueAtC > value) {
+      td.style.backgroundColor = 'red';
+    } else {
+      td.style.backgroundColor = '#00ffbf';
+    }
+    return td;
+  };
+
+  function colorRenderer3(instance, td, row, col, prop, value, cellProperties) {
+    Handsontable.renderers.TextRenderer.apply(this, arguments);
+    var data = instance.getData();
+    var valueAtC = data[row][2];
+
+    if (valueAtC > value) {
+      td.style.backgroundColor = 'red';
+    } else {
+      td.style.backgroundColor = '#ffcccc';
+    }
+    return td;
+  };
+
+function colorRenderer4(instance, td, row, col, prop, value, cellProperties) {
+    Handsontable.renderers.TextRenderer.apply(this, arguments);
+    var data = instance.getData();
+    var valueAtC = data[row][2];
+
+    if (valueAtC > value) {
+      td.style.backgroundColor = 'red';
+    } else {
+      td.style.backgroundColor = '#b3c6ff';
+    }
+    return td;
+  };
+
+
+function load_rob_data(){
+
+   // $('table.htCore thead').prepend('<tr><th></th><th></th><th></th><th></th><th></th><th></th><th></th><th></th><th></th><th></th><th></th><th></th><th></th><th></th><th></th><th></th><th></th><th></th><th></th><th></th><th></th><th></th><th></th><th></th><th></th><th></th><th></th><th></th><th></th><th></th><th></th><th></th><th></th><th></th><th></th><th></th><th></th><th></th><th></th><th></th><th></th><th></th><th></th><th></th><th></th><th></th><th></th><th></th><th></th></tr>');
+    var url = window.location.href
+    var dht = parseURLParams(url)['dht_id']
+    $.ajax({
+      url       : '/hb/get_rob',
+      dataType  : 'JSON',
+      type      : 'GET',
+      data      :
+      {
+        'dht' : JSON.stringify(dht),
+      },
+
+      success: function(data){
+        if (data.length==0)
+        {
+          rob_hands_on.loadData(rob)
+        }
+        else
+        {
+          rob_hands_on.loadData(data);
+        }
+      },
+      error : function(err){
+        console.log(err);
+      }
+  });
+}
+
+function load_ir_data(){
+    var url = window.location.href
+    var dht_id = parseURLParams(url)['dht_id']
+    $.ajax({
+      url       : '/hb/get_raise_temp',
+      dataType  : 'JSON',
+      type      : 'GET',
+      data      :
+      {
+        'dht_id' : JSON.stringify(dht_id),
+      },
+
+      success: function(data){
+        ir_raise_handson.loadData(data)
+      },
+      error : function(err){
+        console.log(err);
+      }
+  });
+}
+
+load_rob_data()
+</script>
+
+
+
+{% endblock %}

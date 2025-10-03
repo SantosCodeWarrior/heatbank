@@ -1,0 +1,1666 @@
+{% extends "base.html" %}
+{% block content %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.3.1/jquery.min.js"></script>
+<link rel="stylesheet" media="screen" href="/static/handsontable-master/dist/handsontable.full.css">
+<!-- <script src="/static/handsontable.full.js"></script> -->
+<!-- <script src="https://code.jquery.com/jquery-1.11.1.min.js"></script>
+<script src="http://handsontable.com//bower_components/moment/moment.js"></script>
+<link href="http://handsontable.com//bower_components/pikaday/css/pikaday.css" rel="stylesheet">
+<script src="http://handsontable.com//bower_components/pikaday/pikaday.js"></script>
+ -->
+<script src="/static/js/jquery.tabletojson.min.js"></script>
+ <link href="/static/fixedTable/dataTables.bootstrap.css" rel="stylesheet"/>
+<script src="/static/js/chosen.jquery.js" type="text/javascript"></script>
+<script src="/static/datetimepicker/js/bootstrap-datetimepicker.min.js"></script>
+<link href="/static/datetimepicker/css/bootstrap-datetimepicker.min.css" rel="stylesheet"/>
+<link href="/static/style/chosen.css" rel="stylesheet"/>
+
+<link href="/static/js/select2/select2.css" rel="stylesheet"/>
+<script src="/static/js/select2/select2.full.js"></script>
+<script src="/static/js/select2/select2.js"></script>
+
+<style type="text/css">
+	table tr td {padding:0px 0px 0px 0px;}
+	table tr td input, table tr td textarea {border: 1px none;border-color: #bfbeba;}
+	
+	/*table tr th {color:black;
+	padding: 1px 1px 1px 1px;}*/
+
+	table.table-bordered > thead > tr > th{
+    border:1px solid #bfbeba;
+}
+table.table-bordered > tbody > tr > td {
+    border:1px solid #bfbeba;
+}
+
+ .invalid-cell {
+    background-color: #ffcccc !important; /* light red */
+  }
+</style>
+
+<script>
+
+var dynamic_rows=0;
+var dynamic_rows2=0;
+var VA_table1;
+var VA_table2;
+var VA_table3;
+var VA_table4;
+var VA_table5;
+var VA_table51;
+var VA_table6;
+var VA_table_pack;
+var sum_table5;
+var temp = 1; //1 for celcius;0 for farh
+// var remote = 0;//1-true 0-False
+// var manual = 0;//1-True 0-False
+var faren = 0;//1-True 0-False
+var VA_Rem=0;
+
+
+
+//js to get voyage  grades
+function get_curr_voyage(){
+	var id 	 = $("#ship_list").val();
+	var v_id = $("#voyage_list").val();
+
+	$.ajax({
+		url      : '/hb/total_tankselecthandler',
+		type     : 'GET',
+		dataType : 'json',
+		data:
+		{
+			'id' 	: id ,
+			'v_id'  : v_id
+		},
+		success:function(obj){
+			if(obj=='check'){
+				swal('Error','Quantity is greater than Volumne','error')
+
+			}
+
+
+			dynamic_rows  = obj.tot_tanks;
+			dynamic_rows2 = obj.tot_grade;
+
+			document.getElementById('div').style.display = 'block';
+			get_handson(obj.dht_qty);
+			get_handson2();
+			get_handson3();
+			get_handson4();
+			get_handson5();
+			//get_handson51();
+			get_power_pack();
+			get_rob();
+			get_rob51();
+			//get_handson_remarks();
+
+		},
+		error:function(err){
+			//alert("error");
+		}
+	});
+	$.ajax({
+		url 		: '/hb/dht_select',
+		type 		: 'GET',
+		dataType 	: 'json',
+		data:
+		{
+			'voy_id' : v_id
+		},
+		success:function(obj){
+
+			//console.log(JSON.stringify(obj,null,4))
+
+			// alert(dynamic_columns);
+		},
+		error:function(err){
+			/*alert("error");*/
+		}
+	});
+}
+$(document).on('change','#voyage_list',function(){
+	get_curr_voyage();	
+
+	// $("#dht_rob_entry > tbody > tr").each(function(){
+	//   $(this).find("input:text").each(function(){
+	//     $(this).val('');
+	//   });
+	// });
+});
+
+$(document).on('click','#submit_vessel',function(){
+	submit_dht();
+});
+
+
+function get_handson(obj)
+{
+	$("#dht_form").empty();
+	container=document.getElementById('dht_form');
+	//alert("dyn rows "+dynamic_rows);
+	data = [];
+
+	for(var i = 0; i < dynamic_rows;i++){
+		var s_p= '';
+		if(i % 2 == 0){
+			s_p = 'P';
+		}
+		else{
+			s_p = 'S';
+		}
+		var tank_name = parseInt((i + 2)/2)+ s_p;
+		data.push({
+			'tank' 		    : tank_name,
+			'cargo_qty'     : null,
+			'cargo_id' 	    : null,
+			'cargo_grade'   : null,
+			'remote_top'    : null,
+			'remote_mid'    : null,
+			'remote_bottom' : null,
+			'manual_top'    : null,
+			'manual_mid'    : null,
+			'manual_bottom' : null,
+			'cond_temp'     : null,
+		});
+	}
+
+	for (var i=0;i<dynamic_rows;i++)
+	{
+		for (var j=0;j<obj.length;j++)
+		{
+			if(data[i]['tank']==obj[j]['tank'])
+			{
+				//console.log(i);
+				//console.log(obj[j]['tank']);
+				//console.log(obj[j]['qty']);
+				data[i]['cargo_qty']   = obj[j]['qty'];
+				data[i]['cargo_id']    = obj[j]['cargo_id'];
+				data[i]['cargo_grade'] = obj[j]['grade'];
+			}
+			// else
+			// {
+			// 	console.log(i);
+			// 	data[i]['cargo_qty']=null;
+			// 	data[i]['cargo_id']=null;
+			// 	data[i]['cargo_grade']=null;
+			// }
+		}
+	}
+	/*console.log(data[4]['cargo_qty']);
+	console.log(JSON.stringify(data,null,4))*/
+	columns    = [ {data : 'tank'},{data : 'cargo_qty'},{data : 'cargo_id'},{data : 'cargo_grade'},{data : 'remote_top',allowInvalid: true, validator: decimalValidator},{data : 'remote_mid',allowInvalid: true, validator: decimalValidator},{data : 'remote_bottom',allowInvalid: true, validator: decimalValidator},{data : 'manual_top',allowInvalid: true, validator: decimalValidator},{data : 'manual_mid',allowInvalid: true, validator: decimalValidator},{data : 'manual_bottom',allowInvalid: true, validator: decimalValidator},{data : 'cond_temp',allowInvalid: true, validator: decimalValidator}, ]
+	colHeaders = ['Tank','Cargo Qty','Cargo ID','Grade','Remote Top','Remote Mid','Remote Bottom','Manual Top','Manual Mid','Manual Bottom','Cond.Temp']
+
+	// alert( JSON.stringify( columns, null, 4));
+	VA_table1 = new Handsontable(container, {
+		data         : data,
+		colHeaders   : colHeaders,
+		columns 	 : columns,
+		stretchH     : 'all',
+		minSpareRows : 0,
+		maxRows 	 : dynamic_rows,
+		contextMenu: true,
+ 		/*cells: function (row, col, prop) {
+    	var cellProperties = {}
+    	if(row === 0 && col === 0) {
+        cellProperties.readOnly = true;
+    	}
+    	return cellProperties;
+  		}*/
+
+
+ 	});
+ 	//alert("hmm");
+	//alert(JSON.stringify(VA_table1.getData(),null,4));
+
+	VA_table1.addHook('afterChange', (changes, source) => {
+    if (source === 'paste') {
+      changes.forEach(([row, prop, oldValue, newValue]) => {
+     //   if (!/^\d+$/.test(newValue)) {
+          //alert(`Yeh value alphabet mein hai, number mein nahi hai: "${newValue}"`);
+         
+
+
+       // }
+      });
+    }
+  });
+}
+
+ // function isNumericValidator(value, callback) {
+   
+ //    const isValid = /^\d+$/.test(value);
+ //    callback(isValid);
+ //  }
+
+function decimalValidator(value, callback){
+	const isValid = /^-?\d+(\.\d+)?$/.test(value);
+	callback(isValid);
+}
+
+function get_handson2 () {
+	$("#dht_form2").empty();
+	container=document.getElementById('dht_form2');
+	data2 = [];
+	row_heads = ["Time Of Observation","BC Cargo Heating","BC Non Cargo Heating","ME & Aux","Cargo Heating","Av SW Temp","Av Air Temp","Wind Force","Rel Wind Dir","Deck Wetness","FO ROB","Deck Main Cond Temp","Deck Main Steam Temp","Latitude","Longitude","Av Vessel Speed","Deck Main Steam Pressure","Next Port","ETA Next Disch Port","Remark"]
+
+	row_tag = ["Hrs","MT","MT","MT","Hrs","Deg C","Deg C","Beaufort","","","MT","Deg C","Deg C","","","Knots","Kg/cm2","","",""]
+	for(var i = 0; i < 20;i++){
+		data2.push({
+			'rows' :row_heads[i],
+			'data' : null,
+			'tag' :row_tag[i]
+		});
+	}
+
+	columns    = [{data : 'rows'},{data : 'data'},{data : 'tag'}]
+	colHeaders = ['','','']
+	VA_table2  = new Handsontable(container, {
+		data : data2,
+		colHeaders: colHeaders,
+		columns : columns,
+		minSpareRows: 0,
+		maxRows: 20,
+ 		cells: function (row, col, prop) {
+ 			
+    	var cellProperties = {}
+    	if(col === 2 || col === 0) {
+
+        cellProperties.readOnly = true;
+
+
+    	}
+    	return cellProperties;
+    	}
+ 	});
+
+
+
+ 	VA_table2.updateSettings({
+ 		afterDocumentKeyDown:function(e){
+ 			var selection = VA_table2.getData();
+ 			if(e.keyCode===13)
+ 			{
+ 				var datava2c = VA_table2.getData();
+ 				var datava3c = VA_table2.getData();
+ 				lats = (selection[13]['data'])
+ 				lons = (selection[14]['data'])	
+ 				
+ 				datava2c[13]['data'] = dms2deg(lats)
+ 				datava3c[14]['data'] = dms2deg(lons)
+ 				console.log(datava2c[13]['data'],datava3c[14]['data']);
+ 				//datava2[0]['total'] = selection[1]['data'];
+ 				//VA_table5.loadData(datava2);
+
+ 			}
+ 		}
+ 	});
+	//alert(JSON.stringify(VA_table2.getData(),null,4));
+}
+
+function dms2deg(s) {
+  var sw = /[sw]/i.test(s);
+  var f = sw? -1 : 1;
+  var bits = s.match(/[\d.]+/g);
+  var result = 0;
+
+
+  for (var i=0, iLen=bits.length; i<iLen; i++) {   
+    result += bits[i]/f;   
+    f *= 60;
+  }
+
+  return result;
+}
+
+
+function get_handson3 () {
+	$("#dht_form3").empty();
+	container=document.getElementById('dht_form3');
+	data3 = [];
+		for(var i = 0; i < dynamic_rows2;i++){
+		data3.push({
+			'grade_no'  : null,
+			'from_date' : null,
+			'from_time' : null,
+			'to_date'   : null,
+			'to_time'   : null,
+		});
+	}
+	columns = [
+		{data : 'grade_no'},
+		{data : 'from_date'},
+		{data : 'from_time'},
+		{data : 'to_date'},
+		{data : 'to_time'}
+	]
+
+	colHeaders = ['Grade No.','From Date','From Time','To Date','To Time']
+	VA_table3 = new Handsontable(container, {
+		data : data3,
+		colHeaders: colHeaders,
+		columns : columns,
+		minSpareRows: 0,
+		maxRows: dynamic_rows2,
+ 	});
+	
+}
+
+function get_handson4 () {
+	$("#dht_form4").empty();
+	container=document.getElementById('dht_form4');
+	data4 = [];
+		for(var i = 0; i< dynamic_rows2;i++){
+		data4.push({
+			'grade_no' : null,
+			'avg_temp' : null,
+			'date' : null,
+			'time' : null,
+		});
+	}
+	columns = [{data : 'grade_no'},{data : 'avg_temp'},{data : 'date'},{data : 'time'}]
+	colHeaders = ['Grade No','AVG Temp','Date','Time']
+	VA_table4 = new Handsontable(container, {
+		data : data4,
+		colHeaders: colHeaders,
+		columns : columns,
+		minSpareRows: 0,
+		maxRows: dynamic_rows2,
+ 	});
+	//alert(JSON.stringify(VA_table4.getData(),null,4));
+}
+
+function get_rob51(){
+	$("#rob_forms51").empty();
+	container51 = document.getElementById('rob_forms51');
+	data55     = [];
+	row_heads55 = ["Onboard Bunker ROB (MT)","AE Cons. (MT)", "ME Cons. (MT)","Boiler for Heating Cons. (MT)","AE /Rec. for Heating Cons. (MT)","Cons. in Boiler W/O Heating (MT)","Others consumption (MT)"]
+		for(var e = 0; e<7;e++){
+		data55.push({
+			'type'  : row_heads55[e],
+			'rob_hsfo1'  : 0.0,
+			'rob_lsfo1'  : 0.0,
+			'rob_vlsfo1' : 0.0,
+			'rob_ulsfo1' : 0.0,
+			'rob_mgo1'   : 0.0,
+			'rob_lsmgo1' : 0.0,
+			'rob_lsmdo1' : 0.0,
+		});
+
+	}
+	columns 	= [{data : 'type'},{data : 'rob_hsfo1'},{data : 'rob_lsfo1'},{data : 'rob_vlsfo1'},{data : 'rob_ulsfo1'},{data : 'rob_mgo1'},{data : 'rob_lsmgo1'},{data : 'rob_lsmdo1'}]
+	colHeaders 	= ['Fuel Grades','HSFO','LSFO','VLSFO','ULSFO','MGO','LSMGO','LSMDO']
+	VA_table51 = new Handsontable(container51, {
+		data : data55,
+		colHeaders: colHeaders,
+		columns : columns,
+		//minSpareRows: 0,
+		//maxRows: 3,
+
+		cells: function (row, col, prop) {
+    	var cellProperties = {}
+    	if(col === 0) {
+        cellProperties.readOnly = true;
+    	}
+    	return cellProperties;
+    	}
+ 	});
+
+ 	VA_table51.updateSettings({
+ 		afterDocumentKeyDown:function(e){
+ 			var selection = VA_table51.getData(); 
+ 			var datav12   = VA_table2.getData();
+ 			var datav15   = VA_table5.getData();
+ 			var data_pcks = VA_table_pack.getData();
+ 			
+ 			if(e.keyCode===13)
+ 			{	
+ 				
+ 				for(var e=0;e<7;e++){
+ 					if(selection[e]['type']=='Onboard Bunker ROB (MT)'){
+ 						sum_rob = (parseFloat(selection[0]['rob_hsfo1']) + parseFloat(selection[0]['rob_lsfo1']) + parseFloat(selection[0]['rob_vlsfo1']) + parseFloat(selection[0]['rob_ulsfo1']) + parseFloat(selection[0]['rob_mgo1']) + parseFloat(selection[0]['rob_lsmgo1']) + parseFloat(selection[0]['rob_lsmdo1']))
+ 						datav12[10]['data'] 	= sum_rob.toFixed(2);
+ 					}
+
+ 					if(selection[e]['type']=='AE Cons. (MT)'){
+ 						sum_ae1 = (parseFloat(selection[e]['rob_hsfo1']) + parseFloat(selection[e]['rob_lsfo1']) + parseFloat(selection[e]['rob_vlsfo1']) + parseFloat(selection[e]['rob_ulsfo1']) + parseFloat(selection[e]['rob_mgo1']) + parseFloat(selection[e]['rob_lsmgo1']) + parseFloat(selection[e]['rob_lsmdo1']))
+ 					}
+
+ 					if(selection[e]['type']=='ME Cons. (MT)'){
+ 						sum_me1 			= (parseFloat(selection[e]['rob_hsfo1']) + parseFloat(selection[e]['rob_lsfo1']) + parseFloat(selection[e]['rob_vlsfo1']) + parseFloat(selection[e]['rob_ulsfo1']) + parseFloat(selection[e]['rob_mgo1']) + parseFloat(selection[e]['rob_lsmgo1']) + parseFloat(selection[e]['rob_lsmdo1']))
+ 						sums_me_ae			= parseFloat(sum_ae1) + parseFloat(sum_me1)
+	 					datav12[3]['data'] 	= sums_me_ae.toFixed(2);
+ 					}
+
+ 					if(selection[e]['type']=='Cons. in Boiler W/O Heating (MT)'){
+ 						sum_boiler1 = (parseFloat(selection[e]['rob_hsfo1']) + parseFloat(selection[e]['rob_lsfo1']) + parseFloat(selection[e]['rob_vlsfo1']) + parseFloat(selection[e]['rob_ulsfo1']) + parseFloat(selection[e]['rob_mgo1']) + parseFloat(selection[e]['rob_lsmgo1']) + parseFloat(selection[e]['rob_lsmdo1']))
+ 					}
+
+ 					if(selection[e]['type']=='Others consumption (MT)'){
+ 						sum_other1 			= (parseFloat(selection[e]['rob_hsfo1']) + parseFloat(selection[e]['rob_lsfo1']) + parseFloat(selection[e]['rob_vlsfo1']) + parseFloat(selection[e]['rob_ulsfo1']) + parseFloat(selection[e]['rob_mgo1']) + parseFloat(selection[e]['rob_lsmgo1']) + parseFloat(selection[e]['rob_lsmdo1']))
+ 						sums_non_cargo		= parseFloat(sum_other1) + parseFloat(sum_boiler1)
+	 					datav12[2]['data'] 	= sums_non_cargo.toFixed(2);
+ 					}
+
+ 					
+
+
+
+ 					//total  = parseFloat(selection_pck[0]['fo_pck'])+parseFloat(selection_pck[0]['lsfo_pck'])+parseFloat(selection_pck[0]['lsmdo_pck'])+parseFloat(selection_pck[0]['mgo_pck'])+parseFloat(selection_pck[0]['lsmgo_pck'])+parseFloat(selection_pck[0]['ulsfo_pck'])+parseFloat(selection_pck[0]['vlsfo_pck']);
+
+
+ 					if(selection[e]['type']=='Boiler for Heating Cons. (MT)'){
+ 						if (parseFloat(selection[e]['rob_hsfo1'])!=0){
+ 							field = selection[e]['rob_hsfo1']; 									
+ 							datav15[0]['fo'] = field;
+ 						}else{
+ 							datav15[0]['fo'] = 0.0;
+ 						}
+
+ 						if (parseFloat(selection[e]['rob_lsfo1'])!=0){
+ 							field = selection[e]['rob_lsfo1']; 									
+ 							datav15[0]['lsfo'] = field;
+ 						}else{
+ 							datav15[0]['lsfo'] = 0.0;
+ 						}
+
+ 						if (parseFloat(selection[e]['rob_vlsfo1'])!=0){
+ 							field = selection[e]['rob_vlsfo1']; 									
+ 							datav15[0]['vlsfo'] = field;
+ 						}else{
+ 							datav15[0]['vlsfo'] = 0.0;
+ 						}
+
+ 						if (parseFloat(selection[e]['rob_ulsfo1'])!=0){
+ 							field = selection[e]['rob_ulsfo1']; 									
+ 							datav15[0]['ulsfo'] = field;
+ 						}else{
+ 							datav15[0]['ulsfo'] = 0.0;
+ 						}
+
+ 						if (parseFloat(selection[e]['rob_mgo1'])!=0){
+ 							field = selection[e]['rob_mgo1']; 									
+ 							datav15[0]['mgo'] = field;
+ 						}else{
+ 							datav15[0]['mgo'] = 0.0;
+ 						}
+
+ 						if (parseFloat(selection[e]['rob_lsmgo1'])!=0){
+ 							field = selection[e]['rob_lsmgo1']; 									
+ 							datav15[0]['lsmgo'] = field;
+ 						}else{
+ 							datav15[0]['lsmgo'] = 0.0;
+ 						}
+
+ 						if (parseFloat(selection[e]['rob_lsmdo1'])!=0){
+ 							field = selection[e]['rob_lsmdo1']; 									
+ 							datav15[0]['lsmdo'] = field;
+ 						}else{
+ 							datav15[0]['lsmdo'] = 0.0;
+ 						}
+ 					}
+
+
+
+ 					if(selection[e]['type']=='AE /Rec. for Heating Cons. (MT)'){
+ 						if (parseFloat(selection[e]['rob_hsfo1'])!=0){
+ 							fields = selection[e]['rob_hsfo1'];
+ 							data_pcks[0]['fo_pck'] = fields;
+ 						}else{
+ 							data_pcks[0]['fo_pck'] = 0.0;
+ 						}
+
+ 						if (parseFloat(selection[e]['rob_lsfo1'])!=0){
+ 							fields = selection[e]['rob_lsfo1']; 									
+ 							data_pcks[0]['lsfo_pck'] = fields;
+ 						}else{
+ 							data_pcks[0]['lsfo_pck'] = 0.0;
+ 						}
+
+ 						if (parseFloat(selection[e]['rob_vlsfo1'])!=0){
+ 							fields = selection[e]['rob_vlsfo1']; 									
+ 							data_pcks[0]['vlsfo_pck'] = fields;
+ 						}else{
+ 							data_pcks[0]['vlsfo_pck'] = 0.0;
+ 						}
+
+ 						if (parseFloat(selection[e]['rob_ulsfo1'])!=0){
+ 							fields = selection[e]['rob_ulsfo1']; 									
+ 							data_pcks[0]['ulsfo_pck'] = fields;
+ 						}else{
+ 							data_pcks[0]['ulsfo_pck'] = 0.0;
+ 						}
+
+ 						if (parseFloat(selection[e]['rob_mgo1'])!=0){
+ 							fields = selection[e]['rob_mgo1']; 									
+ 							data_pcks[0]['mgo_pck'] = fields;
+ 						}else{
+ 							data_pcks[0]['mgo_pck'] = 0.0;
+ 						}
+
+ 						if (parseFloat(selection[e]['rob_lsmgo1'])!=0){
+ 							fields = selection[e]['rob_lsmgo1']; 									
+ 							data_pcks[0]['lsmgo_pck'] = fields;
+ 						}else{
+ 							data_pcks[0]['lsmgo_pck'] = 0.0;
+ 						}
+
+ 						if (parseFloat(selection[e]['rob_lsmdo1'])!=0){
+ 							fields = selection[e]['rob_lsmdo1']; 									
+ 							data_pcks[0]['lsmdo_pck'] = fields;
+ 						}else{
+ 							data_pcks[0]['lsmdo_pck'] = 0.0;
+ 						} 						
+ 					}
+ 					
+		 			VA_table5.loadData(datav15);
+		 			VA_table_pack.loadData(data_pcks);	
+		 			VA_table2.loadData(datav12);					
+						  
+			   }
+			}  			
+		}
+	}); 	
+}
+
+	
+
+
+
+function get_rob(){
+	$("#rob_forms").empty()
+	container = document.getElementById('rob_forms');
+	rob = [];
+	rob = {
+		'rob_hsfo'   		 : 0.0,
+		'rob_lsfo'  		 : 0.0,
+		'rob_vlsfo'			 : 0.0,
+		'rob_ulsfo'			 : 0.0,
+		'rob_mgo'   		 : 0.0,
+		'rob_lsmgo' 		 : 0.0,
+		'rob_lsmdo'   		 : 0.0,
+
+		'ae_hsfo'   		 : 0.0,
+		'ae_lsfo'   		 : 0.0,
+		'ae_vlsfo'			 : 0.0,
+		'ae_ulsfo'			 : 0.0,
+		'ae_mgo'    		 : 0.0,
+		'ae_lsmgo'  		 : 0.0,
+		'ae_lsmdo'    		 : 0.0,
+
+		'me_hsfo'   		 : 0.0,
+		'me_lsfo'   		 : 0.0,
+		'me_vlsfo'			 : 0.0,
+		'me_ulsfo'			 : 0.0,
+		'me_mgo'    		 : 0.0,
+		'me_lsmgo'  		 : 0.0,
+		'me_lsmdo'    		 : 0.0,
+
+		'cargo_hsfo'		 : 0.0,
+		'cargo_lsfo'		 : 0.0,
+		'cargo_vlsfo'		 : 0.0,
+		'cargo_ulsfo'		 : 0.0,
+		'cargo_mgo'  		 : 0.0,
+		'cargo_lsmgo'		 : 0.0,
+		'cargo_lsmdo'	 	 : 0.0,
+
+		'power_hsfo' 		 : 0.0,
+		'power_lsfo' 		 : 0.0,
+		'power_vlsfo'		 : 0.0,
+		'power_ulsfo'		 : 0.0,
+		'power_mgo'  		 : 0.0,
+		'power_lsmgo'		 : 0.0,
+		'power_lsmdo'  		 : 0.0,
+
+		'blst_hsfo' 		 : 0.0,
+		'blst_lsfo' 		 : 0.0,
+		'blst_vlsfo'		 : 0.0,
+		'blst_ulsfo'		 : 0.0,
+		'blst_mgo'  		 : 0.0,
+		'blst_lsmgo'		 : 0.0,
+		'blst_lsmdo'		 : 0.0,
+
+
+		'tank_hsfo' 		 : 0.0,
+		'tank_lsfo' 		 : 0.0,
+		'tank_vlsfo'		 : 0.0,
+		'tank_ulsfo'		 : 0.0,
+		'tank_mgo'  		 : 0.0,
+		'tank_lsmgo'		 : 0.0,
+		'tank_lsmdo'  		 : 0.0,
+
+		'boiler_other_hsfo'  : 0.0,
+		'boiler_other_lsfo'  : 0.0,
+		'boiler_other_vlsfo' : 0.0,
+		'boiler_other_ulsfo' : 0.0,
+		'boiler_other_mgo'   : 0.0,
+		'boiler_other_lsmgo' : 0.0,
+		'boiler_other_lsmdo' : 0.0,
+
+		'other_hsfo' 		 : 0.0,
+		'other_lsfo' 		 : 0.0,
+		'other_vlsfo'		 : 0.0,
+		'other_ulsfo'		 : 0.0,
+		'other_mgo'  		 : 0.0,
+		'other_lsmgo'		 : 0.0,
+		'other_lsmdo'		 : 0.0,
+	};
+
+
+
+	columns    = [
+			{data : 'rob_hsfo',renderer: colorRenderer},{data : 'rob_lsfo',renderer: colorRenderer},{data : 'rob_vlsfo',renderer: colorRenderer},{data : 'rob_ulsfo',renderer: colorRenderer},{data : 'rob_mgo',renderer: colorRenderer},{data : 'rob_lsmgo',renderer: colorRenderer},{data : 'rob_lsmdo',renderer: colorRenderer},
+			{data : 'ae_hsfo',renderer: colorRenderer2},{data : 'ae_lsfo',renderer: colorRenderer2},{data : 'ae_vlsfo',renderer: colorRenderer2},{data : 'ae_ulsfo',renderer: colorRenderer2},{data : 'ae_mgo',renderer: colorRenderer2},{data : 'ae_lsmgo',renderer: colorRenderer2},{data : 'ae_lsmdo',renderer: colorRenderer2},
+			{data : 'me_hsfo',renderer: colorRenderer1},{data : 'me_lsfo',renderer: colorRenderer1},{data : 'me_vlsfo',renderer: colorRenderer1},{data : 'me_ulsfo',renderer: colorRenderer1},{data : 'me_mgo',renderer: colorRenderer1},{data : 'me_lsmgo',renderer: colorRenderer1},{data : 'me_lsmdo',renderer: colorRenderer1},
+			{data : 'cargo_hsfo',renderer: colorRenderer5},{data : 'cargo_lsfo',renderer: colorRenderer5},{data : 'cargo_vlsfo',renderer: colorRenderer5},{data : 'cargo_ulsfo',renderer: colorRenderer5},{data : 'cargo_mgo',renderer: colorRenderer5},{data : 'cargo_lsmgo',renderer: colorRenderer5},{data : 'cargo_lsmdo',renderer: colorRenderer5},
+			{data : 'power_hsfo',renderer: colorRenderer4},{data : 'power_lsfo',renderer: colorRenderer4},{data : 'power_vlsfo',renderer: colorRenderer4},{data : 'power_ulsfo',renderer: colorRenderer4},{data : 'power_mgo',renderer: colorRenderer4},{data : 'power_lsmgo',renderer: colorRenderer4},{data : 'power_lsmdo',renderer: colorRenderer4},
+			{data : 'boiler_other_hsfo',renderer: colorRenderer6},{data : 'boiler_other_lsfo',renderer: colorRenderer6},{data : 'boiler_other_vlsfo',renderer: colorRenderer6},{data : 'boiler_other_ulsfo',renderer: colorRenderer6},{data : 'boiler_other_mgo',renderer: colorRenderer6},{data : 'boiler_other_lsmgo',renderer: colorRenderer6}, {data : 'boiler_other_lsmdo',renderer: colorRenderer6},
+			{data : 'other_hsfo',renderer: colorRenderer6},{data : 'other_lsfo',renderer: colorRenderer6},{data : 'other_vlsfo',renderer: colorRenderer6},{data : 'other_ulsfo',renderer: colorRenderer6},{data : 'other_mgo',renderer: colorRenderer6},{data : 'other_lsmgo',renderer: colorRenderer6}, {data : 'other_lsmdo',renderer: colorRenderer6}
+		]
+  		
+  	
+
+	colHeaders = ['ROB HSFO','ROB LSFO','ROB VLSFO','ROB ULSFO','ROB MGO','ROB LSMGO','ROB LSMDO','AE HSFO','AE LSFO','AE VLSFO','AE ULSFO','AE MGO','AE LSMGO','AE LSMDO','ME HSFO','ME LSFO','ME VLSFO','ME ULSFO','ME MGO','ME LSMGO','ME LSMDO','CARGO HSFO','CARGO LSFO','CARGO VLSFO','CARGO ULSFO','CARGO MGO','CARGO LSMGO','CARGO LSMDO','POWER HSFO','POWER LSFO','POWER VLSFO','POWER ULSFO','POWER MGO','POWER LSMGO','POWER LSMDO','BOILER OTHER HSFO','BOILER OTHER LSFO','BOILER OTHER VLSFO','BOILER OTHER ULSFO','BOILER OTHER MGO','BOILER OTHER LSMGO','BOILER OTHER LSMDO','OTHER HSFO','OTHER LSFO','OTHER VLSFO','OTHER ULSFO','OTHER MGO','OTHER LSMGO','OTHER LSMDO']
+
+
+	VA_table6  = new Handsontable(container,{
+		data         : rob,
+		colHeaders   : colHeaders,
+		columns      : columns,
+		minSpareRows : 0,
+		maxRows      : 3,
+	});
+}
+
+
+
+
+
+function get_handson5 () {
+	$("#dht_form5").empty();
+	container = document.getElementById('dht_form5');
+	data5     = [];
+	row_heads = ["Boiler Cons. for Cargo Heating (MT)  ","Total"]
+		for(var i = 0; i<1;i++){
+		data5.push({
+			'type'  : row_heads[i],
+			'fo'    : null,
+			'lsfo'  : null,
+			'vlsfo' : null,
+			'ulsfo' : null,
+			'mgo'   : null,
+			'lsmdo' : null,
+			'lsmgo' : null,
+			'total' : null,
+		});
+
+	}
+	columns 	= [{data : 'type'},{data : 'fo'},{data : 'lsfo'},{data : 'vlsfo'},{data : 'ulsfo'},{data : 'mgo'},{data : 'lsmgo'},{data : 'lsmdo'},{data : 'total'}]
+	colHeaders 	= ['','HSFO','LSFO','VLSFO','ULSFO','MGO','LSMGO','LSMDO','TOTAL']
+	VA_table5 = new Handsontable(container, {
+		data : data5,
+		colHeaders: colHeaders,
+		columns : columns,
+		minSpareRows: 0,
+		maxRows: 3,
+
+		cells: function (row, col, prop) {
+    	var cellProperties = {}
+    	if(col === 0) {
+        cellProperties.readOnly = true;
+    	}
+    	return cellProperties;
+    	}
+ 	});
+
+ 	VA_table5.updateSettings({
+ 		afterDocumentKeyDown:function(e){
+ 			var selection = VA_table5.getData();
+ 			/*if(e.keyCode===13)
+ 			{
+ 				var datava2=VA_table2.getData();
+ 				var someArray = [selection[0]['fo'],selection[0]['lsfo'],selection[0]['mgo'],selection[0]['lsmgo']];
+ 				total = (eval(someArray.join('+')));
+ 				datava2[1]['data'] = total.toFixed(2);
+ 				datava2[0]['total'] = datava2[1]['data'];
+ 				VA_table2.loadData(datava2);
+ 			}*/
+ 			//if(e.keyCode===13)
+ 			//{
+ 				var datava2     	= VA_table2.getData();
+ 				var datava5     	= VA_table5.getData();
+ 				var someArray   	= [selection[0]['fo'],selection[0]['lsfo'],selection[0]['lsmdo'],selection[0]['mgo'],selection[0]['lsmgo'],selection[0]['vlsfo'],selection[0]['ulsfo']];
+
+ 				if(selection[0]['fo']==null)
+ 				{
+ 					selection[0]['fo']=0;
+ 				}
+ 				if(selection[0]['lsfo']==null)
+ 				{
+ 					selection[0]['lsfo']=0;
+ 				}
+ 				if(selection[0]['lsmdo']==null )
+ 				{
+ 					selection[0]['lsmdo']=0;
+ 				}
+ 				if(selection[0]['mgo']==null )
+ 				{
+ 					selection[0]['mgo']=0;
+ 				}
+ 				if(selection[0]['lsmgo']==null)
+ 				{
+ 					selection[0]['lsmgo']=0;
+ 				}
+
+ 				if(selection[0]['vlsfo']==null)
+ 				{
+ 					selection[0]['vlsfo']=0;
+ 				}
+
+ 				if(selection[0]['ulsfo']==null)
+ 				{
+ 					selection[0]['ulsfo']=0;
+ 				}
+
+ 				total  				= parseFloat(selection[0]['fo'])+parseFloat(selection[0]['lsfo'])+parseFloat(selection[0]['lsmdo'])+parseFloat(selection[0]['mgo'])+parseFloat(selection[0]['lsmgo'])+parseFloat(selection[0]['vlsfo'])+parseFloat(selection[0]['ulsfo']);
+ 			//	alert(total)
+ 				datava2[1]['data'] 	= total.toFixed(2);
+ 				datava5[0]['total'] = total.toFixed(2);
+ 				VA_table2.loadData(datava2);
+ 				VA_table5.loadData(datava5); 				
+	 			//VA_table_pack.loadData(data_pck);	
+	 			//VA_table51.loadData(datava5);	
+
+ 			}
+ 		//}
+ 	});
+}
+
+
+function get_power_pack () {
+	$("#dht_power_pack").empty();
+	//container2 = document.getElementById('dht_form5');
+	container = document.getElementById('dht_power_pack');
+	//console.log(container);
+	data_pck  = [];
+	//['Boiler Cons. for Cargo Heating (MT)'
+	row_pck   = ["Boiler Cons. for H. Power Pack (MT)","Total"]
+	for(var ii = 0; ii<1;ii++){
+		data_pck.push({
+			'type'  : row_pck[ii],
+			'fo_pck'    : null,
+			'lsfo_pck'  : null,
+			'vlsfo_pck' : null,
+			'ulsfo_pck' : null,
+			'mgo_pck'   : null,
+			'lsmgo_pck' : null,
+			'lsmdo_pck' : null,
+			'total_pck' : null,
+		});
+
+	}
+
+	// sum_table5 = new Handsontable(container, {
+	// 	data : data5,
+	// 	colHeaders: colHeaders,
+	// 	columns : columns,
+	// 	minSpareRows: 0,
+	// 	maxRows: 3,
+
+	// 	cells: function (row, col, prop) {
+ //    	var cellProperties = {}
+ //    	if(col === 0) {
+ //        cellProperties.readOnly = true;
+ //    	}
+ //    	return cellProperties;
+ //    	}
+ // 	});
+	columns = [{data : 'type'},{data : 'fo_pck'},{data : 'lsfo_pck'},{data : 'vlsfo_pck'},{data : 'ulsfo_pck'},{data : 'mgo_pck'},{data : 'lsmgo_pck'},{data : 'lsmdo_pck'},{data : 'total_pck'}]
+	colHeaders = ['','HSFO','LSFO','VLSFO','ULSFO','MGO','LSMGO','LSMDO','TOTAL']
+	VA_table_pack = new Handsontable(container, {
+		data : data_pck,
+		colHeaders: colHeaders,
+		columns : columns,
+		minSpareRows: 0,
+		maxRows: 3,
+
+		cells: function (row, col, prop) {
+    	var cellProperties = {}
+    	if(col === 0) {
+        cellProperties.readOnly = true;
+    	}
+    	return cellProperties;
+    	}
+ 	});
+
+ 	VA_table_pack.updateSettings({
+ 		afterDocumentKeyDown:function(e){
+ 			var selection_pck = VA_table_pack.getData();
+
+ 			//if(e.keyCode===13)
+ 			//{
+ 				var datava2     	= VA_table2.getData();
+ 				var datava5     	= VA_table_pack.getData();
+ 				var someArray   	= [selection_pck[0]['fo_pck'],selection_pck[0]['lsfo_pck'],selection_pck[0]['lsmdo_pck'],selection_pck[0]['mgo_pck'],selection_pck[0]['lsmgo_pck'],selection_pck[0]['vlsfo_pck'],selection_pck[0]['ulsfo_pck']];
+
+ 				if(selection_pck[0]['fo_pck']==null)
+ 				{
+ 					selection_pck[0]['fo_pck']=0;
+ 				}
+ 				if(selection_pck[0]['lsfo_pck']==null)
+ 				{
+ 					selection_pck[0]['lsfo_pck']=0;
+ 				}
+ 				if(selection_pck[0]['lsmdo_pck']==null )
+ 				{
+ 					selection_pck[0]['lsmdo_pck']=0;
+ 				}
+ 				if(selection_pck[0]['mgo_pck']==null )
+ 				{
+ 					selection_pck[0]['mgo_pck']=0;
+ 				}
+ 				if(selection_pck[0]['lsmgo_pck']==null)
+ 				{
+ 					selection_pck[0]['lsmgo_pck']=0;
+ 				}
+
+ 				if(selection_pck[0]['vlsfo_pck']==null)
+ 				{
+ 					selection_pck[0]['vlsfo_pck']=0;
+ 				}
+
+ 				if(selection_pck[0]['ulsfo_pck']==null)
+ 				{
+ 					selection_pck[0]['ulsfo_pck']=0;
+ 				}
+
+
+
+ 				total  = parseFloat(selection_pck[0]['fo_pck'])+parseFloat(selection_pck[0]['lsfo_pck'])+parseFloat(selection_pck[0]['lsmdo_pck'])+parseFloat(selection_pck[0]['mgo_pck'])+parseFloat(selection_pck[0]['lsmgo_pck'])+parseFloat(selection_pck[0]['ulsfo_pck'])+parseFloat(selection_pck[0]['vlsfo_pck']);
+
+ 				//total  = parseFloat(selection_pck[0]['fo_pck'])+parseFloat(selection_pck[0]['lsfo_pck'])+parseFloat(selection_pck[0]['lsmdo_pck'])+parseFloat(selection_pck[0]['mgo_pck'])+parseFloat(selection_pck[0]['lsmgo_pck'])+parseFloat(selection_pck[0]['ulsfo_pck'])+parseFloat(selection_pck[0]['vlsfo_pck'])+parseFloat(selection[0]['fo'])+parseFloat(selection[0]['lsfo'])+parseFloat(selection[0]['lsmdo'])+parseFloat(selection[0]['mgo'])+parseFloat(selection[0]['lsmgo'])+parseFloat(selection[0]['vlsfo'])+parseFloat(selection[0]['ulsfo']);
+ 				var d   = VA_table5.getData();
+ 				var tot = d[0]['total'];
+ 				var sa  = parseFloat(tot)+parseFloat(total);
+ 				//datava2[1]['data'] 	    = sa.toFixed(2);
+ 				datava5[0]['total_pck'] = total.toFixed(2);
+ 				VA_table2.loadData(datava2);
+ 				VA_table_pack.loadData(datava5);
+ 			}
+ 		//}
+
+ 	});
+}
+
+
+function colorRenderer(instance, td, row, col, prop, value, cellProperties) {
+    Handsontable.renderers.TextRenderer.apply(this, arguments);
+    var data = instance.getData();
+    var valueAtC = data[row][2];
+
+    if (valueAtC > value) {
+      td.style.backgroundColor = 'red';
+    } else {
+      td.style.backgroundColor = '#D8FEB6';
+    }
+    return td;
+  };
+
+function colorRenderer1(instance, td, row, col, prop, value, cellProperties) {
+    Handsontable.renderers.TextRenderer.apply(this, arguments);
+    var data = instance.getData();
+    var valueAtC = data[row][2];
+
+    if (valueAtC > value) {
+      td.style.backgroundColor = 'red';
+    } else {
+      td.style.backgroundColor = '#99ccff';
+    }
+    return td;
+  };
+
+
+function colorRenderer2(instance, td, row, col, prop, value, cellProperties) {
+    Handsontable.renderers.TextRenderer.apply(this, arguments);
+    var data = instance.getData();
+    var valueAtC = data[row][2];
+
+    if (valueAtC > value) {
+      td.style.backgroundColor = 'red';
+    } else {
+      td.style.backgroundColor = '#ff9999';
+    }
+    return td;
+  };
+
+function colorRenderer3(instance, td, row, col, prop, value, cellProperties) {
+    Handsontable.renderers.TextRenderer.apply(this, arguments);
+    var data = instance.getData();
+    var valueAtC = data[row][2];
+
+    if (valueAtC > value) {
+      td.style.backgroundColor = 'red';
+    } else {
+      td.style.backgroundColor = '#d4d4aa';
+    }
+    return td;
+  };
+
+function colorRenderer4(instance, td, row, col, prop, value, cellProperties) {
+    Handsontable.renderers.TextRenderer.apply(this, arguments);
+    var data = instance.getData();
+    var valueAtC = data[row][2];
+
+    if (valueAtC > value) {
+      td.style.backgroundColor = 'red';
+    } else {
+      td.style.backgroundColor = '#b3e6ff';
+    }
+    return td;
+  };
+
+function colorRenderer5(instance, td, row, col, prop, value, cellProperties) {
+    Handsontable.renderers.TextRenderer.apply(this, arguments);
+    var data = instance.getData();
+    var valueAtC = data[row][2];
+
+    if (valueAtC > value) {
+      td.style.backgroundColor = 'red';
+    } else {
+      td.style.backgroundColor = '#9fdf9f';
+    }
+    return td;
+  };
+
+function colorRenderer6(instance, td, row, col, prop, value, cellProperties) {
+    Handsontable.renderers.TextRenderer.apply(this, arguments);
+    var data = instance.getData();
+    var valueAtC = data[row][2];
+
+    if (valueAtC > value) {
+      td.style.backgroundColor = 'red';
+    } else {
+      td.style.backgroundColor = '#ffff80';
+    }
+    return td;
+  };
+
+
+/*function get_handson_remarks () {
+	$("#remark_dht_form5").empty();
+	container = document.getElementById('remark_dht_form5');
+	dataRem     = [];
+	row_heads = ["Remark"]
+		for(var i = 0; i<1;i++){
+		dataRem.push({
+			'Remark' : null,
+		});
+
+	}
+	columns 	= [{data : 'Remark'},]
+	colHeaders  = ['Remark']
+	VA_Rem      = new Handsontable(container, {
+		data : dataRem,
+		colHeaders: colHeaders,
+		columns : columns,
+		minSpareRows: 0,
+ 	});
+
+ 	VA_Rem.updateSettings({
+ 		afterDocumentKeyDown:function(e){
+ 		var selection = VA_Rem.getData();
+ 		VA_Rem.loadData(selection);
+ 		}
+ 	});
+}*/
+
+
+function submit_dht()
+{
+	if($('#idl').is(":checked"))
+	{
+		idl=1;
+	}
+	else
+	{
+		idl=0;
+	}
+
+	if($('#remote').is(":checked"))
+	{
+		remote=1;
+	}
+	else
+	{
+		remote=0;
+	}
+
+	if($('#manual').is(":checked"))
+	{
+		manual=1;
+	}
+	else
+	{
+		manual=0;
+	}
+
+	if($('#faren').is(":checked"))
+	{
+		faren=1;
+	}
+	else
+	{
+		faren=0;
+	}
+
+	if($('#blank_dht').is(":checked"))
+	{
+		blank_dht=1;
+	}
+	else
+	{
+		blank_dht=0;
+	}
+
+
+	data = VA_table1.getData();
+	for(var i=0;i<data.length;i++)
+	{
+		if(data[i]['remote_top']!=null)
+		{
+			if(data[i]['remote_top']=="")
+			{
+				data[i]['remote_top']=null;
+			}
+		}
+		if(data[i]['remote_mid']!=null)
+		{
+			if(data[i]['remote_mid']=="")
+			{
+				data[i]['remote_mid']=null;
+			}
+		}
+		if(data[i]['remote_bottom']!=null)
+		{
+			if(data[i]['remote_bottom']=="")
+			{
+				data[i]['remote_bottom']=null;
+			}
+		}
+		if(data[i]['manual_bottom']!=null)
+		{
+			if(data[i]['manual_bottom']=="")
+			{
+				data[i]['manual_bottom']=null;
+			}
+		}
+		if(data[i]['manual_mid']!=null)
+		{
+			if(data[i]['manual_mid']=="")
+			{
+				data[i]['manual_mid']=null;
+			}
+		}
+		if(data[i]['manual_top']!=null)
+		{
+			if(data[i]['manual_top']=="")
+			{
+				data[i]['manual_top']=null;
+			}
+		}
+
+		if(data[i]['cond_temp']!=null)
+		{
+			if(data[i]['cond_temp']=="")
+			{
+				data[i]['cond_temp']=null;
+			}
+		}
+	}
+	
+	//console.log(JSON.stringify(data));
+	data2		= VA_table2.getData();
+	data3		= VA_table3.getData();
+	data4		= VA_table4.getData();
+	data5		= VA_table5.getData();
+	data6 		= VA_table6.getData();//rob
+	data_pack   = VA_table_pack.getData();
+	//dataRem	= VA_Rem.getData();
+
+	voyage_id	= $("#voyage_list").val();
+	id 			= $("#ship_list").val();
+	date		= $("#dht_date").val();
+	data_rob    = VA_table51.getData();
+	//remark 	= $("#remark").val();
+
+	//idl 		= $('#idl').val();
+	//remote 	= $('#remote').val();
+	//manual 	= $('#manual').val();
+	//alert(voyage_id);
+	data_main	= [];
+	data2_main	= [];
+	data3_main	= [];
+	data4_main	= [];
+	data5_main	= [];
+	data6_rob   = [];
+	data7_pack  = [];
+	data8_rob   = [];
+
+    /*alert(JSON.stringify(idl, null, 4));*/
+
+	for(var i=0;i<dynamic_rows;i++){
+		data_main.push(data[i]);
+	}
+
+	for(var i=0;i<20;i++){
+		data2_main.push(data2[i]);
+	}
+
+	for(var i=0;i<dynamic_rows2;i++){
+		data3_main.push(data3[i]);
+	}
+
+	for(var i=0;i<dynamic_rows2;i++){
+		data4_main.push(data4[i]);
+	}
+
+	for(var i=0;i<1;i++){
+		data5_main.push(data5[i]);
+	}
+
+	for(var i=0;i<1;i++){
+		data6_rob.push(data6[i]);
+	}
+
+	for(var i=0;i<1;i++){
+		data7_pack.push(data_pack[i]);
+	}
+
+	for(var i=0;i<7;i++){
+		data8_rob.push(data_rob[i]);
+	}
+
+	
+
+
+
+
+	var voy_id =  voyage_id;
+    $("#loader").css('display','');
+
+
+   	
+
+	
+
+
+
+	//alert(voy_id);
+
+	//console.log(data2_main);
+
+	$.ajax({
+		url:'/hb/submit_dht',
+		dataType:'JSON',
+		type:'POST',
+		data:{
+			'data1'					: JSON.stringify(data_main),
+			'voyage_id'				: voy_id,
+			'ship_id'				: JSON.stringify(id),
+			'data2'					: JSON.stringify(data2_main),
+			'data3'					: JSON.stringify(data3_main),
+			'data4'					: JSON.stringify(data4_main),
+			'data5'					: JSON.stringify(data5_main),
+			'data6' 				: JSON.stringify(data6_rob),
+			'date'					: JSON.stringify(date),
+			'data_pack' 			: JSON.stringify(data_pack),
+		
+			'idl'					: JSON.stringify(idl),
+			'remote'				: JSON.stringify(remote),
+			'manual'				: JSON.stringify(manual),
+			'faren'					: JSON.stringify(faren),
+			'blank_dht' 			: JSON.stringify(blank_dht),
+			'data8_rob'				: JSON.stringify(data8_rob),
+
+			
+		},
+		success:function(obj){
+		    $("#loader").css('display','none');
+			//console.log(JSON.stringify(obj,null,4));
+			if (obj=="done")
+				{
+					$("#entry_good").css('display','');
+					$("#entry_good").removeClass("alert-error");
+					$("#entry_good").addClass("alert-success");
+					$("#entry_good").empty();
+					$("#entry_good").html("<h4>	<i class='icon fa fa-check'></i> DHT Entered succesfully</h4>");
+
+				}
+			else if (obj=="ok")
+				{
+					$("#entry_good").css('display','');
+					$("#entry_good").removeClass("alert-error");
+					$("#entry_good").addClass("alert-success");
+					$("#entry_good").empty();
+					$("#entry_good").html("<h4>	<i class='icon fa fa-check'></i> DHT Updated succesfully</h4>");
+				}
+
+			else if (obj=="check")
+				{
+				    swal("Error","Please Fill up Cargo ID or Quantity","error");
+				// 	$("#entry_good").css('display','');
+				// 	$("#entry_good").removeClass("alert-error");
+				// 	$("#entry_good").addClass("alert-danger");
+				// 	$("#entry_good").empty();
+				// 	$("#entry_good").html("<h4>	<i class='icon fa fa-times'></i> Please Fill up Cargo ID</h4>");
+				}
+			else
+				{
+					$("#entry_good").css('display','');
+					$("#entry_good").addClass("alert-error");
+					$("#entry_good").removeClass("alert-success");
+					$("#entry_good").empty();
+					$("#entry_good").html("<h4>	<i class='icon fa fa-times'></i>"+obj+"</h4>");
+
+				}
+
+		},
+		error:function(err){
+			$("#entry_good").css('display','');
+			$("#entry_good").addClass("alert-error");
+			$("#entry_good").removeClass("alert-success");
+			$("#entry_good").empty();
+			$("#entry_good").html("<h4>	<i class='icon fa fa-times'></i> "+JSON.stringify(err.responseText,null,4)+"</h4>");
+			$("#loader").css('display','none');
+		}
+	});
+
+}
+
+</script>
+
+<p class = "text-success"><CENTER><h3>Daily Heating Telegram</h3></CENTER></p>
+<section class="container">
+	<div class="col-md-10">
+		<div clas="box">
+			<div class="box-body">
+				<div class="col-md-4" style="margin-left:-24px">
+					<div class = "form-group">
+						<label>Ship</label>
+						<select class="form-control chosen-select" id="ship_list">
+						  <option value=0>Select Ship Name</option>
+						  {%for sh in pool_ship_list%}
+						  <option value={{sh.id}}>{{sh.ship_name}} - {{sh.pool_name}}</option>
+						  {%endfor%}
+						</select>
+					</div>
+				</div>
+				<!-- <div class="col-md-4" style="margin-left:-24px">
+					<div class="form-group">
+					  <label>Select Ship Name</label>
+					  <select class="form-control" id="ship_list" onclick="hide()">
+					  </select>
+					</div>
+				</div> -->
+
+				<div class="col-md-3">
+					<div class="form-group">
+					  <label>Select Voyage No.</label>
+					   <select class="form-control" id="voyage_list" onclick="hide()">
+					  </select>
+					</div>
+				</div>
+
+				<div class="col-md-1">
+					<div class="form-group">
+					  <button type="button" class="btn btn-info" style="margin-top:25px;margin-left:-24px;display:none" id="link">View HLA</button>
+					  <button type="button" class="btn btn-warning" style="margin-top:-58px;margin-left:66px;display:none" id="tank">Tank</button>
+					</div>
+				</div>
+
+				<div class="row">
+					<div class="col-lg-3 col-md-3" style="margin-left: 51px;">
+					    	<div class="form-group">
+            					<label>Select report type</label>
+            						<select class="form-control chosen-select" id="report_type">
+            						  <option value=0>Select report type</option>
+            						  <option value='DHT'>DHT</option>
+            						  <option value='ROB'>ROB</option>
+            						</select>
+            				</div>
+				    </div>
+					<div class="col-lg-3 col-md-3">
+					<label>Upload DHT/ROB Report for Scanning</label>
+					<form method="" action="" name='upload_form' id='upload_form' >
+				       <input type='file' name='file' id='rob_file' />
+				       <input type='button' value='Upload' id='upload'/>
+				    </form>
+				    </div>
+				    <div class="col-lg-6 col-md-6">
+				    	<button type="button" class="btn btn-primary" id="scan_rob" style="margin-top: -42px;margin-left: 682px;"> Scan DHT/ROB Report!!!</button>
+				    </div>
+				</div>
+
+				<script type="text/javascript">
+				    var config = {
+				        '.chosen-select': {},
+				        '.chosen-select-deselect': { allow_single_deselect: true },
+				        '.chosen-select-no-single': { disable_search_threshold: 10 },
+				        '.chosen-select-no-results': { no_results_text: 'Oops, nothing found!' },
+				        '.chosen-select-width': { width: "95%" }
+				    }
+				    for (var selector in config) {
+				        $(selector).chosen(config[selector]);
+				    }
+
+           // $("#ship_list").select2();
+				</script>
+
+				<div style="margin-top: -90px;float:left">
+					<input type = "date" id="dht_date" onclick="hide()"></input>
+
+					<input type="checkbox" id="remote" name="remote"/>
+					    <label for="remote">Remote
+					</label>
+
+					<input type="checkbox" id="manual" name="manual"/>
+					    <label for="manual">Manual
+					</label>
+
+					<input type="checkbox" id="idl" name="idl"/>
+					    <label for="idl">IDL
+					</label>
+
+					<input type="checkbox" id="faren" name="faren"/>
+					    <label for="faren">F
+					</label>
+
+					<input type="checkbox" id="blank_dht" name="blank_dht"/>
+						<label for="blank_dht"><i><font color="red">Blank DHT</font></i>
+					</label>
+				</div>
+				<div>
+				</div>
+			</div>
+		</div>
+	</div>
+
+
+
+	<div style="display:none" id="div">
+	<div class="col-md-11">
+		<div class="box">
+			<div class="box-header">
+			<!-- <h3 class="box-title">DHT Tank Wise</h3> -->
+			</div>
+			<div class="box-body">
+				<div class = 'handsontable' style="height:200px; overflow: auto;" data-originalstyle="height: 200px; overflow: auto"  id = "dht_form"></div>
+			</div>
+		</div>
+	</div>
+
+
+	<div class="col-md-11">
+
+			<div class="box">
+				
+
+				<div class="box-body">
+					<div class = 'handsontable col-md-4' data-original style="overflow: scroll"  id = "dht_form2"></div>
+
+
+					<div class = 'handsontable col-md-3' data-original style="height: auto; overflow: auto"  id = "dht_form3">
+					</div>
+					<div class = 'handsontable col-md-3' data-original style="height: auto; overflow: auto margin-left:10px" id = "dht_form4">
+					</div>
+
+					<div class = 'handsontable col-md-8' data-original style="height: auto; overflow: auto"  id = "dht_form5">
+					</div>
+					<div class = 'handsontable col-md-8' data-original style="height: auto; overflow: auto"  id = "dht_power_pack">
+					</div>
+					<!-- <div class="input-group col-md-2"> -->
+
+					<div class = 'handsontable robx col-md-8' data-original style="height: auto; overflow: auto;display: none"  id = "rob_forms">
+					</div>
+					<div class = 'handsontable robx col-md-8' data-original style="height: auto;overflow: auto; display:''"  id = "rob_forms51">
+					</div>
+
+					
+					
+					
+				</div>
+
+
+
+				<div id="entry_good" style="display:none;" class="alert alert-success alert-dismissable col-md-5">
+
+				</div>
+				<div class="box-footer">
+					<center>
+						<button type="submit" id="submit_vessel" class="btn btn-primary">Submit</button>
+					</center>
+				</div>
+				<center><i id="loader" class="fa fa-spinner fa-spin fa-4x" style="color:red;display:none;"></i></center>
+			</div>
+	</div>
+	</div>
+</section>
+
+
+<script type="text/javascript">
+
+
+
+$('#test').change(function() {
+   /* var $checkbox = $(this);
+    if ($checkbox.prop('checked')) {
+        temp = 1;
+    }
+    else {
+        temp = 0;
+    }*/
+});
+
+$('#remote').change(function() {
+    var $checkbox = $(this);
+    if ($checkbox.prop('checked')) {
+        remote = 1;
+    } else {
+        remote = 0;
+    }
+});
+
+$('#manual').change(function() {
+    var $checkbox = $(this);
+    if ($checkbox.prop('checked')) {
+        manual = 1;
+    } else {
+        manual = 0;
+    }
+});
+
+$('#idl').change(function() {
+    if ($('#idl').prop('checked')) {
+        idl = 1;
+    } else {
+        idl = 0;
+    }
+});
+
+function hide(){
+	$('#entry_good').hide();
+}
+
+</script>
+
+<script type="text/javascript">
+
+$(document).on('change','#ship_list',function(){
+    voyage_no();
+
+});
+
+
+
+
+function voyage_no(){
+	id = $('#ship_list').val();
+    $.ajax({
+    	url 		:'/hb/voyage_handler',
+        type 		:'GET',
+        dataType 	:'json',
+        data 		:
+        {
+        	'id':id
+        },
+        success:function(obj)
+        {
+        	
+
+        	$('#link').show();
+        	$('#tank').show();
+            $("#voyage_list").empty();
+            $("#voyage_list").append('');
+            for (var i=0;i<obj.length;i++)
+            {
+                $("#voyage_list").append('<option value='+obj[i]['id']+'>'+obj[i]['voyage_no']+'</option>');
+            }
+
+            //console.log(obj[0]['msg']);
+        	if(obj[0]['msg']=='no'){
+        		alert('Please fill Account/Fleet Name');
+        		return 0;
+        	}
+        	
+
+            get_curr_voyage();
+
+        },
+        error:function(err)
+        {
+
+        }
+    });
+}
+
+$('#link').click(function(){
+	var voy_id = $("#voyage_list").val();
+	var link   = '/hb/view_hla/?voy_id='+voy_id;
+	window.open(link,'_blank');
+})
+
+$('#tank').click(function(){
+	var voy_id = $("#voyage_list").val();
+	var link   = '/hb/stowage_tank/?voy_id='+voy_id;
+	window.open(link,'_blank');
+})
+
+$(document).on('click','#upload',function(){
+	if($("#ship_list").val()==0 || $("#voyage_list").val()==0)
+	{
+		alert("Please Select both Ship and Voyage");
+		// $("#loading").css('display','none')
+		return
+	}
+	if($("#report_type").val()==0)
+	{
+		alert("Please Select Report Type");
+		// $("#loading").css('display','none')
+		return
+	}
+	else
+	{
+		// $("#loading").css('display','')
+		file_name=String($("#ship_list").val())+"_"+String($("#voyage_list").val())+"_"+$("#report_type").val()
+		upload(document.getElementById("rob_file"),"/hb/rob_excel_upload/",file_name)
+	}
+})
+
+function upload(field, upload_url,file_name) {
+    if (field.files.length == 0) {
+        return;
+    }
+    file = field.files[0];
+	// alert(file);
+    var formdata = new FormData();
+    formdata.append('file_upload', file);
+    formdata.append('rob_name', file_name);
+    $.ajax({
+        url: upload_url,
+        type: 'POST',
+        data: formdata,
+        processData: false,
+        contentType: false,
+        success: function(obj){
+        	if (obj==0){
+        		alert("Please change the file extension(.xlsx) from (.xls) ")
+        		return
+        	}
+        	else{
+	        	alert(obj);
+	        	//console.log('success!')
+	        	$("#loading").css('display','none')
+	        	$( "#rob_file" ).val("")
+	        	alert("File Uploading successfuly.. Proceed for Scanning");
+	        	$("#scan_rob").trigger('click')
+
+        	}
+
+        },
+        error:function(err){
+	        alert("File uploading Error")
+	         // $("#loading").css('display','none')
+	         console.log(JSON.stringify(err,null,4))
+        }
+    });
+}
+
+$(document).on('click','#scan_rob',function(){
+	if($("#ship_list").val()==0 || $("#voyage_list").val()==0)
+	{
+		alert("Please Select both Ship and Voyage");
+		// $("#loading").css('display','none')
+		return
+	}
+	dht_data=JSON.stringify(VA_table1.getData())
+
+
+	// $("#scan_loader").css('display','')
+	$.ajax({
+		url:'/hb/get_values_from_excel/',
+		type:'GET',
+		dataType:'json',
+		data:{
+			'ship_id': $("#ship_list").val(),
+			'voyage_id': $('#voyage_list').val(),
+			'report_type': $('#report_type').val(),
+			'dht_data': dht_data
+		},
+		success:function(obj){
+			// console.log(obj['ready_data']);
+			if (obj['ready_data']!=null){
+				VA_table6.loadData(obj['ready_data']);
+			}
+			VA_table1.loadData(obj['dht_tank_data']);
+			VA_table2.loadData(obj['dht_form2_data']);
+			VA_table5.loadData(obj['dht_form5_data']);
+			$("#dht_date").val(obj['date']);
+			//$("#remark").loadData(obj['dht_form2_data']);
+		},
+		error:function(err){
+			// $("#scan_loader").css('display','none')
+			// $("#remark_panel").css('display','none')
+			alert(JSON.stringify(err,null,4))
+			 console.log(JSON.stringify(err,null,4))
+		}
+	})
+})
+
+
+	
+
+</script>
+
+
+{% endblock %}

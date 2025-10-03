@@ -1,0 +1,285 @@
+{% extends "base.html" %}
+{% block content %}
+
+<link href="https://cdn.datatables.net/1.10.20/css/jquery.dataTables.min.css" rel="stylesheet">
+<link href="https://cdn.datatables.net/fixedcolumns/3.3.0/css/fixedColumns.dataTables.min.css" rel="stylesheet">
+
+<script>
+$(document).ready(function() {
+    $('#voyage-manager-table').DataTable( {
+        "scrollY":        "300px",
+        "scrollCollapse": true,
+        "paging":         false
+    } );
+} );
+
+
+
+</script>
+
+<section class="content-header">
+  <h1>
+  Voyage Manager Master
+    <small>Enter new Voyage Manager Here</small>
+  </h1>
+</section>
+
+<br/>
+        <!-- Main content -->
+<section class="container">
+  <div class="col-md-10">
+      <div class="box">
+          <div class="box-body">
+            <div class="form-group">
+              <label for="customerName">Select Client Name</label>
+                <select class="form-control" onClick="displayNone();" id="client_list">
+              <option value=0>Select Client Name</option>
+              {%for cl in client_list%}
+              <option value={{cl.id}}>{{cl.client_name}}</option>
+              {%endfor%}
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="voyageManger">Voyage Manager</label>
+              <input type="text" class="form-control" id="voyage_manager" onClick="displayNone();" placeholder="Voyage Manager">
+            </div>
+
+          </div><!-- /.box-body -->
+
+          <div class="box-footer">
+            <button type="submit" id="voyage-manager-submit" class="btn btn-primary">Submit</button>
+              <button id="export" class="btn btn-warning">Export</button>
+          </div>
+      </div>
+
+      <div class="col-md-7" style="display:none;" id="entry_good">
+        <div class="alert alert-success alert-dismissable">
+          <h4>  <i class="icon fa fa-check"></i> Success! New Voyage Manager entered.</h4>
+        </div>
+      </div>
+      <div class="col-md-7" style="display:none;" id="entry_bad">
+        <div class="alert alert-warning alert-dismissable">
+          <h4 ><i class="icon fa fa-warning" id="err_text" ></i></h4>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-11">
+      <div class="box">
+        <div class="box-header">
+          <h3 class="box-title">Voyage Manager List</h3>
+        </div><!-- /.box-header -->
+        <div class="box-body">
+          <table id="voyage-manager-table" class="table table-bordered table-striped">
+            <thead style="background-color: #008d4c;color:white">
+              <tr>
+                <th>ID</th>
+                <th>Voyage Manager Name</th>
+                <th>E-Mail ID</th>
+                <th>Phone</th>
+                <th>Client Name</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for vm in vm_data %}
+              <tr>
+                <td class="id">{{ vm.vm_id }}</td>
+                <td class="manager_name">{{vm.vm_name}}</td>
+                <td class="email">{{vm.email|default_if_none:""}}</td>
+                <td class="phone">{{vm.phone|default_if_none:"0"}}</td>
+                <td class="client">{{ vm.client_name }}</td>
+                <td><button type="button" class="btn btn-success edit" data-toggle="modal" data-target="#myModal">Edit</button></td>
+              </tr>
+              {% endfor %}
+            </tbody>
+            <!-- <tfoot>
+              <tr>
+                 <th>Voyage Manager ID</th>
+                <th>Voyage Manager Name</th>
+                <th>Client Name</th>
+              </tr>
+            </tfoot> -->
+          </table>
+        </div><!-- /.box-body -->
+    </div>
+  </div>
+</section>
+
+<div id="myModal" class="modal fade" role="dialog">
+  <div class="modal-dialog">
+
+    <!-- Modal content-->
+    <div class="modal-content">
+      <div class="modal-header">
+        <button type="button" class="close" data-dismiss="modal">&times;</button>
+        <h4 class="modal-title">Voyage Manager Details</h4>
+      </div>
+      <div class="modal-body">
+       <div class="form-group">
+	      <label>Manager Name</label>
+	      <input type="text" class="form-control" id="e_manager_name" placeholder="Enter Voyage Manager name...">
+	    </div>
+
+	    <div class="form-group">
+	      <label>Phone</label>
+	      <input type="text" class="form-control" id="e_phone" placeholder="Enter Phone" value=0>
+	    </div>
+
+	    <div class="form-group">
+	      <label>E-Mail</label>
+	      <input type="text" class="form-control" id="e_mail" placeholder="Enter E-mail ">
+	    </div>
+    <div class="form-group">
+    <button type="button" class="btn btn-primary" id="update">Update</button>
+    </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+
+$('#voyage-manager-submit').click(function(){
+  var client_name 		= $('#client_list').val();
+  var voyage_manager 	= $('#voyage_manager').val();
+  var e_mail   			= $('#e_mail').val();
+
+  if (voyage_manager==""){
+    $('#entry_bad').css("display", "");
+    $('#err_text').text(" Please Enter Voyage Manager Name");
+    $('#entry_good').css("display", "none");
+    return;
+  }
+  else if (client_name==0)
+  {
+    $('#entry_bad').css("display", "");
+    $('#err_text').text(" Please Select Client Name");
+    $('#entry_good').css("display", "none");
+    return;
+
+  }
+
+  $.ajax({
+    url: '/hb/submit_voyage_manager',
+    type: 'GET',
+    datatype: 'JSON',
+    data: {
+      'id' 		: $('#client_list').val(),
+      'vm_name' : $("#voyage_manager").val(),
+      'e_mail'  : $('#e_mail').val(),
+      'e_phone' : $('#e_phone').val(),
+    },
+    success: function(obj){
+      obj=JSON.parse(obj);
+      if (obj=="done")
+        {
+          $("#entry_good").css('display','');
+          $("#entry_good").removeClass("alert-error");
+          $("#entry_good").addClass("alert-success");
+          $("#entry_good").empty();
+          $("#entry_good").html("<h4> <i class='icon fa fa-check'></i>Voyage Manager succesfully inserted...</h4>");
+
+        }
+      else
+        {
+          $("#entry_good").css('display','');
+          $("#entry_good").addClass("alert-error");
+          $("#entry_good").removeClass("alert-success");
+          $("#entry_good").empty();
+          $("#entry_good").html("<h4> <i class='icon fa fa-times'></i> "+obj+"</h4>");
+        }
+
+    },
+    error: function(err){
+      alert(JSON.stringify(err,null,4));
+    }
+  });
+});
+
+
+
+function displayNone(){
+  $('#entry_bad').css("display", "none");
+  $('#entry_good').css("display", "none");
+}
+
+function validateEmail(email) {
+    var re = /^([\w-]+(?:\.[\w-]+)*)@((?:[\w-]+\.)*\w[\w-]{0,66})\.([a-z]{2,6}(?:\.[a-z]{2})?)$/i;
+    return re.test(email);
+}
+var selected_manager=0
+
+function get_manager_details(id,manager_name,mail,phone){
+  selected_manager=id;
+  $("#e_manager_name").val(manager_name);
+  $("#e_mail").val(mail);
+  $("#e_phone").val(phone);
+
+}
+
+$("#update").click(function(){
+// alert("chala");
+  $.ajax({
+    url:"/hb/update_manager",
+    type:'GET',
+    datatype:'JSON',
+    data:{
+       'id'     : selected_manager,
+      'vm_name' : $("#e_manager_name").val(),
+      'e_mail'  : $("#e_mail").val(),
+      'e_phone' : $("#e_phone").val(),
+    },
+    success:function(obj){
+      alert("Manager Updated");
+    },
+    error:function(err){
+      console.log(JSON.stringify(err,null,4));
+    }
+  });
+});
+
+$(".edit").click(function() {
+  var $id 			= $(this).closest("tr").find(".id").text();
+  var $manager_name = $(this).closest("tr").find(".manager_name").text();
+  var $mail 		= $(this).closest("tr").find(".email").text();
+  var $phone 		= $(this).closest("tr").find(".phone").text();
+  get_manager_details($id,$manager_name,$mail,$phone);
+});
+
+
+$('#e_phone').change(function(){
+	var vald_phone = $(this).val();
+	if(vald_phone==''){
+		alert('Please fill up with 0 if you want to empty');
+		return;
+	}else{}
+})
+
+
+$('#export').click(function(){
+  $.ajax({
+    url:"/hb/auto_export",
+    type:'GET',
+    datatype:'JSON',
+    data:{
+
+    },
+    success:function(obj){
+      //alert("Successfully exported");
+      location.href = "/hb/vm_export/";
+    },
+    error:function(err){
+      console.log(JSON.stringify(err,null,4));
+    }
+  });
+})
+
+
+</script>
+
+{% endblock %}

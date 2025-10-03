@@ -1,0 +1,104 @@
+{% extends "base2.html" %}
+{% block content %}
+
+<script type="text/javascript">
+$(document).on('change','#ship_list',function(){
+    id = $('#ship_list').val();  
+    $('#etherm').css('display','none')    
+    $.ajax({
+      url     :'/champ/voyage_handler/',
+        type    :'GET',
+        dataType  :'JSON',
+        data    :
+        {
+          'id':id
+        },
+        success:function(obj)
+        {
+            $('#etherm').css('display','')    
+            $("#voyage_list").empty();
+            //$("#voyage_list").append('');
+            for (var i=0;i<obj.length;i++)
+            {
+                $("#voyage_list").append('<option value='+obj[i]['id']+'>'+obj[i]['voyage_no']+'</option>');
+            }
+
+
+
+        },
+        error:function(err)
+        {
+
+        }
+    });
+});
+
+
+
+
+</script>
+
+<section class="container">
+  <div class="col-md-10">
+    <div clas="box">
+      <h3>Select Ship</h3>
+      <div class="box-body">
+        <div class="col-md-5" style="margin-left:-24px">
+            <div class="form-group">
+              <label>Select Ship Name</label>
+              <select class="form-control chosen-select" id="ship_list">
+                <option value=0>Select Ship Name</option>
+                {%for s in ship_list%}
+                <option value={{s.id}}>{{s.ship_name}}</option>
+                {%endfor%}
+            </select>
+            </div>
+        </div>
+
+        <div class="col-md-5">
+            <div class="form-group">
+              <label>Select Voyage No.</label>
+               <select class="form-control chosen-select" id="voyage_list">
+                
+            </select>
+            </div>
+      </div>
+
+      
+     
+    <!-- <center><i id="loader" class="fa fa-spinner fa-spin fa-4x" style="color:red;display:none;"></i></center>  -->
+    
+    </div>
+    </div>
+    </div>
+
+</section>
+  <div class="col-md-12">
+    <div clas="box">
+      
+    </div>
+  </div>
+<section>
+
+</section>
+  <div class="col-md-12">
+    <div clas="box">
+       <button class="btn btn-warning col-md-9" id="etherm" style="display:none">Etherm</button>
+    </div>
+  </div>
+<section>
+  
+</section>
+
+<script>
+
+$('#etherm').click(function(){  
+  voyID     = $("#voyage_list").val();
+  var link   = '/etherm/thermorator/'+voyID;
+  window.open(link,'_blank');
+})
+
+
+</script>
+
+{% endblock %}

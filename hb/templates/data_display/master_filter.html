@@ -1,0 +1,271 @@
+{% extends "base.html" %}
+{% block content %}
+
+
+<link href="/static/js/select2/select2.css" rel="stylesheet"/>
+<script src="/static/js/select2/select2.full.js"></script>
+<script src="/static/js/select2/select2.js"></script>
+
+<div class = "box box-success">
+    <div class="box-header with-border">
+    <h3>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Master Filter</h3>
+    <div class = "box-body table-responsive">
+
+
+        <div class="col-xs-3">
+            <select class="form-control col-md-3" id="get_client_list">
+              <option id="0">Select Client Name</option>
+              {% for x in client_list %}
+                <option value="{{x.id}}">{{x.client_name}}</option>
+              {% endfor %}
+            </select>
+
+        </div>
+        <div class="input-group input-daterange" id="date_filter">
+        <div class="col-xs-6">
+          <input placeholder="Start Date" class="form-control" type="text" onfocus="(this.type='date')" id="start_date">
+        </div>
+         <div class="col-xs-6">
+            <input placeholder="End Date" class="form-control" type="text" onfocus="(this.type='date')" id="end_date">
+
+        </div>
+
+        </div>
+
+        <div class="col-xs-10">
+            <button class="btn btn-primary" style="margin-top: -38px;float:right" id="btn_submit">SUBMIT</button>
+             <button class="btn btn-info" style="margin-top: -38px;float:right;margin-right: -62px;" id="btn_view">View</button>
+        </div>
+    </div>
+  </div>
+</div>
+
+<center><i id="loader" class="fa fa-spinner fa-spin fa-2x" style="color:red;display:none;"></i></center>
+<script src="https://cdn.jsdelivr.net/npm/handsontable@11.0/dist/handsontable.full.min.js"></script>
+<link type="text/css" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/handsontable@11.0/dist/handsontable.full.min.css" />
+
+<div class = "box">
+  <div class="box-header with-border">
+    <div class = "col-md-12" style="height:100%">
+      <div class = 'handsontable' style="height: 400px; overflow: auto;" data-originalstyle="height: 300px; overflow: auto"  id="master_filter"></div>
+    </div>
+  </div>
+
+
+</div>
+
+<script type="text/javascript">
+var data = [
+    {
+      clickID: null,
+      id:'',
+      vess_name : '',
+      voy_no: '',
+      trans_temp : '',
+      disch_temp : '',
+      load_temp : '',
+      vm_name : '',
+      disch_date : '',
+      client_name : '',
+      load_port : '',
+      disch_port : '',
+      voyage_id : '',
+    }
+  ];
+
+
+$('#get_client_list').change(function(){
+  //var cID  = $(this).val();
+
+//	document.getElementById("start_date").readOnly = true;
+//	document.getElementById("end_date").readOnly = true;
+//	$('#start_date').val("");
+//	$('#end_date').val("");
+  //$("#loader").css('display','');
+ // call_filter(cID,'','')
+ })
+
+
+$('#date_filter').click(function(){
+    //var start       = $('#start_date').val();
+   // var end         = $('#end_date').val();
+
+   // document.getElementById("start_date").readOnly = false;
+//	document.getElementById("end_date").readOnly = false;
+//	document.getElementById("get_client_list").readOnly = true;
+//	$('#get_client_list').val(0);
+    /*if(end!=''){
+      call_filter(0,start,end);
+      $("#loader").css('display','');
+    }*/
+   });
+
+
+    container     = document.getElementById('master_filter');
+    var tab_table = new Handsontable(container, {
+    data: data,
+    minSpareRows: 3,
+    stretchH: 'all',
+    colHeaders: ['','','Vessel Namew','Voy.No','PIC','Grade Name','Load Port','Disch Date','Disch.Port','Load Temp','Trans.Temp','Disch.Temp','Client Name','Voyage ID'],
+    rowHeaders: true,
+    dropdownMenu: true,
+    filters: true,
+    licenseKey: 'non-commercial-and-evaluation',
+    fixedColumnsLeft: 2,
+
+    columns: [
+      {
+        data: 'clickID',
+        type: 'checkbox',       
+      },
+
+     {
+        data: "id",
+        renderer: "html",
+        readOnly: true,
+      },
+      {
+        data: "vess_name",
+        type : 'text',
+        readOnly: true,
+      },
+       { 
+        data: "voy_no",
+        type : 'text',
+        readOnly: true,
+      },
+      {
+        data: "vm_name",
+        type : 'text',
+        readOnly: true,
+      },
+       {
+        data: "grade_name",
+        type : 'text',
+        readOnly: true,
+      },
+       {
+        data: "load_port",
+        type : 'text',
+        readOnly: true,
+      },
+        {
+        data: "disch_date",
+        type : 'text',
+        readOnly: true,
+      },
+
+       {
+        data: "disch_port",
+        type : 'text',
+        readOnly: true,
+      },
+
+       {
+        data: "load_temp",
+        type : 'text',
+        readOnly: true,
+      },
+
+      {
+        data: "trans_temp",
+        type : 'text',
+        readOnly: true,
+      },
+
+      {
+        data: "disch_temp",
+        type : 'dropdown',
+        strict: false,
+        readOnly: true,
+      },
+
+       {
+        data: "client_name",
+        type : 'text',
+        readOnly: true,
+      },
+
+      {
+        data: "voyage_id",
+        type : 'text',
+        readOnly: true,
+      }
+    ],
+  });
+
+$("#get_client_list").select2();
+
+function call_filter(cID,start,end){
+ $.ajax({
+    url:'/hb/get_client_name/',
+    type:'GET',
+    dataType:'json',
+    data:
+    {
+      'cID'   : cID,
+      'start' : start,
+      'end'   : end,
+    },
+    success:function(obj_data)
+    {
+      $("#loader").css('display','none');
+      if(obj_data.length>0)
+      {
+      tab_table.loadData(obj_data);
+
+      }
+      else
+      {
+      tab_table.loadData(obj_data);
+      }
+    },
+    error:function(err)
+    {
+
+    }
+  });
+}
+
+
+$('#btn_submit').click(function(){
+	var cID   = $('#get_client_list').val();
+	var start = $('#start_date').val();
+    var end   = $('#end_date').val();
+
+
+    $("#loader").css('display','');
+	try{
+  		call_filter(cID,start,end);
+  		$("#loader").css('display','');
+	}catch(err){
+
+	}
+})
+
+$('#btn_view').click(function(){
+  var table_data = tab_table.getData();
+   $.ajax({
+    url:'/hb/get_selected_data/',
+    type:'GET',
+    dataType:'json',
+    data:
+    {
+     'table_data'  : JSON.stringify(table_data),
+    },
+    success:function(obj_data)
+    {
+     
+    },
+    error:function(err)
+    {
+
+    }
+  });
+
+
+})
+
+</script>
+
+{% endblock %}
